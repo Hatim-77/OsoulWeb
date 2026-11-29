@@ -215,6 +215,7 @@ dialog::backdrop{background:rgba(5,8,10,.65)}dialog[open]{overscroll-behavior:co
 #offer{width:min(980px,calc(100% - 20px))}
 #offer .b{padding:12px 16px}
 #offer .tw{max-height:62vh}
+#offer td.edp{cursor:pointer}#offer td.edp:hover{background:color-mix(in srgb,var(--accent) 14%,var(--panel))}#offer .edpi{width:92px;padding:4px 6px;font:inherit;font-size:15px;text-align:center;border:1px solid var(--accent);border-radius:6px;background:var(--panel);color:inherit}
 .file .op{flex:none;padding:4px 12px;font-size:13.5px}
 dialog .h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
 dialog .h b{font-family:var(--font-display);font-size:18px;font-weight:600}
@@ -548,7 +549,7 @@ td.p .og{font-size:11.5px;color:var(--ink2)}td.p .og.w{color:var(--warn);font-we
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 5.2</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 5.3</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -1115,11 +1116,31 @@ let openId = null, focusI = null;
 function fillOffer() {
   const f = saved.find(x => x.id === openId); if (!f) return;
   const q = normAr($('#of-q').value), all = itemsOf(f), list = q ? all.filter(it => normAr(it.desc + ' ' + it.no + ' ' + (it.brand || '')).includes(q)) : all, fp = focusI == null ? -1 : list.findIndex(it => it.i === focusI), LIM = Math.max(5000, fp + 40);
-  $('#of-b').innerHTML = list.slice(0, LIM).map((it, ix) => `<tr${it.i === focusI ? ' class="hl"' : ''}><td><span class="sn">${ix + 1}</span><span class="no">${esc(it.no || '')}</span></td><td>${esc(it.desc)}</td><td>${esc(it.brand || '')}</td><td class="p"><b>${nf.format(it.price)}</b></td></tr>`).join('') || '<tr><td colspan="4"><span class="mut">لا توجد أصناف مطابقة</span></td></tr>';
+  $('#of-b').innerHTML = list.slice(0, LIM).map((it, ix) => `<tr${it.i === focusI ? ' class="hl"' : ''}><td><span class="sn">${ix + 1}</span><span class="no">${esc(it.no || '')}</span></td><td>${esc(it.desc)}</td><td>${esc(it.brand || '')}</td><td class="p edp" data-ed="${it.i}" title="انقر لتعديل السعر"><b>${nf.format(it.price)}</b></td></tr>`).join('') || '<tr><td colspan="4"><span class="mut">لا توجد أصناف مطابقة</span></td></tr>';
   $('#of-c').textContent = list.length > LIM ? `يُعرض أول ${LIM} من ${list.length} صنف. استخدم البحث لتضييق النتائج.` : `${list.length} من ${all.length} صنف`;
 }
 function openOffer(id, row) { const f = saved.find(x => x.id === id); if (!f) return; openId = id; focusI = row == null ? null : row; $('#of-t').textContent = f.name; $('#of-q').value = ''; fillOffer(); $('#offer').showModal(); $('#of-b').parentElement.parentElement.scrollTop = 0; if (focusI != null) { const h = $('#of-b tr.hl'); if (h) h.scrollIntoView({ block: 'center' }); } }
 $('#of-x').addEventListener('click', () => $('#offer').close());
+/* تعديل سعر صنف داخل العرض: نقرة على السعر، Enter للحفظ، Esc للإلغاء؛ تُحدَّث المقارنة عند الإغلاق */
+let offDirty = false;
+$('#of-b').addEventListener('click', e => {
+  const td = e.target.closest('td.edp'); if (!td || td.querySelector('input')) return;
+  const f = saved.find(x => x.id === openId); if (!f) return; const i = +td.dataset.ed, rows = repaired(f), cur = toNum(rows[i] && rows[i][f.map.price]);
+  td.innerHTML = '<input class="edpi" type="text" inputmode="decimal" dir="ltr" aria-label="السعر الجديد" value="' + (cur > 0 ? cur : '') + '">';
+  const inp = td.firstChild; inp.focus(); inp.select(); let done = false;
+  const fin = ok => {
+    if (done) return; done = true;
+    if (ok) {
+      const v = toNum(inp.value);
+      if (!(v > 0)) { toast('أدخل سعرًا صحيحًا أكبر من صفر'); }
+      else if (v !== cur) { if (rows !== f.rows) f.rows = rows; f.rows[i] = f.rows[i].slice(); f.rows[i][f.map.price] = v; f.edited = Date.now(); save(); offDirty = true; toast('تم تعديل السعر'); }
+    }
+    const it = itemsOf(f).find(x => x.i === i); td.innerHTML = '<b>' + nf.format(it ? it.price : cur) + '</b>';
+  };
+  inp.addEventListener('keydown', k => { if (k.key === 'Enter') { k.preventDefault(); fin(true); } else if (k.key === 'Escape') { k.preventDefault(); k.stopPropagation(); fin(false); } });
+  inp.addEventListener('blur', () => fin(true));
+});
+$('#offer').addEventListener('close', () => { if (offDirty) { offDirty = false; sync(); render(); } });
 $('#offer').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 $('#of-q').addEventListener('input', () => { focusI = null; fillOffer(); });
 
