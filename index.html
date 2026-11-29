@@ -548,7 +548,7 @@ td.p .og{font-size:11.5px;color:var(--ink2)}td.p .og.w{color:var(--warn);font-we
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 5.1</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 5.2</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -1425,10 +1425,10 @@ document.addEventListener('change', e => {
 function exportTable() {
   const { rows } = resultsData();
   /* بلا أسماء أصناف: الرقم هو المرجع. الترتيب: القسم ثم رقم الصنف (الأرقام قبل الحروف) */
-  const head = ['القسم', 'رقم الصنف', ...files.flatMap(f => [f.name + ' - السعر', f.name + ' - الماركة']), 'الفرق', 'نسبة الفرق %', 'الأرخص عند'];
-  const aoa = [head], nk = g => partKey(g.no), pc = new Intl.Collator('en', { numeric: false, sensitivity: 'base' });
+  const head1 = ['', '', ...files.flatMap(f => [f.name, '']), '', '', ''], head2 = ['القسم', 'رقم الصنف', ...files.flatMap(() => ['السعر', 'الماركة']), 'الفرق', 'نسبة الفرق %', 'الأرخص عند'];
+  const aoa = [head1, head2]; aoa.gs = [null, null]; const nk = g => partKey(g.no), pc = new Intl.Collator('en', { numeric: false, sensitivity: 'base' });
   const cmp = (a, b) => { const x = nk(a), y = nk(b); if (!x !== !y) return x ? -1 : 1; const dx = /^\d/.test(x), dy = /^\d/.test(y); if (dx !== dy) return dx ? -1 : 1; return pc.compare(x, y); };
-  groupCats(rows).filter(([k]) => !ui.dls || ui.dls.has(k)).sort((a, b) => (a[0] === 'أخرى') - (b[0] === 'أخرى') || dlName(a[0]).localeCompare(dlName(b[0]), 'ar')).forEach(([k, list]) => [...list].sort(cmp).forEach(g => aoa.push([dlName(k), g.no || '', ...files.flatMap(f => { const x = g.cells[f.id]; return x ? [x.price, x.brand || ''] : ['', '']; }), g.count > 1 ? g.diff : '', g.count > 1 ? +g.pct.toFixed(1) : '', g.count > 1 ? g.best.map(id => (files.find(f => f.id === id) || {}).name || '').join('، ') : ''])));
+  groupCats(rows).filter(([k]) => !ui.dls || ui.dls.has(k)).sort((a, b) => (a[0] === 'أخرى') - (b[0] === 'أخرى') || dlName(a[0]).localeCompare(dlName(b[0]), 'ar')).forEach(([k, list]) => [...list].sort(cmp).forEach(g => { aoa.gs.push(g); aoa.push([dlName(k), g.no || '', ...files.flatMap(f => { const x = g.cells[f.id]; return x ? [x.price, x.brand || ''] : ['', '']; }), g.count > 1 ? g.diff : '', g.count > 1 ? +g.pct.toFixed(1) : '', g.count > 1 ? g.best.map(id => (files.find(f => f.id === id) || {}).name || '').join('، ') : '']); }));
   return aoa;
 }
 /* ---------- إنشاء عرض سعر ---------- */
@@ -9385,12 +9385,50 @@ function savePdf(sel) {
   window.addEventListener('afterprint', done);
   setTimeout(() => { try { window.print(); } catch (e) { toast('تعذرت الطباعة هنا. افتح الموقع من رابط GitHub.'); done(); } }, 150);
 }
+/* ألوان Excel: تحويل لون الشركة (hex أو hsl) إلى RRGGBB، وتفتيحه، واختيار لون النص المناسب */
+const xlHex = col => {
+  col = String(col || ''); let m = col.match(/^#([0-9a-f]{6})$/i); if (m) return m[1].toUpperCase();
+  m = col.match(/hsl\(\s*([\d.]+)[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i); if (!m) return '4DA3FF';
+  const h = +m[1] / 360, s = +m[2] / 100, l = +m[3] / 100, q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+  return [h + 1 / 3, h, h - 1 / 3].map(t => Math.round(f(t) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+};
+const xlTint = (hex, a) => [0, 2, 4].map(i => Math.round(255 - (255 - parseInt(hex.slice(i, i + 2), 16)) * a).toString(16).padStart(2, '0')).join('').toUpperCase();
+const xlInk = hex => { const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)); return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '15181C' : 'FFFFFF'; };
 function downloadXlsx() {
   if (!window.XLSX) { toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت.'); return; }
-  const aoa = exportTable(), ws = XLSX.utils.aoa_to_sheet(aoa), n = files.length, w = [{ wch: 18 }, { wch: 22 }];
-  for (let i = 0; i < n; i++) w.push({ wch: 13 }, { wch: 14 }); w.push({ wch: 10 }, { wch: 12 }, { wch: 26 });
-  ws['!cols'] = w; ws['!autofilter'] = { ref: ws['!ref'] }; ws['!freeze'] = { xSplit: 0, ySplit: 1 };
-  for (let r = 1; r < aoa.length; r++) for (let c = 2; c < 2 + n * 2 + 2; c++) { const x = ws[XLSX.utils.encode_cell({ r, c })]; if (x && typeof x.v === 'number') x.z = '0.00'; }
+  const aoa = exportTable(), ws = XLSX.utils.aoa_to_sheet(aoa), n = files.length, lastC = 2 + n * 2 + 2, FONT = 'Cairo', thin = c => ({ style: 'thin', color: { rgb: c } });
+  const w = [{ wch: 18 }, { wch: 22 }]; for (let i = 0; i < n; i++) w.push({ wch: 13 }, { wch: 14 }); w.push({ wch: 10 }, { wch: 12 }, { wch: 26 });
+  ws['!cols'] = w; ws['!autofilter'] = { ref: XLSX.utils.encode_range({ r: 1, c: 0 }, { r: aoa.length - 1, c: lastC }) }; ws['!freeze'] = { xSplit: 0, ySplit: 2 };
+  ws['!merges'] = files.map((f, i) => ({ s: { r: 0, c: 2 + i * 2 }, e: { r: 0, c: 3 + i * 2 } }));
+  ws['!rows'] = [{ hpt: 24 }, { hpt: 20 }];
+  const put = (r, c, sty, z) => { const ref = XLSX.utils.encode_cell({ r, c }); let x = ws[ref]; if (!x) x = ws[ref] = { t: 's', v: '' }; x.s = sty; if (z && typeof x.v === 'number') x.z = z; };
+  const cen = { horizontal: 'center', vertical: 'center', wrapText: true }, bd = { bottom: thin('E1E4E8') };
+  const base = { font: { name: FONT, sz: 10, color: { rgb: '15181C' } }, alignment: cen, border: bd };
+  const cols = files.map(f => xlHex(colorOf(f)));
+  for (let c = 0; c <= lastC; c++) { /* صف أسماء الشركات: الاسم مرة واحدة مدموجاً فوق عمودي السعر والماركة */
+    const k = c >= 2 && c < 2 + n * 2 ? Math.floor((c - 2) / 2) : -1, hex = k >= 0 ? cols[k] : '2B3036';
+    put(0, c, { font: { name: FONT, sz: 12, bold: true, color: { rgb: k >= 0 ? xlInk(hex) : 'FFFFFF' } }, fill: { fgColor: { rgb: hex } }, alignment: cen, border: { bottom: thin('FFFFFF'), ...(k >= 0 && c % 2 === 1 ? { left: thin('FFFFFF') } : {}) } });
+    const h2 = k >= 0 ? xlTint(hex, .35) : 'E8EBEE';
+    put(1, c, { font: { name: FONT, sz: 10, bold: true, color: { rgb: '15181C' } }, fill: { fgColor: { rgb: h2 } }, alignment: cen, border: { bottom: thin('9AA1A9') } });
+  }
+  for (let r = 2; r < aoa.length; r++) {
+    const g = aoa.gs[r], zebra = r % 2 ? 'F7F8FA' : 'FFFFFF';
+    for (let c = 0; c <= lastC; c++) {
+      const k = c >= 2 && c < 2 + n * 2 ? Math.floor((c - 2) / 2) : -1, isPrice = k >= 0 && c % 2 === 0, sty = JSON.parse(JSON.stringify(base));
+      sty.fill = { fgColor: { rgb: k >= 0 ? xlTint(cols[k], isPrice ? .16 : .08) : zebra } };
+      if (isPrice && g) {
+        const cell = g.cells[files[k].id];
+        if (cell && g.count > 1 && cell.price === g.min) { sty.fill = { fgColor: { rgb: 'C9F2D4' } }; sty.font = { name: FONT, sz: 10.5, bold: true, color: { rgb: '0B6B2A' } }; } /* الأرخص */
+        else if (cell && g.count > 1 && cell.price === g.max) { sty.fill = { fgColor: { rgb: 'FAD4D4' } }; sty.font = { name: FONT, sz: 10, color: { rgb: '9B1C1C' } }; } /* الأغلى */
+        else if (cell) sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '15181C' } };
+      }
+      if (c === lastC) sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '0B6B2A' } };
+      if (c < 2) sty.alignment = { ...cen, horizontal: c === 0 ? 'right' : 'center' };
+      put(r, c, sty, isPrice || c === lastC - 2 ? '#,##0.00' : (c === lastC - 1 ? '0.0' : undefined));
+    }
+  }
+  ws['!views'] = [{ rightToLeft: true }];
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, 'المقارنة');
   try { XLSX.writeFile(wb, 'مقارنة-الأسعار' + (ui.dls && ui.dls.size === 1 ? '-' + dlName([...ui.dls][0]) : '') + '.xlsx'); toast('جارٍ تنزيل ملف Excel'); } catch (e) { toast('تعذر التنزيل هنا. جرّب مرة أخرى من رابط GitHub.'); }
 }
@@ -9970,6 +10008,22 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
     if (multi) { const com = rows.filter(r => r.g && fl.every(f => r.g.cells[f.id])); if (com.length) aoa.push(['', 'المجموع (أصناف عند كل الشركات: ' + com.length + ')', '', ...fl.map(f => com.reduce((a, r) => a + r.g.cells[f.id].price, 0)), '', '']); }
     const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 5 }, { wch: 44 }, { wch: 18 }, ...fl.map(() => ({ wch: 16 })), ...(multi ? [{ wch: 10 }, { wch: 22 }] : [])];
     for (let r = 1; r < aoa.length; r++) for (let c = 3; c < 3 + fl.length + (multi ? 1 : 0); c++) { const x = ws[XLSX.utils.encode_cell({ r, c })]; if (x && typeof x.v === 'number') x.z = '0.00'; }
+    { /* تنسيق بألوان الشركات كما في الشاشة: ترويسة ملونة، خلايا الأسعار بلون خفيف، الأرخص أخضر والأغلى أحمر */
+      const FONT = 'Cairo', thin = c => ({ style: 'thin', color: { rgb: c } }), cen = { horizontal: 'center', vertical: 'center', wrapText: true }, cols = fl.map(f => xlHex(colorOf(f))), nc = hd.length, hasTot = multi && aoa.length > rows.length + 1;
+      const put = (r, c, sty, z) => { const ref = XLSX.utils.encode_cell({ r, c }); let x = ws[ref]; if (!x) x = ws[ref] = { t: 's', v: '' }; x.s = sty; if (z && typeof x.v === 'number') x.z = z; };
+      ws['!rows'] = [{ hpt: 24 }];
+      for (let c = 0; c < nc; c++) { const k = c - 3, co = k >= 0 && k < fl.length, hex = co ? cols[k] : '2B3036'; put(0, c, { font: { name: FONT, sz: 11, bold: true, color: { rgb: co ? xlInk(hex) : 'FFFFFF' } }, fill: { fgColor: { rgb: hex } }, alignment: cen, border: { bottom: thin('FFFFFF'), left: thin('FFFFFF') } }); }
+      for (let r = 1; r < aoa.length; r++) {
+        const isTot = hasTot && r === aoa.length - 1, g = !isTot ? rows[r - 1].g : null, zebra = r % 2 ? 'F7F8FA' : 'FFFFFF';
+        for (let c = 0; c < nc; c++) {
+          const k = c - 3, co = k >= 0 && k < fl.length, sty = { font: { name: FONT, sz: 10, bold: isTot, color: { rgb: '15181C' } }, alignment: { ...cen, horizontal: c === 1 ? 'right' : 'center' }, border: { bottom: thin('E1E4E8') }, fill: { fgColor: { rgb: co ? xlTint(cols[k], isTot ? .3 : .16) : (isTot ? 'E8EBEE' : zebra) } } };
+          if (co && g) { const cell = g.cells[fl[k].id]; if (cell && multi && g.count > 1 && cell.price === g.min) { sty.fill = { fgColor: { rgb: 'C9F2D4' } }; sty.font = { name: FONT, sz: 10.5, bold: true, color: { rgb: '0B6B2A' } }; } else if (cell && multi && g.count > 1 && cell.price === g.max) { sty.fill = { fgColor: { rgb: 'FAD4D4' } }; sty.font = { name: FONT, sz: 10, color: { rgb: '9B1C1C' } }; } }
+          if (multi && c === nc - 1 && !isTot) sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '0B6B2A' } };
+          put(r, c, sty, co || (multi && c === nc - 2) ? '#,##0.00' : undefined);
+        }
+      }
+      ws['!views'] = [{ rightToLeft: true }]; ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+    }
     const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, 'المقارنة');
     try { XLSX.writeFile(wb, ('مقارنة-خاصة-' + KIND_AR[kind] + '-' + cur().name).replace(/[\\/:*?"<>|]/g, '-') + '.xlsx'); toast('جارٍ تنزيل ملف Excel'); } catch (e) { toast('تعذر إنشاء الملف.'); }
   };
