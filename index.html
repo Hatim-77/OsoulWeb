@@ -549,7 +549,7 @@ td.p .og{font-size:11.5px;color:var(--ink2)}td.p .og.w{color:var(--warn);font-we
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 5.5</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 5.6</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -888,7 +888,14 @@ const originOf = it => {
 /* الرقم أولاً: رقمان مختلفان يعنيان قطعتين مختلفتين مهما تشابه الاسم. رقم الصنف يطابق الآخر إن كان أحدهما بداية الآخر (لاحقة الشركة) */
 const numSame = (a, b) => { const x = oemRaw(a), y = oemRaw(b); if (x && y) { const L = ctxPage === 'toyota' ? 10 : 8; return x.slice(0, L) === y.slice(0, L); } const u = normNo(a), v = normNo(b), m = Math.min(u.length, v.length); return m >= 6 && (u.startsWith(v) || v.startsWith(u)); };
 const hasNum = v => { const n = normNo(v); return n.length >= 5 && /\d/.test(n); };
+/* حساب الدمج ثقيل: يُحفظ ناتجه ما دامت الملفات كما هي، فلا يُعاد مع كل بحث أو فتح قسم */
+const rowsId = new WeakMap(); let rowsSeq = 0, buildC = { key: '', val: null };
 function build() {
+  const key = ctxPage + '|' + files.map(f => { let r = rowsId.get(f.rows); if (!r) { r = ++rowsSeq; rowsId.set(f.rows, r); } return [f.id, r, f.rows.length, f.edited || 0, f.hdr, JSON.stringify(f.map), f.kind || ''].join(':'); }).join('|');
+  if (buildC.key === key && buildC.val) return buildC.val;
+  const val = build0(); buildC = { key, val }; return val;
+}
+function build0() {
   const groups = [], byNo = new Map(), inv = new Map();
   const reg = g => g.t.forEach(w => { if (!inv.has(w)) inv.set(w, []); inv.get(w).push(g); });
   files.forEach(f => itemsOf(f).forEach(it => {
@@ -1004,9 +1011,13 @@ function viewResults() {
   /* تجميع الأصناف في أقسام: قسم لكل نوع، مغلق افتراضياً */
   const FLAT = 'قائمة المقارنة (كل الأصناف)', order = ui.flat ? (rows.length ? [[FLAT, groupCats(rows).flatMap(([, l]) => l)]] : []) : groupCats(rows);
   const searching = !!ui.q.trim();
+  /* الأقسام الكبيرة: أول دفعة تظهر فورًا ثم يُكمَّل الباقي على دفعات صغيرة، فلا يتجمّد المتصفح عند فتح قسم فيه آلاف الأصناف */
+  const FIRST_N = 150; REST.tok = (REST.tok || 0) + 1; REST.map = new Map(); REST.row = rowHtml;
+  order.forEach(([k, list]) => { if (list.length > FIRST_N && (searching || ui.open.has(k))) REST.map.set(k, list); });
+  if (REST.map.size) setTimeout(fillRest, 0, REST.tok);
   const catHtml = order.map(([k, list]) => {
     const open = searching || ui.open.has(k), common = list.filter(g => g.count > 1).length;
-    return `<div class="cat ${open ? 'open' : ''}"><button class="ch" data-cat="${esc(k)}" aria-expanded="${open}"><span class="ct">${esc(CAT_NAME[k] || (k === 'أخرى' ? 'أصناف أخرى' : k))}</span><span class="cm">${list.length} صنف</span><span class="cg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>${open ? `<div class="tw"><table class="${files.length >= 5 ? 'dense' : ''}">${thead}<tbody>${list.map(rowHtml).join('')}</tbody></table></div>` : ''}</div>`;
+    return `<div class="cat ${open ? 'open' : ''}"><button class="ch" data-cat="${esc(k)}" aria-expanded="${open}"><span class="ct">${esc(CAT_NAME[k] || (k === 'أخرى' ? 'أصناف أخرى' : k))}</span><span class="cm">${list.length} صنف</span><span class="cg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>${open ? `<div class="tw"><table class="${files.length >= 5 ? 'dense' : ''}">${thead}<tbody${list.length > FIRST_N ? ` data-rest="${esc(k)}"` : ''}>${(list.length > FIRST_N ? list.slice(0, FIRST_N) : list).map(rowHtml).join('')}</tbody></table></div>` : ''}</div>`;
   }).join('');
   return `${tiles}
   <div class="tool"><div class="grow"><input id="q" type="search" placeholder="ابحث باسم الصنف أو رقمه" value="${esc(ui.q)}" aria-label="بحث"></div>
@@ -1035,6 +1046,18 @@ function render() {
   if (keep) { const q = $('#q'); if (q) { q.focus(); try { q.setSelectionRange(...keep); } catch (e) { } } }
 }
 const pasteBox = () => `<div class="paste"><input type="text" id="pname" placeholder="اسم الشركة" aria-label="اسم الشركة" style="margin-bottom:8px"><textarea id="ptext" placeholder="الصق هنا جدولاً من Excel أو قائمة أسعار"></textarea><div style="margin-top:8px"><button class="btn primary sm" id="padd">إضافة</button></div></div>`;
+const REST = { tok: 0, map: new Map(), row: null };
+function fillRest(tok) {
+  if (tok !== REST.tok) return;
+  let more = false;
+  document.querySelectorAll('#res tbody[data-rest]').forEach(tb => {
+    const list = REST.map.get(tb.dataset.rest); if (!list) return;
+    const from = tb.rows.length; if (from >= list.length) { tb.removeAttribute('data-rest'); return; }
+    tb.insertAdjacentHTML('beforeend', list.slice(from, from + 120).map((g, k) => REST.row(g, from + k)).join(''));
+    if (from + 120 >= list.length) tb.removeAttribute('data-rest'); else more = true;
+  });
+  if (more) setTimeout(fillRest, 16, tok);
+}
 function refreshResults() { const r = $('#res'); if (r) r.innerHTML = viewResults(); const q = $('#q'); }
 
 /* ---------- إضافة الملفات ---------- */
@@ -10364,7 +10387,7 @@ themeSet(themeGet());
 
 /* منع المتصفح من تعبئة البريد المحفوظ في خانات البحث والإدخال العامة */
 (function () { const fix = r => (r.querySelectorAll ? r : document).querySelectorAll('input[type=search],input[type=text],input:not([type]),input[type=number],textarea').forEach(el => { if (el.closest('#login,#reset,#lo') || el.dataset.af) return; el.dataset.af = '1'; if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'off'); el.setAttribute('data-lpignore', 'true'); el.setAttribute('data-1p-ignore', ''); });
-  fix(document); new MutationObserver(m => { m.forEach(x => x.addedNodes.forEach(n => { if (n.nodeType === 1) fix(n.matches && n.matches('input,textarea') ? n.parentNode : n); })); }).observe(document.body, { childList: true, subtree: true });
+  fix(document); new MutationObserver(m => { m.forEach(x => x.addedNodes.forEach(n => { if (n.nodeType === 1) { const t = n.matches && n.matches('input,textarea') ? n.parentNode : n; if (t) fix(t); } })); }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('input', e => { const el = e.target; if (el.id === 'q-search' && (e.inputType === 'insertReplacementText' || !e.inputType) && /@/.test(el.value)) { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); } }, true); })();
 </script>
 </body>
