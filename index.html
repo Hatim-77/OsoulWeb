@@ -549,7 +549,7 @@ td.p .og{font-size:11.5px;color:var(--ink2)}td.p .og.w{color:var(--warn);font-we
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 5.8</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 5.9</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -792,10 +792,10 @@ async function pdfToRows(buf) {
 }
 
 /* ---------- الحالة ---------- */
-let saved = [], files = [], filesN = [], filesT = [], filesM = [], ctxPage = 'nissan';
+let saved = [], files = [], filesN = [], filesT = [], filesM = [], filesA = [], ctxPage = 'nissan';
 try { saved = JSON.parse(store.get() || '[]'); if (!Array.isArray(saved)) saved = []; } catch (e) { saved = []; }
 const PAL = (() => { const base = ['#4da3ff', '#ffb020', '#b06bff', '#1fd1b2', '#ff4f86', '#a3e635', '#ff6a3d', '#d4d8de', '#22c55e', '#e879f9', '#c9a36b', '#00cfff', '#ef4444', '#facc15'], a = base.slice(); for (let k = 0; k < 46; k++) a.push(`hsl(${Math.round((k * 137.508 + 20) % 360)} ${72 - (k % 3) * 8}% ${56 + (k % 4) * 5}%)`); return a; })();
-const colorOf = f => PAL[(f.ci || 0) % PAL.length];
+const colorOf = f => ctxPage === 'all' ? PAL[Math.max(0, files.indexOf(f)) % PAL.length] : PAL[(f.ci || 0) % PAL.length]; /* في «الكل» لون كل عرض بحسب ترتيبه فلا يتكرر لونان */
 /* نوع العرض: نيسان أو تويوتا. العروض القديمة بلا نوع تُصنَّف من كلمات أوصافها */
 const TOY_W = /(تويوتا|هايلكس|كورولا|كرولا|كامري|لاندكروزر|لاند كروزر|بريوس|يارس|افالون|فورتشنر|سيكويا|تاكوما|راف|انوفا|كوستر|هايس|كراون|اف جي|toyota|hilux|corolla|camry|yaris|prado|prius|fortuner)/i, NIS_W = /(نيسان|باترول|صني|التيما|ماكسيما|سنترا|داتسون|ددسن|نافارا|باثفندر|اكستيرا|اورفان|تيدا|قاشقاي|ستيما|nissan|patrol|sunny|altima|maxima|sentra|navara|datsun)/i;
 function guessKind(f) {
@@ -806,7 +806,7 @@ saved.forEach(f => { if (!f.mine && f.kind !== 'nissan' && f.kind !== 'toyota') 
 const sync = () => {
   /* لون مختلف لكل شركة داخل المقارنة: لا يحجز اللون إلا الملفات الفعّالة. ولكل قسم مقارنته الخاصة */
   const act = f => f.active !== false;
-  filesN = saved.filter(f => act(f) && !f.mine && f.kind !== 'toyota'); filesT = saved.filter(f => act(f) && !f.mine && f.kind === 'toyota'); filesM = []; let ch = false;
+  filesN = saved.filter(f => act(f) && !f.mine && f.kind !== 'toyota'); filesT = saved.filter(f => act(f) && !f.mine && f.kind === 'toyota'); filesM = []; filesA = saved.filter(f => act(f) && !f.mine); let ch = false;
   [filesN, filesT, filesM].forEach(list => {
     const used = new Set();
     list.forEach(f => { if (f.ci !== undefined && !used.has(f.ci)) used.add(f.ci); else f.ci = -1; });
@@ -814,22 +814,22 @@ const sync = () => {
   });
   /* ترتيب ثابت للعروض على كل الأجهزة: دمج الأصناف يتأثر بترتيب العروض، فاختلاف الترتيب بين جهازين كان يعطي أعدادًا مختلفة */
   const ord = (a, b) => (a.date || 0) - (b.date || 0) || String(a.id).localeCompare(String(b.id));
-  filesN.sort(ord); filesT.sort(ord); filesM.sort(ord);
-  files = ctxPage === 'mine' ? filesM : ctxPage === 'toyota' ? filesT : filesN;
+  filesN.sort(ord); filesT.sort(ord); filesM.sort(ord); filesA.sort(ord);
+  files = ctxPage === 'mine' ? filesM : ctxPage === 'toyota' ? filesT : ctxPage === 'all' ? filesA : filesN;
 
   if (ch) { try { store.set(JSON.stringify(saved)); } catch (e) { } }
 };
 sync();
-const uiN = { q: '', sort: 'diff', single: true, paste: false, open: new Set() }, uiT = { q: '', sort: 'diff', single: true, paste: false, open: new Set() }, uiM = { q: '', sort: 'diff', single: true, paste: false, open: new Set() };
+const uiN = { q: '', sort: 'diff', single: true, paste: false, open: new Set() }, uiT = { q: '', sort: 'diff', single: true, paste: false, open: new Set() }, uiM = { q: '', sort: 'diff', single: true, paste: false, open: new Set() }, uiA = { q: '', sort: 'diff', single: true, paste: false, open: new Set() };
 let ui = uiN;
 let cloudTouch = () => { };
 const save = () => { store.set(JSON.stringify(saved)); cloudTouch(); };
 
 /* ---------- العروض السابقة ---------- */
-let armed = null, armT, page = ['history', 'mine', 'toyota', 'quote', 'vault'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan';
+let armed = null, armT, page = ['history', 'mine', 'toyota', 'all', 'quote', 'vault'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan';
 let lastCmp = 'nissan';
 /* مشروع بوابة العملاء منفصل عن بقية البرنامج: زر واحد يدخل إليه، وله قائمته الخاصة وزر للرجوع */
-const isCmp = p => p === 'nissan' || p === 'toyota', KIND_AR = { nissan: 'نيسان', toyota: 'تويوتا' };
+const isCmp = p => p === 'nissan' || p === 'toyota' || p === 'all', KIND_AR = { nissan: 'نيسان', toyota: 'تويوتا', all: 'نيسان وتويوتا' };
 function fmtWhen(ts) { if (!ts) return 'تاريخ غير معروف'; const d = new Date(ts), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} · ${p(d.getHours())}:${p(d.getMinutes())}`; }
 let armedAll = null, armedAllT;
 const delAllBtn = (kind, n) => n ? `<div style="margin:16px 0 14px"><button type="button" class="btn sm${armedAll === kind ? ' primary' : ''}" data-purgeall="${kind}">${armedAll === kind ? 'اضغط مرة أخرى للتأكيد: حذف نهائي' : 'حذف الكل (' + n + ')'}</button></div>` : '';
@@ -837,7 +837,7 @@ const delAllBtn = (kind, n) => n ? `<div style="margin:16px 0 14px"><button type
 function hpOpen() {
   let d = document.getElementById('hp-d');
   if (!d) { d = document.createElement('dialog'); d.id = 'hp-d'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d || e.target.dataset.hpx) d.close(); }); }
-  const list = saved.filter(f => !f.mine && f.active === false && (page === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota')).sort((a, b) => (b.date || 0) - (a.date || 0));
+  const list = saved.filter(f => !f.mine && f.active === false && (page === 'all' || (page === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota'))).sort((a, b) => (b.date || 0) - (a.date || 0));
   d.innerHTML = `<div class="h"><b>إضافة من العروض السابقة</b><button type="button" class="btn sm" data-hpx="1">إغلاق</button></div><div class="b" style="max-height:60vh;overflow:auto;padding:12px 18px">${list.length ? list.map(f => `<div class="hprow"><div><div class="h-n">${esc(f.name)}</div><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div></div><button type="button" class="btn sm primary" data-hpadd="${f.id}">إضافة</button></div>`).join('') : '<p class="note">لا توجد عروض سابقة خارج المقارنة لهذا القسم.</p>'}</div>`;
   if (!d.open) d.showModal();
 }
@@ -898,7 +898,12 @@ const rowsId = new WeakMap(); let rowsSeq = 0, buildC = { key: '', val: null };
 function build() {
   const key = ctxPage + '|' + files.map(f => { let r = rowsId.get(f.rows); if (!r) { r = ++rowsSeq; rowsId.set(f.rows, r); } return [f.id, r, f.rows.length, f.edited || 0, f.hdr, JSON.stringify(f.map), f.kind || ''].join(':'); }).join('|');
   if (buildC.key === key && buildC.val) return buildC.val;
-  const val = build0(); buildC = { key, val }; return val;
+  let val;
+  if (ctxPage === 'all') { /* «الكل»: تُحسب المقارنة مرة بقاعدة نيسان ومرة بقاعدة تويوتا، ويُبقى كل صنف في القاعدة التي تناسب نوعه */
+    const pc = ctxPage, fk = new Map(files.map(f => [f.id, f.kind === 'toyota' ? 'toyota' : 'nissan'])); val = [];
+    try { for (const k of ['nissan', 'toyota']) { ctxPage = k; build0().forEach(g => { let t = 0, n = 0; const x = normAr(g.desc + ' ' + [...(g.nos || [])].join(' ')); if (TOY_W.test(x)) t++; if (NIS_W.test(x)) n++; if (t === n) Object.keys(g.cells).forEach(id => { if (fk.get(id) === 'toyota') t++; else n++; }); if ((t > n ? 'toyota' : 'nissan') === k) val.push(g); }); } } finally { ctxPage = pc; }
+  } else val = build0();
+  buildC = { key, val }; return val;
 }
 function build0() {
   const groups = [], byNo = new Map(), inv = new Map();
@@ -974,7 +979,7 @@ function build0() {
 const fileHead = f => `${f.name}`;
 function viewFiles() {
   /* كل عروض هذا القسم تظهر هنا: الفعّالة في المقارنة، وغيرها بلون باهت وعلامة «خارج المقارنة» ليعود إليها بضغطة */
-  const off = saved.filter(f => !f.mine && f.active === false && (page === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota')).sort((a, b) => (b.date || 0) - (a.date || 0));
+  const off = saved.filter(f => !f.mine && f.active === false && (page === 'all' || (page === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota'))).sort((a, b) => (b.date || 0) - (a.date || 0));
   const rmAll = files.length ? `<div style="margin:0 0 12px"><button type="button" class="btn sm${armedAll === 'cmp' ? ' primary' : ''}" data-rmall="1">${armedAll === 'cmp' ? 'اضغط مرة أخرى للتأكيد: حذف نهائي لكل العروض' : 'حذف كل العروض (' + files.length + ')'}</button></div>` : '';
   return rmAll + `<div class="files">${[...files, ...off].map((f, i) => {
     const on = f.active !== false, n = itemsOf(f).length, bad = f.map.price < 0 || (f.map.desc < 0 && f.map.no < 0);
@@ -1046,12 +1051,12 @@ function viewResults() {
 function render() {
   if (typeof guardPage === 'function' && guardPage()) { /* انتقل إلى قسم مسموح */ }
   if (isCmp(page)) lastCmp = page;
-  ctxPage = page; ui = page === 'mine' ? uiM : page === 'toyota' ? uiT : uiN; files = page === 'mine' ? filesM : page === 'toyota' ? filesT : filesN;
+  ctxPage = page; ui = page === 'mine' ? uiM : page === 'toyota' ? uiT : page === 'all' ? uiA : uiN; files = page === 'mine' ? filesM : page === 'toyota' ? filesT : page === 'all' ? filesA : filesN;
   const a = document.activeElement, keep = a && a.id === 'q' ? [a.selectionStart, a.selectionEnd] : null;
   const dz = !isCmp(page) ? '' : !files.length
     ? `<div class="drop" id="drop"><h2>ارفع ملفات عروض ${KIND_AR[page]}</h2><p>مقارنة أسعار الشركات الموردة صنفًا بصنف، من ملفات PDF أو Excel أو CSV.</p><button class="btn primary" id="pick">اختيار الملفات</button> <button class="btn link" id="pastebtn">أو الصق نصاً</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button>${ui.paste ? pasteBox() : ''}<p class="note">ملفات PDF العادية تُقرأ مباشرة. أما الصور وملفات PDF الممسوحة ضوئياً فلا يمكن قراءتها هنا.</p></div>`
     : `<div class="drop mini" id="drop"><p>أضف ملفاً آخر لإضافة شركة لمقارنة ${KIND_AR[page]}.</p><div><button class="btn primary" id="pick">إضافة ملفات</button> <button class="btn link" id="pastebtn">لصق نص</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button> <button class="btn link" id="clear">إزالة الكل من المقارنة</button></div>${ui.paste ? `<div style="flex-basis:100%">${pasteBox()}</div>` : ''}</div>`;
-  $('#app').innerHTML = !isCmp(page) ? '' : `<div class="ktop"><div class="kseg" role="tablist">${['nissan', 'toyota'].map(k => `<button data-page="${k}" role="tab" aria-selected="${page === k}" class="${page === k ? 'on' : ''}">${KIND_AR[k]}<span class="n">${(k === 'nissan' ? filesN : filesT).length}</span></button>`).join('')}</div><button type="button" class="btn ccb" data-cc="open">مقارنة خاصة</button></div>` + dz + viewFiles() + `<div id="res">${viewResults()}</div>`;
+  $('#app').innerHTML = !isCmp(page) ? '' : `<div class="ktop"><div class="kseg" role="tablist">${['nissan', 'toyota', 'all'].map(k => `<button data-page="${k}" role="tab" aria-selected="${page === k}" class="${page === k ? 'on' : ''}">${k === 'all' ? 'الكل' : KIND_AR[k]}<span class="n">${(k === 'nissan' ? filesN : k === 'toyota' ? filesT : filesA).length}</span></button>`).join('')}</div><button type="button" class="btn ccb" data-cc="open">مقارنة خاصة</button></div>` + dz + viewFiles() + `<div id="res">${viewResults()}</div>`;
   $('#tabs').innerHTML = `<button data-page="${lastCmp}" class="${isCmp(page) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>المقارنة<span class="n">${filesN.length + filesT.length}</span></button><button data-page="history" class="${page === 'history' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>العروض السابقة<span class="n">${saved.filter(f => !f.mine).length}</span></button><button data-page="mine" class="${page === 'mine' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>عروضي<span class="n">${saved.filter(f => f.mine).length}</span></button><button data-page="quote" class="${page === 'quote' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>عرض سعر</button><button data-page="vault" class="${page === 'vault' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>المخزن</button><button data-gov="1" type="button"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg>الدوائر الحكومية</button>`;
   if (typeof applyPerms === 'function') applyPerms();
   $('#app').hidden = !isCmp(page); $('#hist').hidden = isCmp(page);
@@ -1106,7 +1111,7 @@ function kindOfItems(its) { let t = 0, n = 0; its.forEach(i => { const x = normA
   if (t + n < 3) return ''; return Math.min(t, n) / Math.max(t, n) < 0.15 ? (t > n ? 'toyota' : 'nissan') : 'mixed'; }
 let kwId = null;
 function kindCheck(id, base) {
-  const f = saved.find(x => x.id === id); if (!f || f.mine || !f.kind) return;
+  const f = saved.find(x => x.id === id); if (!f || f.mine || !f.kind || page === 'all') return;
   let d = ''; try { d = kindOfItems(itemsOf(f)); } catch (e) { return; }
   if (!d || d === f.kind) return;
   kwId = id; const nm = f.name || base || 'العرض', mv = $('#kw-mv');
@@ -1124,7 +1129,7 @@ function addRows(rows, name, sig, mine) {
   rows = rows.filter(r => r.some(x => String(x ?? '').trim() !== '')).slice(0, 20000).map(r => r.map(x => typeof x === 'number' ? x : String(x ?? '')));
   if (!rows.length) { toast('لم أجد بيانات في الملف'); return; }
   const g = guessMap(rows), id = uid(); sig = sig || headerSig(rows, g.hdr); const nm = mine ? name : (knownName(sig) || name);
-  saved.push({ id, name: nm, sig, rows, hdr: g.hdr, map: g.map, date: Date.now(), active: true, ...(mine ? { mine: true } : { kind: page === 'toyota' ? 'toyota' : 'nissan' }) }); sync(); save(); render(); return id;
+  saved.push({ id, name: nm, sig, rows, hdr: g.hdr, map: g.map, date: Date.now(), active: true, ...(mine ? { mine: true } : { kind: page === 'all' ? guessKind({ rows }) : page === 'toyota' ? 'toyota' : 'nissan' }) }); sync(); save(); render(); return id;
 }
 const GEN = /^(microsoft|untitled|document|word|pdf|هاتف|جوال|العنوان|الرياض|جدة|الدمام|المملكة|ص\.?\s?ب|سجل|ضريب|فاتورة|الرقم|sheet|ورقة|صفحة|page|عرض|قائمة|كشف|تسعير|اسعار|أسعار|السعر|الصنف|البيان|اسم|رقم|الماركة|الماركه|الكمية|المجموع|تاريخ|شهر|نيسان|تويوتا|nissan|toyota|جدول|ملاحظ)/i;
 const KEYWORD = /(شركة|مؤسسة|معرض|مصنع|مستودع)\s+/;
@@ -1488,10 +1493,13 @@ document.addEventListener('change', e => {
 function exportTable() {
   const { rows } = resultsData();
   /* بلا أسماء أصناف: الرقم هو المرجع. الترتيب: القسم ثم رقم الصنف (الأرقام قبل الحروف) */
-  const head1 = ['', '', ...files.flatMap(f => [f.name, '']), '', '', ''], head2 = ['القسم', 'رقم الصنف', ...files.flatMap(() => ['السعر', 'الماركة']), 'الفرق', 'نسبة الفرق %', 'الأرخص عند'];
+  const flat = !!ui.flat && !ui.dls, lead = flat ? 1 : 2, head1 = [...Array(lead).fill(''), ...files.map(f => f.name), '', '', ''], head2 = [...(flat ? [] : ['القسم']), 'رقم الصنف', ...files.map(() => 'السعر'), 'الفرق', 'نسبة الفرق %', 'الأرخص عند'];
   const aoa = [head1, head2]; aoa.gs = [null, null]; const nk = g => partKey(g.no), pc = new Intl.Collator('en', { numeric: false, sensitivity: 'base' });
   const cmp = (a, b) => { const x = nk(a), y = nk(b); if (!x !== !y) return x ? -1 : 1; const dx = /^\d/.test(x), dy = /^\d/.test(y); if (dx !== dy) return dx ? -1 : 1; return pc.compare(x, y); };
-  groupCats(rows).filter(([k]) => !ui.dls || ui.dls.has(k)).sort((a, b) => (a[0] === 'أخرى') - (b[0] === 'أخرى') || dlName(a[0]).localeCompare(dlName(b[0]), 'ar')).forEach(([k, list]) => [...list].sort(cmp).forEach(g => { aoa.gs.push(g); aoa.push([dlName(k), g.no || '', ...files.flatMap(f => { const x = g.cells[f.id]; return x ? [x.price, x.brand || ''] : ['', '']; }), g.count > 1 ? g.diff : '', g.count > 1 ? +g.pct.toFixed(1) : '', g.count > 1 ? g.best.map(id => (files.find(f => f.id === id) || {}).name || '').join('، ') : '']); }));
+  const put = (k, g) => { aoa.gs.push(g); aoa.push([...(flat ? [] : [dlName(k)]), g.no || '', ...files.map(f => { const x = g.cells[f.id]; return x ? x.price : ''; }), g.count > 1 ? g.diff : '', g.count > 1 ? +g.pct.toFixed(1) : '', g.count > 1 ? g.best.map(id => (files.find(f => f.id === id) || {}).name || '').join('، ') : '']); };
+  if (flat) [...rows].sort(cmp).forEach(g => put('', g)); /* العرض بلا أقسام: قائمة واحدة مرتبة بالرقم وبلا عمود القسم */
+  else groupCats(rows).filter(([k]) => !ui.dls || ui.dls.has(k)).sort((a, b) => (a[0] === 'أخرى') - (b[0] === 'أخرى') || dlName(a[0]).localeCompare(dlName(b[0]), 'ar')).forEach(([k, list]) => [...list].sort(cmp).forEach(g => put(k, g)));
+  aoa.lead = lead;
   return aoa;
 }
 /* ---------- إنشاء عرض سعر ---------- */
@@ -9465,25 +9473,24 @@ const xlTint = (hex, a) => [0, 2, 4].map(i => Math.round(255 - (255 - parseInt(h
 const xlInk = hex => { const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)); return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '15181C' : 'FFFFFF'; };
 function downloadXlsx() {
   if (!window.XLSX) { toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت.'); return; }
-  const aoa = exportTable(), ws = XLSX.utils.aoa_to_sheet(aoa), n = files.length, lastC = 2 + n * 2 + 2, FONT = 'Cairo', thin = c => ({ style: 'thin', color: { rgb: c } });
-  const w = [{ wch: 18 }, { wch: 22 }]; for (let i = 0; i < n; i++) w.push({ wch: 13 }, { wch: 14 }); w.push({ wch: 10 }, { wch: 12 }, { wch: 26 });
+  const aoa = exportTable(), ws = XLSX.utils.aoa_to_sheet(aoa), n = files.length, L0 = aoa.lead, lastC = L0 + n + 2, FONT = 'Cairo', thin = c => ({ style: 'thin', color: { rgb: c } });
+  const w = L0 === 2 ? [{ wch: 18 }, { wch: 22 }] : [{ wch: 24 }]; for (let i = 0; i < n; i++) w.push({ wch: 15 }); w.push({ wch: 10 }, { wch: 12 }, { wch: 26 });
   ws['!cols'] = w; ws['!autofilter'] = { ref: XLSX.utils.encode_range({ r: 1, c: 0 }, { r: aoa.length - 1, c: lastC }) }; ws['!freeze'] = { xSplit: 0, ySplit: 2 };
-  ws['!merges'] = files.map((f, i) => ({ s: { r: 0, c: 2 + i * 2 }, e: { r: 0, c: 3 + i * 2 } }));
-  ws['!rows'] = [{ hpt: 24 }, { hpt: 20 }];
+    ws['!rows'] = [{ hpt: 24 }, { hpt: 20 }];
   const put = (r, c, sty, z) => { const ref = XLSX.utils.encode_cell({ r, c }); let x = ws[ref]; if (!x) x = ws[ref] = { t: 's', v: '' }; x.s = sty; if (z && typeof x.v === 'number') x.z = z; };
   const cen = { horizontal: 'center', vertical: 'center', wrapText: true }, bd = { bottom: thin('E1E4E8') };
   const base = { font: { name: FONT, sz: 10, color: { rgb: '15181C' } }, alignment: cen, border: bd };
   const cols = files.map(f => xlHex(colorOf(f)));
-  for (let c = 0; c <= lastC; c++) { /* صف أسماء الشركات: الاسم مرة واحدة مدموجاً فوق عمودي السعر والماركة */
-    const k = c >= 2 && c < 2 + n * 2 ? Math.floor((c - 2) / 2) : -1, hex = k >= 0 ? cols[k] : '2B3036';
-    put(0, c, { font: { name: FONT, sz: 12, bold: true, color: { rgb: k >= 0 ? xlInk(hex) : 'FFFFFF' } }, fill: { fgColor: { rgb: hex } }, alignment: cen, border: { bottom: thin('FFFFFF'), ...(k >= 0 && c % 2 === 1 ? { left: thin('FFFFFF') } : {}) } });
+  for (let c = 0; c <= lastC; c++) { /* صف أسماء الشركات: اسم الشركة فوق عمود السعر */
+    const k = c >= L0 && c < L0 + n ? c - L0 : -1, hex = k >= 0 ? cols[k] : '2B3036';
+    put(0, c, { font: { name: FONT, sz: 12, bold: true, color: { rgb: k >= 0 ? xlInk(hex) : 'FFFFFF' } }, fill: { fgColor: { rgb: hex } }, alignment: cen, border: { bottom: thin('FFFFFF')} });
     const h2 = k >= 0 ? xlTint(hex, .35) : 'E8EBEE';
     put(1, c, { font: { name: FONT, sz: 10, bold: true, color: { rgb: '15181C' } }, fill: { fgColor: { rgb: h2 } }, alignment: cen, border: { bottom: thin('9AA1A9') } });
   }
   for (let r = 2; r < aoa.length; r++) {
     const g = aoa.gs[r], zebra = r % 2 ? 'F7F8FA' : 'FFFFFF';
     for (let c = 0; c <= lastC; c++) {
-      const k = c >= 2 && c < 2 + n * 2 ? Math.floor((c - 2) / 2) : -1, isPrice = k >= 0 && c % 2 === 0, sty = JSON.parse(JSON.stringify(base));
+      const k = c >= L0 && c < L0 + n ? c - L0 : -1, isPrice = k >= 0, sty = JSON.parse(JSON.stringify(base));
       sty.fill = { fgColor: { rgb: k >= 0 ? xlTint(cols[k], isPrice ? .16 : .08) : zebra } };
       if (isPrice && g) {
         const cell = g.cells[files[k].id];
@@ -9492,7 +9499,7 @@ function downloadXlsx() {
         else if (cell) sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '15181C' } };
       }
       if (c === lastC) sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '0B6B2A' } };
-      if (c < 2) sty.alignment = { ...cen, horizontal: c === 0 ? 'right' : 'center' };
+      if (c < L0) sty.alignment = { ...cen, horizontal: c === 0 && L0 === 2 ? 'right' : 'center' };
       put(r, c, sty, isPrice || c === lastC - 2 ? '#,##0.00' : (c === lastC - 1 ? '0.0' : undefined));
     }
   }
@@ -9509,12 +9516,12 @@ function dlOpen(kind) {
   else keys = groupCats(resultsData().rows).map(([k, l]) => [k, l.length]);
   keys.sort((a, b) => (a[0] === 'أخرى') - (b[0] === 'أخرى') || dlName(a[0]).localeCompare(dlName(b[0]), 'ar'));
   if (!keys.length) { toast('لا توجد أصناف للتنزيل'); return; }
-  const pre = kind === 'q' && DLS ? DLS : null;
-  d.dataset.kind = kind;
+  const pre = kind === 'q' && DLS ? DLS : null, flat = kind === 'c' && !!ui.flat;
+  d.dataset.kind = kind; d.dataset.flat = flat ? '1' : '';
   d.innerHTML = `<div class="h"><b>تنزيل</b><button type="button" class="btn sm" data-dlx="1">إغلاق</button></div><div class="b">
-    <p class="note" style="margin:0 0 10px">اختر القسم أو الأقسام التي تريد تنزيلها، ثم اضغط Excel أو PDF.</p>
+    ${flat ? '<p class="note" style="margin:0">العرض الحالي بلا تقسيم للفئات، فيُنزَّل الملف قائمة واحدة بلا أقسام. اضغط Excel أو PDF.</p>' : `<p class="note" style="margin:0 0 10px">اختر القسم أو الأقسام التي تريد تنزيلها، ثم اضغط Excel أو PDF.</p>
     <div style="margin-bottom:10px"><button type="button" class="btn link sm" data-dlall="1">تحديد الكل</button> <button type="button" class="btn link sm" data-dlall="0">إلغاء التحديد</button></div>
-    <div class="dlk">${keys.map(([k, n]) => `<label class="chk"><input type="checkbox" data-dlk="${esc(k)}" ${!pre || pre.has(k) ? 'checked' : ''}> ${esc(dlName(k))} <span class="mut">(${n})</span></label>`).join('')}</div>
+    <div class="dlk">${keys.map(([k, n]) => `<label class="chk"><input type="checkbox" data-dlk="${esc(k)}" ${!pre || pre.has(k) ? 'checked' : ''}> ${esc(dlName(k))} <span class="mut">(${n})</span></label>`).join('')}</div>`}
   </div>
     <div class="f dla">${kind === 'q' ? '<button type="button" class="btn xls" data-dlgo="qxlsx">Excel</button><button type="button" class="btn pdf" data-dlgo="qpdf">PDF</button>' : '<button type="button" class="btn xls" data-dlgo="xlsx">Excel</button><button type="button" class="btn pdf" data-dlgo="pdf">PDF</button>'}</div>`;
   d.showModal();
@@ -9525,8 +9532,9 @@ document.addEventListener('click', e => {
   else if (t.dataset.dlall !== undefined) d.querySelectorAll('input[data-dlk]').forEach(c => { c.checked = t.dataset.dlall === '1'; });
   else if (t.dataset.dlgo) {
     const all = [...d.querySelectorAll('input[data-dlk]')], sel = new Set(all.filter(c => c.checked).map(c => c.dataset.dlk));
-    if (!sel.size) { toast('اختر قسمًا واحدًا على الأقل'); return; }
-    const whole = sel.size === all.length, go = t.dataset.dlgo; d.close();
+    const flatMode = d.dataset.flat === '1';
+    if (!flatMode && !sel.size) { toast('اختر قسمًا واحدًا على الأقل'); return; }
+    const whole = flatMode || sel.size === all.length, go = t.dataset.dlgo; d.close();
     if (go === 'xlsx') { ui.dls = whole ? null : sel; try { downloadXlsx(); } finally { ui.dls = null; } }
     else if (go === 'pdf') savePdf(whole ? null : sel);
     else if (go === 'qxlsx') { DLS = whole ? null : sel; qRefresh(); qXlsx(); }
@@ -9945,7 +9953,7 @@ document.addEventListener('input', e => { if (e.target.id === 'v-q') { V.q = e.t
   const o = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function () { o.apply(this, arguments); if (!kb) { const a = document.activeElement; if (a && this.contains(a) && /^(BUTTON|A)$/.test(a.tagName)) a.blur(); } }; }
 /* تعطيل التكبير بالقرص ليبدو كتطبيق (آيفون) */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
-window.addEventListener('hashchange', () => { const p = ['history', 'mine', 'toyota', 'quote', 'vault'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; if (p !== page) { page = p; render(); } });
+window.addEventListener('hashchange', () => { const p = ['history', 'mine', 'toyota', 'all', 'quote', 'vault'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; if (p !== page) { page = p; render(); } });
 render();
 cloud.run();
 </script>
@@ -10007,21 +10015,23 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
   /* لكل قسم عدة مقارنات مسمّاة: { cur: معرّف المقارنة الحالية, lists: [{ id, name, items }] } */
   const normS = o => { if (Array.isArray(o)) o = { lists: [{ id: uid(), name: 'مقارنة 1', items: o }] }; if (!o || !Array.isArray(o.lists) || !o.lists.length) o = { lists: [{ id: uid(), name: 'مقارنة 1', items: [] }] }; o.lists.forEach(l => { if (!l.id) l.id = uid(); if (!Array.isArray(l.items)) l.items = []; if (!l.name) l.name = 'مقارنة'; }); if (!o.lists.some(l => l.id === o.cur)) o.cur = o.lists[0].id; return o; };
   let CC = {}, v0 = {}; try { v0 = JSON.parse(localStorage.getItem(CCK) || 'null') || {}; } catch (_) { }
-  CC.nissan = normS(v0.nissan); CC.toyota = normS(v0.toyota);
+  CC.nissan = normS(v0.nissan); CC.toyota = normS(v0.toyota); CC.all = normS(v0.all);
   const ccSave = () => { try { localStorage.setItem(CCK, JSON.stringify(CC)); } catch (_) { } };
   let d = null, kind = 'nissan', view = 'main', pickF = null, pickIts = [], pickSel = new Set(), sugRes = [], armed = false, armT = 0, armD = false, armDT = 0, renaming = false;
   const HW = /^(ال)?(رقم( القطع[هة]| الصنف)?|وصف|صنف|اصناف|بيان|اسم( الصنف)?|part ?(no\.?|number)|description|item|no\.?)$/i;
   const S = () => CC[kind], cur = () => S().lists.find(l => l.id === S().cur) || S().lists[0], L = () => cur().items;
   /* كل حساب يعتمد على نوع المقارنة (طول مفتاح الرقم وملفات الشركات): نضبطها مؤقتًا ثم نعيدها */
-  const withKind = fn => { const pc = ctxPage, pf = files; ctxPage = kind; files = kind === 'toyota' ? filesT : filesN; try { return fn(); } finally { ctxPage = pc; files = pf; } };
+  const withKind = fn => { const pc = ctxPage, pf = files; ctxPage = kind; files = kind === 'toyota' ? filesT : kind === 'all' ? filesA : filesN; try { return fn(); } finally { ctxPage = pc; files = pf; } };
   const keysOf = no => { const KL = keyLen(), r = oemRaw(no), tn = normNo(no), ks = []; if (r) ks.push(kOf(r)); if (/^J/.test(tn) && tn.length >= KL + 1) { const k2 = tn.slice(1, 1 + kLenFor(tn.slice(1))); if (/\d/.test(k2) && !ks.includes(k2)) ks.push(k2); } if (!ks.length) { const w = codeKey(no); if (w.length >= 5 && /\d/.test(w) && /[A-Z]/.test(w)) ks.push(w); } return ks; };
-  const sigOf = it => (it.no ? (keysOf(it.no)[0] || normNo(it.no)) : '') || normAr(it.desc || '');
-  const addItems = arr => withKind(() => {
+  const ikOf = it => it.k === 'toyota' ? 'toyota' : 'nissan'; /* في «الكل» لكل صنف نوعه الخاص، فيُقرأ رقمه بقاعدة نوعه */
+  const sigOf = it => { const pc = ctxPage; if (kind === 'all') ctxPage = ikOf(it); try { return (it.no ? (keysOf(it.no)[0] || normNo(it.no)) : '') || normAr(it.desc || ''); } finally { ctxPage = pc; } };
+  const itemKind = (x, dk) => x.k === 't' || x.k === 'toyota' ? 'toyota' : x.k === 'n' || x.k === 'nissan' ? 'nissan' : (() => { const t = normAr(String(x.desc || '')), a = TOY_W.test(t), b = NIS_W.test(t); return a && !b ? 'toyota' : b && !a ? 'nissan' : (dk || 'nissan'); })();
+  const addItems = (arr, dk) => withKind(() => {
     const cur = L(), seen = new Set(cur.map(sigOf)); let n = 0, full = false;
     for (const x of arr) {
       const no = String(x.no || '').trim(), desc = String(x.desc || '').trim(); if (!no && !desc) continue;
       if ((!no || HW.test(normAr(no))) && (!desc || HW.test(normAr(desc)))) continue; /* صف العناوين لا يُعدّ صنفًا */
-      const it = { id: uid(), no, desc: desc || no }, sg = sigOf(it); if (!sg || seen.has(sg)) continue;
+      const it = { id: uid(), no, desc: desc || no, ...(kind === 'all' ? { k: itemKind(x, dk) } : {}) }, sg = sigOf(it); if (!sg || seen.has(sg)) continue;
       if (cur.length >= MAXN) { full = true; break; }
       seen.add(sg); cur.push(it); n++;
     }
@@ -10031,19 +10041,22 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
     const tk = normAr(q).split(' ').filter(Boolean); if (!tk.length || tk.join('').length < 2) return [];
     const T = tk.map(t => ({ t, u: t.toUpperCase().replace(/[^A-Z0-9]/g, '') })), out = [], kk = kind === 'toyota' ? 't' : 'n';
     for (const it of qdbInit()) {
-      if (it.k !== kk) continue; let sc = 0, ok = true;
+      if (kind !== 'all' && it.k !== kk) continue; let sc = 0, ok = true;
       for (const { t, u } of T) { const inD = it.nd.includes(t), pre = u && (it.ns.startsWith(u) || it.nn.startsWith(u)), inN = u && it.nn.includes(u); if (!inD && !inN) { ok = false; break; } sc += pre ? 0 : inD ? 1 : 2; }
       if (ok) { out.push([sc * 1000 + Math.min(it.desc.length, 299), it]); if (out.length > 4000) break; }
     }
     return out.sort((a, b) => a[0] - b[0]).slice(0, 8).map(x => x[1]);
   };
   const compute = () => withKind(() => {
-    const fl = files.slice(), all = fl.length ? build() : [];
+    const fl = files.slice(), cache = {}, allOf = ik => { if (!fl.length) return []; const kk = ik || '-'; if (!cache[kk]) { const pc = ctxPage; if (ik) ctxPage = ik; try { cache[kk] = build(); } finally { ctxPage = pc; } } return cache[kk]; };
     const rows = L().map(it => {
-      let g = null; const ks = it.no ? keysOf(it.no) : [];
-      if (ks.length) { const cand = all.filter(x => ks.some(k => x.keys.has(k)) || (x.nums || []).some(m => numSame(m, it.no)) || [...(x.nos || [])].some(m => numSame(m, it.no))), full = oemRaw(it.no); g = (full && cand.find(x => x.keys.has(full))) || cand[0] || null; }
-      else { const t = toks(it.desc); if (t.size >= 2) { let bs = 0; all.forEach(x => { let n = 0; t.forEach(w => { if (x.t.has(w)) n++; }); const sc = n / (t.size + x.t.size - n); if (sc > bs) { bs = sc; g = x; } }); if (bs < 0.6) g = null; } }
-      return { it, g };
+      const pc = ctxPage, ik = kind === 'all' ? ikOf(it) : null; if (ik) ctxPage = ik;
+      try {
+        let g = null; const all = allOf(ik), ks = it.no ? keysOf(it.no) : [];
+        if (ks.length) { const cand = all.filter(x => ks.some(k => x.keys.has(k)) || (x.nums || []).some(m => numSame(m, it.no)) || [...(x.nos || [])].some(m => numSame(m, it.no))), full = oemRaw(it.no); g = (full && cand.find(x => x.keys.has(full))) || cand[0] || null; }
+        else { const t = toks(it.desc); if (t.size >= 2) { let bs = 0; all.forEach(x => { let n = 0; t.forEach(w => { if (x.t.has(w)) n++; }); const sc = n / (t.size + x.t.size - n); if (sc > bs) { bs = sc; g = x; } }); if (bs < 0.6) g = null; } }
+        return { it, g };
+      } finally { ctxPage = pc; }
     });
     return { fl, rows };
   });
@@ -10098,7 +10111,7 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
   const barHtml = () => `<button type="button" class="btn" data-cc="offers">إضافة من العروض</button><button type="button" class="btn" data-cc="file">رفع ملف</button>${L().length ? '<button type="button" class="btn" data-cc="xl">تنزيل Excel</button>' : ''}<button type="button" class="btn link" data-cc="ren">إعادة تسمية</button><button type="button" class="btn link" data-cc="dell">${armD ? 'اضغط مرة أخرى للتأكيد' : 'حذف المقارنة'}</button>${L().length ? `<button type="button" class="btn link" data-cc="clear">${armed ? 'اضغط مرة أخرى للتأكيد' : 'مسح الأصناف'}</button><span class="cnt" style="margin-inline-start:auto"><b>${L().length}</b> صنف</span>` : ''}`;
   const body = () => {
     if (view === 'offers') {
-      const offs = saved.filter(f => !f.mine && (kind === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota')).sort((a, b) => (b.date || 0) - (a.date || 0));
+      const offs = saved.filter(f => !f.mine && (kind === 'all' || (kind === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota'))).sort((a, b) => (b.date || 0) - (a.date || 0));
       return `<button type="button" class="btn sm" data-cc="back">رجوع</button><div style="margin-top:10px">${offs.length ? offs.map(f => `<div class="hprow"><div><div class="h-n">${esc(f.name)}</div><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div></div><button type="button" class="btn sm primary" data-cc="offer" data-id="${f.id}">اختيار الأصناف</button></div>`).join('') : '<p class="note">لا توجد عروض في مقارنة ' + KIND_AR[kind] + '.</p>'}</div>`;
     }
     if (view === 'items') return `<div class="ccbar" style="margin-top:0"><button type="button" class="btn sm" data-cc="offers">رجوع</button><b>${esc(pickF ? pickF.name : '')}</b></div><input type="search" id="cc-pq" placeholder="ابحث في أصناف هذا العرض" autocomplete="off"><div class="ccbar"><button type="button" class="btn sm" data-cc="selall">تحديد الظاهر</button><button type="button" class="btn sm primary" data-cc="addsel" id="cc-addsel">إضافة المحدد (${pickSel.size})</button></div><div class="ccp" id="cc-pl">${pickHtml()}</div>`;
@@ -10107,7 +10120,7 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
     <div class="ccbar" id="cc-bar">${barHtml()}</div>
     <input type="file" id="cc-file" hidden multiple accept=".pdf,.xlsx,.xls,.xlsm,.csv,.txt"><div id="cc-res">${table()}</div>`;
   };
-  const draw = () => { d.innerHTML = `<div class="h"><b>مقارنة خاصة</b><div class="cck" role="tablist" aria-label="نوع الأصناف">${['nissan', 'toyota'].map(k => `<button type="button" role="tab" aria-selected="${k === kind}" class="${k === kind ? 'on' : ''}" data-cc="kind" data-k="${k}">${KIND_AR[k]}<small>${CC[k].lists.reduce((n, l) => n + l.items.length, 0)}</small></button>`).join('')}</div><button type="button" class="btn sm" data-cc="close">إغلاق</button></div><div class="b">${body()}</div>`; };
+  const draw = () => { d.innerHTML = `<div class="h"><b>مقارنة خاصة</b><div class="cck" role="tablist" aria-label="نوع الأصناف">${['nissan', 'toyota', 'all'].map(k => `<button type="button" role="tab" aria-selected="${k === kind}" class="${k === kind ? 'on' : ''}" data-cc="kind" data-k="${k}">${k === 'all' ? 'الكل' : KIND_AR[k]}<small>${CC[k].lists.reduce((n, l) => n + l.items.length, 0)}</small></button>`).join('')}</div><button type="button" class="btn sm" data-cc="close">إغلاق</button></div><div class="b">${body()}</div>`; };
   const redrawRes = () => { const r = $('#cc-res'); if (r) r.innerHTML = table(); const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); const tb = $('#cc-tabs'); if (tb && !renaming) tb.innerHTML = tabsHtml(); d.querySelectorAll('.cck button').forEach(x => { const sm = x.querySelector('small'); if (sm) sm.textContent = CC[x.dataset.k].lists.reduce((n, l) => n + l.items.length, 0); }); };
   const mk = () => {
     d = document.createElement('dialog'); d.id = 'cc-d'; document.body.appendChild(d);
@@ -10128,7 +10141,7 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
           const rows = r.rows.filter(x => x.some(c => String(c ?? '').trim() !== '')).slice(0, 20000).map(x => x.map(c => typeof c === 'number' ? c : String(c ?? '')));
           if (!rows.length) continue; const g = guessMap(rows), tmp = { rows, hdr: g.hdr, map: g.map };
           if (tmp.map.no < 0 && tmp.map.desc < 0) { bad = true; continue; }
-          const res = addItems(itemsOf(tmp, true)); n += res.n; full = full || res.full;
+          const res = addItems(itemsOf(tmp, true), kindOfItems(itemsOf(tmp, true)) === 'toyota' ? 'toyota' : 'nissan'); n += res.n; full = full || res.full;
         }
         redrawRes(); toast(n ? 'أُضيف ' + n + ' صنف' + (full ? ' (بلغت القائمة حدها ' + MAXN + ' صنف)' : '') : bad ? 'لم أتعرف على أعمدة الملف' : 'لم أجد أصنافًا جديدة في الملف');
       }
@@ -10151,10 +10164,10 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
       else if (a === 'back') { view = 'main'; draw(); }
       else if (a === 'offer') { pickF = saved.find(x => x.id === t.dataset.id) || null; if (!pickF) return; pickIts = itemsOf(pickF); pickSel = new Set(); view = 'items'; draw(); }
       else if (a === 'selall') { pickItems().forEach(i => pickSel.add(i)); $('#cc-pl').innerHTML = pickHtml(); const b = $('#cc-addsel'); if (b) b.textContent = `إضافة المحدد (${pickSel.size})`; }
-      else if (a === 'addsel') { if (!pickSel.size) { toast('حدّد أصنافًا أولًا'); return; } const r = addItems([...pickSel].sort((x, y) => x - y).map(i => pickIts[i])); view = 'main'; draw(); toast(r.n ? 'أُضيف ' + r.n + ' صنف' + (r.full ? ' (بلغت القائمة حدها ' + MAXN + ' صنف)' : '') : 'الأصناف المحددة موجودة في القائمة'); }
+      else if (a === 'addsel') { if (!pickSel.size) { toast('حدّد أصنافًا أولًا'); return; } const r = addItems([...pickSel].sort((x, y) => x - y).map(i => pickIts[i]), pickF && pickF.kind); view = 'main'; draw(); toast(r.n ? 'أُضيف ' + r.n + ' صنف' + (r.full ? ' (بلغت القائمة حدها ' + MAXN + ' صنف)' : '') : 'الأصناف المحددة موجودة في القائمة'); }
     });
   };
-  document.addEventListener('click', e => { const b = e.target.closest('[data-cc="open"]'); if (!b) return; if (!d) mk(); kind = page === 'toyota' ? 'toyota' : 'nissan'; view = 'main'; armed = armD = renaming = false; draw(); if (!d.open) d.showModal(); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-cc="open"]'); if (!b) return; if (!d) mk(); kind = page === 'toyota' ? 'toyota' : page === 'all' ? 'all' : 'nissan'; view = 'main'; armed = armD = renaming = false; draw(); if (!d.open) d.showModal(); });
 }
 
 /* ---------- شريطا التمرير الجانبيان: واحد للصفحة وواحد للجدول المفتوح أمامك، يصغران عند ابتعاد المؤشر ---------- */
@@ -10251,7 +10264,7 @@ const ME_KEY = 'usool.me';
 /* حسابات لا تظهر في واجهة التطبيق (حساب المالك الشخصي) */
 let ME = (() => { try { return JSON.parse(lsGet(ME_KEY) || 'null') || { role: 'user', perms: {} }; } catch (e) { return { role: 'user', perms: {} }; } })();
 const allowed = k => ME.role === 'admin' || !ME.perms || ME.perms[k] !== false;
-const pageKey = p => (p === 'nissan' || p === 'toyota') ? 'cmp' : p;
+const pageKey = p => (p === 'nissan' || p === 'toyota' || p === 'all') ? 'cmp' : p;
 const uidOf = () => { try { return JSON.parse(atob(cloud.sess.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch (e) { return ''; } };
 function applyPerms() {
   const hide = (el, k) => { if (el) el.hidden = !allowed(k); };
