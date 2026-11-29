@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>أصول القطع</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20160%20160'%3E%3Crect%20width='160'%20height='160'%20rx='38'%20fill='%230b0b0c'/%3E%3Crect%20x='10'%20y='10'%20width='140'%20height='140'%20rx='30'%20fill='none'%20stroke='%23d63a33'%20stroke-width='5'/%3E%3Ccircle%20cx='60'%20cy='80'%20r='24'%20fill='none'%20stroke='%23f3f1ee'%20stroke-width='11'/%3E%3Cpath%20d='M123%2064%20C123%2048%2092%2048%2092%2064%20C92%2080%20124%2077%20124%2095%20C124%20112%2091%20112%2089%2094'%20fill='none'%20stroke='%230b0b0c'%20stroke-width='21'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M123%2064%20C123%2048%2092%2048%2092%2064%20C92%2080%20124%2077%20124%2095%20C124%20112%2091%20112%2089%2094'%20fill='none'%20stroke='%23d63a33'%20stroke-width='12'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20160%20160'%3E%3Crect%20width='160'%20height='160'%20rx='38'%20fill='%230b0b0c'/%3E%3Ccircle%20cx='60'%20cy='80'%20r='24'%20fill='none'%20stroke='%23f3f1ee'%20stroke-width='11'/%3E%3Cpath%20d='M123%2064%20C123%2048%2092%2048%2092%2064%20C92%2080%20124%2077%20124%2095%20C124%20112%2091%20112%2089%2094'%20fill='none'%20stroke='%230b0b0c'%20stroke-width='21'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M123%2064%20C123%2048%2092%2048%2092%2064%20C92%2080%20124%2077%20124%2095%20C124%20112%2091%20112%2089%2094'%20fill='none'%20stroke='%23d63a33'%20stroke-width='12'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Montserrat:wght@800;900&family=Tajawal:wght@700;800&display=swap" rel="stylesheet">
@@ -250,7 +250,7 @@ dialog .f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8p
   .brand{position:sticky;top:0;z-index:40;width:100%;max-width:none;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:var(--panel);border-bottom:1px solid var(--line);justify-content:flex-start;-webkit-transform:translateZ(0)}
   .brand .logo{width:150px;max-width:150px;flex:none}
   .tabs,.shell .sidebot{margin:0 12px;width:auto!important}
-  .shell .sidebot{margin-top:10px;margin-bottom:10px;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .shell .sidebot{margin-top:10px;margin-bottom:0;padding-bottom:14px;border-bottom:3px solid var(--accent);flex-direction:row;flex-wrap:wrap;align-items:center}
   .tabs{margin-top:10px;flex-direction:row;flex-wrap:wrap;min-width:0}
   .tabs button{width:auto;padding:8px 11px;font-size:14px}
   .tabs .n{margin-inline-start:2px}
@@ -352,7 +352,7 @@ button,a,label,select,summary,input[type=checkbox]{touch-action:manipulation}
 html{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
 body{max-width:100%}
-.tw{touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tw{touch-action:pan-x pan-y;overscroll-behavior:contain}
 /* جداول المقارنة: رأس الشركات والعمود الأول ثابتان، والتمرير داخل الإطار فقط */
 @media (max-width:760px){.cat .tw{max-height:calc(100dvh - 150px);max-height:calc(100svh - 150px)}
   .cat .tw th:first-child,.cat .tw td:first-child{min-width:128px;max-width:148px}
@@ -361,7 +361,8 @@ body{max-width:100%}
 .tw,html,body{scrollbar-width:none;-ms-overflow-style:none}
 .tw::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar,dialog::-webkit-scrollbar{display:none;width:0;height:0}
 .tw{overscroll-behavior:none}
-.cat .tw th:first-child,.cat .tw td:first-child{touch-action:pan-y}
+/* iOS: يُرسم العمود الأول الثابت وحدته الرسومية الخاصة حتى لا تختفي أسماء الأصناف عند اللمس والتمرير */
+.cat .tw th,.cat .tw td:first-child{-webkit-transform:translateZ(0);transform:translateZ(0)}
 /* منع سحب الصفحة كلها (الارتداد) وإبقاء القوائم المنبثقة داخل شاشة الجوال */
 html,body{overscroll-behavior:none}
 dialog:modal{inset-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;max-width:calc(100vw - 12px)}
@@ -400,6 +401,17 @@ dialog:modal{inset-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}di
 }
 @media (max-width:760px){.totop{left:10px;width:40px;height:40px;opacity:.8;bottom:calc(18px + env(safe-area-inset-bottom))}.totop[hidden]{display:none!important}}
 
+
+.ktop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}.ktop .kseg{margin:0}
+#cc-d{width:min(1100px,calc(100% - 16px))}#cc-d .b{padding:14px 18px}#cc-d input[type=search]{width:100%}
+#cc-d .ccbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.ccsug{border:1px solid var(--line);border-radius:10px;margin-top:6px;overflow:hidden}.ccsug:empty{display:none}
+.ccs{display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.ccs:last-child{border-bottom:0}.ccs:hover{background:var(--panel)}.ccs .n{direction:ltr;flex:none;font-size:12.5px;color:var(--ink2)}.ccs .d{flex:1;min-width:0}.ccs b{flex:none}
+#cc-d .tw{max-height:52vh;margin-top:12px}
+.ccx{background:transparent;border:0;color:var(--ink2);cursor:pointer;font-size:16px;padding:4px 8px}.ccx:hover{color:var(--bad)}
+.ccp{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.ccp label{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}.ccp label:last-child{border-bottom:0}
 #gov-d .b{padding:14px 18px}#gov-d input[type=search]{width:100%;margin-bottom:10px}
 .gvl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-height:60vh;overflow:auto}
 .gv{display:flex;flex-direction:column;gap:3px;text-align:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);cursor:pointer;font:inherit}
@@ -432,7 +444,7 @@ dialog:modal{inset-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}di
 .appver{margin-top:8px;text-align:center;font-size:11px;color:var(--ink3,#7d8590);opacity:.8}.sidebot{margin-top:auto;display:flex;flex-direction:column;gap:8px}.sidebot>*{margin-top:0!important}.gearb[hidden]{display:none}.sidefoot{display:flex;align-items:center;gap:8px;margin-top:8px}.sidefoot .appver{margin:0 auto 0 0;flex:1;text-align:start}.gearb.ib{width:34px;height:34px;margin:0;flex:none;font-size:0;gap:0}.gearb:hover{color:var(--ink);background:var(--panel2)}.gearb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #set-d .thm{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font-weight:700}.seg2{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg2 button{border:0;background:transparent;padding:6px 18px;cursor:pointer;color:var(--ink2);font-weight:700}.seg2 button.on{background:var(--accent-fill);color:#fff}
 #set-d .st{display:inline-flex;align-items:center;gap:7px;font-weight:700}#set-d .st .sd{width:9px;height:9px;border-radius:50%;background:var(--warn);display:inline-block;flex:none}#set-d .st.ok .sd{background:var(--good)}#set-d .st.bad .sd{background:var(--bad)}#set-d .st.ok{color:var(--good)}#set-d .st.wait{color:var(--warn)}#set-d .st.bad{color:var(--bad)}
-#set-d .ua{display:flex;gap:8px;margin-top:8px}.ub .cred{position:relative;margin:8px 0;padding:10px;border:1px solid #3fb27f;border-radius:10px;background:rgba(63,178,127,.12)}.cred .crx{position:absolute;top:6px;left:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ink2);font-size:22px;line-height:1;cursor:pointer}.cred .crx:hover{color:#d8332a;box-shadow:inset 0 0 0 2px #d8332a}.ub .cred .un{padding-left:34px;font-weight:700;margin-bottom:4px}.addemp{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px}.addemp summary{cursor:pointer;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}.addemp summary::-webkit-details-marker{display:none}.addemp summary::marker{content:''}.addemp summary .ch{flex:none;color:var(--ink2);transition:transform .15s}.addemp[open] summary .ch{transform:rotate(180deg)}.aef label{display:block;margin:10px 0 4px;font-size:13px;color:var(--ink2)}.aef input{width:100%;box-sizing:border-box}.aef .row{display:flex;gap:6px}.aef .pfx{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink2);font-weight:700;direction:ltr}.cred{border-color:#3fb27f;background:#14231d}.cred .cp{letter-spacing:.5px;user-select:all}#acct-d{max-width:380px;width:calc(100% - 24px)}#acct-d .kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}#acct-d .kv:last-child{border-bottom:0}#acct-d .kv span{color:var(--ink2);font-size:13.5px}#acct-d .kv b{overflow-wrap:anywhere;text-align:end}
+#set-d .ua{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#set-d .ua .btn{flex:0 0 auto}#set-d .ua .link{margin-inline-start:auto}.ub .cred{position:relative;margin:8px 0;padding:10px;border:1px solid #3fb27f;border-radius:10px;background:rgba(63,178,127,.12)}.cred .crx{position:absolute;top:6px;left:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ink2);font-size:22px;line-height:1;cursor:pointer}.cred .crx:hover{color:#d8332a;box-shadow:inset 0 0 0 2px #d8332a}.ub .cred .un{padding-left:34px;font-weight:700;margin-bottom:4px}.addemp{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px}.addemp summary{cursor:pointer;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}.addemp summary::-webkit-details-marker{display:none}.addemp summary::marker{content:''}.addemp summary .ch{flex:none;color:var(--ink2);transition:transform .15s}.addemp[open] summary .ch{transform:rotate(180deg)}.aef label{display:block;margin:10px 0 4px;font-size:13px;color:var(--ink2)}.aef input{width:100%;box-sizing:border-box}.aef .row{display:flex;gap:6px}.aef .pfx{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink2);font-weight:700;direction:ltr}.cred{border-color:#3fb27f;background:#14231d}.cred .cp{letter-spacing:.5px;user-select:all}#acct-d{max-width:380px;width:calc(100% - 24px)}#acct-d .kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}#acct-d .kv:last-child{border-bottom:0}#acct-d .kv span{color:var(--ink2);font-size:13.5px}#acct-d .kv b{overflow-wrap:anywhere;text-align:end}
 #pw-d{max-width:420px;width:calc(100% - 24px)}#pw-d label{display:block;margin:12px 0 4px;font-size:13px;color:var(--ink2)}#pw-d input{width:100%;box-sizing:border-box}#pw-d .err{color:#ff8a80;font-size:13px;min-height:18px;margin-top:8px}#pw-d .f{padding:12px 16px;display:flex;justify-content:flex-end;border-top:1px solid var(--line)}
 #set-d .sf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}#set-d .b{padding:14px 18px;max-height:70vh;overflow:auto}.sup{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--panel2)}
 .sup .un{font-weight:700}.sup .ue{color:var(--ink2);font-size:12.5px;direction:ltr;text-align:right}
@@ -454,7 +466,7 @@ dialog:modal{inset-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}di
   body.pq .qpaper{box-shadow:none;border-radius:0;padding:0;max-width:none;margin:0;page:quote}
   @page quote{size:A4 portrait;margin:12mm 12mm 18mm;background:#fff;@bottom-center{content:"صفحة " counter(page) " من " counter(pages);font:600 10px Cairo,Arial,sans-serif;color:#555;direction:rtl}}
   #pop{display:none!important}
-  .kseg{display:none!important}
+  .kseg,.ktop{display:none!important}
   :root{--bg:#fff;--panel:#fff;--panel2:#eef0f2;--line:#c9cdd2;--ink:#111;--ink2:#555;--accent:#c52b22;--good:#1f9d55;--bad:#c62828}
   html,body{background:#fff!important;color:#111!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .shell{display:block}
@@ -513,14 +525,14 @@ td.p .og{font-size:11.5px;color:var(--ink2)}td.p .og.w{color:var(--warn);font-we
 </style>
 </head>
 <body>
-<div id="intro" role="img" aria-label="شركة أصول القطع"><div class="il"><svg viewBox="0 0 160 160" aria-hidden="true"><rect width="160" height="160" rx="38" fill="#0b0b0c"/><rect x="10" y="10" width="140" height="140" rx="30" fill="none" stroke="#d63a33" stroke-width="2.5"/><circle cx="60" cy="74" r="24" fill="none" stroke="#f3f1ee" stroke-width="9"/><g transform="translate(0 -6)"><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#0b0b0c" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#d63a33" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="52" y="124" width="56" height="4" rx="2" fill="#f3f1ee"/></svg><div><div class="i1">شركة أصول القطع</div><div class="i2"></div><div class="i3">OSOUL PARTS CO.</div></div></div></div>
+<div id="intro" role="img" aria-label="شركة أصول القطع"><div class="il"><svg viewBox="0 0 160 160" aria-hidden="true"><rect width="160" height="160" rx="38" fill="#0b0b0c"/><g transform="translate(80 80) scale(1.1) translate(-80 -80)"><circle cx="60" cy="80" r="24" fill="none" stroke="#f3f1ee" stroke-width="11"/><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#0b0b0c" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#d63a33" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><div class="i1">شركة أصول القطع</div><div class="i2"></div><div class="i3">OSOUL PARTS CO.</div></div></div></div>
 <div class="shell">
   <aside class="side">
     <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="62 0 262 84" direction="ltr" class="logo" role="img" aria-label="شركة أصول القطع - Osoul Parts Co."><defs><linearGradient id="lgBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f25a4f"/><stop offset="1" stop-color="#c62f27"/></linearGradient><linearGradient id="lgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a5c"/><stop offset="1" stop-color="#c92d25"/></linearGradient><linearGradient id="lgW" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9bcc0"/></linearGradient><linearGradient id="lgL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ec4a40"/><stop offset="1" stop-color="#ec4a40" stop-opacity="0"/></linearGradient></defs><g><text id="os-mark" x="280" y="56" text-anchor="middle" font-family="Montserrat,Cairo,'Segoe UI',Arial,sans-serif" font-weight="900" font-size="40" fill="currentColor" textLength="60" lengthAdjust="spacingAndGlyphs">OS</text></g><text x="236" y="38" text-anchor="end" font-family="Cairo,'Segoe UI',Tahoma,sans-serif" font-weight="900" font-size="31" fill="currentColor" textLength="168" lengthAdjust="spacingAndGlyphs">شركة أصول القطع</text><rect x="68" y="47.5" width="168" height="2" rx="1" fill="url(#lgL)" transform="translate(0 0)"/><text x="236" y="68" text-anchor="end" font-family="Cairo,'Segoe UI',Arial,sans-serif" font-weight="700" font-size="15" fill="#ec4a40" textLength="168" lengthAdjust="spacing">OSOUL PARTS CO.</text></svg></div>
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 4.6</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 4.7</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -815,7 +827,7 @@ function hpOpen() {
 }
 function viewHistory() {
   const list = saved.filter(f => !f.mine).sort((a, b) => (b.date || 0) - (a.date || 0));
-  return `<h2>العروض السابقة</h2><p class="sub">كل ملف رفعته محفوظ هنا. أضف أي عرض إلى المقارنة أو أزله منها دون حذفه.</p>${delAllBtn('hist', list.length)}${list.length ? '<div class="hgrid">' + list.map(f => {
+  return `<h2>العروض السابقة</h2><p class="sub">أرشيف عروض الشركات الموردة التي رفعتها سابقًا، محفوظة للرجوع إليها.</p>${delAllBtn('hist', list.length)}${list.length ? '<div class="hgrid">' + list.map(f => {
     const on = f.active !== false;
     return `<div class="h-it ${on ? 'on' : ''}"><div class="h-n">${esc(f.name)}</div><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div>${on ? '<span class="chip lo">في المقارنة</span>' : ''} <span class="chip">${KIND_AR[f.kind === 'toyota' ? 'toyota' : 'nissan']}</span><div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm" data-toggle="${f.id}">${on ? 'إزالة من المقارنة' : 'إضافة للمقارنة'}</button><button class="btn sm" data-kind="${f.id}">نقل إلى ${f.kind === 'toyota' ? 'نيسان' : 'تويوتا'}</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد الحذف' : 'حذف'}</button></div></div>`;
   }).join('') + '</div>' : '<p class="note">لا توجد عروض محفوظة بعد. كل ملف ترفعه يُحفظ هنا تلقائياً لتعود إليه لاحقاً.</p>'}`;
@@ -833,7 +845,7 @@ function viewMine() {
   if (mineF !== 'all' && !cnt[mineF]) mineF = 'all';
   const list = mineF === 'all' ? all : all.filter(f => mineK(f) === mineF);
   const fil = all.length ? `<div class="vfold" id="mine-fil">` + [['all', 'الكل', all.length], ['nissan', 'نيسان', cnt.nissan], ['toyota', 'تويوتا', cnt.toyota], ['mixed', 'نيسان وتويوتا معًا', cnt.mixed]].map(([k, l, n]) => `<button type="button" class="vf${mineF === k ? ' on' : ''}" data-mf="${k}">${l}<span class="n">${n}</span></button>`).join('') + '</div>' : '';
-  return `<h2>عروضي</h2><p class="sub">هذا القسم لعروضنا نحن فقط، وهي عروض الأسعار التي تنشئها شركة أصول من صفحة «عرض سعر». ليس فيه عروض الشركات الموردة، ولا يدخل في أي مقارنة. وتظهر على أجهزتك عند تسجيل الدخول بحسابكم.</p>
+  return `<h2>عروضي</h2><p class="sub">عروض الأسعار التي أنشأتها شركة أصول لعملائها. لا تدخل ضمن مقارنة الشركات الموردة.</p>
   <div class="drop mini"><p>أضف عرضاً بصيغة PDF أو Excel أو CSV. يمكنك أيضاً سحب الملفات وإفلاتها في هذه الصفحة.</p><div><button class="btn primary" id="pick-mine">إضافة عرض</button></div></div>
   ${delAllBtn('mine', all.length)}${fil}
   ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it"><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد الحذف' : 'حذف'}</button></div></div>`).join('') + '</div>' : '<p class="note">لا توجد عروض بعد. أضف أول عرض لشركتك.</p>'}`;
@@ -995,9 +1007,9 @@ function render() {
   ctxPage = page; ui = page === 'mine' ? uiM : page === 'toyota' ? uiT : uiN; files = page === 'mine' ? filesM : page === 'toyota' ? filesT : filesN;
   const a = document.activeElement, keep = a && a.id === 'q' ? [a.selectionStart, a.selectionEnd] : null;
   const dz = !isCmp(page) ? '' : !files.length
-    ? `<div class="drop" id="drop"><h2>ارفع ملفات عروض ${KIND_AR[page]}</h2><p>ملف لكل شركة (PDF أو Excel أو CSV). اسحبها هنا أو اخترها من جهازك، وسأقارن الأصناف تلقائياً.</p><button class="btn primary" id="pick">اختيار الملفات</button> <button class="btn link" id="pastebtn">أو الصق نصاً</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button>${ui.paste ? pasteBox() : ''}<p class="note">ملفات PDF العادية تُقرأ مباشرة. أما الصور وملفات PDF الممسوحة ضوئياً فلا يمكن قراءتها هنا.</p></div>`
+    ? `<div class="drop" id="drop"><h2>ارفع ملفات عروض ${KIND_AR[page]}</h2><p>مقارنة أسعار الشركات الموردة صنفًا بصنف، من ملفات PDF أو Excel أو CSV.</p><button class="btn primary" id="pick">اختيار الملفات</button> <button class="btn link" id="pastebtn">أو الصق نصاً</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button>${ui.paste ? pasteBox() : ''}<p class="note">ملفات PDF العادية تُقرأ مباشرة. أما الصور وملفات PDF الممسوحة ضوئياً فلا يمكن قراءتها هنا.</p></div>`
     : `<div class="drop mini" id="drop"><p>أضف ملفاً آخر لإضافة شركة لمقارنة ${KIND_AR[page]}.</p><div><button class="btn primary" id="pick">إضافة ملفات</button> <button class="btn link" id="pastebtn">لصق نص</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button> <button class="btn link" id="clear">إزالة الكل من المقارنة</button></div>${ui.paste ? `<div style="flex-basis:100%">${pasteBox()}</div>` : ''}</div>`;
-  $('#app').innerHTML = !isCmp(page) ? '' : `<div class="kseg" role="tablist">${['nissan', 'toyota'].map(k => `<button data-page="${k}" role="tab" aria-selected="${page === k}" class="${page === k ? 'on' : ''}">${KIND_AR[k]}<span class="n">${(k === 'nissan' ? filesN : filesT).length}</span></button>`).join('')}</div>` + dz + viewFiles() + `<div id="res">${viewResults()}</div>`;
+  $('#app').innerHTML = !isCmp(page) ? '' : `<div class="ktop"><div class="kseg" role="tablist">${['nissan', 'toyota'].map(k => `<button data-page="${k}" role="tab" aria-selected="${page === k}" class="${page === k ? 'on' : ''}">${KIND_AR[k]}<span class="n">${(k === 'nissan' ? filesN : filesT).length}</span></button>`).join('')}</div><button type="button" class="btn ccb" data-cc="open">مقارنة خاصة</button></div>` + dz + viewFiles() + `<div id="res">${viewResults()}</div>`;
   $('#tabs').innerHTML = `<button data-page="${lastCmp}" class="${isCmp(page) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>المقارنة<span class="n">${filesN.length + filesT.length}</span></button><button data-page="history" class="${page === 'history' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>العروض السابقة<span class="n">${saved.filter(f => !f.mine).length}</span></button><button data-page="mine" class="${page === 'mine' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>عروضي<span class="n">${saved.filter(f => f.mine).length}</span></button><button data-page="quote" class="${page === 'quote' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>عرض سعر</button><button data-page="vault" class="${page === 'vault' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>المخزن</button><button data-gov="1" type="button"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg>الدوائر الحكومية</button>`;
   if (typeof applyPerms === 'function') applyPerms();
   $('#app').hidden = !isCmp(page); $('#hist').hidden = isCmp(page);
@@ -1489,7 +1501,7 @@ function qRows() {
 }
 function viewQuote() {
   const mine = saved.filter(f => f.mine), fld = (k, l, ex = '') => `<label class="qf1"><span>${l}</span><input data-qf="${k}" value="${esc(Q[k] === 0 ? '' : Q[k])}" ${ex}></label>`, co = (k, l) => `<label class="qf1"><span>${l}</span><input data-qco="${k}" value="${esc(Q.co[k])}"></label>`;
-  return `<div id="qwrap"><h2>إنشاء عرض سعر</h2><p class="sub">ارفع قائمة الأصناف بملف PDF أو Excel، أو اختر أحد عروضك، ثم أكمل بيانات العميل واحفظ العرض بتصميم شركة أصول بصيغة PDF.</p>
+  return `<div id="qwrap"><h2>إنشاء عرض سعر</h2><p class="sub">عرض سعر لعميل، يُحفظ بصيغة PDF.</p>
   <div class="drop mini"><p>ارفع ملف الأصناف هنا (PDF أو Excel أو CSV)، أو اسحبه وأفلته في الصفحة.</p><div><button class="btn primary" data-qact="pick">رفع ملف الأصناف</button> ${mine.length ? `<select id="q-mine" aria-label="عروضي"><option value="">من أحد عروضي...</option>${mine.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select>` : ''} <button class="btn link" data-qact="new">عرض جديد</button></div></div>
   <div class="qgrid"><label class="qf1"><span>شهر العرض</span><select data-qf="month"><option value="" ${Q.month === '' ? 'selected' : ''}>بدون شهر</option>${QMON.map((m, i) => `<option value="${i}" ${String(Q.month) === String(i) ? 'selected' : ''}>${m}</option>`).join('')}</select></label><label class="qf1 qnaf"><span>نوع العرض</span><span class="qnac"><input type="checkbox" data-qf="na" ${Q.na ? 'checked' : ''}> وصل حديثًا</span></label><label class="qf1 qnaf"><span>ترتيب الأصناف</span><span class="qnac"><input type="checkbox" data-qf="split" ${Q.split ? 'checked' : ''}> فصل نيسان عن تويوتا</span></label><label class="qf1 qnaf"><span>الفئات</span><span class="qnac"><input type="checkbox" data-qf="flat" ${Q.flat ? 'checked' : ''}> بدون تقسيم الفئات</span></label><label class="qf1"><span>نوع القطع</span><select data-qf="kind"><option value="" ${!Q.kind ? 'selected' : ''}>تلقائي</option>${Object.keys(QKIND).map(k => `<option value="${k}" ${Q.kind === k ? 'selected' : ''}>${QKIND[k]}</option>`).join('')}</select></label>${fld('no', 'رقم العرض (تلقائي)', 'readonly tabindex="-1" style="opacity:.7;cursor:not-allowed"')}${fld('date', 'التاريخ', 'type="date"')}${fld('valid', 'مدة الصلاحية (أيام)', 'type="number" min="0" placeholder="اتركها فارغة لعرض بلا صلاحية"')}</div>
   
@@ -9651,7 +9663,7 @@ async function vView(it, url) {
   let d = document.getElementById('v-view');
   if (!d) { d = document.createElement('dialog'); d.id = 'v-view'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.addEventListener('close', () => { vTok++; if (vObj) { URL.revokeObjectURL(vObj); vObj = ''; } d.innerHTML = ''; }); }
   const my = ++vTok, isPdf = /pdf/i.test(it.mime || '') || /\.pdf$/i.test(it.name), img = vIsImg(it);
-  d.innerHTML = `<div class="h"><button type="button" class="vback" data-vx="x" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>رجوع</span></button><b>${esc(it.name)}</b><span class="vhb">${isPdf ? '<a class="btn sm" data-vx="ext" target="_blank" rel="noopener">فتح بعارض الجهاز</a>' : ''}<button type="button" class="btn sm" data-vx="dl">تنزيل</button></span></div><div class="b" id="v-vb"><p class="note">جارٍ التحميل...</p></div>`;
+  d.innerHTML = `<div class="h"><button type="button" class="vback" data-vx="x" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>رجوع</span></button><b>${esc(it.name)}</b><span class="vhb">${isPdf ? '<a class="btn sm" data-vx="ext" target="_blank" rel="noopener">فتح في الجهاز</a>' : ''}<button type="button" class="btn sm" data-vx="dl">تنزيل</button></span></div><div class="b" id="v-vb"><p class="note">جارٍ التحميل...</p></div>`;
   d.querySelector('[data-vx=x]').onclick = () => d.close(); d.querySelector('[data-vx=dl]').onclick = () => vDownload(it);
   if (!d.open) d.showModal();
   try {
@@ -9870,6 +9882,123 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
   document.addEventListener('touchmove', e => { if (!tw || lock) return; const t = e.touches[0], dx = Math.abs(t.clientX - sx), dy = Math.abs(t.clientY - sy); if (dy > 6 && dy > dx * 1.2) lock = true; }, { passive: true, capture: true });
   document.addEventListener('touchend', () => { setTimeout(() => { tw = null; lock = false; }, 350); }, { passive: true, capture: true });
   document.addEventListener('scroll', e => { if (tw && lock && e.target === tw && tw.scrollLeft !== x0) tw.scrollLeft = x0; }, { passive: true, capture: true }); }
+
+/* ---------- المقارنة الخاصة: أصناف تختارها بنفسك وتقارن أسعارها عند الشركات الفعّالة ---------- */
+{
+  const CCK = 'usool-cc', MAXN = 400;
+  let CC = { nissan: [], toyota: [] };
+  try { const v = JSON.parse(localStorage.getItem(CCK) || 'null'); if (v && typeof v === 'object') { CC.nissan = Array.isArray(v.nissan) ? v.nissan : []; CC.toyota = Array.isArray(v.toyota) ? v.toyota : []; } } catch (_) { }
+  const ccSave = () => { try { localStorage.setItem(CCK, JSON.stringify(CC)); } catch (_) { } };
+  let d = null, kind = 'nissan', view = 'main', pickF = null, pickIts = [], pickSel = new Set(), sugRes = [], armed = false, armT = 0;
+  const HW = /^(ال)?(رقم( القطع[هة]| الصنف)?|وصف|صنف|اصناف|بيان|اسم( الصنف)?|part ?(no\.?|number)|description|item|no\.?)$/i;
+  const L = () => CC[kind] || (CC[kind] = []);
+  /* كل حساب يعتمد على نوع المقارنة (طول مفتاح الرقم وملفات الشركات): نضبطها مؤقتًا ثم نعيدها */
+  const withKind = fn => { const pc = ctxPage, pf = files; ctxPage = kind; files = kind === 'toyota' ? filesT : filesN; try { return fn(); } finally { ctxPage = pc; files = pf; } };
+  const keysOf = no => { const KL = keyLen(), r = oemRaw(no), tn = normNo(no), ks = []; if (r) ks.push(r.slice(0, KL)); if (/^J/.test(tn) && tn.length >= KL + 1) { const k2 = tn.slice(1, KL + 1); if (/\d/.test(k2) && !ks.includes(k2)) ks.push(k2); } if (!ks.length) { const w = codeKey(no); if (w.length >= 5 && /\d/.test(w) && /[A-Z]/.test(w)) ks.push(w); } return ks; };
+  const sigOf = it => (it.no ? (keysOf(it.no)[0] || normNo(it.no)) : '') || normAr(it.desc || '');
+  const addItems = arr => withKind(() => {
+    const cur = L(), seen = new Set(cur.map(sigOf)); let n = 0, full = false;
+    for (const x of arr) {
+      const no = String(x.no || '').trim(), desc = String(x.desc || '').trim(); if (!no && !desc) continue;
+      if ((!no || HW.test(normAr(no))) && (!desc || HW.test(normAr(desc)))) continue; /* صف العناوين لا يُعدّ صنفًا */
+      const it = { id: uid(), no, desc: desc || no }, sg = sigOf(it); if (!sg || seen.has(sg)) continue;
+      if (cur.length >= MAXN) { full = true; break; }
+      seen.add(sg); cur.push(it); n++;
+    }
+    ccSave(); return { n, full };
+  });
+  const dbFind = q => {
+    const tk = normAr(q).split(' ').filter(Boolean); if (!tk.length || tk.join('').length < 2) return [];
+    const T = tk.map(t => ({ t, u: t.toUpperCase().replace(/[^A-Z0-9]/g, '') })), out = [], kk = kind === 'toyota' ? 't' : 'n';
+    for (const it of qdbInit()) {
+      if (it.k !== kk) continue; let sc = 0, ok = true;
+      for (const { t, u } of T) { const inD = it.nd.includes(t), pre = u && (it.ns.startsWith(u) || it.nn.startsWith(u)), inN = u && it.nn.includes(u); if (!inD && !inN) { ok = false; break; } sc += pre ? 0 : inD ? 1 : 2; }
+      if (ok) { out.push([sc * 1000 + Math.min(it.desc.length, 299), it]); if (out.length > 4000) break; }
+    }
+    return out.sort((a, b) => a[0] - b[0]).slice(0, 8).map(x => x[1]);
+  };
+  const compute = () => withKind(() => {
+    const fl = files.slice(), all = fl.length ? build() : [];
+    const rows = L().map(it => {
+      let g = null; const ks = it.no ? keysOf(it.no) : [];
+      if (ks.length) g = all.find(x => ks.some(k => x.keys.has(k)) || (x.nums || []).some(m => numSame(m, it.no)) || [...(x.nos || [])].some(m => numSame(m, it.no))) || null;
+      else { const t = toks(it.desc); if (t.size >= 2) { let bs = 0; all.forEach(x => { let n = 0; t.forEach(w => { if (x.t.has(w)) n++; }); const sc = n / (t.size + x.t.size - n); if (sc > bs) { bs = sc; g = x; } }); if (bs < 0.6) g = null; } }
+      return { it, g };
+    });
+    return { fl, rows };
+  });
+  const table = () => {
+    const items = L(); if (!items.length) return '<p class="note">لم تُضف أصنافًا بعد.</p>';
+    const { fl, rows } = compute();
+    if (!fl.length) return `<p class="note">لا توجد عروض فعّالة في مقارنة ${KIND_AR[kind]}، فلا أسعار لعرضها. أضف عروضًا إلى المقارنة أولًا.</p>`;
+    const multi = fl.length > 1, head = fl.map(f => `<th class="co" style="--c:${colorOf(f)}"><span class="dot"></span>${esc(f.name)}</th>`).join('');
+    const body = rows.map(({ it, g }, i) => {
+      const cells = fl.map(f => { const c = g && g.cells[f.id]; if (!c) return '<td class="p"><span class="mut">—</span></td>'; const best = multi && g.count > 1 && c.price === g.min; return `<td class="p has ${best ? 'best' : ''}" style="--c:${colorOf(f)}"><b>${nf.format(c.price)}</b>${best ? '<span class="mk sq" title="الأرخص" aria-label="الأرخص"></span>' : ''}</td>`; }).join('');
+      const nm = g && g.best && g.count > 1 ? g.best.map(id => fl.find(f => f.id === id)).filter(Boolean).map(f => `<span class="bn" style="--c:${colorOf(f)}"><span class="dot"></span>${esc(f.name)}</span>`).join('') : '';
+      return `<tr><td><div title="${esc(it.desc)}"><span class="sn">${i + 1}</span>${esc(it.desc)}</div>${it.no ? `<div class="no">${esc(it.no)}</div>` : ''}${g ? '' : '<div class="no">غير موجود في عروض الشركات</div>'}</td>${cells}${multi ? `<td class="diff">${g && g.count > 1 ? `<b>${nf.format(g.diff)}</b>` : '<span class="mut">—</span>'}</td><td>${nm}</td>` : ''}<td><button type="button" class="ccx" data-cc="rm" data-id="${it.id}" aria-label="حذف الصنف" title="حذف من القائمة">✕</button></td></tr>`;
+    }).join('');
+    let foot = '';
+    if (multi) {
+      const com = rows.filter(r => r.g && fl.every(f => r.g.cells[f.id])), tot = fl.map(f => com.reduce((a, r) => a + r.g.cells[f.id].price, 0)), mn = Math.min(...tot);
+      if (com.length) foot = `<tfoot><tr><td><b>المجموع</b><div class="no">للأصناف الموجودة عند كل الشركات (${com.length})</div></td>${fl.map((f, k) => `<td class="p has ${tot[k] === mn ? 'best' : ''}" style="--c:${colorOf(f)}"><b>${nf.format(tot[k])}</b></td>`).join('')}<td></td><td></td><td></td></tr></tfoot>`;
+    }
+    return `<div class="tw"><table><thead><tr><th>الصنف</th>${head}${multi ? '<th>الفرق</th><th>الأرخص عند</th>' : ''}<th></th></tr></thead><tbody>${body}</tbody>${foot}</table></div>`;
+  };
+  const pickItems = () => { const q = normAr(($('#cc-pq') || {}).value || ''), out = []; for (let i = 0; i < pickIts.length && out.length < 150; i++) { const x = pickIts[i]; if (!q || normAr(x.desc + ' ' + x.no).includes(q)) out.push(i); } return out; };
+  const pickHtml = () => { const ix = pickItems(); return ix.length ? ix.map(i => `<label><input type="checkbox" data-ccs="${i}" ${pickSel.has(i) ? 'checked' : ''}><span style="flex:1;min-width:0">${esc(pickIts[i].desc)}<span class="no" dir="ltr" style="display:block">${esc(pickIts[i].no)}</span></span></label>`).join('') : '<p class="note" style="padding:10px 12px;margin:0">لا نتائج.</p>'; };
+  const barHtml = () => `<button type="button" class="btn" data-cc="offers">إضافة من العروض</button><button type="button" class="btn" data-cc="file">رفع ملف</button>${L().length ? `<button type="button" class="btn link" data-cc="clear">${armed ? 'اضغط مرة أخرى للتأكيد' : 'مسح القائمة'}</button><span class="cnt" style="margin-inline-start:auto"><b>${L().length}</b> صنف</span>` : ''}`;
+  const body = () => {
+    if (view === 'offers') {
+      const offs = saved.filter(f => !f.mine && (kind === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota')).sort((a, b) => (b.date || 0) - (a.date || 0));
+      return `<button type="button" class="btn sm" data-cc="back">رجوع</button><div style="margin-top:10px">${offs.length ? offs.map(f => `<div class="hprow"><div><div class="h-n">${esc(f.name)}</div><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div></div><button type="button" class="btn sm primary" data-cc="offer" data-id="${f.id}">اختيار الأصناف</button></div>`).join('') : '<p class="note">لا توجد عروض في مقارنة ' + KIND_AR[kind] + '.</p>'}</div>`;
+    }
+    if (view === 'items') return `<div class="ccbar" style="margin-top:0"><button type="button" class="btn sm" data-cc="offers">رجوع</button><b>${esc(pickF ? pickF.name : '')}</b></div><input type="search" id="cc-pq" placeholder="ابحث في أصناف هذا العرض" autocomplete="off"><div class="ccbar"><button type="button" class="btn sm" data-cc="selall">تحديد الظاهر</button><button type="button" class="btn sm primary" data-cc="addsel" id="cc-addsel">إضافة المحدد (${pickSel.size})</button></div><div class="ccp" id="cc-pl">${pickHtml()}</div>`;
+    return `<p class="note" style="margin:0 0 8px">أصناف تختارها بنفسك، وتُقارن أسعارها عند شركات ${KIND_AR[kind]} الفعّالة في المقارنة.</p>
+    <input type="search" id="cc-q" placeholder="اكتب أول رقمين من رقم الصنف أو اسمه" autocomplete="off"><div class="ccsug" id="cc-sug"></div>
+    <div class="ccbar" id="cc-bar">${barHtml()}</div>
+    <input type="file" id="cc-file" hidden multiple accept=".pdf,.xlsx,.xls,.xlsm,.csv,.txt"><div id="cc-res">${table()}</div>`;
+  };
+  const draw = () => { d.innerHTML = `<div class="h"><b>مقارنة خاصة · ${KIND_AR[kind]}</b><button type="button" class="btn sm" data-cc="close">إغلاق</button></div><div class="b">${body()}</div>`; };
+  const redrawRes = () => { const r = $('#cc-res'); if (r) r.innerHTML = table(); const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); };
+  const mk = () => {
+    d = document.createElement('dialog'); d.id = 'cc-d'; document.body.appendChild(d);
+    d.addEventListener('input', e => {
+      const t = e.target;
+      if (t.id === 'cc-q') { sugRes = dbFind(t.value); const sg = $('#cc-sug'); sg.innerHTML = sugRes.map((x, i) => `<button type="button" class="ccs" data-cc="add" data-i="${i}"><span class="n">${esc(x.no)}</span><span class="d">${esc(x.desc)}</span>${x.price > 0 ? `<b>${nf.format(x.price)}</b>` : ''}</button>`).join(''); }
+      else if (t.id === 'cc-pq') { $('#cc-pl').innerHTML = pickHtml(); }
+    });
+    d.addEventListener('change', async e => {
+      const t = e.target;
+      if (t.dataset && t.dataset.ccs !== undefined) { const i = +t.dataset.ccs; if (t.checked) pickSel.add(i); else pickSel.delete(i); const b = $('#cc-addsel'); if (b) b.textContent = `إضافة المحدد (${pickSel.size})`; }
+      else if (t.id === 'cc-file') {
+        const fs = [...t.files]; t.value = ''; let n = 0, full = false, bad = false;
+        for (const f of fs) {
+          const r = await fileToRows(f); if (!r) continue;
+          const rows = r.rows.filter(x => x.some(c => String(c ?? '').trim() !== '')).slice(0, 20000).map(x => x.map(c => typeof c === 'number' ? c : String(c ?? '')));
+          if (!rows.length) continue; const g = guessMap(rows), tmp = { rows, hdr: g.hdr, map: g.map };
+          if (tmp.map.no < 0 && tmp.map.desc < 0) { bad = true; continue; }
+          const res = addItems(itemsOf(tmp, true)); n += res.n; full = full || res.full;
+        }
+        redrawRes(); toast(n ? 'أُضيف ' + n + ' صنف' + (full ? ' (بلغت القائمة حدها ' + MAXN + ' صنف)' : '') : bad ? 'لم أتعرف على أعمدة الملف' : 'لم أجد أصنافًا جديدة في الملف');
+      }
+    });
+    d.addEventListener('click', e => {
+      if (e.target === d) { d.close(); return; }
+      const t = e.target.closest('[data-cc]'); if (!t) return; const a = t.dataset.cc;
+      if (a === 'close') d.close();
+      else if (a === 'add') { const x = sugRes[+t.dataset.i]; if (!x) return; const r = addItems([x]); const q = $('#cc-q'); if (q) { q.value = ''; q.focus(); } $('#cc-sug').innerHTML = ''; sugRes = []; redrawRes(); toast(r.n ? 'أُضيف الصنف' : r.full ? 'بلغت القائمة حدها' : 'الصنف موجود في القائمة'); }
+      else if (a === 'rm') { const i = L().findIndex(x => x.id === t.dataset.id); if (i >= 0) { L().splice(i, 1); ccSave(); redrawRes(); } }
+      else if (a === 'clear') { if (!armed) { armed = true; clearTimeout(armT); armT = setTimeout(() => { armed = false; if (d.open && view === 'main') draw(); }, 3000); draw(); } else { armed = false; CC[kind] = []; ccSave(); draw(); } }
+      else if (a === 'file') $('#cc-file').click();
+      else if (a === 'offers') { view = 'offers'; draw(); }
+      else if (a === 'back') { view = 'main'; draw(); }
+      else if (a === 'offer') { pickF = saved.find(x => x.id === t.dataset.id) || null; if (!pickF) return; pickIts = itemsOf(pickF); pickSel = new Set(); view = 'items'; draw(); }
+      else if (a === 'selall') { pickItems().forEach(i => pickSel.add(i)); $('#cc-pl').innerHTML = pickHtml(); const b = $('#cc-addsel'); if (b) b.textContent = `إضافة المحدد (${pickSel.size})`; }
+      else if (a === 'addsel') { if (!pickSel.size) { toast('حدّد أصنافًا أولًا'); return; } const r = addItems([...pickSel].sort((x, y) => x - y).map(i => pickIts[i])); view = 'main'; draw(); toast(r.n ? 'أُضيف ' + r.n + ' صنف' + (r.full ? ' (بلغت القائمة حدها ' + MAXN + ' صنف)' : '') : 'الأصناف المحددة موجودة في القائمة'); }
+    });
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-cc="open"]'); if (!b) return; if (!d) mk(); kind = page === 'toyota' ? 'toyota' : 'nissan'; view = 'main'; armed = false; draw(); if (!d.open) d.showModal(); });
+}
 
 /* ---------- الدوائر الحكومية: قائمة مواقع تُفتح داخل التطبيق ---------- */
 { const GOV = [
