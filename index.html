@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0e0f10">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="أصول القطع"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="color-scheme" content="dark light">
@@ -294,6 +294,7 @@ html[data-theme="light"] dialog::backdrop{background:rgba(20,22,25,.45)}
 #intro.out{opacity:0;pointer-events:none}
 #intro .il{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,28px);padding:0 20px;text-align:center}
 #intro svg{width:clamp(130px,22vw,200px);height:auto;display:block;animation:inLogo 1.1s cubic-bezier(.2,.8,.2,1) both}
+#intro svg{color:#f3f1ee}html[data-theme="light"] #intro svg{color:#0b0b0b}
 #intro .i1{animation:inUp .9s .7s cubic-bezier(.2,.8,.2,1) both}
 #intro .i2{animation:inLine .9s 1.2s ease both}
 #intro .i3{animation:inUp .8s 1.5s cubic-bezier(.2,.8,.2,1) both}
@@ -352,7 +353,7 @@ button,a,label,select,summary,input[type=checkbox]{touch-action:manipulation}
 html{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (pointer:coarse){input,select,textarea{font-size:16px}}
 body{max-width:100%}
-.tw{touch-action:pan-x pan-y;overscroll-behavior:contain}
+.tw{touch-action:pan-x pan-y;overscroll-behavior-x:contain;overscroll-behavior-y:auto}
 /* جداول المقارنة: رأس الشركات والعمود الأول ثابتان، والتمرير داخل الإطار فقط */
 @media (max-width:760px){.cat .tw{max-height:calc(100dvh - 150px);max-height:calc(100svh - 150px)}
   .cat .tw th:first-child,.cat .tw td:first-child{min-width:128px;max-width:148px}
@@ -386,6 +387,11 @@ dialog:modal{inset-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}di
   body.povl .qpage{margin:0!important;box-shadow:none!important}
 }
 @page{size:A4 landscape;margin:9mm}
+#srail{position:fixed;left:0;top:16vh;bottom:calc(125px + env(safe-area-inset-bottom));width:26px;z-index:59;touch-action:none;cursor:grab}
+#srail[hidden]{display:none}
+#srail::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--line);opacity:.7}
+#srail .st{position:absolute;left:2px;top:0;width:22px;height:48px;border-radius:11px;border:1px solid var(--ink2);background:var(--panel2) linear-gradient(var(--ink2),var(--ink2)) center 18px/10px 2px no-repeat,linear-gradient(var(--ink2),var(--ink2)) center 23px/10px 2px no-repeat,linear-gradient(var(--ink2),var(--ink2)) center 28px/10px 2px no-repeat;box-shadow:0 3px 10px rgba(0,0,0,.3);opacity:.6;transition:opacity .15s}
+#srail.on .st{opacity:1}
 .totop{position:fixed;left:18px;right:auto;bottom:22px;z-index:60;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);opacity:.92;transition:transform .15s,opacity .15s}.totop:hover{transform:translateY(-2px);opacity:1}.totop[hidden]{display:none}
 .qpdfrow{margin-top:8px}.qpdfrow .btn{flex:1;min-height:44px}
 .tobot{bottom:22px;transition:transform .15s,opacity .15s,bottom .15s}
@@ -402,6 +408,13 @@ dialog:modal{inset-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}di
 @media (max-width:760px){.totop{left:10px;width:40px;height:40px;opacity:.8;bottom:calc(18px + env(safe-area-inset-bottom))}.totop[hidden]{display:none!important}}
 
 
+.cck{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel2)}
+.cck button{display:inline-flex;gap:6px;align-items:center;padding:5px 16px;border:0;border-radius:999px;background:transparent;color:var(--ink2);font:inherit;font-weight:600;cursor:pointer}
+.cck button small{font-size:11.5px;opacity:.8}.cck button.on{background:var(--ink);color:var(--bg)}
+.cctabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.cctab{display:inline-flex;gap:6px;align-items:center;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--ink2);font:inherit;cursor:pointer}
+.cctab small{font-size:11.5px;opacity:.8}.cctab:hover{color:var(--ink)}.cctab.on{background:var(--panel);color:var(--ink);font-weight:700;border-color:var(--ink2)}.cctab.add{padding:7px 12px;font-weight:700}
+input.cctab{width:190px;cursor:text;color:var(--ink);background:var(--panel)}
 .ktop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}.ktop .kseg{margin:0}
 #cc-d{width:min(1100px,calc(100% - 16px))}#cc-d .b{padding:14px 18px}#cc-d input[type=search]{width:100%}
 #cc-d .ccbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
@@ -452,7 +465,7 @@ dialog:modal{inset-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}di
 .sup .pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;margin-top:8px}
 .sup label{display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer}.sup input{width:auto}.sup.adm{opacity:.7}
 @media print{
-  .totop,#gov-f,#qpv-f{display:none!important}
+  .totop,#srail,#gov-f,#qpv-f{display:none!important}
   body.pq .qpaper{zoom:1!important;min-width:0!important;width:auto!important;transform:none!important;margin-bottom:0!important}
   html:has(body.pq),body.pq{background:#fff!important}
   body.pq .qpaper,body.pq .qpaper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -525,14 +538,14 @@ td.p .og{font-size:11.5px;color:var(--ink2)}td.p .og.w{color:var(--warn);font-we
 </style>
 </head>
 <body>
-<div id="intro" role="img" aria-label="شركة أصول القطع"><div class="il"><svg viewBox="0 0 160 160" aria-hidden="true"><rect width="160" height="160" rx="38" fill="#0b0b0c"/><g transform="translate(80 80) scale(1.1) translate(-80 -80)"><circle cx="60" cy="80" r="24" fill="none" stroke="#f3f1ee" stroke-width="11"/><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#0b0b0c" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#d63a33" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><div class="i1">شركة أصول القطع</div><div class="i2"></div><div class="i3">OSOUL PARTS CO.</div></div></div></div>
+<div id="intro" role="img" aria-label="شركة أصول القطع"><div class="il"><svg viewBox="0 0 160 160" aria-hidden="true"><g transform="translate(80 80) scale(1.1) translate(-80 -80)"><circle cx="60" cy="80" r="24" fill="none" stroke="currentColor" stroke-width="11"/><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" style="stroke:var(--bg,#0e0f10)" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#d63a33" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><div class="i1">شركة أصول القطع</div><div class="i2"></div><div class="i3">OSOUL PARTS CO.</div></div></div></div>
 <div class="shell">
   <aside class="side">
     <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="62 0 262 84" direction="ltr" class="logo" role="img" aria-label="شركة أصول القطع - Osoul Parts Co."><defs><linearGradient id="lgBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f25a4f"/><stop offset="1" stop-color="#c62f27"/></linearGradient><linearGradient id="lgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a5c"/><stop offset="1" stop-color="#c92d25"/></linearGradient><linearGradient id="lgW" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9bcc0"/></linearGradient><linearGradient id="lgL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ec4a40"/><stop offset="1" stop-color="#ec4a40" stop-opacity="0"/></linearGradient></defs><g><text id="os-mark" x="280" y="56" text-anchor="middle" font-family="Montserrat,Cairo,'Segoe UI',Arial,sans-serif" font-weight="900" font-size="40" fill="currentColor" textLength="60" lengthAdjust="spacingAndGlyphs">OS</text></g><text x="236" y="38" text-anchor="end" font-family="Cairo,'Segoe UI',Tahoma,sans-serif" font-weight="900" font-size="31" fill="currentColor" textLength="168" lengthAdjust="spacingAndGlyphs">شركة أصول القطع</text><rect x="68" y="47.5" width="168" height="2" rx="1" fill="url(#lgL)" transform="translate(0 0)"/><text x="236" y="68" text-anchor="end" font-family="Cairo,'Segoe UI',Arial,sans-serif" font-weight="700" font-size="15" fill="#ec4a40" textLength="168" lengthAdjust="spacing">OSOUL PARTS CO.</text></svg></div>
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 4.7</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 4.8</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -9881,17 +9894,21 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
   document.addEventListener('touchstart', e => { tw = e.target.closest && e.target.closest('.tw'); if (!tw) return; const t = e.touches[0]; sx = t.clientX; sy = t.clientY; x0 = tw.scrollLeft; lock = false; }, { passive: true, capture: true });
   document.addEventListener('touchmove', e => { if (!tw || lock) return; const t = e.touches[0], dx = Math.abs(t.clientX - sx), dy = Math.abs(t.clientY - sy); if (dy > 6 && dy > dx * 1.2) lock = true; }, { passive: true, capture: true });
   document.addEventListener('touchend', () => { setTimeout(() => { tw = null; lock = false; }, 350); }, { passive: true, capture: true });
-  document.addEventListener('scroll', e => { if (tw && lock && e.target === tw && tw.scrollLeft !== x0) tw.scrollLeft = x0; }, { passive: true, capture: true }); }
+  /* في iOS تغيير موضع التمرير أثناء اللمس يجعل العمود الثابت يختفي ثم يعود، فنترك التمرير الأصلي للنظام هناك */
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!IOS) document.addEventListener('scroll', e => { if (tw && lock && e.target === tw && tw.scrollLeft !== x0) tw.scrollLeft = x0; }, { passive: true, capture: true }); }
 
 /* ---------- المقارنة الخاصة: أصناف تختارها بنفسك وتقارن أسعارها عند الشركات الفعّالة ---------- */
 {
   const CCK = 'usool-cc', MAXN = 400;
-  let CC = { nissan: [], toyota: [] };
-  try { const v = JSON.parse(localStorage.getItem(CCK) || 'null'); if (v && typeof v === 'object') { CC.nissan = Array.isArray(v.nissan) ? v.nissan : []; CC.toyota = Array.isArray(v.toyota) ? v.toyota : []; } } catch (_) { }
+  /* لكل قسم عدة مقارنات مسمّاة: { cur: معرّف المقارنة الحالية, lists: [{ id, name, items }] } */
+  const normS = o => { if (Array.isArray(o)) o = { lists: [{ id: uid(), name: 'مقارنة 1', items: o }] }; if (!o || !Array.isArray(o.lists) || !o.lists.length) o = { lists: [{ id: uid(), name: 'مقارنة 1', items: [] }] }; o.lists.forEach(l => { if (!l.id) l.id = uid(); if (!Array.isArray(l.items)) l.items = []; if (!l.name) l.name = 'مقارنة'; }); if (!o.lists.some(l => l.id === o.cur)) o.cur = o.lists[0].id; return o; };
+  let CC = {}, v0 = {}; try { v0 = JSON.parse(localStorage.getItem(CCK) || 'null') || {}; } catch (_) { }
+  CC.nissan = normS(v0.nissan); CC.toyota = normS(v0.toyota);
   const ccSave = () => { try { localStorage.setItem(CCK, JSON.stringify(CC)); } catch (_) { } };
-  let d = null, kind = 'nissan', view = 'main', pickF = null, pickIts = [], pickSel = new Set(), sugRes = [], armed = false, armT = 0;
+  let d = null, kind = 'nissan', view = 'main', pickF = null, pickIts = [], pickSel = new Set(), sugRes = [], armed = false, armT = 0, armD = false, armDT = 0, renaming = false;
   const HW = /^(ال)?(رقم( القطع[هة]| الصنف)?|وصف|صنف|اصناف|بيان|اسم( الصنف)?|part ?(no\.?|number)|description|item|no\.?)$/i;
-  const L = () => CC[kind] || (CC[kind] = []);
+  const S = () => CC[kind], cur = () => S().lists.find(l => l.id === S().cur) || S().lists[0], L = () => cur().items;
   /* كل حساب يعتمد على نوع المقارنة (طول مفتاح الرقم وملفات الشركات): نضبطها مؤقتًا ثم نعيدها */
   const withKind = fn => { const pc = ctxPage, pf = files; ctxPage = kind; files = kind === 'toyota' ? filesT : filesN; try { return fn(); } finally { ctxPage = pc; files = pf; } };
   const keysOf = no => { const KL = keyLen(), r = oemRaw(no), tn = normNo(no), ks = []; if (r) ks.push(r.slice(0, KL)); if (/^J/.test(tn) && tn.length >= KL + 1) { const k2 = tn.slice(1, KL + 1); if (/\d/.test(k2) && !ks.includes(k2)) ks.push(k2); } if (!ks.length) { const w = codeKey(no); if (w.length >= 5 && /\d/.test(w) && /[A-Z]/.test(w)) ks.push(w); } return ks; };
@@ -9946,20 +9963,33 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
   };
   const pickItems = () => { const q = normAr(($('#cc-pq') || {}).value || ''), out = []; for (let i = 0; i < pickIts.length && out.length < 150; i++) { const x = pickIts[i]; if (!q || normAr(x.desc + ' ' + x.no).includes(q)) out.push(i); } return out; };
   const pickHtml = () => { const ix = pickItems(); return ix.length ? ix.map(i => `<label><input type="checkbox" data-ccs="${i}" ${pickSel.has(i) ? 'checked' : ''}><span style="flex:1;min-width:0">${esc(pickIts[i].desc)}<span class="no" dir="ltr" style="display:block">${esc(pickIts[i].no)}</span></span></label>`).join('') : '<p class="note" style="padding:10px 12px;margin:0">لا نتائج.</p>'; };
-  const barHtml = () => `<button type="button" class="btn" data-cc="offers">إضافة من العروض</button><button type="button" class="btn" data-cc="file">رفع ملف</button>${L().length ? `<button type="button" class="btn link" data-cc="clear">${armed ? 'اضغط مرة أخرى للتأكيد' : 'مسح القائمة'}</button><span class="cnt" style="margin-inline-start:auto"><b>${L().length}</b> صنف</span>` : ''}`;
+  const tabsHtml = () => { const st = S(); return `<div class="cctabs">${st.lists.map(l => l.id === st.cur && renaming ? `<input id="cc-rn" class="cctab" value="${esc(l.name)}" maxlength="40" aria-label="اسم المقارنة">` : `<button type="button" class="cctab${l.id === st.cur ? ' on' : ''}" data-cc="tab" data-id="${l.id}">${esc(l.name)}<small>${l.items.length}</small></button>`).join('')}${st.lists.length < 20 ? '<button type="button" class="cctab add" data-cc="newl" title="مقارنة جديدة" aria-label="مقارنة جديدة">+</button>' : ''}</div>`; };
+  const focusRn = () => { const r = $('#cc-rn'); if (r) { r.focus(); r.select(); } };
+  const commitRn = () => { if (!renaming) return; const r = $('#cc-rn'); renaming = false; if (r && r.value.trim()) { cur().name = r.value.trim().slice(0, 40); ccSave(); } const t = $('#cc-tabs'); if (t) t.innerHTML = tabsHtml(); };
+  const exportXl = () => {
+    const { fl, rows } = compute(); if (!rows.length) { toast('القائمة فارغة'); return; }
+    const multi = fl.length > 1, hd = ['#', 'الصنف', 'الرقم', ...fl.map(f => f.name), ...(multi ? ['الفرق', 'الأرخص عند'] : [])], aoa = [hd];
+    rows.forEach(({ it, g }, i) => aoa.push([i + 1, it.desc, it.no, ...fl.map(f => { const c = g && g.cells[f.id]; return c ? c.price : ''; }), ...(multi ? [g && g.count > 1 ? g.diff : '', g && g.count > 1 && g.best ? g.best.map(id => (fl.find(f => f.id === id) || {}).name).filter(Boolean).join('، ') : ''] : [])]));
+    if (multi) { const com = rows.filter(r => r.g && fl.every(f => r.g.cells[f.id])); if (com.length) aoa.push(['', 'المجموع (أصناف عند كل الشركات: ' + com.length + ')', '', ...fl.map(f => com.reduce((a, r) => a + r.g.cells[f.id].price, 0)), '', '']); }
+    const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 5 }, { wch: 44 }, { wch: 18 }, ...fl.map(() => ({ wch: 16 })), ...(multi ? [{ wch: 10 }, { wch: 22 }] : [])];
+    for (let r = 1; r < aoa.length; r++) for (let c = 3; c < 3 + fl.length + (multi ? 1 : 0); c++) { const x = ws[XLSX.utils.encode_cell({ r, c })]; if (x && typeof x.v === 'number') x.z = '0.00'; }
+    const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, 'المقارنة');
+    try { XLSX.writeFile(wb, ('مقارنة-خاصة-' + KIND_AR[kind] + '-' + cur().name).replace(/[\\/:*?"<>|]/g, '-') + '.xlsx'); toast('جارٍ تنزيل ملف Excel'); } catch (e) { toast('تعذر إنشاء الملف.'); }
+  };
+  const barHtml = () => `<button type="button" class="btn" data-cc="offers">إضافة من العروض</button><button type="button" class="btn" data-cc="file">رفع ملف</button>${L().length ? '<button type="button" class="btn" data-cc="xl">تنزيل Excel</button>' : ''}<button type="button" class="btn link" data-cc="ren">إعادة تسمية</button><button type="button" class="btn link" data-cc="dell">${armD ? 'اضغط مرة أخرى للتأكيد' : 'حذف المقارنة'}</button>${L().length ? `<button type="button" class="btn link" data-cc="clear">${armed ? 'اضغط مرة أخرى للتأكيد' : 'مسح الأصناف'}</button><span class="cnt" style="margin-inline-start:auto"><b>${L().length}</b> صنف</span>` : ''}`;
   const body = () => {
     if (view === 'offers') {
       const offs = saved.filter(f => !f.mine && (kind === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota')).sort((a, b) => (b.date || 0) - (a.date || 0));
       return `<button type="button" class="btn sm" data-cc="back">رجوع</button><div style="margin-top:10px">${offs.length ? offs.map(f => `<div class="hprow"><div><div class="h-n">${esc(f.name)}</div><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div></div><button type="button" class="btn sm primary" data-cc="offer" data-id="${f.id}">اختيار الأصناف</button></div>`).join('') : '<p class="note">لا توجد عروض في مقارنة ' + KIND_AR[kind] + '.</p>'}</div>`;
     }
     if (view === 'items') return `<div class="ccbar" style="margin-top:0"><button type="button" class="btn sm" data-cc="offers">رجوع</button><b>${esc(pickF ? pickF.name : '')}</b></div><input type="search" id="cc-pq" placeholder="ابحث في أصناف هذا العرض" autocomplete="off"><div class="ccbar"><button type="button" class="btn sm" data-cc="selall">تحديد الظاهر</button><button type="button" class="btn sm primary" data-cc="addsel" id="cc-addsel">إضافة المحدد (${pickSel.size})</button></div><div class="ccp" id="cc-pl">${pickHtml()}</div>`;
-    return `<p class="note" style="margin:0 0 8px">أصناف تختارها بنفسك، وتُقارن أسعارها عند شركات ${KIND_AR[kind]} الفعّالة في المقارنة.</p>
+    return `<div id="cc-tabs">${tabsHtml()}</div><p class="note" style="margin:0 0 8px">أصناف تختارها بنفسك، وتُقارن أسعارها عند شركات ${KIND_AR[kind]} الفعّالة في المقارنة.</p>
     <input type="search" id="cc-q" placeholder="اكتب أول رقمين من رقم الصنف أو اسمه" autocomplete="off"><div class="ccsug" id="cc-sug"></div>
     <div class="ccbar" id="cc-bar">${barHtml()}</div>
     <input type="file" id="cc-file" hidden multiple accept=".pdf,.xlsx,.xls,.xlsm,.csv,.txt"><div id="cc-res">${table()}</div>`;
   };
-  const draw = () => { d.innerHTML = `<div class="h"><b>مقارنة خاصة · ${KIND_AR[kind]}</b><button type="button" class="btn sm" data-cc="close">إغلاق</button></div><div class="b">${body()}</div>`; };
-  const redrawRes = () => { const r = $('#cc-res'); if (r) r.innerHTML = table(); const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); };
+  const draw = () => { d.innerHTML = `<div class="h"><b>مقارنة خاصة</b><div class="cck" role="tablist" aria-label="نوع الأصناف">${['nissan', 'toyota'].map(k => `<button type="button" role="tab" aria-selected="${k === kind}" class="${k === kind ? 'on' : ''}" data-cc="kind" data-k="${k}">${KIND_AR[k]}<small>${CC[k].lists.reduce((n, l) => n + l.items.length, 0)}</small></button>`).join('')}</div><button type="button" class="btn sm" data-cc="close">إغلاق</button></div><div class="b">${body()}</div>`; };
+  const redrawRes = () => { const r = $('#cc-res'); if (r) r.innerHTML = table(); const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); const tb = $('#cc-tabs'); if (tb && !renaming) tb.innerHTML = tabsHtml(); d.querySelectorAll('.cck button').forEach(x => { const sm = x.querySelector('small'); if (sm) sm.textContent = CC[x.dataset.k].lists.reduce((n, l) => n + l.items.length, 0); }); };
   const mk = () => {
     d = document.createElement('dialog'); d.id = 'cc-d'; document.body.appendChild(d);
     d.addEventListener('input', e => {
@@ -9967,6 +9997,8 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
       if (t.id === 'cc-q') { sugRes = dbFind(t.value); const sg = $('#cc-sug'); sg.innerHTML = sugRes.map((x, i) => `<button type="button" class="ccs" data-cc="add" data-i="${i}"><span class="n">${esc(x.no)}</span><span class="d">${esc(x.desc)}</span>${x.price > 0 ? `<b>${nf.format(x.price)}</b>` : ''}</button>`).join(''); }
       else if (t.id === 'cc-pq') { $('#cc-pl').innerHTML = pickHtml(); }
     });
+    d.addEventListener('keydown', e => { if (e.target.id === 'cc-rn' && e.key === 'Enter') { e.preventDefault(); commitRn(); } });
+    d.addEventListener('focusout', e => { if (e.target.id === 'cc-rn') commitRn(); });
     d.addEventListener('change', async e => {
       const t = e.target;
       if (t.dataset && t.dataset.ccs !== undefined) { const i = +t.dataset.ccs; if (t.checked) pickSel.add(i); else pickSel.delete(i); const b = $('#cc-addsel'); if (b) b.textContent = `إضافة المحدد (${pickSel.size})`; }
@@ -9988,7 +10020,13 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
       if (a === 'close') d.close();
       else if (a === 'add') { const x = sugRes[+t.dataset.i]; if (!x) return; const r = addItems([x]); const q = $('#cc-q'); if (q) { q.value = ''; q.focus(); } $('#cc-sug').innerHTML = ''; sugRes = []; redrawRes(); toast(r.n ? 'أُضيف الصنف' : r.full ? 'بلغت القائمة حدها' : 'الصنف موجود في القائمة'); }
       else if (a === 'rm') { const i = L().findIndex(x => x.id === t.dataset.id); if (i >= 0) { L().splice(i, 1); ccSave(); redrawRes(); } }
-      else if (a === 'clear') { if (!armed) { armed = true; clearTimeout(armT); armT = setTimeout(() => { armed = false; if (d.open && view === 'main') draw(); }, 3000); draw(); } else { armed = false; CC[kind] = []; ccSave(); draw(); } }
+      else if (a === 'clear') { if (!armed) { armed = true; clearTimeout(armT); armT = setTimeout(() => { armed = false; if (d.open && view === 'main') draw(); }, 3000); draw(); } else { armed = false; cur().items = []; ccSave(); draw(); } }
+      else if (a === 'kind') { if (t.dataset.k === kind) return; kind = t.dataset.k; view = 'main'; renaming = armed = armD = false; draw(); }
+      else if (a === 'tab') { S().cur = t.dataset.id; ccSave(); renaming = false; armed = armD = false; draw(); }
+      else if (a === 'newl') { const l = { id: uid(), name: 'مقارنة ' + (S().lists.length + 1), items: [] }; S().lists.push(l); S().cur = l.id; ccSave(); renaming = true; draw(); focusRn(); }
+      else if (a === 'ren') { renaming = true; $('#cc-tabs').innerHTML = tabsHtml(); focusRn(); }
+      else if (a === 'dell') { if (!armD) { armD = true; clearTimeout(armDT); armDT = setTimeout(() => { armD = false; const b = $('#cc-bar'); if (d.open && view === 'main' && b) b.innerHTML = barHtml(); }, 3000); const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); } else { armD = false; const st = S(); st.lists = st.lists.filter(l => l.id !== st.cur); if (!st.lists.length) st.lists.push({ id: uid(), name: 'مقارنة 1', items: [] }); st.cur = st.lists[0].id; ccSave(); draw(); toast('حُذفت المقارنة'); } }
+      else if (a === 'xl') exportXl();
       else if (a === 'file') $('#cc-file').click();
       else if (a === 'offers') { view = 'offers'; draw(); }
       else if (a === 'back') { view = 'main'; draw(); }
@@ -9997,7 +10035,30 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
       else if (a === 'addsel') { if (!pickSel.size) { toast('حدّد أصنافًا أولًا'); return; } const r = addItems([...pickSel].sort((x, y) => x - y).map(i => pickIts[i])); view = 'main'; draw(); toast(r.n ? 'أُضيف ' + r.n + ' صنف' + (r.full ? ' (بلغت القائمة حدها ' + MAXN + ' صنف)' : '') : 'الأصناف المحددة موجودة في القائمة'); }
     });
   };
-  document.addEventListener('click', e => { const b = e.target.closest('[data-cc="open"]'); if (!b) return; if (!d) mk(); kind = page === 'toyota' ? 'toyota' : 'nissan'; view = 'main'; armed = false; draw(); if (!d.open) d.showModal(); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-cc="open"]'); if (!b) return; if (!d) mk(); kind = page === 'toyota' ? 'toyota' : 'nissan'; view = 'main'; armed = armD = renaming = false; draw(); if (!d.open) d.showModal(); });
+}
+
+/* ---------- شريط التمرير الجانبي: مقبض تسحبه للصعود والنزول بسرعة في الصفحة أو في الجدول المفتوح أمامك ---------- */
+{
+  const rail = document.createElement('div'); rail.id = 'srail'; rail.hidden = true; rail.setAttribute('aria-hidden', 'true'); rail.innerHTML = '<span class="st"></span>'; document.body.appendChild(rail);
+  const th = rail.firstChild; let tg = null, drag = false;
+  const pg = () => document.scrollingElement || document.documentElement;
+  const pick = () => { const el = document.elementFromPoint(innerWidth / 2, innerHeight / 2), w = el && el.closest ? el.closest('.tw') : null; return w && w.scrollHeight > w.clientHeight + 60 ? w : pg(); };
+  const rng = t => t === pg() ? t.scrollHeight - innerHeight : t.scrollHeight - t.clientHeight;
+  const pos = t => t === pg() ? (window.scrollY || t.scrollTop) : t.scrollTop;
+  const put = (t, v) => { if (t === pg()) window.scrollTo({ top: v, behavior: 'instant' }); else t.scrollTop = v; };
+  const upd = () => {
+    if (!drag) tg = pick();
+    const r = rng(tg), off = r < 500 || document.querySelector('dialog[open]');
+    if (rail.hidden !== !!off) rail.hidden = !!off; if (off) return;
+    const h = rail.clientHeight - th.offsetHeight; th.style.transform = 'translateY(' + Math.max(0, Math.min(1, pos(tg) / r)) * h + 'px)';
+  };
+  const mv = e => { const b = rail.getBoundingClientRect(), h = b.height - th.offsetHeight, k = Math.max(0, Math.min(1, (e.clientY - b.top - th.offsetHeight / 2) / h)); put(tg, k * rng(tg)); upd(); };
+  rail.addEventListener('pointerdown', e => { drag = true; tg = pick(); try { rail.setPointerCapture(e.pointerId); } catch (_) { } rail.classList.add('on'); mv(e); e.preventDefault(); });
+  rail.addEventListener('pointermove', e => { if (drag) mv(e); });
+  const end = () => { drag = false; rail.classList.remove('on'); };
+  rail.addEventListener('pointerup', end); rail.addEventListener('pointercancel', end);
+  window.addEventListener('scroll', upd, { passive: true, capture: true }); window.addEventListener('resize', upd); setInterval(upd, 700);
 }
 
 /* ---------- الدوائر الحكومية: قائمة مواقع تُفتح داخل التطبيق ---------- */
