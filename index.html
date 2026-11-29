@@ -549,7 +549,7 @@ td.p .og{font-size:11.5px;color:var(--ink2)}td.p .og.w{color:var(--warn);font-we
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 5.6</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 5.7</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -828,6 +828,7 @@ const save = () => { store.set(JSON.stringify(saved)); cloudTouch(); };
 /* ---------- العروض السابقة ---------- */
 let armed = null, armT, page = ['history', 'mine', 'toyota', 'quote', 'vault'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan';
 let lastCmp = 'nissan';
+/* مشروع بوابة العملاء منفصل عن بقية البرنامج: زر واحد يدخل إليه، وله قائمته الخاصة وزر للرجوع */
 const isCmp = p => p === 'nissan' || p === 'toyota', KIND_AR = { nissan: 'نيسان', toyota: 'تويوتا' };
 function fmtWhen(ts) { if (!ts) return 'تاريخ غير معروف'; const d = new Date(ts), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} · ${p(d.getHours())}:${p(d.getMinutes())}`; }
 let armedAll = null, armedAllT;
@@ -877,7 +878,11 @@ const SFX_RE = /(SACAA|SACA|JAPAN|JAPN|JP|TW|TIW|CASP|MALEZE|CH|NEW|JORDAN|OEM|T
 /* طول مفتاح رقم القطعة: ٧ خانات في نيسان و٨ في تويوتا */
 /* تويوتا: الرقم كاملًا (10 خانات: 5-5)، فالرقمان المختلفان في آخر خانة قطعتان مختلفتان */
 const keyLen = () => ctxPage === 'toyota' ? 10 : 7;
-const partKey = no => { const KL = keyLen(), r = oemRaw(no); if (r) return r.slice(0, KL); let t = String(no || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^J/.test(t) && t.length >= KL + 1) t = t.slice(1); return t.slice(0, KL); };
+/* حالات تعلّمناها: بعض بدايات أرقام نيسان (٧ خانات) تضم قطعًا مختلفة تتميّز بالخانتين ٨ و٩ (مثل 11925-EA00A بكرة نافارا و11925-EA20A بكرة باتفندر)، فيُقرأ رقمها حتى الخانة ٩. أضف بداية جديدة هنا كلما اكتُشفت حالة */
+const NIS_SPLIT = new Set(['11925EA']);
+const kLenFor = k => ctxPage === 'toyota' ? 10 : (NIS_SPLIT.has(String(k).slice(0, 7)) ? 9 : 7);
+const kOf = r => r.slice(0, kLenFor(r));
+const partKey = no => { const KL = keyLen(), r = oemRaw(no); if (r) return kOf(r); let t = String(no || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^J/.test(t) && t.length >= KL + 1) t = t.slice(1); return t.slice(0, kLenFor(t)); };
 const originOf = it => {
   const t = normAr((it.brand || '') + ' ' + (it.desc || '')), n = String(it.no || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), sm = n.match(SFX_RE), sx = sm ? sm[1] : ''; let o = '';
   for (const [k, re] of ORIGINS) if (re.test(t)) { o = k; break; }
@@ -886,7 +891,7 @@ const originOf = it => {
   return (sk ? 'ساكا ' : '') + o + extra;
 };
 /* الرقم أولاً: رقمان مختلفان يعنيان قطعتين مختلفتين مهما تشابه الاسم. رقم الصنف يطابق الآخر إن كان أحدهما بداية الآخر (لاحقة الشركة) */
-const numSame = (a, b) => { const x = oemRaw(a), y = oemRaw(b); if (x && y) { const L = ctxPage === 'toyota' ? 10 : 8; return x.slice(0, L) === y.slice(0, L); } const u = normNo(a), v = normNo(b), m = Math.min(u.length, v.length); return m >= 6 && (u.startsWith(v) || v.startsWith(u)); };
+const numSame = (a, b) => { const x = oemRaw(a), y = oemRaw(b); if (x && y) { const L = ctxPage === 'toyota' ? 10 : (NIS_SPLIT.has(x.slice(0, 7)) ? 9 : 8); return x.slice(0, L) === y.slice(0, L); } const u = normNo(a), v = normNo(b), m = Math.min(u.length, v.length); return m >= 6 && (u.startsWith(v) || v.startsWith(u)); };
 const hasNum = v => { const n = normNo(v); return n.length >= 5 && /\d/.test(n); };
 /* حساب الدمج ثقيل: يُحفظ ناتجه ما دامت الملفات كما هي، فلا يُعاد مع كل بحث أو فتح قسم */
 const rowsId = new WeakMap(); let rowsSeq = 0, buildC = { key: '', val: null };
@@ -904,8 +909,8 @@ function build0() {
     /* مفاتيح الدمج: ٨ خانات من رقم الوكالة، ومفتاح ثانٍ بعد حذف حرف J الأول (ترقيم قاعدتنا) لأن بعض الأرقام نفسها تبدأ بحرف مثل E4303-4CE1C فيصير رقمنا JE4303-4CE1C */
     const tn = String(it.no || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), ks = [];
     const KL = keyLen();
-    if (ok) ks.push(ok.slice(0, KL));
-    if (/^J/.test(tn) && tn.length >= KL + 1) { const k2 = tn.slice(1, KL + 1); if (/\d/.test(k2) && !ks.includes(k2)) ks.push(k2); }
+    if (ok) ks.push(kOf(ok));
+    if (/^J/.test(tn) && tn.length >= KL + 1) { const k2 = tn.slice(1, 1 + kLenFor(tn.slice(1))); if (/\d/.test(k2) && !ks.includes(k2)) ks.push(k2); }
     /* رقم ضعيف (قصير أو أرقام فقط، مثل سعر قُرئ خطأً) لا يصلح لدمج صنفين */
     if (!ks.length) { const w = codeKey(it.no); if (w.length >= 5 && /\d/.test(w) && /[A-Z]/.test(w)) ks.push(w); }
     const n = ks[0] || '';
@@ -916,7 +921,16 @@ function build0() {
     if (L0.length) {
       /* الرقم هو المرجع: صنف ساكا يُدمج مع نظيره بنفس الرقم حتى لو اختلف النوع المكتوب (ياباني / ماليزي...) */
       const L = L0, sk = v => /^ساكا/.test(v || '');
-      g = L[0]; if (g && !g.og && og) g.og = og; /* الرقم وحده يحدد القطعة: لا يمنع الدمجَ اختلافُ النوع المكتوب في الوصف (ياباني / ماليزي / ساكا) */
+      /* رقمان مختلفان، أو الرقم نفسه بسعرين مختلفين، في العرض نفسه: لا يُدمجان ولا يُحذف أحدهما. نختار صنفًا ليس لهذا العرض فيه رقم آخر، ويُفضَّل الأقرب رقمًا */
+      const cp = (a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; }, nn = normNo(it.no);
+      let bs0 = -1;
+      for (const x of L) {
+        const exact = ok ? x.keys.has(ok) : [...(x.nos || [])].some(m => normNo(m) === nn);
+        if (x.cells[f.id] && !(exact && x.cells[f.id].price === it.price)) continue; /* نفس الرقم بسعر مختلف في العرض نفسه يبقى صفًا مستقلًا، ولا يُدمج إلا المكرر بنفس السعر */
+        const sc = exact ? 100 : (ok ? Math.max(0, ...[...x.keys].map(k => cp(k, ok))) : 0);
+        if (sc > bs0) { bs0 = sc; g = x; }
+      }
+      if (g && !g.og && og) g.og = og; /* الرقم وحده يحدد القطعة: لا يمنع الدمجَ اختلافُ النوع المكتوب في الوصف (ياباني / ماليزي / ساكا) */
     }
     if (!g && !n) {
       const t = toks(it.desc);
@@ -9996,7 +10010,7 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
   const S = () => CC[kind], cur = () => S().lists.find(l => l.id === S().cur) || S().lists[0], L = () => cur().items;
   /* كل حساب يعتمد على نوع المقارنة (طول مفتاح الرقم وملفات الشركات): نضبطها مؤقتًا ثم نعيدها */
   const withKind = fn => { const pc = ctxPage, pf = files; ctxPage = kind; files = kind === 'toyota' ? filesT : filesN; try { return fn(); } finally { ctxPage = pc; files = pf; } };
-  const keysOf = no => { const KL = keyLen(), r = oemRaw(no), tn = normNo(no), ks = []; if (r) ks.push(r.slice(0, KL)); if (/^J/.test(tn) && tn.length >= KL + 1) { const k2 = tn.slice(1, KL + 1); if (/\d/.test(k2) && !ks.includes(k2)) ks.push(k2); } if (!ks.length) { const w = codeKey(no); if (w.length >= 5 && /\d/.test(w) && /[A-Z]/.test(w)) ks.push(w); } return ks; };
+  const keysOf = no => { const KL = keyLen(), r = oemRaw(no), tn = normNo(no), ks = []; if (r) ks.push(kOf(r)); if (/^J/.test(tn) && tn.length >= KL + 1) { const k2 = tn.slice(1, 1 + kLenFor(tn.slice(1))); if (/\d/.test(k2) && !ks.includes(k2)) ks.push(k2); } if (!ks.length) { const w = codeKey(no); if (w.length >= 5 && /\d/.test(w) && /[A-Z]/.test(w)) ks.push(w); } return ks; };
   const sigOf = it => (it.no ? (keysOf(it.no)[0] || normNo(it.no)) : '') || normAr(it.desc || '');
   const addItems = arr => withKind(() => {
     const cur = L(), seen = new Set(cur.map(sigOf)); let n = 0, full = false;
@@ -10023,7 +10037,7 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
     const fl = files.slice(), all = fl.length ? build() : [];
     const rows = L().map(it => {
       let g = null; const ks = it.no ? keysOf(it.no) : [];
-      if (ks.length) g = all.find(x => ks.some(k => x.keys.has(k)) || (x.nums || []).some(m => numSame(m, it.no)) || [...(x.nos || [])].some(m => numSame(m, it.no))) || null;
+      if (ks.length) { const cand = all.filter(x => ks.some(k => x.keys.has(k)) || (x.nums || []).some(m => numSame(m, it.no)) || [...(x.nos || [])].some(m => numSame(m, it.no))), full = oemRaw(it.no); g = (full && cand.find(x => x.keys.has(full))) || cand[0] || null; }
       else { const t = toks(it.desc); if (t.size >= 2) { let bs = 0; all.forEach(x => { let n = 0; t.forEach(w => { if (x.t.has(w)) n++; }); const sc = n / (t.size + x.t.size - n); if (sc > bs) { bs = sc; g = x; } }); if (bs < 0.6) g = null; } }
       return { it, g };
     });
