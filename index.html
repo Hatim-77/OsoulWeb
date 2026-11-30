@@ -665,7 +665,7 @@ html[data-cpd="3"] #cp .cp-btn.ghost{background:var(--panel);border:1px solid va
 html[data-cpd="3"] #cp .cp-btn.ghost:hover{border-color:var(--gl-goldb);color:var(--accent)}
 html[data-cpd="3"] #cp .cp-it{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 var(--gl-hi),0 14px 32px -22px var(--gl-sh);transition:border-color .2s,transform .2s,box-shadow .2s}
 html[data-cpd="3"] #cp .cp-it:hover{border-color:var(--gl-goldb);transform:translateY(-1px);box-shadow:inset 0 1px 0 var(--gl-hi),0 18px 36px -20px var(--gl-sh)}
-html[data-cpd="3"] #cp .cp-i1 b{display:inline-block;padding:3px 11px;border-radius:9px;border:1px solid var(--gl-goldb);background:var(--gl-gold);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:15px;letter-spacing:.04em}
+html[data-cpd="3"] #cp .cp-i1 b{display:inline-block;padding:3px 11px;border-radius:9px;border:1px solid var(--gl-goldb);background:var(--gl-gold);font-family:inherit;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"zero" 0,"tnum";font-size:16px;font-weight:700;letter-spacing:.04em}
 html[data-cpd="3"] #cp .cp-pr{font-weight:700;font-variant-numeric:tabular-nums;font-size:17px;color:var(--accent)}
 html[data-cpd="3"] #cp .cp-stp,html[data-cpd="3"] #cp .cp-fv{background:var(--panel2);border:1px solid var(--line);border-radius:50%;width:36px;height:36px;box-shadow:inset 0 1px 0 var(--gl-hi)}
 html[data-cpd="3"] #cp .cp-i3 input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:700;text-align:center}
@@ -716,6 +716,21 @@ html[data-cpd="3"] #cp .cp-i3 input::-webkit-inner-spin-button,html[data-cpd="3"
   html[data-cpd="3"] #cp .cp-i3 [data-cpadd]{min-width:62px}
   html[data-cpd="3"] #cp .cp-hd span:last-child{text-align:start;padding-inline-start:23px}
 }
+/* تخفيف الأداء: الضبابية الزجاجية فقط حيث يمرّ المحتوى خلف العنصر (شريط السلة والنوافذ والشريط السفلي في الجوال) */
+html[data-cpd="3"] #cp .cp-bt:not(.on),html[data-cpd="3"] #cp .cp-q,html[data-cpd="3"] #cp .cp-btn.ghost{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (min-width:761px){html[data-cpd="3"] #cp .cp-side{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,var(--panel2),var(--panel))}html[data-cpd="3"] #cp .cp-sticky{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+html[data-cpd="3"] .cp-ov{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(6,7,10,.66)}
+html[data-cpd="3"] #cp-ov .cp-dl,html[data-cpd="3"] .cp-ov .cp-dl{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg-dlg,rgba(24,26,32,.97))}
+html[data-cpd="3"][data-theme="light"] #cp-ov .cp-dl,html[data-cpd="3"][data-theme="light"] .cp-ov .cp-dl{background:rgba(255,255,255,.97)}
+@media (max-width:760px){html[data-cpd="3"] #cp .cp-nav,html[data-cpd="3"] #cp .cp-sticky{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
+@media (prefers-reduced-transparency:reduce){html[data-cpd="3"] #cp *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+html[data-cpd="3"] #cp .cp-brand{gap:10px;padding:4px 4px 8px}
+html[data-cpd="3"] #cp .cp-bn{line-height:1.5;gap:3px}
+html[data-cpd="3"] #cp .cp-bn b{font-size:19.5px}
+html[data-cpd="3"] #cp .cp-bn small{margin-top:2px;letter-spacing:.06em;font-size:10px;white-space:nowrap}
+@keyframes cpFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html[data-cpd="3"] #cp .cp-sticky.pop{animation:cpFade .22s ease-out backwards}
+html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
 /* === نهاية تصميم العميل الثالث === */
 /* === قائمة الأقسام في الجوال: شريط جانبي منزلق بدل ترتيبها في أعلى الصفحة === */
 .mbar,.mbd,.mclose{display:none}
@@ -747,6 +762,8 @@ html[data-cpd="3"] #cp .cp-i3 input::-webkit-inner-spin-button,html[data-cpd="3"
 @media (prefers-reduced-motion:reduce){.cp-it.flash,.cp-i3 input.bump,.cp-sticky.pop,.cp-okc,.cp-okc::after,.cp-tk.on i::after{animation:none!important}.cp-tk.on i::after{transform:scaleX(1)}}
 .cp-ok{text-align:center;padding:40px 10px}.cp-okc{width:64px;height:64px;border-radius:50%;background:var(--good);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .doc-v{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:var(--bg,#0e0f12);color:var(--ink,#f4f1ea);animation:pgin .2s both}.doc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px);padding-top:calc(10px + env(safe-area-inset-top));background:var(--panel2,#1b1d22);border-bottom:1px solid var(--line,rgba(255,255,255,.1))}.doc-h b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.doc-a{display:flex;gap:6px;flex:none}.doc-b{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center}.doc-f{width:100%;height:100%;border:0;background:#fff}.doc-i{max-width:100%;max-height:100%;object-fit:contain}
+.cp-gall{display:flex;justify-content:flex-start;margin:0 0 8px}
+.ordn{margin-inline-start:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d6382f;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;font-style:normal;flex:none}
 .or-docs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.or-up{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.or-up select{padding:6px 8px;border-radius:8px}.or-doc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)}.or-dn{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.or-dk,.cp-dkc{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(214,56,47,.14);color:var(--accent,#d6382f)}.or-dk.k-invoice,.cp-dkc{background:rgba(214,56,47,.14)}
 .cp-dkc{margin-inline-start:6px}.cp-docs{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.cp-doc{display:flex;gap:8px;align-items:center;padding:6px 0}.cp-dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-ord{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px;overflow:hidden}.cp-oh{width:100%;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}.cp-od{padding:4px 14px 12px}
@@ -765,7 +782,7 @@ html[data-cpd="3"] #cp .cp-i3 input::-webkit-inner-spin-button,html[data-cpd="3"
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.3.3</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.3.4</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -1048,7 +1065,7 @@ let lastCmp = 'nissan';
 const PORTAL_PAGES = ['customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns'], isPortal = p => PORTAL_PAGES.includes(p);
 /* البوابة تجريبية: تظهر لصاحب الحساب الرئيسي وحده ولا تظهر لحسابات الشركة */
 const portalOk = () => !!(cloud.sess && HIDE_ACC.includes(String(cloud.sess.email || '').toLowerCase()) && typeof ME !== 'undefined' && ME.role === 'admin');
-const portalTabs = () => `<button data-page="${lastCmp}" class="portal-back"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>العودة إلى الصفحة الرئيسية</button><div class="portal-h">بوابة الطلب الإلكتروني</div><button type="button" data-pvw="1"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>معاينة واجهة العميل</button><button data-page="customers" class="${page === 'customers' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>العملاء</button><button data-page="dash" class="${page === 'dash' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>لوحة المتابعة</button><button data-page="orders" class="${page === 'orders' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h12l2 5v13H4V8zM4 8h16M9 12h6"/></svg>الطلبات الواردة</button><button data-page="returns" class="${page === 'returns' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>المرتجعات</button><button data-page="catalog" class="${page === 'catalog' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الكتالوج</button><div class="portal-h">الإحصاءات</div><button data-page="rep-sales" class="${page === 'rep-sales' ? 'on' : ''}"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>المبيعات</button><button data-page="rep-items" class="${page === 'rep-items' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>الأصناف</button><button data-page="rep-custs" class="${page === 'rep-custs' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9"/></svg>أداء العملاء</button>`;
+const portalTabs = () => `<button data-page="${lastCmp}" class="portal-back"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>العودة إلى الصفحة الرئيسية</button><div class="portal-h">بوابة الطلب الإلكتروني</div><button type="button" data-pvw="1"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>معاينة واجهة العميل</button><button data-page="customers" class="${page === 'customers' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>العملاء</button><button data-page="dash" class="${page === 'dash' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>لوحة المتابعة</button><button data-page="orders" class="${page === 'orders' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h12l2 5v13H4V8zM4 8h16M9 12h6"/></svg>الطلبات الواردة${ordBadgeHtml()}</button><button data-page="returns" class="${page === 'returns' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>المرتجعات</button><button data-page="catalog" class="${page === 'catalog' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الكتالوج</button><div class="portal-h">الإحصاءات</div><button data-page="rep-sales" class="${page === 'rep-sales' ? 'on' : ''}"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>المبيعات</button><button data-page="rep-items" class="${page === 'rep-items' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>الأصناف</button><button data-page="rep-custs" class="${page === 'rep-custs' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9"/></svg>أداء العملاء</button>`;
 const isCmp = p => p === 'nissan' || p === 'toyota' || p === 'all', KIND_AR = { nissan: 'نيسان', toyota: 'تويوتا', all: 'نيسان وتويوتا' };
 function fmtWhen(ts) { if (!ts) return 'تاريخ غير معروف'; const d = new Date(ts), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} · ${p(d.getHours())}:${p(d.getMinutes())}`; }
 let armedAll = null, armedAllT;
@@ -1284,7 +1301,7 @@ function render() {
     ? `<div class="drop" id="drop"><h2>ارفع ملفات عروض ${KIND_AR[page]}</h2><p>مقارنة أسعار الشركات الموردة صنفًا بصنف، من ملفات PDF أو Excel أو CSV.</p><button class="btn primary" id="pick">اختيار الملفات</button> <button class="btn link" id="pastebtn">أو الصق نصاً</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button>${ui.paste ? pasteBox() : ''}<p class="note">ملفات PDF العادية تُقرأ مباشرة. أما الصور وملفات PDF الممسوحة ضوئياً فلا يمكن قراءتها هنا.</p></div>`
     : `<div class="drop mini" id="drop"><p>أضف ملفاً آخر لإضافة شركة لمقارنة ${KIND_AR[page]}.</p><div><button class="btn primary" id="pick">إضافة ملفات</button> <button class="btn link" id="pastebtn">لصق نص</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button> <button class="btn link" id="clear">إزالة الكل من المقارنة</button></div>${ui.paste ? `<div style="flex-basis:100%">${pasteBox()}</div>` : ''}</div>`;
   $('#app').innerHTML = !isCmp(page) ? '' : `<div class="ktop"><div class="kseg" role="tablist">${['nissan', 'toyota', 'all'].map(k => `<button data-page="${k}" role="tab" aria-selected="${page === k}" class="${page === k ? 'on' : ''}">${k === 'all' ? 'الكل' : KIND_AR[k]}<span class="n">${(k === 'nissan' ? filesN : k === 'toyota' ? filesT : filesA).length}</span></button>`).join('')}</div><button type="button" class="btn ccb" data-cc="open">مقارنة خاصة</button></div>` + dz + viewFiles() + `<div id="res">${viewResults()}</div>`;
-  { const ps = document.getElementById('portslot'); if (ps) ps.innerHTML = !isPortal(page) && portalOk() ? `<button data-page="customers" class="portalb"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>بوابة الطلب الإلكتروني</button>` : ''; }
+  { const ps = document.getElementById('portslot'); if (ps) ps.innerHTML = !isPortal(page) && portalOk() ? `<button data-page="customers" class="portalb"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>بوابة الطلب الإلكتروني${ordBadgeHtml()}</button>` : ''; }
   $('#tabs').innerHTML = isPortal(page) ? portalTabs() : `<button data-page="${lastCmp}" class="${isCmp(page) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>المقارنة<span class="n">${filesN.length + filesT.length}</span></button><button data-page="history" class="${page === 'history' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>العروض السابقة<span class="n">${saved.filter(f => !f.mine).length}</span></button><button data-page="mine" class="${page === 'mine' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>عروضي<span class="n">${saved.filter(f => f.mine).length}</span></button><button data-page="quote" class="${page === 'quote' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>عرض سعر</button><button data-page="vault" class="${page === 'vault' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>المخزن</button><button data-gov="1" type="button"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg>الدوائر الحكومية</button>`;
   if (typeof applyPerms === 'function') applyPerms();
   $('#app').hidden = !isCmp(page); $('#hist').hidden = isCmp(page);
@@ -9933,18 +9950,54 @@ async function vSyncQuiet() {
 /* التحديث الفوري: اتصال Realtime يُخبر هذا الجهاز لحظة تغيّر العروض أو المخزن من أي جهاز آخر فيسحب التغيير فورًا.
    المراجعة الدورية تبقى احتياطًا، وتتباطأ فقط عند نجاح الاشتراك. يلزم تشغيل ملف realtime.sql مرة واحدة في Supabase. */
 var RT = { ws: null, ok: false, ref: 1, hb: null, tk: '', wait: 2000, timer: null, t1: 0, t2: 0 };
-const rtTopic = 'realtime:osoul-sync';
+const rtTopic = 'realtime:osoul-sync', rtTopicO = 'realtime:osoul-orders';
 function rtSend(o) { try { if (RT.ws && RT.ws.readyState === 1) RT.ws.send(JSON.stringify(o)); } catch (_) { } }
-function rtStop() { clearInterval(RT.hb); clearTimeout(RT.timer); RT.ok = false; const w = RT.ws; RT.ws = null; if (w) { w.onopen = w.onclose = w.onerror = w.onmessage = null; try { w.close(); } catch (_) { } } }
+function rtStop() { RT.oj = false; clearInterval(RT.hb); clearTimeout(RT.timer); RT.ok = false; const w = RT.ws; RT.ws = null; if (w) { w.onopen = w.onclose = w.onerror = w.onmessage = null; try { w.close(); } catch (_) { } } }
 function rtBeat() {
   if (RT.seen && Date.now() - RT.seen > 70000 && RT.ws) { const w = RT.ws; try { w.close(); } catch (_) { } setTimeout(() => { if (RT.ws === w) { rtStop(); rtStart(); } }, 1500); return; } /* لا رد منذ دقيقة: الاتصال ميت بصمت فنعيده */
   rtSend({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(RT.ref++) });
-  if (cloud.sess && cloud.sess.access_token !== RT.tk) { RT.tk = cloud.sess.access_token; rtSend({ topic: rtTopic, event: 'access_token', payload: { access_token: RT.tk }, ref: String(RT.ref++) }); }
+  if (cloud.sess && cloud.sess.access_token !== RT.tk) { RT.tk = cloud.sess.access_token; rtSend({ topic: rtTopic, event: 'access_token', payload: { access_token: RT.tk }, ref: String(RT.ref++) }); if (RT.oj) rtSend({ topic: rtTopicO, event: 'access_token', payload: { access_token: RT.tk }, ref: String(RT.ref++) }); }
+}
+/* تنبيه الشركة بالطلبات الجديدة: شارة بعدد الجديد وصوت وإشعار لحظة وصول طلب من عميل (حساب البوابة فقط) */
+var ORN = { n: 0, base: '' };
+function ordBadgeHtml() { return ORN && ORN.n ? `<i class="ordn">${ORN.n > 99 ? '99+' : ORN.n}</i>` : ''; }
+function ordBadge() {
+  document.querySelectorAll('button[data-page="orders"], #portslot .portalb').forEach(b => { const o = b.querySelector('.ordn'); if (o) o.remove(); if (ORN.n) b.insertAdjacentHTML('beforeend', ordBadgeHtml()); });
+  if (!ORN.base) ORN.base = document.title.replace(/^\(\d+\)\s*/, ''); document.title = (ORN.n ? '(' + ORN.n + ') ' : '') + ORN.base;
+}
+async function ordCount() {
+  if (!portalOk()) return;
+  try { const r = await cloud.http('/rest/v1/orders?select=id&status=eq.new&limit=500'); ORN.n = (r || []).length; ordBadge(); } catch (_) { }
+}
+/* نغمة الطلب الجديد: أربع نغمات صاعدة بجرس مميز (ميلودي «مي - صول# - سي - مي») تختلف عن أي تنبيه معتاد */
+function ordBeep() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = ordBeep.c || (ordBeep.c = new C()); if (c.state === 'suspended') c.resume();
+    const out = c.createGain(); out.gain.value = .5; out.connect(c.destination); const t0 = c.currentTime + .02;
+    [[659.25, 0, .5], [830.61, .13, .5], [987.77, .26, .55], [1318.51, .40, 1.1]].forEach(([f, t, d]) => {
+      [[1, .55], [2, .22], [3.01, .08]].forEach(([m, v]) => { const o = c.createOscillator(), g = c.createGain(), a = t0 + t; o.type = 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(v, a + .008); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g); g.connect(out); o.start(a); o.stop(a + d + .05); });
+    });
+  } catch (_) { }
+}
+async function ordNotify(rec) {
+  if (!portalOk() || !rec) return;
+  if (rec.source && rec.source !== 'portal') { ordCount(); return; }
+  let nm = ''; try { const r = await cloud.http('/rest/v1/customers?select=name,company&id=eq.' + encodeURIComponent(rec.customer_id) + '&limit=1'); if (r && r[0]) nm = r[0].company || r[0].name || ''; } catch (_) { }
+  ORN.n++; ordBadge(); ordBeep();
+  const msg = 'وصل طلب جديد #' + rec.seq + (nm ? ' من ' + nm : ''); toast(msg);
+  if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+    const o = { body: msg, icon: 'icon-192.png', tag: 'osoul-order', lang: 'ar', dir: 'rtl' };
+    try { if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r => r.showNotification('طلب جديد', o)).catch(() => { new Notification('طلب جديد', o); }); else new Notification('طلب جديد', o); } catch (_) { }
+  }
+  if (OR) OR.loaded = false; if (page === 'orders' && !document.querySelector('#or-d[open]')) orLoad(true);
 }
 function rtChange(d) {
   if (d.table === 'offers') { clearTimeout(RT.t1); RT.t1 = setTimeout(() => cloud.run(), 350); }
+  else if (d.table === 'orders') { if (d.type === 'INSERT') ordNotify(d.record); else { clearTimeout(RT.t3); RT.t3 = setTimeout(() => { ordCount(); if (OR) OR.loaded = false; if (page === 'orders' && !document.querySelector('#or-d[open]')) orLoad(true); }, 600); } }
   else if (d.table === 'vault_files') { clearTimeout(RT.t2); RT.t2 = setTimeout(() => { if (page === 'vault' && V.loaded) vSyncQuiet(); else V.loaded = false; }, 350); }
 }
+/* قناة مستقلة للطلبات حتى لا يتعطل تحديث العروض والمخزن إن لم يُشغَّل orders-realtime.sql بعد */
+function rtJoinOrders() { if (RT.oj || !RT.ws || RT.ws.readyState !== 1 || !portalOk()) return; RT.oj = true; rtSend({ topic: rtTopicO, event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [{ event: '*', schema: 'public', table: 'orders' }] }, access_token: cloud.sess.access_token }, ref: String(RT.ref++), join_ref: '2' }); ordCount(); }
 function rtStart() {
   if (RT.ws || !cloud.on || !cloud.sess || typeof WebSocket === 'undefined') return;
   let w; try { w = new WebSocket(CLOUD.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(CLOUD.key) + '&vsn=1.0.0'); } catch (_) { return; }
@@ -9952,16 +10005,16 @@ function rtStart() {
   w.onopen = () => {
     RT.wait = 2000; RT.tk = cloud.sess.access_token;
     rtSend({ topic: rtTopic, event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [{ event: '*', schema: 'public', table: 'offers' }, { event: '*', schema: 'public', table: 'vault_files' }] }, access_token: RT.tk }, ref: String(RT.ref++), join_ref: '1' });
-    clearInterval(RT.hb); RT.hb = setInterval(rtBeat, 25000);
+    clearInterval(RT.hb); RT.hb = setInterval(rtBeat, 25000); rtJoinOrders();
   };
   w.onmessage = ev => {
     RT.seen = Date.now(); let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
-    if (m.event === 'system' && m.payload && m.payload.extension === 'postgres_changes') { RT.ok = m.payload.status === 'ok'; return; }
+    if (m.event === 'system' && m.payload && m.payload.extension === 'postgres_changes') { if (m.topic === rtTopic) RT.ok = m.payload.status === 'ok'; return; }
     if (m.event === 'postgres_changes' && m.payload && m.payload.data) rtChange(m.payload.data);
   };
   w.onclose = w.onerror = () => { if (RT.ws !== w) return; rtStop(); RT.timer = setTimeout(rtStart, RT.wait); RT.wait = Math.min(RT.wait * 2, 60000); };
 }
-setInterval(() => { if (cloud.on && cloud.sess) rtStart(); else if (RT.ws) rtStop(); }, 5000);
+setInterval(() => { if (cloud.on && cloud.sess) { rtStart(); rtJoinOrders(); } else if (RT.ws) rtStop(); }, 5000);
 /* عند العودة للتطبيق قد يكون نظام الجوال قطع الاتصال بصمت، فنعيد فتحه */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.on && cloud.sess) { rtStop(); rtStart(); } });
 function vInit() { vGrid(); vUsage(); vLoad(); }
@@ -10652,7 +10705,41 @@ function viewOrders() {
   const head = '<h2>الطلبات الواردة</h2>';
   if (!cloud.on || !cloud.sess) return head + '<p class="note">سجّل الدخول بحساب المدير لعرض الطلبات.</p>';
   if (ME.role !== 'admin') return head + '<p class="note">هذا القسم للمديرين فقط.</p>';
-  return head + '<div id="or-body">'+SKL(5)+'</div>';
+  return head + '<div class="or-push" id="or-push"></div><div id="or-body">'+SKL(5)+'</div>';
+}
+/* إشعارات الجوال (Web Push): يصل التنبيه حتى والتطبيق مغلق. يلزم تشغيل push.sql ونشر الدالة order-notify بمفاتيح VAPID */
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const pushStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const pushB64 = s => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function pushState() {
+  if (!pushOk()) return pushIos() && !pushStandalone() ? 'ios' : 'none';
+  if (Notification.permission === 'denied') return 'denied';
+  try { const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return 'none'; return (await reg.pushManager.getSubscription()) ? 'on' : 'off'; } catch (_) { return 'off'; }
+}
+async function pushEnable() {
+  const kr = await fetch(CLOUD.url + '/functions/v1/order-notify', { headers: { apikey: CLOUD.key } }).then(r => r.json()).catch(() => null);
+  if (!kr || !kr.key) throw new Error('nokey');
+  if ((await Notification.requestPermission()) !== 'granted') throw new Error('denied');
+  const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(kr.key) });
+  const j = sub.toJSON();
+  await cloud.http('/rest/v1/push_subs?on_conflict=endpoint', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, ua: navigator.userAgent.slice(0, 160) }) });
+}
+async function pushDisable() {
+  const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (!sub) return;
+  try { await cloud.http('/rest/v1/push_subs?endpoint=eq.' + encodeURIComponent(sub.endpoint), { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); } catch (_) { }
+  await sub.unsubscribe();
+}
+async function orPushDraw() {
+  const el = document.getElementById('or-push'); if (!el) return; const st = await pushState();
+  const M = { on: ['إشعارات الجوال مفعّلة على هذا الجهاز.', 'push-off', 'إيقاف'], off: ['فعّل الإشعارات ليصلك تنبيه لحظي بكل طلب جديد حتى والتطبيق مغلق.', 'push-on', 'تفعيل إشعارات الجوال'], denied: ['الإشعارات محظورة لهذا الموقع. فعّلها من إعدادات المتصفح أو الجهاز ثم أعد المحاولة.'], ios: ['لاستلام الإشعارات على الآيفون: افتح الموقع في سفاري، ثم اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من أيقونته.'], none: [] }[st] || [];
+  el.innerHTML = (M.length ? `<p class="note">${M[0]}${M[1] ? ` <button class="btn sm" type="button" data-or="${M[1]}">${M[2]}</button>` : ''}</p>` : '') + '<p class="note">نغمة الطلب الجديد داخل البرنامج: <button class="btn sm" type="button" data-or="beep">تجربة النغمة</button></p>';
+}
+async function orPushToggle(on) {
+  try { if (on) { await pushEnable(); toast('فُعّلت إشعارات الجوال على هذا الجهاز'); } else { await pushDisable(); toast('أُوقفت إشعارات الجوال على هذا الجهاز'); } }
+  catch (e) { const m = String((e && e.message) || ''); toast(m === 'nokey' ? 'تعذر التفعيل: لم تُضبط مفاتيح الإشعارات في الدالة بعد.' : m === 'denied' ? 'لم يُسمح بالإشعارات من المتصفح.' : 'تعذر تفعيل الإشعارات. تأكد من تشغيل push.sql.'); }
+  orPushDraw();
 }
 async function orLoad(force) {
   const s = orS(); if (s.loading || (s.loaded && !force)) { orDraw(); return; }
@@ -10669,6 +10756,8 @@ function orFiltered() {
   return L;
 }
 function orDraw() {
+  { const pe = document.getElementById('or-push'); if (pe && !pe.dataset.d) { pe.dataset.d = '1'; orPushDraw(); } }
+  { const q = orS(); if (q.loaded) { ORN.n = q.rows.filter(r => r.status === 'new').length; ordBadge(); } }
   const b = document.getElementById('or-body'); if (!b || page !== 'orders') return;
   const s = orS();
   if (s.err) { b.innerHTML = '<p class="note" style="color:var(--bad)">تعذر تحميل الطلبات: ' + esc(s.err.slice(0, 140)) + '</p><button class="btn" data-or="reload">إعادة المحاولة</button>'; return; }
@@ -10772,7 +10861,7 @@ async function orSave() {
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-or]'); if (!t) return; const a = t.dataset.or;
-  if (a === 'open') orOpen(t.dataset.id); else if (a === 'doc-up') orDocUp(); else if (a === 'doc-open') orDocOpen(t.dataset.p, t.dataset.n, t.dataset.nm); else if (a === 'doc-del') orDocDel(t.dataset.id); else if (a === 'save') orSave(); else if (a === 'reload') orLoad(true);
+  if (a === 'beep') ordBeep(); else if (a === 'push-on') orPushToggle(true); else if (a === 'push-off') orPushToggle(false); else if (a === 'open') orOpen(t.dataset.id); else if (a === 'doc-up') orDocUp(); else if (a === 'doc-open') orDocOpen(t.dataset.p, t.dataset.n, t.dataset.nm); else if (a === 'doc-del') orDocDel(t.dataset.id); else if (a === 'save') orSave(); else if (a === 'reload') orLoad(true);
 });
 document.addEventListener('change', e => { if (e.target.id === 'or-sf') { orS().st = e.target.value; orList(); } else if (e.target.id === 'or-so') { orS().sort = e.target.value; orList(); } });
 document.addEventListener('input', e => {
@@ -11443,7 +11532,7 @@ async function cpPvRpc(n, b) {
   if (n !== 'portal_search') return [];
   const q = String(b.p_q || '').trim(), safe = q.replace(/[,()*%\\]/g, ' ').trim();
   let rows = [];
-  try { rows = await cloud.http('/rest/v1/catalog_items?select=id,no,descr,brand,category,price_a&active=eq.true' + (b.p_brand ? '&brand=eq.' + encodeURIComponent(b.p_brand) : '') + (safe ? '&or=(' + 'no.ilike.*' + encodeURIComponent(safe) + '*,descr.ilike.*' + encodeURIComponent(safe) + '*)' : '') + '&order=sort_key.asc,no.asc&limit=50&offset=' + (+b.p_offset || 0)) || []; } catch (e) { rows = []; }
+  try { rows = await cloud.http('/rest/v1/catalog_items?select=id,no,descr,brand,category,price_a&active=eq.true' + (b.p_brand ? '&brand=eq.' + encodeURIComponent(b.p_brand) : '') + (safe ? '&or=(' + 'no.ilike.*' + encodeURIComponent(safe) + '*,descr.ilike.*' + encodeURIComponent(safe) + '*)' : '') + '&order=sort_key.asc,no.asc&limit=' + Math.min(100, Math.max(1, +b.p_limit || 50)) + '&offset=' + (+b.p_offset || 0)) || []; } catch (e) { rows = []; }
   if (!rows.length && !q && !b.p_brand && !b.p_offset) { CP.pvDemo = true; rows = CP_DEMO; }
   else if (!rows.length && CP.pvDemo) { const nq = cpNorm(q); rows = CP_DEMO.filter(x => (!b.p_brand || x.brand === b.p_brand) && (!q || cpNorm(x.no).includes(nq) || x.descr.includes(q))); }
   return rows.map(r => ({ id: r.id, no: r.no, descr: r.descr, brand: r.brand, category: r.category, price: CP.me.show_prices ? r.price_a : null }));
@@ -11497,7 +11586,7 @@ async function cpStart() {
 function cpShell() {
   try { const q = new URLSearchParams(location.search).get('design'); if (q === '1' || q === '3') localStorage.setItem('cp-design', q); document.documentElement.setAttribute('data-cpd', localStorage.getItem('cp-design') === '1' ? '1' : '3'); } catch (_) { document.documentElement.setAttribute('data-cpd', '3'); }
   document.getElementById('cp').innerHTML = (CP.me.preview ? `<div class="cp-pv">وضع المعاينة: لا تُرسل الطلبات<label class="chk sw"><input type="checkbox" id="cp-pvp" ${CP.me.show_prices ? 'checked' : ''}> الأسعار</label><button type="button" class="cp-btn" data-cpa="pvx">خروج</button></div>` : '') + `<div class="cp-app"><aside class="cp-side"><div class="cp-brand"><span class="cp-ico" aria-hidden="true">${OSM}</span><span class="cp-bn"><b>أصول القطع</b><small>OSOUL PARTS CO.</small></span></div>
-    <nav class="cp-nav">${[['order', 'طلب جديد', 'M12 5v14M5 12h14'], ['orders', 'طلباتي', 'M6 3h12l2 5v13H4V8zM4 8h16M9 12h6'], ['fav', 'المفضلة', 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z'], ['returns', 'المرتجعات', 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'], ['settings', 'الإعدادات', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2 1-2 3-2-1a7 7 0 0 1-2 1l-.5 2h-3L11 16a7 7 0 0 1-2-1l-2 1-2-3 2-1a7 7 0 0 1 0-2L5 9l2-3 2 1a7 7 0 0 1 2-1l.5-2h3L15 6a7 7 0 0 1 2 1l2-1 2 3-2 1a7 7 0 0 1 0 2z']].map(([k, t, d]) => `<button type="button" data-cpt="${k}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${t}</span></button>`).join('')}</nav>
+    <nav class="cp-nav">${[['order', 'طلب جديد', 'M12 5v14M5 12h14'], ['orders', 'طلباتي', 'M6 3h12l2 5v13H4V8zM4 8h16M9 12h6'], ['fav', 'المفضلة', 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z'], ['returns', 'المرتجعات', 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'], ['settings', 'الإعدادات', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z']].map(([k, t, d]) => `<button type="button" data-cpt="${k}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${t}</span></button>`).join('')}</nav>
     <div class="cp-foot"><div class="cp-who">${esc(CP.me.company || CP.me.name || '')}</div><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button></div></aside><main class="cp-main" id="cp-main"></main></div>`;
   themeSet(themeGet()); cpTab(CP.tab);
 }
@@ -11521,10 +11610,11 @@ function cpRow(r, sp) {
   const c = CP.cart.get(r.id), fv = CP.fav && CP.fav.has(r.id);
   return `<div class="cp-it${sp ? '' : ' nop'}"><div class="cp-i1"><b dir="ltr">${esc(r.no)}</b>${CP.brand && CP.tab === 'order' ? '' : `<span class="cp-bd k-${r.brand}">${CPS[r.brand] || ''}</span>`}</div><div class="cp-i2">${esc(r.descr)}${r.category ? ` <small>${esc(r.category)}</small>` : ''}</div>${sp ? `<div class="cp-pr">${r.price != null ? cpPrice(r.price) : ''}</div>` : ''}<div class="cp-i3"><button type="button" class="cp-stp" data-cpstep="-1" aria-label="إنقاص">−</button><input type="number" min="1" max="9999" inputmode="numeric" value="${c ? c.qty : 1}" data-cpq="${r.id}" aria-label="الكمية"><button type="button" class="cp-stp" data-cpstep="1" aria-label="زيادة">+</button><button type="button" class="cp-btn sm" data-cpadd="${r.id}">${c ? 'تحديث' : 'إضافة'}</button><button type="button" class="cp-fv${fv ? ' on' : ''}" data-cpfav="${r.id}" aria-pressed="${fv ? 'true' : 'false'}" aria-label="${fv ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}">${CP_STAR}</button></div></div>`;
 }
+/* الأقسام مطويّة افتراضيًا؛ CP.go الأقسام المفتوحة، وعند «فتح الكل» تُفتح جميعها ما عدا المستثناة في CP.gx */
+const cpGOpen = k => CP.goAll ? !(CP.gx && CP.gx.has(k)) : !!(CP.go && CP.go.has(k));
 function cpGroups(rows, sp) {
   const g = new Map(); rows.forEach(r => { const k = (r.category || '').trim() || 'أخرى'; if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
-  CP.gc = CP.gc || new Set();
-  return [...g].map(([k, l]) => `<div class="cp-gp${CP.gc.has(k) ? '' : ' open'}"><button type="button" class="cp-gh" data-cpgc="${esc(k)}" aria-expanded="${CP.gc.has(k) ? 'false' : 'true'}"><b>${esc(k)}</b><span class="cp-gn">${l.length}</span><i class="cp-ga">‹</i></button>${CP.gc.has(k) ? '' : `<div class="cp-gb">${l.map(r => cpRow(r, sp)).join('')}</div>`}</div>`).join('');
+  return `<div class="cp-gall"><button type="button" class="cp-btn sm ghost" data-cpa="gall">${CP.goAll ? 'طي جميع الأقسام' : 'فتح جميع الأقسام'}</button></div>` + [...g].map(([k, l]) => { const o = cpGOpen(k); return `<div class="cp-gp${o ? ' open' : ''}"><button type="button" class="cp-gh" data-cpgc="${esc(k)}" aria-expanded="${o}"><b>${esc(k)}</b><span class="cp-gn">${l.length}</span><i class="cp-ga">‹</i></button>${o ? `<div class="cp-gb">${l.map(r => cpRow(r, sp)).join('')}</div>` : ''}</div>`; }).join('');
 }
 const cpHead = sp => `<div class="cp-hd${sp ? '' : ' nop'}"><span>اسم الصنف</span><span>الوصف</span>${sp ? '<span>السعر</span>' : ''}<span>الكمية</span></div>`;
 function cpRes() {
@@ -11540,10 +11630,13 @@ function cpRes() {
 async function cpLoadAll() {
   if (CP.allBusy || !CP.more || !CP.grp) return; CP.allBusy = true; const tok = CP.t;
   try {
-    for (let i = 0; i < 80 && CP.more; i++) {
-      const r = await cpRpc('portal_search', { p_q: CP.q.trim() || null, p_brand: CP.brand || null, p_limit: 100, p_offset: CP.res.length }) || [];
+    /* دفعات متوازية (6 طلبات معًا) لتسريع التحميل؛ تتوقف عند أول صفحة ناقصة */
+    for (let i = 0; i < 40 && CP.more; i++) {
+      const base = CP.res.length, pages = await Promise.all([0, 1, 2, 3, 4, 5].map(k => cpRpc('portal_search', { p_q: CP.q.trim() || null, p_brand: CP.brand || null, p_limit: 100, p_offset: base + k * 100 })));
       if (tok !== CP.t || !CP.grp) { if (tok === CP.t) CP.allBusy = false; return; }
-      const have = new Set(CP.res.map(x => x.id)); r.forEach(x => { if (!have.has(x.id)) CP.res.push(x); }); CP.more = r.length >= 100;
+      const have = new Set(CP.res.map(x => x.id)); let full = true;
+      for (const r of pages) { const L = r || []; L.forEach(x => { if (!have.has(x.id)) { have.add(x.id); CP.res.push(x); } }); if (L.length < 100) { full = false; break; } }
+      CP.more = full;
       const n = document.getElementById('cp-ldn'); if (n) n.textContent = CP.res.length;
     }
   } catch (e) { if (tok === CP.t) { CP.allFail = true; toast('تعذر تحميل كل الأصناف. يمكنك المتابعة بزر «عرض المزيد».'); } }
@@ -11552,8 +11645,8 @@ async function cpLoadAll() {
 function cpCart() {
   const el = document.getElementById('cp-cart'); if (!el) return; const items = [...CP.cart.values()];
   const ov = document.getElementById('cp-ov'), open = !!(ov && ov.dataset.cart);
-  if (!items.length) { el.innerHTML = ''; if (open) ov.remove(); return; }
-  const first = !el.querySelector('.cp-sticky');
+  if (!items.length) { CP.lastN = 0; el.innerHTML = ''; if (open) ov.remove(); return; }
+  const first = !CP.lastN && !el.querySelector('.cp-sticky'); CP.lastN = items.length;
   el.innerHTML = `<div class="cp-sticky${first ? ' pop' : ''}"><span>السلة · <b>${items.length}</b> صنف</span><button type="button" class="cp-btn sm" data-cpgo="1">مراجعة وإرسال</button></div>`;
   if (open) cpCartDlg(true);
 }
@@ -11591,7 +11684,7 @@ async function cpSubmit() {
 /* ---------- المرتجعات (جانب العميل): طلب إرجاع من طلب مكتمل ومتابعة حالته ---------- */
 const CP_RST = { new: 'جديد', review: 'قيد المراجعة', accepted: 'مقبول', rejected: 'مرفوض', done: 'مكتمل' }, CP_RSN = { wrong: 'خطأ في الصنف', defect: 'معيب', extra: 'زيادة عن الحاجة', other: 'سبب آخر' };
 async function cpReturnsView() {
-  const m = document.getElementById('cp-main'); m.innerHTML = '<h2 class="cp-h">المرتجعات</h2><div id="cp-rl">' + SKL(3) + '</div>';
+  const m = document.getElementById('cp-main'); m.innerHTML = '<h2 class="cp-h">المرتجعات</h2><p class="cp-sub cp-hi">اطلب إرجاع أصناف من طلباتك المكتملة، وتابع حالة طلبات الإرجاع المرسلة.</p><div id="cp-rl">' + SKL(3) + '</div>';
   try { if (!CP.returns) CP.returns = CP.me.preview ? [] : await cloud.http('/rest/v1/returns?select=id,seq,status,reason,note,staff_note,created_at,orders(seq)&order=created_at.desc&limit=60') || []; }
   catch (e) { const el = document.getElementById('cp-rl'); if (el) el.innerHTML = '<p class="cp-er">تعذر تحميل المرتجعات.</p>'; return; }
   const el = document.getElementById('cp-rl'); if (!el) return;
@@ -11650,7 +11743,7 @@ function cpOrdersDraw() {
   el.innerHTML = bar + (list.length ? list.map(o => `<div class="cp-ord"><button type="button" class="cp-oh" data-cpo="${o.id}"><b>طلب #${o.seq}</b><span>${fmtWhen(new Date(o.created_at).getTime())}</span><span class="cp-st s-${o.status}">${CP_ST[o.status] || o.status}</span>${cpDocChips(o.id)}</button>${cpTrack(o.status)}<div class="cp-od" id="od-${o.id}" hidden></div></div>`).join('') : EMP('list', CP.orders.length ? 'لا توجد طلبات في هذا التصنيف.' : 'لا توجد طلبات بعد.'));
 }
 async function cpOrdersView() {
-  const m = document.getElementById('cp-main'); m.innerHTML = '<h2 class="cp-h">طلباتي</h2><div id="cp-ol">' + SKL() + '</div>';
+  const m = document.getElementById('cp-main'); m.innerHTML = '<h2 class="cp-h">طلباتي</h2><p class="cp-sub cp-hi">تابع حالة طلباتك السابقة والحالية، واطّلع على عروض الأسعار والفواتير المرسلة من الشركة.</p><div id="cp-ol">' + SKL() + '</div>';
   try { if (!CP.orders) { CP.orders = await cloud.http('/rest/v1/orders?select=id,seq,status,note,created_at&order=created_at.desc&limit=300') || []; try { CP.docs = await cloud.http('/rest/v1/order_docs?select=id,order_id,kind,name,path,created_at&order=created_at.desc&limit=1000') || []; } catch (_) { CP.docs = []; } } } catch (e) { document.getElementById('cp-ol').innerHTML = '<p class="cp-er">تعذر تحميل الطلبات.</p>'; return; }
   cpOrdersDraw();
 }
@@ -11666,7 +11759,7 @@ async function cpOpenOrder(id) {
 }
 function cpSettingsView() {
   const m = document.getElementById('cp-main'), me = CP.me;
-  m.innerHTML = `<h2 class="cp-h">الإعدادات</h2><div class="cp-card" style="max-width:460px"><div class="cp-row"><span>اسم الشركة</span><b>${esc(me.company || me.name || '')}</b></div><div class="cp-row"><span>الجوال</span><b dir="ltr">${esc(cuShow(me.phone))}</b></div>
+  m.innerHTML = `<h2 class="cp-h">الإعدادات</h2><p class="cp-sub cp-hi">بيانات حسابك وخيارات الدخول إلى البوابة.</p><div class="cp-card" style="max-width:460px"><div class="cp-row"><span>اسم الشركة</span><b>${esc(me.company || me.name || '')}</b></div><div class="cp-row"><span>الجوال</span><b dir="ltr">${esc(cuShow(me.phone))}</b></div>
     <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="cp-btn" type="button" data-cpa="pw">تغيير كلمة المرور</button><button class="cp-btn ghost" type="button" data-cpa="out">تسجيل الخروج</button></div></div>`;
 }
 /* ---------- قراءة أرقام القطع من صورة (الدالة parts-vision على Supabase) ---------- */
@@ -11684,7 +11777,7 @@ const visPick = cb => { let f = document.getElementById('vis-f'); if (!f) { f = 
 /* ---------- المفضلة ولصق القائمة ---------- */
 function cpFavSave() { try { localStorage.setItem(cpFavKey(), JSON.stringify([...CP.fav.values()])); } catch (e) { } }
 async function cpFavView() {
-  const m = document.getElementById('cp-main'); m.innerHTML = '<h2 class="cp-h">المفضلة</h2><div id="cp-fl">' + SKL(3) + '</div><div id="cp-cart"></div>';
+  const m = document.getElementById('cp-main'); m.innerHTML = '<h2 class="cp-h">المفضلة</h2><p class="cp-sub cp-hi">الأصناف التي حفظتها لتعود إليها بسرعة وتضيفها إلى طلبك.</p><div id="cp-fl">' + SKL(3) + '</div><div id="cp-cart"></div>';
   const list = [...CP.fav.values()];
   if (!list.length) { document.getElementById('cp-fl').innerHTML = EMP('box', 'لا توجد أصناف في المفضلة. اضغط النجمة بجانب أي صنف ليظهر هنا.'); cpCart(); return; }
   const out = [], tok = ++CP.t;
@@ -11808,7 +11901,8 @@ document.addEventListener('click', e => {
   if (sp) { const inp = sp.parentElement.querySelector('input'); if (inp) { const v = Math.min(9999, Math.max(1, (Math.floor(Number(inp.value)) || 1) + Number(sp.dataset.cpstep))); inp.value = v; inp.classList.remove('bump'); void inp.offsetWidth; inp.classList.add('bump'); if (inp.dataset.cpcq) inp.dispatchEvent(new Event('change', { bubbles: true })); } return; }
   if (e.target.closest('[data-cpgo]')) { cpCartDlg(); return; }
   const t = e.target.closest('[data-cpgc],[data-cpt],[data-cpb],[data-cpadd],[data-cpdel],[data-cpdoc],[data-cpamb],[data-cpa],[data-cpo],[data-cpr],[data-cpretb],[data-cpfav]'); if (!t) return;
-  if (t.dataset.cpgc !== undefined) { const k = t.dataset.cpgc; CP.gc = CP.gc || new Set(); if (CP.gc.has(k)) CP.gc.delete(k); else CP.gc.add(k); cpRes(); }
+  if (t.dataset.cpgc !== undefined) { const k = t.dataset.cpgc, S = CP.goAll ? (CP.gx = CP.gx || new Set()) : (CP.go = CP.go || new Set()); if (S.has(k)) S.delete(k); else S.add(k); cpRes(); }
+  else if (t.dataset.cpa === 'gall') { CP.goAll = !CP.goAll; CP.gx = new Set(); if (!CP.goAll) CP.go = new Set(); cpRes(); }
   else if (t.dataset.cpfav) { const id = t.dataset.cpfav; if (CP.fav.has(id)) CP.fav.delete(id); else { const r = cpFind(id); if (r) CP.fav.set(id, { id: r.id, no: r.no, descr: r.descr, brand: r.brand }); } cpFavSave(); if (CP.tab === 'fav') { const row = t.closest('.cp-it'); if (!CP.fav.has(id) && row) row.remove(); if (!CP.fav.size) cpFavView(); } else { t.classList.toggle('on', CP.fav.has(id)); t.setAttribute('aria-pressed', CP.fav.has(id)); } if (t.closest('li')) t.closest('li').remove(); }
   else if (t.dataset.cpa === 'paste') cpPasteOpen();
   else if (t.dataset.cpa === 'shot') cpPasteOpen(true);
@@ -11883,7 +11977,7 @@ function themeSet(t) {
   t = t === 'light' ? 'light' : 'dark'; try { localStorage.setItem('osoul_theme', t); } catch (e) { }
   if (t === 'light') document.documentElement.setAttribute('data-theme', 'light'); else document.documentElement.removeAttribute('data-theme');
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'light' ? '#ffffff' : '#0e0f10';
-  const i = document.getElementById('thm-i'); if (i) i.innerHTML = THM_ICON[t === 'light' ? 'light' : 'dark'];
+  document.querySelectorAll('#thm-i').forEach(i => { i.innerHTML = THM_ICON[t === 'light' ? 'light' : 'dark']; });
   document.querySelectorAll('[data-th]').forEach(b => b.classList.toggle('on', b.dataset.th === t));
 }
 document.addEventListener('click', e => { const b = e.target.closest('#thm-b,[data-th]'); if (!b) return; themeSet(b.dataset.th || (themeGet() === 'light' ? 'dark' : 'light')); });

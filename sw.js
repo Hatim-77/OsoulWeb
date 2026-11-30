@@ -1,5 +1,5 @@
 /* خدمة التخزين المؤقت لتطبيق أصول القطع: تعمل بدون إنترنت بعد أول فتح */
-const V = 'usool-v46', CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=2', './icon-512.png?v=2'];
+const V = 'usool-v47', CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3'];
 const LIBS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -13,4 +13,14 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(V).then(c => c.match(r).then(hit => { const net = fetch(r).then(res => { c.put(r, res.clone()); return res; }).catch(() => hit); return hit || net; })));
   }
   /* كل ما عدا ذلك (مثل المزامنة مع Supabase) يمرّ للشبكة دون تخزين */
+});
+
+/* إشعارات الطلبات الجديدة (Web Push): تصل حتى والتطبيق مغلق، وعند الضغط عليها يُفتح البرنامج على الطلبات */
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'طلب جديد', { body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'osoul-order', renotify: true, lang: 'ar', dir: 'rtl', data: { url: d.url || './#orders' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const u = (e.notification.data && e.notification.data.url) || './#orders';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => { for (const c of l) { if ('focus' in c) { try { if (c.navigate) c.navigate(u); } catch (_) { } return c.focus(); } } return self.clients.openWindow(u); }));
 });
