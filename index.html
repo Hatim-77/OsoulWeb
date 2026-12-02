@@ -630,6 +630,7 @@ html[data-theme="light"] #cp{--bg:#ffffff;--panel:#ffffff;--panel2:#faf0f0;--lin
 .cp-lg{position:relative;overflow:hidden}.cp-bgs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .cp-bgs i{position:absolute;top:-35%;height:170%;background:var(--accent-fill,#d6382f);opacity:0;transform:rotate(24deg) translateX(160%);animation:cpStripe 1.5s cubic-bezier(.22,.8,.2,1) forwards}
 .cp-bgs i:nth-child(1){width:72px;left:58%;--o:.13;animation-delay:.05s}.cp-bgs i:nth-child(2){width:40px;left:71%;--o:.09;animation-delay:.2s}.cp-bgs i:nth-child(3){width:24px;left:81%;--o:.06;animation-delay:.35s}
+@media (max-width:760px){.cp-bgs i:nth-child(1){width:60px;left:36%}.cp-bgs i:nth-child(2){width:34px;left:62%}.cp-bgs i:nth-child(3){width:18px;left:84%}}
 html[data-theme="light"] .cp-bgs i:nth-child(1){--o:.3}html[data-theme="light"] .cp-bgs i:nth-child(2){--o:.22}html[data-theme="light"] .cp-bgs i:nth-child(3){--o:.15}
 @keyframes cpStripe{to{opacity:var(--o);transform:rotate(24deg) translateX(0)}}
 .cp-lg .cp-card{position:relative;z-index:1;animation:cpCardIn .7s .05s cubic-bezier(.22,.8,.2,1) both}@keyframes cpCardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -817,6 +818,33 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
   .mbar .mbp{margin-inline-start:auto;font-size:13.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw}
 }
 /* === نهاية قائمة الجوال === */
+/* بطاقة الصنف على الجوال: أصغر، ورقم القطعة والماركة والنوع في سطر واحد فوق الاسم */
+/* شريط حالة المرتجع (للموظف) */
+.rt-stw{margin:12px 0 14px}.rt-sth{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.rt-sth .note{margin:0;font-size:12.5px}
+.rt-trk{display:flex;gap:6px;align-items:flex-end}.rt-sep{width:10px;flex:none}
+.rt-sg{flex:1;min-width:0;background:transparent;border:0;border-radius:10px;padding:6px 4px 6px;color:var(--ink2,#9a9aa5);font:inherit;font-size:13px;text-align:start;cursor:pointer;transition:background .15s,color .15s}
+.rt-sg i{display:block;height:7px;border-radius:4px;background:var(--line,#333);margin-bottom:6px;transition:background .2s}
+.rt-sg.on i{background:var(--accent-fill,#d6382f)}.rt-sg.rej.on i{background:var(--bad,#e5484d)}
+.rt-sg:hover{background:rgba(255,255,255,.06);color:var(--ink,#f4f1ea)}.rt-sg:focus-visible{outline:2px solid var(--accent-fill,#d6382f);outline-offset:1px}
+.rt-sg span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;margin-inline-start:-8px;border-radius:99px;border:1px solid transparent}
+.rt-sg.cur{color:var(--ink,#f4f1ea);font-weight:800}.rt-sg.cur span{background:color-mix(in srgb,currentColor 12%,transparent);border-color:color-mix(in srgb,currentColor 45%,transparent)}
+.rt-sg.cur.st-new{color:#4da3ff}.rt-sg.cur.st-review{color:#d98e00}.rt-sg.cur.st-accepted{color:#9b5de5}.rt-sg.cur.st-done{color:#2fbf71}.rt-sg.cur.st-rejected{color:var(--bad,#e5484d)}
+.rt-sg svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px){.rt-sg{font-size:12px}.rt-sg span{padding:2px 5px}}
+.cp-ct2{display:none}.chlk{margin:8px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;color:var(--ink2);font-size:14px;line-height:1.6;text-align:center}
+@media (max-width:760px){
+  .cp-it{gap:6px 8px!important;padding:8px 10px!important}
+  .cp-it .cp-i1{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+  .cp-it .cp-ct2{display:inline-block;font-size:11.5px;color:var(--ink2)}
+  .cp-it .cp-i2 small{display:none}
+  .cp-it .cp-i2{font-size:13.5px;line-height:1.35}
+  #cp .cp-it .cp-i3{gap:4px}
+  #cp .cp-it .cp-stp{width:24px!important;height:28px!important;font-size:18px!important}
+  #cp .cp-it .cp-i3 input{padding:3px 2px!important;font-size:14px!important}
+  #cp .cp-it .cp-btn.sm{padding:6px 14px!important;font-size:13px!important;min-height:0!important}
+  #cp .cp-it .cp-fv{width:30px!important;height:30px!important}
+  #cp .cp-it .cp-fv svg{width:16px;height:16px}
+}
 .cp-hd{display:none}@media (min-width:761px){.cp-hd{display:grid;grid-template-columns:150px 1fr 90px 300px;gap:10px;padding:0 12px;font-size:12.5px;font-weight:700;color:var(--ink3)}.cp-hd.nop,.cp-it.nop{grid-template-columns:150px 1fr 300px}.cp-it:not(.nop){grid-template-columns:150px 1fr 90px 300px}.cp-hd span:last-child{text-align:center}.cp-it .cp-i3{justify-content:center}}.cp-cdh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.cp-cdh h3{margin:0}.cp-cdl{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.cp-dl #cp-note{min-height:64px;direction:rtl;text-align:start;margin-top:8px}.cp-dl .cp-tot{margin:4px 0}
 .cp-btn.ok{background:var(--good,#1f9d55)}.cp-it.flash{animation:cpFlash .7s ease}.cp-i3 input.bump{animation:cpBump .25s ease}.cp-sticky.pop{animation:cpUp .35s cubic-bezier(.2,1.2,.4,1)}.cp-okc{animation:cpPopIn .55s cubic-bezier(.2,1.7,.4,1)}.cp-okc::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--good,#1f9d55);animation:cpRing 1.1s ease-out .15s both}.cp-okc{position:relative}.cp-spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;vertical-align:-2px;animation:cpSp .7s linear infinite}
 .cp-trk{display:flex;gap:6px;padding:0 14px 12px}.cp-tk{flex:1;min-width:0;font-size:11.5px;color:var(--ink2);text-align:start}.cp-tk span{display:inline-flex;align-items:center;justify-content:flex-start;gap:3px;max-width:100%;white-space:nowrap}.cp-tk i{display:block;height:5px;border-radius:3px;background:var(--line);margin-bottom:4px;position:relative;overflow:hidden}.cp-tk i::after{content:"";position:absolute;inset:0;background:var(--accent-fill,#d6382f);border-radius:3px;transform:scaleX(0);transform-origin:right}.cp-tk.on i::after{animation:cpFill .5s ease var(--d) forwards}.cp-tk.on{color:var(--ink)}.cp-tk .st-ic{opacity:.55}.cp-tk.on .st-ic{opacity:1}.cp-rmsg.bad{color:var(--bad)}.cp-vt{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}.cp-vt>div{display:flex;justify-content:space-between;gap:12px;padding:8px 12px}.cp-vt>div+div{border-top:1px solid var(--line)}.cp-vt .g{font-weight:800;background:rgba(214,56,47,.10)}.cp-tk.cur{color:var(--accent-fill,#d6382f);font-weight:800}.cp-tk.cur.st-new{color:#4da3ff}.cp-tk.cur.st-processing,.cp-tk.cur.st-review{color:#d98e00}.cp-tk.cur.st-ready,.cp-tk.cur.st-accepted{color:#9b5de5}.cp-tk.cur.st-shipping{color:#0f9d8f}.cp-tk.cur span{display:inline-block;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,currentColor 14%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,currentColor 50%,transparent)}.cp-tk.cur .st-ic{stroke-width:2.4}.cp-tk.cur i{height:7px;margin-bottom:3px}@keyframes cpCur{50%{transform:scale(1.25)}}@media (prefers-reduced-motion:reduce){.cp-tk.cur .st-ic{animation:none}}
@@ -843,7 +871,7 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
 .chu{display:inline-block;margin-inline-start:6px;padding:1px 9px;border-radius:999px;background:#d63a33;color:#fff;font-size:11.5px;font-weight:700}
 .cp-dkc{margin-inline-start:6px}.cp-docs{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.cp-doc{display:flex;gap:8px;align-items:center;padding:6px 0}.cp-dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-ord{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px;overflow:hidden}.cp-oh{width:100%;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}.cp-od{padding:4px 14px 12px}
-.cp-st{padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:700;border:1px solid currentColor;background:color-mix(in srgb,currentColor 14%,transparent)}.cp-st.s-new{color:#4da3ff}.cp-st.s-processing,.cp-st.s-review{color:#d98e00}.cp-st.s-ready,.cp-st.s-accepted{color:#9b5de5}.cp-st.s-done{color:#1f9d55}.cp-st.s-shipping{color:#0f9d8f;font-weight:700}.cp-st.s-canceled,.cp-st.s-rejected{color:#e5484d}
+.cp-tks>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px}.cp-tks>summary::-webkit-details-marker{display:none}.cp-tks>summary::after{content:'';margin-inline-start:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;opacity:.6}.cp-tks[open]>summary::after{transform:rotate(-135deg)}.cp-tkd>summary{list-style:none;cursor:pointer}.cp-tkd>summary::-webkit-details-marker{display:none}.cp-tkd>summary::after{content:'';margin-inline-start:auto;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;opacity:.55}.cp-tkd[open]>summary::after{transform:rotate(-135deg)}.cp-tkh{flex-wrap:wrap;justify-content:flex-start;row-gap:6px}.cp-st{padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:700;border:1px solid currentColor;background:color-mix(in srgb,currentColor 14%,transparent)}.cp-st.s-new{color:#4da3ff}.cp-st.s-processing,.cp-st.s-review{color:#d98e00}.cp-st.s-ready,.cp-st.s-accepted{color:#9b5de5}.cp-st.s-done{color:#1f9d55}.cp-st.s-shipping{color:#0f9d8f;font-weight:700}.cp-st.s-canceled,.cp-st.s-rejected{color:#e5484d}
 .cp-t{width:100%;border-collapse:collapse;font-size:14px}.cp-t th,.cp-t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start}.cp-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.cp-row span{color:var(--ink2)}
 @media (max-width:760px){.cp-nav{position:fixed;bottom:0;inset-inline:0;z-index:60;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;gap:0!important}.cp-nav button{flex:1;min-width:0;padding:5px 2px!important;font-size:11px!important;line-height:1.25;text-align:center;justify-content:center}.cp-nav button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp-side{padding-top:calc(8px + env(safe-area-inset-top))!important;justify-content:center}.cp-main{padding-bottom:96px!important}.cp-sticky{bottom:calc(58px + env(safe-area-inset-bottom))!important;padding-bottom:10px!important}#cp{overflow-x:hidden}}
 .cp-sticky{}
@@ -863,7 +891,7 @@ html:has(.cp-ov),html:has(.cp-ov) body{overflow:hidden!important;overscroll-beha
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.4.6</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.4.7</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -1427,7 +1455,7 @@ function render() {
     ? `<div class="drop" id="drop"><h2>ارفع ملفات عروض ${KIND_AR[page]}</h2><p>مقارنة أسعار الشركات الموردة صنفًا بصنف، من ملفات PDF أو Excel أو CSV.</p><button class="btn primary" id="pick">اختيار الملفات</button> <button class="btn link" id="pastebtn">أو الصق نصاً</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button>${ui.paste ? pasteBox() : ''}<p class="note">ملفات PDF العادية تُقرأ مباشرة. أما الصور وملفات PDF الممسوحة ضوئياً فلا يمكن قراءتها هنا.</p></div>`
     : `<div class="drop mini" id="drop"><p>أضف ملفاً آخر لإضافة شركة لمقارنة ${KIND_AR[page]}.</p><div><button class="btn primary" id="pick">إضافة ملفات</button> <button class="btn link" id="pastebtn">لصق نص</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button> <button class="btn link" id="clear">إزالة الكل من المقارنة</button></div>${ui.paste ? `<div style="flex-basis:100%">${pasteBox()}</div>` : ''}</div>`;
   $('#app').innerHTML = !isCmp(page) ? '' : `<div class="ktop"><div class="kseg" role="tablist">${['nissan', 'toyota', 'all'].map(k => `<button data-page="${k}" role="tab" aria-selected="${page === k}" class="${page === k ? 'on' : ''}">${k === 'all' ? 'الكل' : KIND_AR[k]}<span class="n">${(k === 'nissan' ? filesN : k === 'toyota' ? filesT : filesA).length}</span></button>`).join('')}</div><button type="button" class="btn ccb" data-cc="open">مقارنة خاصة</button></div>` + dz + viewFiles() + `<div id="res">${viewResults()}</div>`;
-  { const ps = document.getElementById('portslot'); if (ps) ps.innerHTML = !isPortal(page) && portalOk() ? `<button data-page="${superOk() ? 'customers' : 'orders'}" class="portalb"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>بوابة الطلب الإلكتروني${ordBadgeHtml()}</button>` : ''; }
+  { const ps = document.getElementById('portslot'); if (ps) ps.innerHTML = !isPortal(page) && portalOk() ? `<button data-page="${superOk() ? 'customers' : 'orders'}" class="portalb"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>بوابة الطلب الإلكتروني${portBadgeHtml()}</button>` : ''; }
   $('#tabs').innerHTML = isPortal(page) ? portalTabs() : `<button data-page="${lastCmp}" class="${isCmp(page) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>المقارنة<span class="n">${filesN.length + filesT.length}</span></button><button data-page="history" class="${page === 'history' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>العروض السابقة<span class="n">${saved.filter(f => !f.mine).length}</span></button><button data-page="mine" class="${page === 'mine' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>عروضي<span class="n">${saved.filter(f => f.mine).length}</span></button><button data-page="quote" class="${page === 'quote' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>عرض سعر</button><button data-page="vault" class="${page === 'vault' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>المخزن</button><button data-gov="1" type="button"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg>الدوائر الحكومية</button>`;
   if (typeof applyPerms === 'function') applyPerms();
   $('#app').hidden = !isCmp(page); $('#hist').hidden = isCmp(page);
@@ -10177,11 +10205,11 @@ async function vSyncQuiet() {
 /* التحديث الفوري: اتصال Realtime يُخبر هذا الجهاز لحظة تغيّر العروض أو المخزن من أي جهاز آخر فيسحب التغيير فورًا.
    المراجعة الدورية تبقى احتياطًا، وتتباطأ فقط عند نجاح الاشتراك. يلزم تشغيل ملف realtime.sql مرة واحدة في Supabase. */
 var RT = { ws: null, ok: false, ref: 1, hb: null, tk: '', wait: 2000, timer: null, t1: 0, t2: 0 };
-const rtTopic = 'realtime:osoul-sync', rtTopicO = 'realtime:osoul-orders', rtTopicP = 'realtime:osoul-portal2', rtTopicM = 'realtime:osoul-chat', rtTopicT = 'realtime:osoul-typing';
+const rtTopic = 'realtime:osoul-sync', rtTopicO = 'realtime:osoul-orders', rtTopicP = 'realtime:osoul-portal2', rtTopicM = 'realtime:osoul-chat', rtTopicT = 'realtime:osoul-typing', rtTopicL = 'realtime:osoul-locks';
 /* من يستقبل التحديث اللحظي: موظف البوابة (s) أو العميل (c) */
 const rtWho = () => portalOk() ? 's' : (typeof cpOn === 'function' && cpOn() ? 'c' : '');
 function rtSend(o) { try { if (RT.ws && RT.ws.readyState === 1) RT.ws.send(JSON.stringify(o)); } catch (_) { } }
-function rtStop() { RT.oj = false; RT.pj = false; RT.mj = false; RT.tj = false; clearInterval(RT.hb); clearTimeout(RT.timer); RT.ok = false; const w = RT.ws; RT.ws = null; if (w) { w.onopen = w.onclose = w.onerror = w.onmessage = null; try { w.close(); } catch (_) { } } }
+function rtStop() { RT.lj = false; RT.oj = false; RT.pj = false; RT.mj = false; RT.tj = false; clearInterval(RT.hb); clearTimeout(RT.timer); RT.ok = false; const w = RT.ws; RT.ws = null; if (w) { w.onopen = w.onclose = w.onerror = w.onmessage = null; try { w.close(); } catch (_) { } } }
 function rtBeat() {
   if (RT.seen && Date.now() - RT.seen > 70000 && RT.ws) { const w = RT.ws; try { w.close(); } catch (_) { } setTimeout(() => { if (RT.ws === w) { rtStop(); rtStart(); } }, 1500); return; } /* لا رد منذ دقيقة: الاتصال ميت بصمت فنعيده */
   rtSend({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(RT.ref++) });
@@ -10190,8 +10218,13 @@ function rtBeat() {
 /* تنبيه الشركة بالطلبات الجديدة: شارة بعدد الجديد وصوت وإشعار لحظة وصول طلب من عميل (حساب البوابة فقط) */
 var ORN = { n: 0, base: '' };
 function ordBadgeHtml() { return ORN && ORN.n ? `<i class="ordn">${ORN.n > 99 ? '99+' : ORN.n}</i>` : ''; }
+/* شارة بوابة الطلب الإلكتروني: مجموع الطلبات الجديدة والمرتجعات الجديدة والمحادثات غير المقروءة */
+const portTotal = () => (ORN && ORN.n || 0) + (typeof RTN !== "undefined" && RTN && RTN.n || 0) + (typeof scUnread === 'function' ? scUnread() : 0);
+const portBadgeHtml = () => { const n = portTotal(); return n ? `<i class="ordn">${n > 99 ? '99+' : n}</i>` : ''; };
+function portBadge() { document.querySelectorAll('#portslot .portalb').forEach(b => { const o = b.querySelector('.ordn'); if (o) o.remove(); const h = portBadgeHtml(); if (h) b.insertAdjacentHTML('beforeend', h); }); }
 function ordBadge() {
-  document.querySelectorAll('button[data-page="orders"], #portslot .portalb').forEach(b => { const o = b.querySelector('.ordn'); if (o) o.remove(); if (ORN.n) b.insertAdjacentHTML('beforeend', ordBadgeHtml()); });
+  portBadge();
+  document.querySelectorAll('button[data-page="orders"]').forEach(b => { const o = b.querySelector('.ordn'); if (o) o.remove(); if (ORN.n) b.insertAdjacentHTML('beforeend', ordBadgeHtml()); });
   if (!ORN.base) ORN.base = document.title.replace(/^\(\d+\)\s*/, ''); document.title = (ORN.n ? '(' + ORN.n + ') ' : '') + ORN.base;
 }
 async function ordCount() {
@@ -10201,7 +10234,7 @@ async function ordCount() {
 /* شارة المرتجعات الجديدة على زر «المرتجعات» */
 var RTN = { n: 0 };
 function retBadgeHtml() { return RTN.n ? `<i class="ordn">${RTN.n > 99 ? '99+' : RTN.n}</i>` : ''; }
-function retBadge() { document.querySelectorAll('button[data-page="returns"]').forEach(b => { const o = b.querySelector('.ordn'); if (o) o.remove(); if (RTN.n) b.insertAdjacentHTML('beforeend', retBadgeHtml()); }); }
+function retBadge() { portBadge(); document.querySelectorAll('button[data-page="returns"]').forEach(b => { const o = b.querySelector('.ordn'); if (o) o.remove(); if (RTN.n) b.insertAdjacentHTML('beforeend', retBadgeHtml()); }); }
 async function retCount() {
   if (!portalOk()) return;
   try { const r = await cloud.http('/rest/v1/returns?select=id&status=eq.new&limit=500'); RTN.n = (r || []).length; retBadge(); } catch (_) { }
@@ -10282,6 +10315,7 @@ function rtChange(d) {
   else if (d.table === 'returns' || d.table === 'order_docs') { if (rtWho() === 'c') cpLive(d); else if (rtWho() === 's') stLive(d); }
   else if (d.table === 'order_messages') chLive(d);
   else if (d.table === 'order_typing') chTypingLive(d);
+  else if (d.table === 'chat_locks') chLockLive(d);
   else if (d.table === 'orders' && rtWho() === 'c') cpLive(d);
   else if (d.table === 'orders') { stFresh(); if (d.type === 'INSERT') ordNotify(d.record); else { clearTimeout(RT.t3); RT.t3 = setTimeout(() => { ordCount(); if (OR) OR.loaded = false; if (page === 'orders' && !document.querySelector('#or-d[open]')) orLoad(true); }, 600); } }
   else if (d.table === 'vault_files') { clearTimeout(RT.t2); RT.t2 = setTimeout(() => { if (page === 'vault' && V.loaded) vSyncQuiet(); else V.loaded = false; }, 350); }
@@ -10291,6 +10325,8 @@ function rtJoinOrders() { if (RT.oj || !RT.ws || RT.ws.readyState !== 1 || !rtWh
 /* قناة ثانية للمرتجعات ومستندات الطلبات (يلزم portal-realtime.sql) */
 function rtJoinP() { if (RT.pj || !RT.ws || RT.ws.readyState !== 1 || !rtWho()) return; RT.pj = true; rtSend({ topic: rtTopicP, event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [{ event: '*', schema: 'public', table: 'returns' }, { event: '*', schema: 'public', table: 'order_docs' }] }, access_token: cloud.sess.access_token }, ref: String(RT.ref++), join_ref: '3' }); }
 /* قناة مستقلة لرسائل الطلبات حتى لا يتعطل غيرها إن لم يُشغَّل order-chat.sql بعد */
+/* قناة مستقلة لقفل المحادثة اليدوي (يلزم order-chat.sql) */
+function rtJoinL() { if (RT.lj || !RT.ws || RT.ws.readyState !== 1 || !rtWho()) return; RT.lj = true; rtSend({ topic: rtTopicL, event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [{ event: '*', schema: 'public', table: 'chat_locks' }] }, access_token: cloud.sess.access_token }, ref: String(RT.ref++), join_ref: '6' }); }
 /* قناة مستقلة لمؤشر كتابة العميل (للموظفين فقط، ويلزم order-chat.sql) */
 function rtJoinT() { if (RT.tj || !RT.ws || RT.ws.readyState !== 1 || rtWho() !== 's') return; RT.tj = true; rtSend({ topic: rtTopicT, event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [{ event: '*', schema: 'public', table: 'order_typing' }] }, access_token: cloud.sess.access_token }, ref: String(RT.ref++), join_ref: '5' }); }
 function rtJoinM() { if (RT.mj || !RT.ws || RT.ws.readyState !== 1 || !rtWho()) return; RT.mj = true; rtSend({ topic: rtTopicM, event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [{ event: 'INSERT', schema: 'public', table: 'order_messages' }] }, access_token: cloud.sess.access_token }, ref: String(RT.ref++), join_ref: '4' }); }
@@ -10301,7 +10337,7 @@ function rtStart() {
   w.onopen = () => {
     RT.wait = 2000; RT.tk = cloud.sess.access_token;
     rtSend({ topic: rtTopic, event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [{ event: '*', schema: 'public', table: 'offers' }, { event: '*', schema: 'public', table: 'vault_files' }] }, access_token: RT.tk }, ref: String(RT.ref++), join_ref: '1' });
-    clearInterval(RT.hb); RT.hb = setInterval(rtBeat, 25000); rtJoinOrders(); rtJoinP(); rtJoinM(); rtJoinT();
+    clearInterval(RT.hb); RT.hb = setInterval(rtBeat, 25000); rtJoinOrders(); rtJoinP(); rtJoinM(); rtJoinT(); rtJoinL();
   };
   w.onmessage = ev => {
     RT.seen = Date.now(); let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
@@ -10310,7 +10346,7 @@ function rtStart() {
   };
   w.onclose = w.onerror = () => { if (RT.ws !== w) return; rtStop(); RT.timer = setTimeout(rtStart, RT.wait); RT.wait = Math.min(RT.wait * 2, 60000); };
 }
-setInterval(() => { if (cloud.on && cloud.sess) { rtStart(); rtJoinOrders(); rtJoinP(); rtJoinM(); rtJoinT(); } else if (RT.ws) rtStop(); }, 5000);
+setInterval(() => { if (cloud.on && cloud.sess) { rtStart(); rtJoinOrders(); rtJoinP(); rtJoinM(); rtJoinT(); rtJoinL(); } else if (RT.ws) rtStop(); }, 5000);
 /* عند العودة للتطبيق قد يكون نظام الجوال قطع الاتصال بصمت، فنعيد فتحه */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.on && cloud.sess) { rtStop(); rtStart(); } });
 function vInit() { vGrid(); vUsage(); vLoad(); }
@@ -11134,9 +11170,11 @@ function orDetail() {
   
 }
 /* ---------- محادثة الطلب: العميل ⇄ الشركة (يلزم order-chat.sql) ---------- */
-const chBox = (id, who) => `<div class="chat" data-who="${who}"><b>${who === 'c' ? 'المحادثة مع الشركة' : 'المحادثة مع العميل'}</b>${who === 's' ? `<div class="chsum" id="chsum-${id}" hidden></div>` : ''}<div class="chm" id="chm-${id}">${SKL(2)}</div>${who === 's' ? `<div class="chty" id="chty-${id}" hidden></div>` : ''}<p class="chn chcl" id="chcl-${id}" hidden>${who === 'c' ? 'انتهت هذه المحادثة وحُفظت. يمكنك فتح محادثة جديدة متى شئت.' : 'انتهت هذه المحادثة وحُفظت. إرسال رسالة جديدة يبدأ محادثة جديدة.'}</p>${who === 'c' ? '<div class="cp-wz" id="cp-wz-' + id + '" hidden></div>' : ''}<div class="chf"><button type="button" class="cha-b" data-cha="${id}" data-who="${who}" title="إرفاق ملف" aria-label="إرفاق ملف"><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg></button><textarea rows="1" maxlength="2000" data-chi="${id}" data-who="${who}" placeholder="اكتب رسالتك…" aria-label="رسالة"></textarea><button type="button" class="btn primary sm cp-btn" data-chs="${id}" data-who="${who}">إرسال</button></div>${who === 's' ? `<div class="che" id="che-${id}"><button type="button" class="cp-btn sm ghost" data-che="${id}" data-who="${who}">إنهاء المحادثة وحفظها</button></div>` : ''}<div class="chh" id="chh-${id}" hidden></div></div>`;
+const chBox = (id, who) => `<div class="chat" data-who="${who}"><b>${who === 'c' ? 'المحادثة مع الشركة' : 'المحادثة مع العميل'}</b>${who === 's' ? `<div class="chsum" id="chsum-${id}" hidden></div>` : ''}<div class="chm" id="chm-${id}">${SKL(2)}</div>${who === 's' ? `<div class="chty" id="chty-${id}" hidden></div>` : ''}<p class="chn chcl" id="chcl-${id}" hidden>${who === 'c' ? 'انتهت هذه المحادثة وحُفظت. يمكنك فتح محادثة جديدة متى شئت.' : 'انتهت هذه المحادثة وحُفظت. إرسال رسالة جديدة يبدأ محادثة جديدة.'}</p>${who === 'c' ? '<div class="cp-wz" id="cp-wz-' + id + '" hidden></div>' : ''}<div class="chf"><button type="button" class="cha-b" data-cha="${id}" data-who="${who}" title="إرفاق ملف" aria-label="إرفاق ملف"><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg></button><textarea rows="1" maxlength="2000" data-chi="${id}" data-who="${who}" placeholder="اكتب رسالتك…" aria-label="رسالة"></textarea><button type="button" class="btn primary sm cp-btn" data-chs="${id}" data-who="${who}">إرسال</button></div>${who === 's' ? `<div class="che" id="che-${id}"><button type="button" class="cp-btn sm ghost" data-che="${id}" data-who="${who}">إنهاء المحادثة وحفظها</button> <button type="button" class="cp-btn sm ghost" data-chl="${id}">قفل الكتابة</button></div>` : ''}<div class="chh" id="chh-${id}" hidden></div></div>`;
 const chTkH = (m, c) => `<div class="chtk" data-tkh="${m.ticket_no}">تذكرة #${m.ticket_no}${c ? '<span>شكوى</span>' : ''}</div>`;
-const chBub = (m, who) => m.kind === 'end' ? `<div data-mid="${m.id || ''}" data-tk="${m.ticket_no || ''}" class="chsys">${esc(m.body || 'أُنهيت المحادثة')}<small>${fmtWhen(new Date(m.created_at).getTime())}</small></div>` : `<div data-mid="${m.id || ''}" data-tk="${m.ticket_no || ''}" class="chb ${m.sender === 'bot' ? (who === 'c' ? 'ot' : 'me') + ' bt' : (m.sender === 'customer') === (who === 'c') ? 'me' : 'ot'}">${m.sender === 'bot' ? '<em class="chbt">رد آلي</em>' : ''}${m.body ? esc(m.body) : ''}${m.att_path ? `<button type="button" class="cha-f" data-chf="${esc(m.att_path)}" data-nm="${esc(m.att_name || 'مرفق')}"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v4h4"/></svg><span>${esc(m.att_name || 'مرفق')}</span></button>` : ''}<small>${fmtWhen(new Date(m.created_at).getTime())}</small></div>`;
+/* الرد الآلي الأخير: بعده تُقفل المحادثة أمام العميل حتى يرد موظف */
+const CH_FIN = /^(وصلتنا رسالتك|نأسف لما حدث)/;
+const chBub = (m, who) => m.kind === 'end' ? `<div data-mid="${m.id || ''}" data-tk="${m.ticket_no || ''}" class="chsys">${esc(m.body || 'أُنهيت المحادثة')}<small>${fmtWhen(new Date(m.created_at).getTime())}</small></div>` : `<div data-mid="${m.id || ''}" data-tk="${m.ticket_no || ''}" class="chb${m.sender === 'bot' && CH_FIN.test(m.body || '') ? ' fin' : ''} ${m.sender === 'bot' ? (who === 'c' ? 'ot' : 'me') + ' bt' : (m.sender === 'customer') === (who === 'c') ? 'me' : 'ot'}">${m.sender === 'bot' ? '<em class="chbt">رد آلي</em>' : ''}${m.body ? esc(m.body) : ''}${m.att_path ? `<button type="button" class="cha-f" data-chf="${esc(m.att_path)}" data-nm="${esc(m.att_name || 'مرفق')}"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v4h4"/></svg><span>${esc(m.att_name || 'مرفق')}</span></button>` : ''}<small>${fmtWhen(new Date(m.created_at).getTime())}</small></div>`;
 async function chLoad(id, who, quiet) {
   const box = document.getElementById('chm-' + id); if (!box) return;
   try {
@@ -11195,9 +11233,9 @@ function chSummary(L) {
 const chOrdSeq = id => { if (!id) return null; const o = (typeof CP !== 'undefined' && CP && CP.orders || []).find(x => x.id === id) || (orS().rows || []).find(x => x.id === id); return o ? o.seq : null; };
 function chTkInfo(t) {
   const M = t.m, lst = M[M.length - 1], closed = lst.kind === 'end', cmp = M.some(m => m.topic === 'complaint'), oid = (M.find(m => m.order_id) || {}).order_id || null, rep = M.some(m => m.sender === 'staff' && m.kind !== 'end'), fx = chFields(M);
-  let seq = chOrdSeq(oid); if (!seq && fx.F.o) { const k = /#(\d+)/.exec(fx.F.o); if (k) seq = +k[1]; }
-  const st = cmp ? (closed ? ['تمت معالجة الشكوى', 3] : rep ? ['قيد المعالجة', 2] : ['تم استلام الشكوى', 1]) : (closed ? ['انتهى الاستفسار', 3] : rep ? ['تم الرد عليك', 2] : ['تم استلام الاستفسار', 1]);
-  return { no: t.no, m: M, closed, cmp, seq, st, fx, at: M[0].created_at };
+  let seq = chOrdSeq(oid); if (fx.F.o) { const ks = [...fx.F.o.matchAll(/#(\d+)/g)].map(k => k[1]); if (ks.length > 1) seq = ks.join('، #'); else if (!seq && ks.length) seq = +ks[0]; }
+  const canc = closed && /^ألغى العميل/.test(lst.body || ''), st = cmp ? (canc ? ['أُلغيت الشكوى', 3] : closed ? ['تمت معالجة الشكوى', 3] : rep ? ['قيد المعالجة', 2] : ['تم استلام الشكوى', 1]) : (closed ? ['انتهى الاستفسار', 3] : rep ? ['تم الرد عليك', 2] : ['تم استلام الاستفسار', 1]);
+  return { no: t.no, m: M, closed, cmp, seq, st, fx, rep, canc, at: M[0].created_at };
 }
 function chTkSum(i) {
   const { F, files } = i.fx, row = (l, v) => v ? `<div><span>${l}</span><b>${esc(v)}</b></div>` : '';
@@ -11238,8 +11276,10 @@ document.addEventListener('input', e => { const t = e.target; if (!t || !t.match
 function chState(id, who) {
   const b = document.getElementById('chm-' + id); if (!b) return; const last = [...b.children].filter(x => x.dataset && x.dataset.mid !== undefined).pop(), has = !!last, closed = !!(last && last.classList.contains('chsys'));
   const box = b.parentElement, cl = box.querySelector('.chcl'), f = box.querySelector('.chf'), e = box.querySelector('.che'), wz = box.querySelector('.cp-wz'), wzOn = wz && !wz.hidden;
+  const auto = !!(last && last.classList.contains('fin')), man = who === 'c' && !!(CP && CP.mlock), lk = who === 'c' && !closed && (auto || man); if (who === 'c') CP.lock = lk || man;
+  let lb = box.querySelector('.chlk'); if (lk && !lb && f) { f.insertAdjacentHTML('beforebegin', '<div class="chlk"></div>'); lb = box.querySelector('.chlk'); } if (lb) { lb.textContent = man ? 'أوقفت شركة أصول القطع الكتابة في هذه المحادثة مؤقتًا، وسيتواصل معك أحد موظفينا.' : 'وصلت رسالتك إلى شركة أصول القطع. سيرد عليك أحد موظفينا قريبًا بإذن الله.'; lb.hidden = !lk || !!wzOn; }
   if (cl) cl.hidden = !closed; if (e) e.hidden = !has || closed;
-  if (f) f.hidden = (who === 'c' && closed) || !!wzOn;
+  if (f) f.hidden = (who === 'c' && (closed || lk)) || !!wzOn;
   if (who === 'c' && closed && !wzOn && cl && !cl.querySelector('button')) cl.insertAdjacentHTML('beforeend', ' <button type="button" class="cp-btn sm" data-cpwz="new">فتح محادثة جديدة</button>');
 }
 /* إضافة رسالة واحدة إلى المحادثة دون إعادة تحميلها (تُتجاهل إن كانت مضافة من قبل) */
@@ -11270,7 +11310,7 @@ async function chSend(id, who, btn, att, kind) {
     if (who === 'c') { const rid = await cloud.http('/rest/v1/rpc/portal_chat_send', { method: 'POST', body: JSON.stringify({ p_body: body, p_att_path: A.path || null, p_att_name: A.name || null, p_att_size: A.size || null, p_att_mime: A.mime || null }) }); m = { id: rid && rid.id || (typeof rid === 'string' ? rid : ''), ticket_no: rid && rid.ticket_no, sender: 'customer', body, created_at: new Date().toISOString(), att_path: A.path, att_name: A.name, kind: kind === 'end' ? 'end' : 'msg' }; }
     else { const r = orS().cur; const x = await cloud.http('/rest/v1/order_messages?select=id,sender,body,created_at,att_path,att_name,kind,ticket_no,topic', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ customer_id: id, owner_id: r && r.owner_id, sender: 'staff', body, staff_seen: true, customer_seen: false, att_path: A.path || null, att_name: A.name || null, att_size: A.size || null, att_mime: A.mime || null, kind: kind === 'end' ? 'end' : 'msg' }) }); m = (x && x[0]) || { id: '', sender: 'staff', body, created_at: new Date().toISOString(), att_path: A.path, att_name: A.name }; }
     if (kind !== 'end') { ta.value = ''; ta.style.height = ''; ta.focus(); } if (!chAppend(id, who, m)) await chLoad(id, who, true);
-  } catch (e) { if (att && att.path) { try { await cloud.http('/storage/v1/object/order-chat', { method: 'DELETE', body: JSON.stringify({ prefixes: [att.path] }) }); } catch (_) { } } { const em = String((e && e.message) || e); if (/closed/.test(em)) { toast('انتهت هذه المحادثة. افتح محادثة جديدة.'); chLoad(id, who, true); } else toast(/slow_down/.test(em) ? 'أرسلت رسائل كثيرة في وقت قصير، انتظر قليلًا ثم أعد المحاولة.' : 'تعذر إرسال الرسالة. تحقق من الاتصال وأعد المحاولة.'); } }
+  } catch (e) { if (att && att.path) { try { await cloud.http('/storage/v1/object/order-chat', { method: 'DELETE', body: JSON.stringify({ prefixes: [att.path] }) }); } catch (_) { } } { const em = String((e && e.message) || e); if (/closed/.test(em)) { toast('انتهت هذه المحادثة. افتح محادثة جديدة.'); chLoad(id, who, true); } else if (/locked_by_staff/.test(em)) { toast('أوقفت الشركة الكتابة في هذه المحادثة مؤقتًا.'); chLoad(id, who, true); } else if (/awaiting_staff/.test(em)) { toast('وصلت رسالتك، بانتظار رد أحد موظفينا.'); chLoad(id, who, true); } else toast(/slow_down/.test(em) ? 'أرسلت رسائل كثيرة في وقت قصير، انتظر قليلًا ثم أعد المحاولة.' : 'تعذر إرسال الرسالة. تحقق من الاتصال وأعد المحاولة.'); } }
   if (btn) btn.disabled = false;
 }
 /* إرفاق ملف (صورة أو PDF أو مستند) حتى 15 ميجابايت: يُرفع إلى مجلد خاص ثم تُرسل رسالة تحمل المرفق */
@@ -11291,10 +11331,24 @@ document.addEventListener('click', async e => { const q = e.target.closest('[dat
 document.addEventListener('click', e => { const b = e.target.closest('[data-chs]'); if (b) chSend(b.dataset.chs, b.dataset.who, b); });
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.matches && t.matches('textarea[data-chi]') && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); chSend(t.dataset.chi, t.dataset.who, document.querySelector('[data-chs="' + t.dataset.chi + '"]')); } });
 document.addEventListener('input', e => { const t = e.target; if (t && t.matches && t.matches('textarea[data-chi]')) { t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; } });
+/* قفل المحادثة اليدوي: يصل لحظيًا للعميل (يمنع أو يسمح بالكتابة) وللموظف (يحدّث الزر) */
+function chLockLive(d) {
+  const r = d.record || {}; if (!r.customer_id) return; const on = d.type !== 'DELETE' && !!r.locked;
+  if (rtWho() === 'c') { if (CP) { CP.mlock = on; CP.lock = on || CP.lock && false; } if (document.getElementById('chm-' + r.customer_id)) chState(r.customer_id, 'c'); if (on) toast('أوقفت الشركة الكتابة في المحادثة مؤقتًا.'); }
+  else { SC.lk = SC.lk || {}; SC.lk[r.customer_id] = on; chLockBtn(r.customer_id); }
+}
+function chLockBtn(id) { const b = document.querySelector('[data-chl="' + id + '"]'); if (b) b.textContent = SC.lk && SC.lk[id] ? 'إلغاء قفل الكتابة' : 'قفل الكتابة'; }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-chl]'); if (!b) return; const id = b.dataset.chl, to = !(SC.lk && SC.lk[id]); b.disabled = true;
+  try { await cloud.http('/rest/v1/rpc/staff_chat_lock', { method: 'POST', body: JSON.stringify({ p_customer: id, p_locked: to }) }); SC.lk = SC.lk || {}; SC.lk[id] = to; chLockBtn(id); toast(to ? 'قُفلت الكتابة على العميل في هذه المحادثة.' : 'أُلغي قفل الكتابة.'); }
+  catch (_) { toast('تعذر تنفيذ ذلك. تأكد من تشغيل ملف order-chat.sql.'); }
+  b.disabled = false;
+});
 /* وصول رسالة جديدة لحظيًا: تُحدَّث المحادثة إن كانت ظاهرة، وإلا يُنبَّه صاحبها وتُعلَّم الطلب برسالة جديدة */
 function chLive(d) {
   const r = d.record || {}; if (d.type !== 'INSERT' || !r.customer_id) return; const who = rtWho() === 'c' ? 'c' : 's', mine = r.sender === 'bot' || (who === 'c') === (r.sender === 'customer');
   const cid = r.customer_id, box = document.getElementById('chm-' + cid); if (who === 's' && r.sender === 'customer') { const ty = document.getElementById('chty-' + cid); if (ty) ty.hidden = true; }
+  if (who === 'c' && r.sender === 'staff' && CP) CP.lock = false;
   const vis = !!(box && box.offsetParent), focus = document.hasFocus();
   /* للموظف: النغمة والتنبيه عند فتح العميل محادثة جديدة (أول رسالة فيها) فقط، وما بعدها تنبيه صامت */
   const first = who === 's' && r.sender === 'bot' && /^أهلًا بك|^نأسف لما واجهته/.test(r.body || '');
@@ -11303,7 +11357,7 @@ function chLive(d) {
   if (vis) { if (!chAppend(cid, who, r)) chLoad(cid, who, true); if (!mine) { chRead(cid, who); if (!focus && r.kind !== 'end' && who === 'c') msgBeep(); } return; }
   if (mine) return;
   if (who === 'c') { if (CP) { CP.un = CP.un || new Set(); CP.un.add(cid); if (r.kind !== 'end') { CP.unN = (CP.unN || 0) + 1; cpBadge(); } } if (r.kind !== 'end') msgBeep(); toast('رسالة جديدة من الشركة', 'ok'); }
-  else { const q = orS(); q.unread = q.unread || new Set(); q.unread.add(cid); { const sl = document.querySelector('.sc-li[data-sc="' + cid + '"]'); if (sl && !sl.querySelector('.chu')) sl.insertAdjacentHTML('beforeend', '<span class="chu">جديدة</span>'); scBadge(); } const o = scCust(cid); toast('رسالة جديدة من العميل' + (o ? ' ' + scName(o) : '')); }
+  else { const q = orS(); q.unread = q.unread || new Set(); q.unread.add(cid); { const sl = document.querySelector('.sc-li[data-sc="' + cid + '"]'); if (sl && !sl.querySelector('.chu')) sl.insertAdjacentHTML('beforeend', '<span class="chu">جديدة</span>'); scBadge(); } }
 }
 const OR_DK = { quote: 'عرض سعر', invoice: 'فاتورة' };
 function orDocsHtml() {
@@ -11578,7 +11632,7 @@ const scCust = id => (SC.cust || []).find(c => c.id === id);
 const scName = c => c.company || c.name || '—';
 const scUnread = () => (OR && OR.unread ? OR.unread.size : 0);
 const scBadgeHtml = () => scUnread() ? `<span class="ordn">${scUnread()}</span>` : '';
-function scBadge() { document.querySelectorAll('button[data-page="chats"]').forEach(b => { const o = b.querySelector('.ordn'); if (o) o.remove(); if (scUnread()) b.insertAdjacentHTML('beforeend', scBadgeHtml()); }); }
+function scBadge() { portBadge(); document.querySelectorAll('button[data-page="chats"]').forEach(b => { const o = b.querySelector('.ordn'); if (o) o.remove(); if (scUnread()) b.insertAdjacentHTML('beforeend', scBadgeHtml()); }); }
 function viewChats() {
   const head = '<h2>التواصل مع العميل</h2>';
   if (!cloud.on || !cloud.sess) return head + '<p class="note">سجّل الدخول بحساب المدير لعرض المحادثات.</p>';
@@ -11613,6 +11667,7 @@ function scChat() {
   const el = document.getElementById('sc-chat'); if (!el) return; const r = scCust(SC.cur);
   if (!r) { el.innerHTML = ''; return; } orS().cur = r;
   el.innerHTML = `<div class="sc-t">${esc(scName(r))}${r.phone ? ' · <span dir="ltr">' + esc(r.phone) + '</span>' : ''}</div>` + chBox(r.id, 's'); chLoad(r.id, 's');
+  cloud.http('/rest/v1/chat_locks?select=locked&customer_id=eq.' + r.id + '&limit=1').then(L => { SC.lk = SC.lk || {}; SC.lk[r.id] = !!(L && L[0] && L[0].locked); chLockBtn(r.id); }).catch(() => { });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (!b || page !== 'chats') return; SC.cur = b.dataset.sc; scList(); scChat(); });
 document.addEventListener('input', e => { if (e.target && e.target.id === 'sc-q') { SC.q = e.target.value; const o = SC.cur; scList(); if (SC.cur !== o) scChat(); } });
@@ -11715,10 +11770,17 @@ async function rnOpen(id) {
   try { s.items = await cloud.http('/rest/v1/return_items?select=id,item_no,descr,brand,qty,accepted_qty,unit_price&return_id=eq.' + id + '&order=item_no.asc&limit=300') || []; rnDetail(); }
   catch (e) { rnDlg('مرتجع #' + r.seq, '<p class="note" style="color:var(--bad)">تعذر تحميل البنود: ' + esc(String((e && e.message) || e).slice(0, 140)) + '</p>'); }
 }
+/* شريط حالة المرتجع للموظف: يشبه شريط العميل، لكن كل حالة فيه زر يغيّرها */
+function rnBar(cur) {
+  const K = ['new', 'review', 'accepted', 'done'], idx = K.indexOf(cur);
+  const seg = (k, i, rej) => `<button type="button" class="rt-sg${rej ? ' rej' : ''}${(rej ? cur === 'rejected' : i <= idx) ? ' on' : ''}${cur === k ? ' cur st-' + k : ''}" data-rts="${k}" role="radio" aria-checked="${cur === k}"><i></i><span>${rej ? '✕' : stIc(k)}${RN_ST[k]}</span></button>`;
+  return `<div class="rt-trk" role="radiogroup" aria-label="حالة المرتجع">${K.map((k, i) => seg(k, i, false)).join('')}<span class="rt-sep"></span>${seg('rejected', 0, true)}</div>`;
+}
+function rnBarSync(d) { const v = d.querySelector('#rt-st'), b = d.querySelector('#rt-bar'); if (v && b) b.innerHTML = rnBar(v.value); }
 function rnDetail() {
   const s = rnS(), r = s.cur; if (!r) return; const c = r.customers || {};
   rnDlg('مرتجع #' + r.seq, `<div class="or-hd"><div><b>${esc(c.company || c.name || '—')}</b>${c.city ? `<div class="no">${esc(c.city)}</div>` : ''}${c.phone ? `<div class="no" dir="ltr">${esc(cuShow(c.phone))}</div>` : ''}<div class="no">${fmtWhen(new Date(r.created_at).getTime())} · من الطلب ${r.orders ? '#' + r.orders.seq : '—'}</div><div class="no">السبب: ${esc(RN_RSN[r.reason] || '')}</div></div>
-    <label class="cu-f" style="max-width:220px"><span>حالة المرتجع</span><select id="rt-st">${Object.keys(RN_ST).map(t => `<option value="${t}" ${r.status === t ? 'selected' : ''}>${RN_ST[t]}</option>`).join('')}</select></label></div>
+    <div class="rt-stw"><div class="rt-sth"><b>حالة المرتجع</b><span class="note">اضغط على أي حالة لتغييرها، ثم اضغط «حفظ»</span></div><input type="hidden" id="rt-st" value="${r.status}"><div id="rt-bar">${rnBar(r.status)}</div></div></div>
     ${r.note ? `<p class="note">ملاحظة العميل: ${esc(r.note)}</p>` : ''}
     <div class="tw"><table><thead><tr><th>الصنف</th><th>المطلوب</th><th>المقبول</th><th>سعر الوحدة</th></tr></thead><tbody>${s.items.map(i => `<tr><td><div>${esc(i.descr)}</div><div class="no" dir="ltr">${esc(i.item_no)}</div></td><td>${i.qty}</td><td><input class="or-pi" type="number" min="0" max="${i.qty}" step="1" style="width:78px" data-rta="${i.id}" data-max="${i.qty}" value="${i.accepted_qty == null ? '' : i.accepted_qty}" placeholder="${i.qty}"></td><td>${i.unit_price == null ? '—' : rpM(+i.unit_price)}</td></tr>`).join('')}</tbody></table></div>
     <label class="cu-f" style="margin-top:10px"><span>ردّ الشركة (يراه العميل)</span><input id="rt-sn" type="text" maxlength="500" value="${esc(r.staff_note || '')}" placeholder="مثال: أحضر القطعة إلى المستودع"></label>
@@ -11739,9 +11801,10 @@ async function rnSave() {
   } catch (e) { s.busy = false; er.textContent = 'تعذر الحفظ: ' + String((e && e.message) || e).slice(0, 140); er.hidden = false; }
 }
 document.addEventListener('click', e => {
+  const sg = e.target.closest('[data-rts]'); if (sg) { const d0 = document.getElementById('rt-d'), v = d0 && d0.querySelector('#rt-st'); if (v) { v.value = sg.dataset.rts; rnBarSync(d0); } return; }
   const t = e.target.closest('[data-rt]'); if (!t) return; const a = t.dataset.rt, d = document.getElementById('rt-d');
   if (a === 'open') rnOpen(t.dataset.id); else if (a === 'save') rnSave(); else if (a === 'reload') { rnS().its = null; rnLoad(true); } else if (a === 'grp') { const o = rnS().open || (rnS().open = new Set()), k = t.dataset.k; if (o.has(k)) o.delete(k); else o.add(k); rnList(); } else if (a === 'v-ret' || a === 'v-items') { rnS().view = a === 'v-items' ? 'items' : 'ret'; rnDraw(); }
-  else if ((a === 'all' || a === 'none') && d) { d.querySelectorAll('[data-rta]').forEach(i => { i.value = a === 'all' ? i.dataset.max : '0'; }); d.querySelector('#rt-st').value = a === 'all' ? 'accepted' : 'rejected'; }
+  else if ((a === 'all' || a === 'none') && d) { d.querySelectorAll('[data-rta]').forEach(i => { i.value = a === 'all' ? i.dataset.max : '0'; }); d.querySelector('#rt-st').value = a === 'all' ? 'accepted' : 'rejected'; rnBarSync(d); }
 });
 document.addEventListener('change', e => { const i = e.target.id; if (i === 'rt-sf') { rnS().st = e.target.value; rnList(); } else if (i === 'rt-so') { rnS().sort = e.target.value; rnList(); } });
 document.addEventListener('input', e => { if (e.target.id === 'rt-q') { const s = rnS(); clearTimeout(s.qt); const v = e.target.value; s.qt = setTimeout(() => { s.q = v; rnList(); }, 180); } });
@@ -12201,6 +12264,7 @@ async function ctPing(page) {
 setInterval(() => { if (!document.hidden) ctPing(); }, 45000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) ctPing(); });
 function cpTab(t) {
+  if (t === 'chat' && CP.cs === 'chat') CP.cs = 'inq';
   CP.tab = t; ctPing(t); document.querySelectorAll('.cp-nav button').forEach(b => b.classList.toggle('on', b.dataset.cpt === t));
   const m = document.getElementById('cp-main'); if (!m) return;
   if (t === 'order') cpOrderView(); else if (t === 'orders') cpOrdersView(); else if (t === 'fav') cpFavView(); else if (t === 'docs') cpDocsView(); else if (t === 'chat') cpChatView(); else if (t === 'returns') cpReturnsView(); else cpSettingsView();
@@ -12218,7 +12282,7 @@ const CP_STAR = '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1
 const cpFind = id => (CP.res || []).find(x => x.id === id) || (CP.favRes || []).find(x => x.id === id);
 function cpRow(r, sp) {
   const c = CP.cart.get(r.id), fv = CP.fav && CP.fav.has(r.id);
-  return `<div class="cp-it${sp ? '' : ' nop'}"><div class="cp-i1"><b dir="ltr">${esc(r.no)}</b>${CP.brand && CP.tab === 'order' ? '' : `<span class="cp-bd k-${r.brand}">${CPS[r.brand] || ''}</span>`}</div><div class="cp-i2">${esc(r.descr)}${r.category ? ` <small>${esc(r.category)}</small>` : ''}</div>${sp ? `<div class="cp-pr">${r.price != null ? cpPrice(r.price) : ''}</div>` : ''}<div class="cp-i3"><button type="button" class="cp-stp" data-cpstep="-1" aria-label="إنقاص">−</button><input type="number" min="1" max="9999" inputmode="numeric" value="${c ? c.qty : 1}" data-cpq="${r.id}" aria-label="الكمية"><button type="button" class="cp-stp" data-cpstep="1" aria-label="زيادة">+</button><button type="button" class="cp-btn sm" data-cpadd="${r.id}">${c ? 'تحديث' : 'إضافة'}</button><button type="button" class="cp-fv${fv ? ' on' : ''}" data-cpfav="${r.id}" aria-pressed="${fv ? 'true' : 'false'}" aria-label="${fv ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}">${CP_STAR}</button></div></div>`;
+  return `<div class="cp-it${sp ? '' : ' nop'}"><div class="cp-i1"><b dir="ltr">${esc(r.no)}</b>${CP.brand && CP.tab === 'order' ? '' : `<span class="cp-bd k-${r.brand}">${CPS[r.brand] || ''}</span>`}${r.category ? `<span class="cp-ct2">${esc(r.category)}</span>` : ''}</div><div class="cp-i2">${esc(r.descr)}${r.category ? ` <small>${esc(r.category)}</small>` : ''}</div>${sp ? `<div class="cp-pr">${r.price != null ? cpPrice(r.price) : ''}</div>` : ''}<div class="cp-i3"><button type="button" class="cp-stp" data-cpstep="-1" aria-label="إنقاص">−</button><input type="number" min="1" max="9999" inputmode="numeric" value="${c ? c.qty : 1}" data-cpq="${r.id}" aria-label="الكمية"><button type="button" class="cp-stp" data-cpstep="1" aria-label="زيادة">+</button><button type="button" class="cp-btn sm" data-cpadd="${r.id}">${c ? 'تحديث' : 'إضافة'}</button><button type="button" class="cp-fv${fv ? ' on' : ''}" data-cpfav="${r.id}" aria-pressed="${fv ? 'true' : 'false'}" aria-label="${fv ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}">${CP_STAR}</button></div></div>`;
 }
 /* الأقسام مطويّة افتراضيًا؛ CP.go الأقسام المفتوحة، وعند «فتح الكل» تُفتح جميعها ما عدا المستثناة في CP.gx */
 const cpGOpen = k => CP.goAll ? !(CP.gx && CP.gx.has(k)) : !!(CP.go && CP.go.has(k));
@@ -12423,8 +12487,8 @@ function cpWizSet(q, opts, text, desc) { const w = CP.wz; if (!w) return; if (te
 /* بدء حوار جديد: عادي، أو شكوى (mode = 'c'). مفتاح المحادثة هو معرّف العميل، ويُسأل العميل داخل الحوار عن الطلب المعني */
 function cpWizStart(id, mode) {
   { const bx = document.getElementById('chm-' + id); if (bx && bx.querySelector('.chsys')) bx.innerHTML = '<p class="chn">محادثة جديدة</p>'; }
-  const L = (CP.orders || []).slice(0, 5);
-  CP.wz = { id, mode: mode === 'c' ? 'c' : 'n', st: 'r', r: '', s: '', ord: null, ords: L.map(o => ({ id: o.id, label: 'طلب #' + o.seq + ' · ' + fmtWhen(new Date(o.created_at).getTime()) })), busy: false, items: null };
+  const L = (CP.orders || []).slice(0, 8);
+  CP.wz = { id, mode: mode === 'c' ? 'c' : 'n', st: 'r', r: '', s: '', ord: null, ords: L.map(o => ({ id: o.id, s: o.seq, label: 'طلب #' + o.seq + ' · ' + fmtWhen(new Date(o.created_at).getTime()) })), sel: [], busy: false, items: null };
   if (mode === 'c') { CP.wz.st = 'cs'; cpWizSet(CP_WQ.complaint, CP_WZ.complaint.o); }
   else cpWizSet('أهلًا بك في شركة أصول القطع، نسعد بخدمتك. ما الذي تحتاجه؟ اختر من القائمة وسنوصلك لما تريد بأسرع وقت.', Object.keys(CP_WZ).filter(k => k !== 'complaint').map(k => CP_WZ[k].t));
 }
@@ -12432,7 +12496,9 @@ function cpWizDraw() {
   const w = CP.wz; if (!w) return; const el = document.getElementById('cp-wz-' + w.id); if (!el) return;
   const box = el.parentElement, f = box.querySelector('.chf'), e = box.querySelector('.che'); el.hidden = false; if (f) f.hidden = true; if (e) e.hidden = true;
   const cl = box.querySelector('.chcl'); if (cl) cl.hidden = true;
-  const chips = w.opts.map((x, i) => `<button type="button" class="${x === CP_WDESC ? 'alt' : ''}" data-cpwz="a:${i}"${w.busy ? ' disabled' : ''}>${esc(x)}</button>`).join('');
+  const multi = w.st === 'o' && w.ords.length, chips = multi
+    ? w.ords.map((o, i) => `<button type="button" class="${w.sel.includes(o.id) ? 'on' : ''}" data-cpwz="m:${i}" aria-pressed="${w.sel.includes(o.id)}"${w.busy ? ' disabled' : ''}>${w.sel.includes(o.id) ? '✓ ' : ''}${esc(o.label)}</button>`).join('') + `<button type="button" class="alt" data-cpwz="a:${w.opts.indexOf(CP_WNOORD)}"${w.busy ? ' disabled' : ''}>${esc(CP_WNOORD)}</button><button type="button" class="cp-btn" data-cpwz="mc"${w.busy || !w.sel.length ? ' disabled' : ''} style="margin-top:6px">تأكيد الاختيار${w.sel.length ? ' (' + w.sel.length + ')' : ''}</button>`
+    : w.opts.map((x, i) => `<button type="button" class="${x === CP_WDESC ? 'alt' : ''}" data-cpwz="a:${i}"${w.busy ? ' disabled' : ''}>${esc(x)}</button>`).join('');
   el.innerHTML = `<div class="cp-wzh"><span>رد آلي</span><button type="button" class="cp-btn sm ghost" data-cpwz="x">إلغاء</button></div><div class="chb ot cp-wq">${esc(w.q)}</div>` + (w.text ? `<textarea id="cp-wzd" rows="3" maxlength="1500" placeholder="اكتب هنا"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="cp-btn" data-cpwz="t"${w.busy ? ' disabled' : ''}>إرسال</button>${w.back ? '<button type="button" class="cp-btn ghost" data-cpwz="b">رجوع إلى الخيارات</button>' : ''}</div>` : `<div class="cp-wzo">${chips}</div>`);
 }
 /* حفظ رسالة في المحادثة: سؤال آلي أو جواب العميل (مع الطلب المختار وموضوع الشكوى إن وُجدا) */
@@ -12447,12 +12513,12 @@ async function cpWizItems() {
 }
 async function cpWizFinish() {
   const w = CP.wz, id = w.id; await cpWizPost(w.mode === 'c' ? 'نأسف لما حدث، وصلتنا شكواك وسيتابعها فريقنا فورًا بإذن الله.' : 'وصلتنا رسالتك، شكرًا لك. سيرد عليك فريقنا فورًا بإذن الله.', true);
-  const el = document.getElementById('cp-wz-' + id), f = el && el.parentElement.querySelector('.chf'); if (el) el.hidden = true; if (f) f.hidden = false; CP.wz = null; chState(id, 'c');
+  const el = document.getElementById('cp-wz-' + id), f = el && el.parentElement.querySelector('.chf'); if (el) el.hidden = true; if (f) f.hidden = false; CP.wz = null; CP.lockAt = Date.now(); chState(id, 'c');
 }
 /* السؤال التالي في الحوار حسب المرحلة */
 async function cpWizAsk(st) {
   const w = CP.wz; if (!w) return; w.st = st;
-  if (st === 'o') cpWizSet(w.mode === 'c' ? 'هل تتعلق الشكوى بطلب معيّن؟ اختر الطلب، أو اختر «لا يتعلق بطلب معيّن».' : 'على أي طلب تريد التواصل؟ اختر الطلب، أو اختر «لا يتعلق بطلب معيّن».', w.ords.map(x => x.label).concat([CP_WNOORD]));
+  if (st === 'o') w.sel = []; cpWizSet(w.mode === 'c' ? 'هل تتعلق الشكوى بطلب معيّن؟ يمكنك اختيار طلب أو أكثر ثم تأكيد الاختيار، أو اختيار «لا يتعلق بطلب معيّن».' : 'على أي طلب تريد التواصل؟ يمكنك اختيار طلب أو أكثر ثم تأكيد الاختيار، أو اختيار «لا يتعلق بطلب معيّن».', w.ords.map(x => x.label).concat([CP_WNOORD]));
   else if (st === 's') cpWizSet(CP_WQ[w.r], CP_WZ[w.r].o);
   else if (st === 'i') { const it = await cpWizItems(); if (!CP.wz) return; cpWizSet('هل يتعلق الأمر بصنف معيّن من هذا الطلب؟ اختره، أو اختر «لا، الأمر عام».', it.concat([CP_WNO]), false, true); }
   else if (st === 'h') cpWizSet('ما الحل الذي تفضّله؟', ['استبدال الصنف', 'استرجاع المبلغ أو خصم', 'اتصال من الإدارة', 'أترك الأمر لكم'], false, true);
@@ -12464,7 +12530,7 @@ async function cpWizAsk(st) {
 async function cpWizAnswer(ans, typed) {
   const w = CP.wz; if (!w || w.busy) return; w.busy = true; cpWizDraw();
   try {
-    if (w.st === 'o' && !typed) { const x = w.ords.find(o => o.label === ans); w.ord = x ? x.id : null; }
+    if (w.st === 'o' && !typed) { if (w.sel.length) { w.ord = w.sel[0]; } else { const x = w.ords.find(o => o.label === ans); w.ord = x ? x.id : null; } }
     await cpWizPost(w.q, true); await cpWizPost(ans, false);
     await new Promise(r => setTimeout(r, 250));
     const st = w.st; w.busy = false;
@@ -12472,7 +12538,7 @@ async function cpWizAnswer(ans, typed) {
     if (st === 'r') { w.r = Object.keys(CP_WZ).find(x => CP_WZ[x].t === ans) || 'other'; await cpWizAsk(CP_WORD.includes(w.r) && w.ords.length ? 'o' : 's'); }
     else if (st === 'cs') { w.r = 'complaint'; w.s = ans; await cpWizAsk(w.ords.length ? 'o' : 'h'); }
     else if (st === 'o') await cpWizAsk(w.mode === 'c' ? 'h' : 's');
-    else if (st === 's') await cpWizAsk(w.ord ? 'i' : 'd');
+    else if (st === 's') await cpWizAsk(w.ord && w.sel.length < 2 ? 'i' : 'd');
     else if (st === 'i' || st === 'h') await cpWizAsk('d');
     else if (st === 'd') await cpWizAsk(ans === 'نعم، سأكتبها' ? 't' : 'a');
     else await cpWizFinish();
@@ -12480,8 +12546,11 @@ async function cpWizAnswer(ans, typed) {
 }
 function cpWizAct(a) {
   const [k, v] = a.split(':');
-  if (k === 'new' || k === 'complaint') { if (!CP.cid) return; if (CP.cs && CP.cs !== 'chat') { CP.cs = 'chat'; cpChatView().then(() => cpWizStart(CP.cid, k === 'complaint' ? 'c' : 'n')); return; } cpWizStart(CP.cid, k === 'complaint' ? 'c' : 'n'); return; }
+  if (k === 'new' || k === 'complaint') { if (!CP.cid) return; if (CP.mlock) { toast('أوقفت الشركة الكتابة في هذه المحادثة مؤقتًا.'); return; }
+    if (CP.lock) { const left = CP.lockAt ? Math.ceil((CP.lockAt + 30 * 60000 - Date.now()) / 60000) : 30; if (k === 'complaint' && left <= 0) { /* مرّ نصف ساعة: يُسمح بشكوى جديدة */ } else { toast(k === 'complaint' ? 'يمكنك تقديم شكوى جديدة بعد ' + left + ' دقيقة، أو إلغاء شكواك الحالية قبل رد الشركة.' : 'وصلت رسالتك إلى الشركة، وبعد رد أحد موظفينا يمكنك المتابعة.'); return; } } if (CP.cs && CP.cs !== 'chat') { CP.cs = 'chat'; cpChatView().then(() => cpWizStart(CP.cid, k === 'complaint' ? 'c' : 'n')); return; } cpWizStart(CP.cid, k === 'complaint' ? 'c' : 'n'); return; }
   const w = CP.wz; if (!w) return;
+  if (k === 'm') { if (w.busy || w.st !== 'o') return; const o = w.ords[+v]; if (!o) return; const i = w.sel.indexOf(o.id); if (i >= 0) w.sel.splice(i, 1); else w.sel.push(o.id); cpWizDraw(); return; }
+  if (k === 'mc') { if (w.busy || w.st !== 'o' || !w.sel.length) return; const L = w.ords.filter(o => w.sel.includes(o.id)); w.sel = L.map(o => o.id); cpWizAnswer(L.length === 1 ? L[0].label : L.map(o => 'طلب #' + o.s).join('، ')); return; }
   if (k === 'x') { const el = document.getElementById('cp-wz-' + w.id), f = el && el.parentElement.querySelector('.chf'); if (el) el.hidden = true; if (f) f.hidden = false; CP.wz = null; chState(w.id, 'c'); return; }
   if (w.busy) return;
   if (k === 'b' && w.back) { w.q = w.back.q; w.opts = w.back.opts; w.desc = w.back.desc; w.text = false; w.back = null; cpWizDraw(); return; }
@@ -12495,32 +12564,47 @@ function cpWizAct(a) {
   else if (k === 't') { const d = document.getElementById('cp-wzd'), x = d && d.value.trim(); if (!x) { toast('اكتب إجابتك أولًا.'); return; } cpWizAnswer(x, true); }
 }
 /* قسم «المحادثة»: تُختار الطلب ثم تُفتح محادثته مع الشركة */
-const CP_CS = [['chat', 'المحادثة'], ['cmp', 'الشكاوى'], ['inq', 'الاستفسارات']];
+const CP_CS = [['inq', 'الاستفسارات'], ['cmp', 'الشكاوى']];
 async function cpChatView() {
-  const sub = CP.cs = CP.cs || 'chat', m = document.getElementById('cp-main'); m.innerHTML = '<div class="cp-chh"><h2 class="cp-h">تواصل معنا</h2><button type="button" class="cp-btn sm" data-cpwz="complaint">تقديم شكوى</button></div><p class="cp-sub cp-hi">محادثتك مع شركة أصول القطع في مكان واحد، ونحرص على الرد عليك فور وصول رسالتك.</p><div class="cp-vw" role="group" aria-label="أقسام التواصل" style="margin-bottom:12px">' + CP_CS.map(([k, t]) => `<button type="button" data-cpcs="${k}" class="${k === sub ? 'on' : ''}">${t}</button>`).join('') + '</div><div id="cp-cl">' + SKL(2) + '</div>';
+  const sub = CP.cs = CP.cs || 'inq', m = document.getElementById('cp-main'); m.innerHTML = '<h2 class="cp-h">تواصل معنا</h2><p class="cp-sub cp-hi">محادثتك مع شركة أصول القطع في مكان واحد، ونحرص على الرد عليك فور وصول رسالتك.</p><div class="cp-vw" role="group" aria-label="أقسام التواصل" style="margin-bottom:12px">' + CP_CS.map(([k, t]) => `<button type="button" data-cpcs="${k}" class="${k === sub ? 'on' : ''}">${t}</button>`).join('') + '</div><div id="cp-cl">' + SKL(2) + '</div>';
   if (CP.me.preview) { document.getElementById('cp-cl').innerHTML = '<p class="cp-sub">المحادثة غير متاحة في المعاينة.</p>'; return; }
   try { if (!CP.cid) CP.cid = await cpRpc('portal_chat_me', {}); } catch (e) { document.getElementById('cp-cl').innerHTML = '<p class="cp-er">المحادثة غير متاحة الآن.</p>'; return; }
   try { await cpOrdersLoad(); } catch (_) { }
+  try { const L = await cloud.http('/rest/v1/chat_locks?select=locked&customer_id=eq.' + CP.cid + '&limit=1') || []; CP.mlock = !!(L[0] && L[0].locked); } catch (_) { CP.mlock = false; }
   await cpChatDraw();
 }
 async function cpChatDraw() {
-  const el = document.getElementById('cp-cl'); if (!el || CP.tab !== 'chat') return; const sub = CP.cs || 'chat';
+  const el = document.getElementById('cp-cl'); if (!el || CP.tab !== 'chat') return; const sub = CP.cs || 'inq';
   if (!CP.cid) { el.innerHTML = '<p class="cp-er">المحادثة غير متاحة الآن.</p>'; return; }
   if (sub === 'chat') { el.innerHTML = chBox(CP.cid, 'c'); chLoad(CP.cid, 'c'); return; }
   el.innerHTML = SKL(2);
-  try { const r = await cloud.http('/rest/v1/order_messages?select=id,sender,body,created_at,att_path,att_name,kind,ticket_no,topic,order_id&customer_id=eq.' + CP.cid + '&order=created_at.asc&limit=600') || []; CP.tk = chTickets(r).map(chTkInfo).filter(i => i.m.some(m => m.sender === 'customer')); }
+  try { const r = await cloud.http('/rest/v1/order_messages?select=id,sender,body,created_at,att_path,att_name,kind,ticket_no,topic,order_id&customer_id=eq.' + CP.cid + '&order=created_at.asc&limit=600') || []; { const L0 = r[r.length - 1]; { const fin = !!(L0 && L0.sender === 'bot' && L0.kind !== 'end' && CH_FIN.test(L0.body || '')); CP.lockAt = fin ? new Date(L0.created_at).getTime() : 0; CP.lock = !!(CP.mlock || fin); } } CP.tk = chTickets(r).map(chTkInfo).filter(i => i.m.some(m => m.sender === 'customer')); }
   catch (e) { if (CP.cs === sub && document.getElementById('cp-cl')) document.getElementById('cp-cl').innerHTML = '<p class="cp-er">تعذر تحميل البيانات.</p>'; return; }
   if (CP.cs !== sub || CP.tab !== 'chat') return; const e2 = document.getElementById('cp-cl'); if (e2) e2.innerHTML = cpTkHtml(sub);
+  /* الردود تظهر ضمن الاستفسارات والشكاوى، فيُعدّ فتح القائمة اطلاعًا عليها */
+  if (CP.unN && !CP.me.preview) { try { await cpRpc('portal_chat_read', {}); CP.unN = 0; cpBadge(); } catch (_) { } }
 }
+/* حفظ حالة الطي بين إعادات الرسم */
+document.addEventListener('toggle', e => { const d = e.target; if (!d || !d.dataset || !d.dataset.tko || typeof CP === 'undefined' || !CP) return; (CP.tkO || (CP.tkO = {}))[d.dataset.tko] = d.open ? 1 : 0; }, true);
+/* إلغاء شكوى لم تردّ عليها الشركة بعد */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-cpcx]'); if (!b) return; const no = +b.dataset.cpcx;
+  if (!await uiConfirm('إلغاء الشكوى', 'سيُلغى هذا الطلب ولن تتابعه الشركة، ويمكنك بعده تقديم شكوى جديدة. هل تريد إلغاءه؟', 'إلغاء الشكوى')) return;
+  b.disabled = true;
+  try { await cpRpc('portal_chat_cancel', { p_ticket: no }); CP.lock = false; CP.lockAt = 0; toast('أُلغيت الشكوى.'); cpChatDraw(); }
+  catch (er) { b.disabled = false; toast(/answered/.test(String((er && er.message) || er)) ? 'ردّت الشركة على الشكوى، ولا يمكن إلغاؤها الآن.' : 'تعذر إلغاء الشكوى. أعد المحاولة.'); }
+});
 /* الشكاوى والاستفسارات: قسمان (حالية وسابقة)، لكل بند رقمه ورقم الطلب وحالته وملخصه */
 function cpTkTrack(i) { const K = ['new', 'processing', 'done'], L = i.cmp ? ['تم الاستلام', 'قيد المعالجة', 'تمت المعالجة'] : ['تم الاستلام', 'تم الرد', 'انتهى'], k = i.st[1]; return `<div class="cp-trk" style="padding:0 0 10px" aria-hidden="true">${L.map((t, n) => `<div class="cp-tk${n < k ? ' on' : ''}${n === k - 1 ? ' cur st-' + K[n] : ''}" style="--d:${n * 0.18}s"><i></i><span>${stIc(K[n])}${t}</span></div>`).join('')}</div>`; }
 function cpTkHtml(sub) {
   const cmp = sub === 'cmp', all = (CP.tk || []).filter(i => i.cmp === cmp).reverse(), nm = cmp ? 'شكوى' : 'استفسار', pl = cmp ? 'الشكاوى' : 'الاستفسارات';
-  const head = i => `<b style="white-space:nowrap">${nm} #${i.no}</b>${i.seq ? '<span style="white-space:nowrap">طلب #' + i.seq + '</span>' : ''}<span style="white-space:nowrap">${fmtWhen(new Date(i.at).getTime())}</span><span class="cp-st s-${i.st[1] === 3 ? 'done' : i.st[1] === 2 ? 'processing' : 'new'}">${i.st[0]}</span>`;
-  const cur = i => `<div class="cp-ord"><div class="cp-oh" style="cursor:default">${head(i)}</div><div style="padding:4px 14px 10px">${cpTkTrack(i)}${chTkSum(i)}</div></div>`;
-  const prev = i => `<details class="cp-ord cp-tkd"><summary class="cp-oh">${head(i)}</summary><div style="padding:4px 14px 12px">${chTkSum(i)}</div></details>`;
-  const A = all.filter(i => !i.closed), B = all.filter(i => i.closed), sec = (t, L, f, em) => `<h3 class="cp-h" style="font-size:17px;margin:16px 0 8px">${t} <span class="cp-sub" style="font-weight:400">(${L.length})</span></h3>` + (L.length ? L.map(f).join('') : `<p class="cp-sub">${em}</p>`);
-  return `<div style="margin-bottom:6px"><button type="button" class="cp-btn sm ghost" data-cpwz="${cmp ? 'complaint' : 'new'}">${cmp ? 'تقديم شكوى جديدة' : 'استفسار جديد'}</button></div>` + sec(cmp ? 'الشكاوى الحالية' : 'الاستفسارات الحالية', A, cur, 'لا توجد ' + pl + ' حالية.') + sec(cmp ? 'الشكاوى السابقة' : 'الاستفسارات السابقة', B, prev, 'لا توجد ' + pl + ' سابقة.');
+  const head = (i, st) => `<b style="white-space:nowrap">${nm} #${i.no}</b>${i.seq ? '<span style="white-space:nowrap">طلب #' + i.seq + '</span>' : ''}<span style="white-space:nowrap">${fmtWhen(new Date(i.at).getTime())}</span>${st ? `<span class="cp-st s-${i.st[1] === 3 ? 'done' : i.st[1] === 2 ? 'processing' : 'new'}" style="white-space:nowrap">${i.st[0]}</span>` : ''}`;
+  /* الحالي: العنوان وشريط الحالة فقط (الحالة في الشريط)، ويظهر الملخص بعد انتهاء الاستفسار */
+  const O = CP.tkO || (CP.tkO = {}), op = k => O[k] ? ' open' : '';
+  const cur = i => `<details class="cp-ord cp-tkd" data-tko="${cmp ? 'c' : 'i'}${i.no}"${op((cmp ? 'c' : 'i') + i.no)}><summary class="cp-oh cp-tkh">${head(i, false)}<div style="flex-basis:100%;margin-top:2px">${cpTkTrack(i)}</div></summary>${i.cmp && !i.rep ? `<div style="padding:2px 14px 10px"><button type="button" class="cp-btn sm ghost" data-cpcx="${i.no}">إلغاء الشكوى</button></div>` : ''}</details>`;
+  const prev = i => `<details class="cp-ord cp-tkd" data-tko="${cmp ? 'c' : 'i'}${i.no}"${op((cmp ? 'c' : 'i') + i.no)}><summary class="cp-oh cp-tkh">${head(i, true)}</summary><div style="padding:4px 14px 12px">${chTkSum(i)}</div></details>`;
+  const A = all.filter(i => !i.closed), B = all.filter(i => i.closed), sec = (t, L, f, em) => { const k = 's' + (cmp ? 'c' : 'i') + t.slice(-5); return `<details class="cp-tks" data-tko="${k}"${O[k] === 0 ? '' : ' open'}><summary class="cp-h" style="font-size:17px;margin:16px 0 8px">${t} <span class="cp-sub" style="font-weight:400">(${L.length})</span></summary>` + (L.length ? L.map(f).join('') : `<p class="cp-sub">${em}</p>`) + '</details>'; };
+  return `<div style="margin-bottom:6px"><button type="button" class="cp-btn sm ghost" data-cpwz="${cmp ? 'complaint' : 'new'}">${cmp ? 'تقديم شكوى جديدة' : 'استفسار جديد'}</button></div>` + sec(cmp ? 'الشكاوى الحالية' : 'الاستفسارات الحالية', A, cur, 'لا توجد ' + pl.replace(/^ال/, '') + ' حالية.') + sec(cmp ? 'الشكاوى السابقة' : 'الاستفسارات السابقة', B, prev, 'لا توجد ' + pl.replace(/^ال/, '') + ' سابقة.');
 }
 async function cpOrdersView(quiet) {
   const m = document.getElementById('cp-main'); if (!quiet || !document.getElementById('cp-ol')) m.innerHTML = '<h2 class="cp-h">طلباتي</h2><p class="cp-sub cp-hi">تابع حالة طلباتك السابقة والحالية، واطّلع على عروض الأسعار والفواتير المرسلة من الشركة.</p><div id="cp-ol">' + SKL() + '</div>';
