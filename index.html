@@ -794,7 +794,7 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
 .doc-v{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:var(--bg,#0e0f12);color:var(--ink,#f4f1ea);animation:pgin .2s both}.doc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px);padding-top:calc(10px + env(safe-area-inset-top));background:var(--panel2,#1b1d22);border-bottom:1px solid var(--line,rgba(255,255,255,.1))}.doc-h b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.doc-a{display:flex;gap:6px;flex:none}.doc-b{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center}.doc-f{width:100%;height:100%;border:0;background:#fff}.doc-i{max-width:100%;max-height:100%;object-fit:contain}
 .cp-gall{display:flex;justify-content:flex-start;margin:0 0 8px}
 .ordn{margin-inline-start:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d6382f;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;font-style:normal;flex:none}
-#qpaper.np .qtb .qn1{visibility:hidden}
+.qnn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px 14px;border:1px solid var(--line);border-inline-start:4px solid #d6a23a;border-radius:10px;background:var(--panel)}.qnn span{flex:1;min-width:200px}
 .or-dh{width:100%;display:flex;align-items:center;gap:10px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 0;text-align:start}.or-dh b{flex:1}.or-dh .ca-ga{transform:rotate(-90deg)}.or-docs.shut .or-dh .ca-ga{transform:none}.or-docs.shut .or-dbody{display:none}.or-dkv button{padding:6px 14px}
 .or-docs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.or-up{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.or-up select{padding:6px 8px;border-radius:8px}.or-doc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)}.or-dn{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.or-dk,.cp-dkc{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(214,56,47,.14);color:var(--accent,#d6382f)}.or-dk.k-invoice,.cp-dkc{background:rgba(214,56,47,.14)}
 .cp-dkc{margin-inline-start:6px}.cp-docs{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.cp-doc{display:flex;gap:8px;align-items:center;padding:6px 0}.cp-dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -814,7 +814,7 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.3.15</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.3.16</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -863,10 +863,10 @@ const oemRaw = v => {
 const codeKey = s => oemRaw(s) || normNo(s);
 const headOf = d => (normAr(d).split(/\s+/)[0] || '').replace(/^ال/, '');
 const CAT_MAP = { 'مقصات': 'مقص', 'فلترهواء': 'فلتر', 'فحمه': 'فحمات', 'قماش': 'فحمات', 'قماشه': 'فحمات', 'قماشات': 'فحمات', 'اقمشه': 'فحمات', 'اقمشات': 'فحمات', 'جلدهعكس': 'جلده', 'تماتيك': 'اتماتيك', 'رومان': 'رمان', 'روماني': 'رمان', 'رومانه': 'رمان', 'رومانات': 'رمان', 'رماني': 'رمان', 'رمانه': 'رمان', 'رمانات': 'رمان', 'باكم': 'باكم', 'باكمات': 'باكم', 'باكما': 'باكم', 'مساعدات': 'مساعد' };
-const CAT_NAME = { 'مجموعه': 'مجموعة قزاز', 'باكم': 'الباكمات', 'رمان': 'الرمانات', 'مقص': 'المقصات', 'مساعد': 'المساعدات', 'عكس': 'العكوس', 'علبه': 'العلب', 'فلنجه': 'الفلنجات', 'كرسي': 'الكراسي', 'طرمبه': 'الطرمبات', 'هوب': 'الهوبات', 'ذراع': 'الأذرع', 'دينمو': 'الدينمو', 'فحمات': 'الأقمشة', 'جلبه': 'الجلب', 'سلف': 'السلف', 'فلتر': 'الفلاتر', 'مسمار': 'المسامير', 'حساس': 'الحساسات', 'شريحه': 'الشرائح', 'كويل': 'الكويلات', 'جلده': 'الجلد', 'لديتر': 'الرديترات', 'شداد': 'الشدادات', 'بكره': 'البكرات', 'صحن': 'الصحون', 'كمبروسر': 'الكمبروسرات', 'سلندر': 'السلندرات', 'دسك': 'الدسكات', 'سير': 'السيور', 'مروحه': 'المراوح', 'اتماتيك': 'الاتماتيك', 'شيال': 'الشيالات' };
+const CAT_NAME = { 'مجموعه': 'مجموعة قزاز', 'باكم': 'الباكمات', 'رمان': 'الرمانات', 'مقص': 'المقصات', 'مساعد': 'المساعدات', 'عكس': 'العكوس', 'علبه': 'العلب', 'علبه كلتش': 'علب الكلتش', 'علبه دركسون': 'علب الدركسون', 'علبه فرامل': 'علب الفرامل', 'فلنجه': 'الفلنجات', 'كرسي': 'الكراسي', 'طرمبه': 'الطرمبات', 'هوب': 'الهوبات', 'ذراع': 'الأذرع', 'دينمو': 'الدينمو', 'فحمات': 'الأقمشة', 'جلبه': 'الجلب', 'سلف': 'السلف', 'فلتر': 'الفلاتر', 'مسمار': 'المسامير', 'حساس': 'الحساسات', 'شريحه': 'الشرائح', 'كويل': 'الكويلات', 'جلده': 'الجلد', 'لديتر': 'الرديترات', 'شداد': 'الشدادات', 'بكره': 'البكرات', 'صحن': 'الصحون', 'كمبروسر': 'الكمبروسرات', 'سلندر': 'السلندرات', 'دسك': 'الدسكات', 'سير': 'السيور', 'مروحه': 'المراوح', 'اتماتيك': 'الاتماتيك', 'شيال': 'الشيالات' };
 const EN_CAT = { arm: 'مقص', arms: 'مقص', shock: 'مساعد', absorber: 'مساعد', strut: 'مساعد', filter: 'فلتر', pump: 'طرمبه', pad: 'فحمات', pads: 'فحمات', disc: 'دسك', rotor: 'دسك', belt: 'سير', radiator: 'لديتر', starter: 'سلف', alternator: 'دينمو', coil: 'كويل', sensor: 'حساس', fan: 'مروحه', compressor: 'كمبروسر', tensioner: 'شداد', pulley: 'بكره', bush: 'جلبه', bushing: 'جلبه', cylinder: 'سلندر', clutch: 'دسك', screw: 'مسمار', bolt: 'مسمار', gasket: 'جلده', seal: 'جلده' };
 const ORIG_W = /^(ساكا|ساكه|sacaa|saka|ياباني|يابانى|ياباني|يابان|ماليزي|ماليزيا|تايواني|تايوان|صيني|صين|كوري|كوريا|تايلندي|اصلي|اصليه|تجاري|تجاريه|وكاله|اورجنال|اورجينال|جنيون|نوعيه|درجه|اولي|ثاني|ترو|حديث|جديد|اصل|اقتصادي|ممتاز|وارد|اوروبي|المانيا|المانى|الماني|امريكي|هندي|ترکي|تركي)$/;
-const catOf = d => {
+const catBase = d => {
   const toks = String(d ?? '').split(/[^\w\u0600-\u06FF]+/).filter(Boolean), h = headOf(d);
   if (CAT_MAP[h] || CAT_NAME[h]) return CAT_MAP[h] || h;
   { const pk = Object.keys(CAT_NAME).find(k => k.length >= 3 && h.startsWith(k)); if (pk) return pk; }
@@ -882,6 +882,18 @@ const catOf = d => {
   const w = toks.map(x => normAr(x).replace(/^ال/, '')).find(x => x.length >= 3 && !/\d/.test(x) && !ORIG_W.test(x));
   return w || 'أخرى';
 };
+/* العلب أنواع: علب الكلتش وعلب الدركسون وعلب الفرامل، لكل نوع قسمه (بدل قسم واحد للعلب) */
+const BOX_KIND = [[/^(كلتش|كلتج|كلج|كلتس|كلاتش|كليتش|كلتشات|clutch)$/, 'علبه كلتش'], [/^(دركسون|دريكسون|دركسن|دريكسن|دركسيون|دريكسيون|دركسونات|دركشن)$/, 'علبه دركسون'], [/^(فرامل|فرمله|فرملات)$/, 'علبه فرامل']];
+const catOf = d => {
+  let k = catBase(d); if (k === 'علب') k = 'علبه'; if (k !== 'علبه') return k;
+  const ws = normAr(String(d ?? '')).split(/\s+/).map(x => x.replace(/^ال/, ''));
+  for (const w of ws) { const t = BOX_KIND.find(([re]) => re.test(w)); if (t) return t[1]; }
+  /* نوع آخر: الكلمة التي تلي «علبة» تسمّي قسمها (علبة جير ← علب الجير) */
+  const i = ws.findIndex(w => w === 'علبه' || w === 'علب'), w = ws[i + 1];
+  if (i >= 0 && w && /^[\u0621-\u064A]{3,}$/.test(w) && !BOX_SKIP.test(w) && !ORIGINS.some(([, re]) => re.test(w))) { const key = 'علبه ' + w; if (!CAT_NAME[key]) CAT_NAME[key] = 'علب ' + (w === 'جير' || w === 'قير' ? 'الجير' : w); return key; }
+  return k;
+};
+const BOX_SKIP = /^(صني|نيسان|تويوتا|كورولا|كامري|يمين|يسار|امام|اماميه|خلف|خلفيه|فوق|تحت|داخل|خارج|اصلي|جديد|قديم|ياباني|ماليزي|صيني|كوري|تايواني|هندي|تايلندي|تركي|مع|بدون|من|في|على|الي|الى|ولا)$/;
 /* رقم الوكالة (تويوتا/نيسان): 5 خانات - 5 خانات، ويُهمل ما بعده من رموز الشركة مثل SSS أو YMC */
 const oemNo = v => { const k = oemRaw(v); return k ? k.slice(0, 5) + '-' + k.slice(5) : ''; };
 const normNo = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -1134,13 +1146,12 @@ function mineK(f) {
 }
 function viewMine() {
   const all = saved.filter(f => f.mine).sort((a, b) => (b.date || 0) - (a.date || 0)), cnt = { nissan: 0, toyota: 0, mixed: 0 }; all.forEach(f => cnt[mineK(f)]++);
-  if (mineF !== 'all' && !cnt[mineF]) mineF = 'all';
   const list = mineF === 'all' ? all : all.filter(f => mineK(f) === mineF);
   const fil = all.length ? `<div class="vfold" id="mine-fil">` + [['all', 'الكل', all.length], ['nissan', 'نيسان', cnt.nissan], ['toyota', 'تويوتا', cnt.toyota], ['mixed', 'نيسان وتويوتا معًا', cnt.mixed]].map(([k, l, n]) => `<button type="button" class="vf${mineF === k ? ' on' : ''}" data-mf="${k}">${l}<span class="n">${n}</span></button>`).join('') + '</div>' : '';
   return `<h2>عروضي</h2><p class="sub">عروض الأسعار التي أنشأتها شركة أصول لعملائها. لا تدخل ضمن مقارنة الشركات الموردة.</p>
   <div class="drop mini"><p>أضف عرضاً بصيغة PDF أو Excel أو CSV. يمكنك أيضاً سحب الملفات وإفلاتها في هذه الصفحة.</p><div><button class="btn primary" id="pick-mine">إضافة عرض</button></div></div>
   ${delAllBtn('mine', all.length)}${fil}
-  ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it"><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد الحذف' : 'حذف'}</button></div></div>`).join('') + '</div>' : '<p class="note">لا توجد عروض بعد. أضف أول عرض لشركتك.</p>'}`;
+  ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it"><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد الحذف' : 'حذف'}</button></div></div>`).join('') + '</div>' : `<p class="note">${all.length ? 'لا توجد عروض في قسم «' + QKIND[mineF] + '» بعد.' : 'لا توجد عروض بعد. أضف أول عرض لشركتك.'}</p>`}`;
 }
 /* التحميل: شعار OS باهت ونابض بدل الهياكل الرمادية */
 const OSM = '<svg viewBox="18 38 124 84" aria-hidden="true"><circle class="lo" cx="60" cy="80" r="24" fill="none" stroke="currentColor" stroke-width="11" pathLength="1"/><path class="ls" d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#d63a33" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>';
@@ -1262,15 +1273,15 @@ const fileHead = f => `${f.name}`;
 function viewFiles() {
   /* كل عروض هذا القسم تظهر هنا: الفعّالة في المقارنة، وغيرها بلون باهت وعلامة «خارج المقارنة» ليعود إليها بضغطة */
   const off = saved.filter(f => !f.mine && f.active === false && (page === 'all' || (page === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota'))).sort((a, b) => (b.date || 0) - (a.date || 0));
-  const rmAll = files.length ? `<div style="margin:0 0 12px"><button type="button" class="btn sm${armedAll === 'cmp' ? ' primary' : ''}" data-rmall="1">${armedAll === 'cmp' ? 'اضغط مرة أخرى للتأكيد: حذف نهائي لكل العروض' : 'حذف كل العروض (' + files.length + ')'}</button></div>` : '';
+  const rmAll = files.length ? `<div style="margin:16px 0 12px"><button type="button" class="btn sm${armedAll === 'cmp' ? ' primary' : ''}" data-rmall="1">${armedAll === 'cmp' ? 'اضغط مرة أخرى للتأكيد: حذف نهائي لكل العروض' : 'حذف كل العروض (' + files.length + ')'}</button></div>` : '';
   return rmAll + `<div class="files">${[...files, ...off].map((f, i) => {
     const on = f.active !== false, n = itemsOf(f).length, bad = f.map.price < 0 || (f.map.desc < 0 && f.map.no < 0);
     const cols = Math.max(0, ...f.rows.slice(0, 30).map(r => r.length)), hr = f.hdr >= 0 ? f.rows[f.hdr] || [] : [];
     const opt = sel => `<option value="-1">— لا يوجد —</option>` + Array.from({ length: cols }, (_, c) => `<option value="${c}" ${sel === c ? 'selected' : ''}>${c + 1}${String(hr[c] ?? '').trim() ? ' · ' + esc(String(hr[c]).slice(0, 22)) : ''}</option>`).join('');
     return `<div class="file${on ? '' : ' off'}" style="--c:${on ? colorOf(f) : '#6b7075'}"><div class="fh"><span class="no">${on ? i + 1 : '–'}</span><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم الشركة"><button class="btn sm op" data-open="${f.id}">فتح العرض</button>${on ? `<button class="btn sm rm" data-del="${f.id}" title="إزالة من المقارنة" aria-label="إزالة من المقارنة">إزالة من المقارنة</button>` : `<button class="btn sm rm" data-toggle="${f.id}">إضافة للمقارنة</button>`}<button class="x del1" data-purge1="${f.id}" title="حذف العرض نهائيًا" aria-label="حذف العرض نهائيًا">حذف</button></div>
-    <div class="fm"><span class="cnt"><b>${n}</b> صنف</span> ${on ? '<span class="chip lo">في المقارنة</span>' : '<span class="chip">خارج المقارنة</span>'}${bad ? '<span class="warn">لم أتعرف على الأعمدة، اخترها من «الأعمدة»</span>' : ''}</div>
-    <details ${bad ? 'open' : ''}><summary>الأعمدة</summary><div class="cols">${[['price', 'السعر'], ['desc', 'اسم الصنف'], ['no', 'رقم الصنف'], ['brand', 'الماركة']].map(([k, t]) => `<div><label>${t}</label><select data-col="${f.id}:${k}">${opt(f.map[k])}</select></div>`).join('')}
-    <div><label>صف العناوين</label><select data-hdr="${f.id}"><option value="-1" ${f.hdr < 0 ? 'selected' : ''}>بلا عناوين</option>${Array.from({ length: Math.min(10, f.rows.length) }, (_, r) => `<option value="${r}" ${f.hdr === r ? 'selected' : ''}>الصف ${r + 1}</option>`).join('')}</select></div></div></details></div>`;
+    <div class="fm"><span class="cnt"><b>${n}</b> صنف</span> ${on ? '<span class="chip lo">في المقارنة</span>' : '<span class="chip">خارج المقارنة</span>'}${bad ? '<span class="warn">لم أتعرف على الأعمدة، اخترها من «تصحيح الأعمدة»</span>' : ''}</div>
+    ${bad ? `<details open><summary>تصحيح الأعمدة</summary><div class="cols">${[['price', 'السعر'], ['desc', 'اسم الصنف'], ['no', 'رقم الصنف'], ['brand', 'الماركة']].map(([k, t]) => `<div><label>${t}</label><select data-col="${f.id}:${k}">${opt(f.map[k])}</select></div>`).join('')}
+    <div><label>صف العناوين</label><select data-hdr="${f.id}"><option value="-1" ${f.hdr < 0 ? 'selected' : ''}>بلا عناوين</option>${Array.from({ length: Math.min(10, f.rows.length) }, (_, r) => `<option value="${r}" ${f.hdr === r ? 'selected' : ''}>الصف ${r + 1}</option>`).join('')}</select></div></div></details>` : ''}</div>`;
   }).join('')}</div>`;
 }
 function resultsData() {
@@ -1323,7 +1334,6 @@ function viewResults() {
   }).join('');
   return `${tiles}
   <div class="tool"><div class="grow"><input id="q" type="search" placeholder="ابحث باسم الصنف أو رقمه" value="${esc(ui.q)}" aria-label="بحث"></div>
-    ${portalOk() ? `<button class="btn" id="vs-btn" type="button" title="قراءة أرقام القطع من صورة"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> صورة</button>` : ''}
     <label class="chk"><input type="checkbox" id="flat" ${ui.flat ? 'checked' : ''}> عرض الأصناف معًا بدون تقسيم الفئات (مقصات، أقمشة...)</label>
     ${files.length > 1 ? `<label class="chk"><input type="checkbox" id="single" ${ui.single ? 'checked' : ''}> إظهار الأصناف الموجودة عند شركة واحدة</label>` : ''}
     ${order.length > 1 && !searching ? `<button class="btn" id="catall">${ui.open.size >= order.length ? 'إغلاق كل الأقسام' : 'فتح كل الأقسام'}</button>` : ''}
@@ -1813,7 +1823,7 @@ function exportTable() {
 /* ---------- إنشاء عرض سعر ---------- */
 const QKEY = 'usool-quote-v1', QTERMS = 'الأسعار بالريال السعودي.\nالعرض ساري للمدة المحددة أعلاه.\nالأسعار شاملة/غير شاملة للضريبة حسب البيان أعلاه.\nالبضاعة المباعة لا تُسترجع بعد الاستلام إلا بالاتفاق المسبق.';
 const qToday = () => new Date().toISOString().slice(0, 10);
-let Q = (() => { let v = null; try { v = JSON.parse(localStorage.getItem(QKEY)); } catch (e) { } return Object.assign({ seq: 0, no: '', date: qToday(), valid: 7, cust: '', phone: '', cvat: '', notes: QTERMS, vat: true, gen: false, logos: {}, disc: 0, items: [], q: '', co: { phone: '', addr: '', email: '', vat: '', cr: '' } }, v || {}); })();
+let Q = (() => { let v = null; try { v = JSON.parse(localStorage.getItem(QKEY)); } catch (e) { } return Object.assign({ seq: 0, no: '', date: qToday(), valid: 7, cust: '', phone: '', cvat: '', notes: QTERMS, vat: true, gen: false, logos: {}, disc: 0, sortKey: 'name-asc', items: [], q: '', co: { phone: '', addr: '', email: '', vat: '', cr: '' } }, v || {}); })();
 if (!Q.logos) Q.logos = {};
 Q.gen = true; /* عرض عام دائماً: قائمة أسعار بلا عميل ولا كميات */
 const QMON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -1871,6 +1881,14 @@ function qStrip() { return `<span class="qbp"><img src="${QFIXED.nissan}" alt="N
 const qIc = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const QI = { pin: 'M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z', tel: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z', mob: 'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2', chat: 'M4 5h16v11H9l-5 4zM8 10h8M8 13h5', mail: 'M3 6h18v12H3zM3 7l9 7 9-7', doc: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7', cr: 'M4 7h16v13H4zM9 7V4h6v3M4 13h16' };
 const QCO = { addr: 'المملكة العربية السعودية - جدة - حي السروات', rows: [['tel', 'هاتف', '0122600094'], ['mob', 'جوال', '0509011591'], ['chat', 'واتساب', '0122600094'], ['mail', 'البريد الإلكتروني', 'osoul-est@hotmail.com'], ['doc', 'الرقم الضريبي', '311321384100003'], ['cr', 'السجل التجاري', '4030302049']] };
+/* ترتيب أصناف عرض السعر: الافتراضي أبجدي بالاسم، ثم يختار كل مستخدم ما يشاء فيُحفظ اختياره */
+const qSortItems = k => {
+  const [f, d] = k.split('-'), dir = d === 'asc' ? 1 : -1, cmp = new Intl.Collator('ar', { numeric: true, sensitivity: 'base' }), pc = new Intl.Collator('en', { numeric: false, sensitivity: 'base' });
+  const nk = i => partKey(i.no), dk = i => normAr(String(i.desc || ''));
+  Q.items.sort((x, y) => f === 'name' ? dir * cmp.compare(dk(x), dk(y)) || pc.compare(nk(x), nk(y)) : f === 'alpha' ? (!nk(x) !== !nk(y) ? (nk(x) ? -1 : 1) : (dir * ((/^\d/.test(nk(x)) ? 0 : 1) - (/^\d/.test(nk(y)) ? 0 : 1) || pc.compare(nk(x), nk(y))) || cmp.compare(dk(x), dk(y))))
+    : dir * ((+(f === 'qty' ? x.qty : x.price) || 0) - (+(f === 'qty' ? y.qty : y.price) || 0)) || pc.compare(nk(x), nk(y)));
+  Q.sortKey = k;
+};
 function qFoot() {
   const cell = (i, l, v, d = ' dir="ltr"') => `<div class="qfc"><span class="ib">${qIc(QI[i])}</span><div class="qx">${l ? `<small>${l}:</small>` : ''}<b${d}>${v}</b></div></div>`;
   const r = QCO.rows.map(([i, l, v]) => cell(i, l, v));
@@ -1898,8 +1916,9 @@ function qSections(sel) {
 function qPaper() {
   const t = qTotals(), co = Q.co, hasBrand = false /* عمود الماركة ملغى من عرض السعر */, logo = document.querySelector('.brand svg').outerHTML.replaceAll('#f3f1ea', '#15181c').replace('class="logo"', 'class="qlogo"').replace('viewBox="62 0 262 84"', 'viewBox="62 0 270 84"').replace(/<g><text id="os-mark".*?<\/text><\/g>/, `<image href="${QOWN}" x="244" y="8" width="72" height="67" preserveAspectRatio="xMidYMid meet"/>`);
   /* مجموع عرض الأعمدة على يمين اسم الصنف يساوي مجموع ما على يساره، فيقع اسم الصنف في منتصف الصفحة تحت عنوان العرض ونوعه */
-  const cw = Q.gen ? (hasBrand ? [22, 56, 10, 12] : [22, 56, 22]) : (hasBrand ? [26, 48, 8, 5, 6.5, 6.5] : [24, 52, 8, 8, 8]);
-  const ncol = (hasBrand ? 6 : 5) - (Q.gen ? 2 : 0), line = (i) => `<tr><td class="qno">${esc(i.no || '')}</td><td>${esc(i.desc)}</td>${hasBrand ? `<td class="qc">${esc(i.brand || '')}</td>` : ''}${Q.gen ? '' : `<td class="qc">${nf.format(+i.qty || 0)}</td>`}<td class="qn1">${+i.price > 0 && !Q.np ? qNum.format(+i.price) : ''}</td>${Q.gen ? '' : `<td class="qn1"><b>${+i.price > 0 && !Q.np ? qNum.format((+i.qty || 0) * (+i.price || 0)) : ''}</b></td>`}</tr>`;
+  const np = !!Q.np; /* إخفاء الأسعار: تُحذف أعمدة السعر والإجمالي كاملة، فلا يبقى فراغ أبيض ولا يُقطع شريط العناوين */
+  const cw = np ? (Q.gen ? [30, 70] : [24, 62, 14]) : Q.gen ? (hasBrand ? [22, 56, 10, 12] : [22, 56, 22]) : (hasBrand ? [26, 48, 8, 5, 6.5, 6.5] : [24, 52, 8, 8, 8]);
+  const ncol = np ? (Q.gen ? 2 : 3) : (hasBrand ? 6 : 5) - (Q.gen ? 2 : 0), line = (i) => `<tr><td class="qno">${esc(i.no || '')}</td><td>${esc(i.desc)}</td>${hasBrand ? `<td class="qc">${esc(i.brand || '')}</td>` : ''}${Q.gen ? '' : `<td class="qc">${nf.format(+i.qty || 0)}</td>`}${np ? '' : `<td class="qn1">${+i.price > 0 ? qNum.format(+i.price) : ''}</td>${Q.gen ? '' : `<td class="qn1"><b>${+i.price > 0 ? qNum.format((+i.qty || 0) * (+i.price || 0)) : ''}</b></td>`}`}</tr>`;
   const rows0 = qSections(t.sel).map(sc => (sc.banner ? `<tr class="qb k-${sc.kind}"><td colspan="${ncol}">${sc.banner[0]}<small>${sc.banner[1]}</small></td></tr>` : '') + sc.cats.map(([nm, list]) => (nm ? `<tr class="qg"><td colspan="${ncol}">${esc(nm)}</td></tr>` : '') + list.map(i => line(i)).join('')).join('')).join('');
   let rows = rows0;
   rows = rows || `<tr><td colspan="${ncol}" class="qc qempty">لا توجد أصناف في العرض بعد</td></tr>`;
@@ -1907,7 +1926,7 @@ function qPaper() {
   const qtB = `<div class="qt">${Q.na ? '' : `<b>${esc(qTitle())}</b>`}${Q.na ? '<div class="qnew"><i>★</i>وصل حديثًا<i>★</i></div>' : '<span>PRICE QUOTATION</span>'}</div>`;
   return `<table class="qpg"><thead><tr><td><div class="qh"><div class="qlg">${logo}</div>${qStrip()}</div><div class="qbar"></div>${qtB}${qKind() ? `<div class="qkd k-${qKind()}"><i></i><em>${esc(QKIND[qKind()])}<small>${{ nissan: 'NISSAN', toyota: 'TOYOTA', mixed: 'NISSAN &amp; TOYOTA' }[qKind()]}</small></em><i></i></div>` : ''}</td></tr></thead><tbody><tr><td>
   <div class="qmeta"><div class="qd"><p><span>رقم العرض</span><b>${esc(Q.no || '-')}</b></p><p><span>التاريخ</span><b>${qDate(Q.date)}</b></p>${+Q.valid > 0 ? `<p><span>صالح حتى</span><b>${qDate(qEnd())}</b></p>` : ''}</div></div>
-  <table class="qtb"><thead><tr><th style="width:${cw[0]}%">رقم القطعة</th><th style="width:${cw[1]}%">اسم الصنف</th>${hasBrand ? `<th class="qc" style="width:${cw[2]}%">الماركة</th>` : ''}${Q.gen ? '' : `<th class="qc" style="width:${cw[hasBrand ? 3 : 2]}%">الكمية</th>`}<th class="qn1" style="width:${cw[cw.length - (Q.gen ? 1 : 2)]}%">${Q.np ? '' : Q.gen ? 'السعر' : 'سعر الوحدة'}</th>${Q.gen ? '' : `<th class="qn1" style="width:${cw[cw.length - 1]}%">${Q.np ? '' : 'الإجمالي'}</th>`}</tr></thead><tbody>${rows}</tbody></table>
+  <table class="qtb"><thead><tr><th style="width:${cw[0]}%">رقم القطعة</th><th style="width:${cw[1]}%">اسم الصنف</th>${hasBrand ? `<th class="qc" style="width:${cw[2]}%">الماركة</th>` : ''}${Q.gen ? '' : `<th class="qc" style="width:${cw[hasBrand ? 3 : 2]}%">الكمية</th>`}${np ? '' : `<th class="qn1" style="width:${cw[cw.length - (Q.gen ? 1 : 2)]}%">${Q.gen ? 'السعر' : 'سعر الوحدة'}</th>${Q.gen ? '' : `<th class="qn1" style="width:${cw[cw.length - 1]}%">الإجمالي</th>`}`}</tr></thead><tbody>${rows}</tbody></table>
   
   
   ${Q.gen ? '' : '<div class="qs"><div>المبيعات</div><div>اعتماد العميل</div></div>'}
@@ -1923,6 +1942,7 @@ function viewQuote() {
   <div class="drop mini"><p>ارفع ملف الأصناف هنا (PDF أو Excel أو CSV)، أو اسحبه وأفلته في الصفحة.</p><div><button class="btn primary" data-qact="pick">رفع ملف الأصناف</button> ${mine.length ? `<select id="q-mine" aria-label="عروضي"><option value="">من أحد عروضي...</option>${mine.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select>` : ''} <button class="btn link" data-qact="new">عرض جديد</button></div></div>
   <div class="qgrid"><label class="qf1"><span>شهر العرض</span><select data-qf="month"><option value="" ${Q.month === '' ? 'selected' : ''}>بدون شهر</option>${QMON.map((m, i) => `<option value="${i}" ${String(Q.month) === String(i) ? 'selected' : ''}>${m}</option>`).join('')}</select></label><label class="qf1 qnaf"><span>نوع العرض</span><span class="qnac"><input type="checkbox" data-qf="na" ${Q.na ? 'checked' : ''}> وصل حديثًا</span></label><label class="qf1 qnaf"><span>ترتيب الأصناف</span><span class="qnac"><input type="checkbox" data-qf="split" ${Q.split ? 'checked' : ''}> فصل نيسان عن تويوتا</span></label><label class="qf1 qnaf"><span>الفئات</span><span class="qnac"><input type="checkbox" data-qf="flat" ${Q.flat ? 'checked' : ''}> بدون تقسيم الفئات</span></label><label class="qf1"><span>نوع القطع</span><select data-qf="kind"><option value="" ${!Q.kind ? 'selected' : ''}>تلقائي</option>${Object.keys(QKIND).map(k => `<option value="${k}" ${Q.kind === k ? 'selected' : ''}>${QKIND[k]}</option>`).join('')}</select></label>${fld('no', 'رقم العرض (تلقائي)', 'readonly tabindex="-1" style="opacity:.7;cursor:not-allowed"')}${fld('date', 'التاريخ', 'type="date"')}${fld('valid', 'مدة الصلاحية (أيام)', 'type="number" min="0" placeholder="اتركها فارغة لعرض بلا صلاحية"')}</div>
   
+    <div id="q-numnote" class="qnn" hidden></div>
     <div class="tool"><button class="btn" data-qact="add">إضافة صنف يدوياً</button><button class="btn" data-qact="all">تحديد الكل</button><button class="btn" data-qact="none">إلغاء التحديد</button><button class="btn" data-qact="clear">حذف كل الأصناف</button><label class="chk sw" title="تفعيل: تُخفى الأسعار من القائمة والعرض والـPDF دون حذفها. إلغاء التفعيل: تعود كما كانت"><input type="checkbox" data-qact="zero" ${Q.np ? 'checked' : ''}> إزالة الأسعار</label><button class="btn" data-qact="undo" title="التراجع عن آخر إضافة أو حذف">تراجع</button></div>
   <div class="tool qpdfrow"><button class="btn" data-qact="dl">تنزيل ▾</button><button class="btn" data-qact="pvfloat" title="فتح المعاينة في نافذة عائمة تبقى مفتوحة أثناء التنقل بين الأقسام">معاينة منبثقة</button><span class="mut" id="q-dls-note" hidden></span></div>
   <div class="tool qsrch" style="margin-bottom:8px"><div class="grow"><input id="q-search" type="search" name="q-find-parts" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="ابحث في الأصناف المرفوعة" value="${esc(Q.q || '')}"></div></div>
@@ -1957,7 +1977,7 @@ let qrT = 0;
 function qRefreshSoon() { clearTimeout(qrT); qrT = setTimeout(() => { qrT = 0; qRefresh(); }, 150); }
 const qFlush = () => { if (qrT) { clearTimeout(qrT); qrT = 0; qRefresh(); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) qFlush(); }); window.addEventListener('pagehide', qFlush);
-function qRefresh() { { const n = $('#q-dls-note'); if (n) { n.hidden = !DLS; if (DLS) n.innerHTML = 'الورقة تعرض: ' + esc([...DLS].map(dlName).join('، ')) + ' <button type="button" class="btn sm link" data-qact="dlreset">عرض كل الأقسام</button>'; } } qUndoBtn(); qFit(); { const pe = document.getElementById('qpaper'); if (pe) pe.classList.toggle('na', !!Q.na); pe.classList.toggle('np', !!Q.np); } const p = $('#qpaper'); if (p) { p.innerHTML = qPaper(); qFit(); } if (typeof qpvSync === 'function') qpvSync(); const lc = $('#q-lc'); if (lc) lc.textContent = Q.items.length + ' صنف'; const c = $('#q-count'); if (c) c.textContent = qTotals().sel.length + ' صنف في العرض من ' + Q.items.length + (qKind() ? ' · النوع: ' + QKIND[qKind()] + (Q.kind ? '' : ' (تلقائي)') : ''); const nb = document.querySelector('[data-qact=new]'); if (nb) nb.classList.toggle('dim', !Q.items.some(i => String(i.desc).trim())); const w = $('#q-warn'); if (w) { w.textContent = qWarn(); w.hidden = !w.textContent; } qSave(); }
+function qRefresh() { { const n = $('#q-dls-note'); if (n) { n.hidden = !DLS; if (DLS) n.innerHTML = 'الورقة تعرض: ' + esc([...DLS].map(dlName).join('، ')) + ' <button type="button" class="btn sm link" data-qact="dlreset">عرض كل الأقسام</button>'; } } qUndoBtn(); qFit(); { const pe = document.getElementById('qpaper'); if (pe) pe.classList.toggle('na', !!Q.na); pe.classList.toggle('np', !!Q.np); } qcSchedule(); const p = $('#qpaper'); if (p) { p.innerHTML = qPaper(); qFit(); } if (typeof qpvSync === 'function') qpvSync(); const lc = $('#q-lc'); if (lc) lc.textContent = Q.items.length + ' صنف'; const c = $('#q-count'); if (c) c.textContent = qTotals().sel.length + ' صنف في العرض من ' + Q.items.length + (qKind() ? ' · النوع: ' + QKIND[qKind()] + (Q.kind ? '' : ' (تلقائي)') : ''); const nb = document.querySelector('[data-qact=new]'); if (nb) nb.classList.toggle('dim', !Q.items.some(i => String(i.desc).trim())); const w = $('#q-warn'); if (w) { w.textContent = qWarn(); w.hidden = !w.textContent; } qSave(); }
 async function qImport(list) {
   let n = 0; qSnap();
   for (const f of list) {
@@ -1965,7 +1985,7 @@ async function qImport(list) {
     const rows = r.rows.filter(x => x.some(c => String(c ?? '').trim() !== '')), g = guessMap(rows);
     itemsOf({ rows, hdr: g.hdr, map: g.map }, true).forEach(it => { Q.items.push({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price }); n++; });
   }
-  if (!n) qUndo.pop();
+  if (!n) qUndo.pop(); else qSortItems(Q.sortKey || 'name-asc');
   if (!Q.no) Q.no = qNewNo();
   toast(n ? 'أُضيف ' + n + ' صنف إلى العرض. للتراجع اضغط «تراجع»' + (qWarn() ? '. ' + qWarn() : '') : 'لم أجد أصنافاً في الملف');
   if (page === 'quote') render();
@@ -9563,6 +9583,71 @@ function qdbPick(i) {
   set('no', it.no); set('desc', it.desc); set('price', it.price || ''); const ta = tr.querySelector('textarea'); if (ta) qGrow(ta);
   qdbHide(); qRefresh(); const pr = tr.querySelector('[data-qi="price"]'); if (pr) { pr.focus(); pr.select(); }
 }
+
+/* استكمال أرقام القطع للأصناف التي دخلت بوصف فقط: مطابقة الوصف بقاعدة القطع مع بيان الفروق، والقرار لصاحب العرض */
+const qcTok = t => normAr(String(t || '')).split(/[^\p{L}\p{N}]+/u).filter(Boolean), qcIsNum = x => /^\d+$/.test(x);
+function qcMatch(desc) {
+  const Q = [...new Set(qcTok(desc))], Qw = Q.filter(x => !qcIsNum(x)), Qy = Q.filter(qcIsNum); if (Qw.length < 1) return [];
+  const out = [];
+  for (const it of qdbInit()) {
+    const D = it.tk || (it.tk = [...new Set(qcTok(it.desc))]), Ds = new Set(D), hit = Qw.filter(w => Ds.has(w) || D.some(d => d.length > 2 && w.length > 2 && (d.startsWith(w) || w.startsWith(d))));
+    if (hit.length < Math.max(1, Math.ceil(Qw.length * .6))) continue;
+    const Dw = D.filter(x => !qcIsNum(x)), Dy = D.filter(qcIsNum), yOk = Qy.length === Dy.length && Qy.every(y => Ds.has(y)), missQ = Qw.filter(w => !hit.includes(w)), extraD = Dw.filter(w => !Qw.some(q => q === w || w.startsWith(q) || q.startsWith(w)));
+    const exact = !missQ.length && !extraD.length && yOk, sc = (exact ? 0 : 1000) + missQ.length * 120 + extraD.length * 40 + (yOk ? 0 : 150) + (it.price > 0 ? 0 : 30) + Math.min(it.desc.length, 200) / 100;
+    out.push({ sc, exact, it, missQ, extraD, yOk, Qy, Dy });
+  }
+  return out.sort((a, b) => a.sc - b.sc).slice(0, 3);
+}
+
+
+/* الصنف الذي له رقم بلا اسم: البحث عن اسمه في القاعدة بالرقم */
+const qcNeedName = i => { const n = String(i.no || '').trim(), d = String(i.desc || '').trim(); return !!n && (!d || d.toUpperCase().replace(/[^A-Z0-9]/g, '') === n.toUpperCase().replace(/[^A-Z0-9]/g, '')); };
+const qcNeedNo = i => !String(i.no || '').trim() && !!String(i.desc || '').trim();
+function qcByNo(no) {
+  const nn = String(no).toUpperCase().replace(/[^A-Z0-9]/g, ''), bare = nn.replace(/^J(?=\d|[A-Z]\d)/, ''); if (bare.length < 5) return [];
+  const out = [];
+  for (const it of qdbInit()) {
+    const ib = it.nn.replace(/^J(?=\d|[A-Z]\d)/, '');
+    if (ib === bare) out.push({ sc: it.nn === nn ? 0 : 1, exact: true, it, kind: 'name' });
+    else if (bare.length >= 7 && ib.startsWith(bare)) out.push({ sc: 100 + ib.length - bare.length, exact: false, it, kind: 'name', ext: ib.slice(bare.length) });
+  }
+  return out.sort((a, b) => a.sc - b.sc).slice(0, 3);
+}
+const qcFor = i => qcNeedNo(i) ? qcMatch(i.desc).map(m => Object.assign(m, { kind: 'no' })) : qcNeedName(i) ? qcByNo(i.no) : [];
+const qcKey = i => (qcNeedNo(i) ? 'd:' + i.desc : 'n:' + i.no);
+/* تنبيه تلقائي: الأصناف التي بلا رقم ولها اقتراح في القاعدة. يُحسب على دفعات صغيرة ويُخزَّن لكل وصف فلا يثقل الصفحة */
+const qcCache = new Map(); let qcT = 0;
+function qcSchedule() { clearTimeout(qcT); qcT = setTimeout(qcScan, 350); }
+function qcScan() {
+  const el = document.getElementById('q-numnote'); if (!el || page !== 'quote') return;
+  const todo = Q.items.filter(i => qcNeedNo(i) || qcNeedName(i)), pend = todo.filter(i => !qcCache.has(qcKey(i)));
+  if (pend.length) { pend.slice(0, 25).forEach(i => { const m = qcFor(i); qcCache.set(qcKey(i), m.length ? m[0].exact ? 2 : 1 : 0); }); if (qcCache.size > 3000) qcCache.clear(); qcT = setTimeout(qcScan, 20); if (pend.length > 25) return; }
+  const nNo = todo.filter(qcNeedNo), nNm = todo.filter(qcNeedName), fNo = nNo.filter(i => qcCache.get(qcKey(i)) > 0).length, fNm = nNm.filter(i => qcCache.get(qcKey(i)) > 0).length;
+  el.hidden = !(fNo + fNm);
+  if (fNo + fNm) el.innerHTML = `<span>${nNo.length ? `<b>${nNo.length}</b> صنف بلا رقم قطعة (اقتراح لـ <b>${fNo}</b>)` : ''}${nNo.length && nNm.length ? ' و' : ''}${nNm.length ? `<b>${nNm.length}</b> صنف بلا اسم (اقتراح لـ <b>${fNm}</b>)` : ''}، من قاعدة القطع.</span><button class="btn sm primary" type="button" data-qact="numfill">مراجعة الاقتراحات</button>`;
+}
+function qcOpen() {
+  const todo = Q.items.filter(i => qcNeedNo(i) || qcNeedName(i));
+  if (!todo.length) { toast('كل الأصناف لها أرقام وأسماء'); return; }
+  const rows = todo.map(i => ({ i, m: qcFor(i) })), found = rows.filter(r => r.m.length).length;
+  let d = document.getElementById('qc-d'); if (d) d.remove(); d = document.createElement('dialog'); d.id = 'qc-d'; d.style.width = 'min(920px,calc(100% - 24px))';
+  const note = m => m.kind === 'name' ? (m.exact ? '<span class="chip">تطابق تام</span>' : '<span class="mut">رقم القاعدة أطول بلاحقة: ' + esc(m.ext || '') + '</span>') : m.exact ? '<span class="chip">تطابق تام</span>' : '<span class="mut">' + [m.missQ.length ? 'غير موجود في القاعدة: ' + m.missQ.join('، ') : '', m.extraD.length ? 'زيادة في القاعدة: ' + m.extraD.join('، ') : '', !m.yOk ? 'السنوات: ' + (m.Qy.join('/') || '—') + ' مقابل ' + (m.Dy.join('/') || '—') : ''].filter(Boolean).join(' · ') + '</span>';
+  d.innerHTML = `<div class="h"><b>استكمال أرقام القطع</b><button class="btn sm" type="button" data-qcx="1">إغلاق</button></div><div class="b" style="padding:14px 18px"><p class="note" style="margin-top:0">وُجد اقتراح لـ ${found} من ${todo.length} صنف ينقصه رقم أو اسم. التطابق التام محدد مسبقًا، وما فيه فروق يبقى غير محدد لتراجعه بنفسك.</p>
+  <div class="tw"><table class="cu-t"><thead><tr><th></th><th>الصنف في العرض</th><th>الاقتراح من القاعدة</th></tr></thead><tbody>${rows.map((r, n) => r.m.length ? `<tr data-qc="${r.i.id}"><td><input type="checkbox" data-qcc="1" ${r.m[0].exact ? 'checked' : ''} aria-label="تطبيق"></td><td>${qcNeedName(r.i) ? '<span dir="ltr">' + esc(r.i.no) + '</span> <span class="mut">(بلا اسم)</span>' : esc(r.i.desc)}</td><td><select class="cu-sel" data-qcs="1" style="max-width:100%">${r.m.map((m, k) => `<option value="${k}">${m.kind === 'name' ? esc(m.it.desc) + ' — ' + esc(m.it.no) : esc(m.it.no) + ' — ' + esc(m.it.desc)}</option>`).join('')}</select><div class="no" data-qcn="1">${note(r.m[0])}</div></td></tr>` : `<tr class="mut"><td></td><td>${esc(r.i.desc)}</td><td class="mut">لا يوجد اقتراح مناسب</td></tr>`).join('')}</tbody></table></div>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-qcg="1">تطبيق المحدد</button></div></div>`;
+  document.body.appendChild(d);
+  d.addEventListener('change', e => { const sel = e.target.closest('[data-qcs]'); if (!sel) return; const tr = sel.closest('tr'), r = rows.find(x => x.i.id === tr.dataset.qc), m = r && r.m[+sel.value]; if (m) { tr.querySelector('[data-qcn]').innerHTML = note(m); tr.querySelector('[data-qcc]').checked = m.exact; } });
+  d.addEventListener('click', e => {
+    if (e.target === d || e.target.closest('[data-qcx]')) { d.close(); d.remove(); return; }
+    if (!e.target.closest('[data-qcg]')) return;
+    const picks = [...d.querySelectorAll('tr[data-qc]')].filter(tr => tr.querySelector('[data-qcc]').checked).map(tr => { const r = rows.find(x => x.i.id === tr.dataset.qc); return [r.i, r.m[+tr.querySelector('[data-qcs]').value].it]; });
+    if (!picks.length) { toast('لم تحدد شيئًا'); return; }
+    qSnap(); picks.forEach(([i, it]) => { if (qcNeedName(i)) { i.desc = it.desc; if (String(i.no).toUpperCase().replace(/[^A-Z0-9]/g, '') !== it.nn) i.no = it.no; } else i.no = it.no; if (!(+i.price > 0) && it.price > 0) i.price = it.price; });
+    d.close(); d.remove(); render(); toast('أُكمل ' + picks.length + ' صنف. للتراجع اضغط «تراجع»');
+  });
+  d.addEventListener('cancel', () => { d.remove(); });
+  d.showModal();
+}
 document.addEventListener('input', e => { const t = e.target; if (t.dataset && (t.dataset.qi === 'no' || t.dataset.qi === 'desc')) qdbShow(t); });
 document.addEventListener('keydown', e => {
   if (!qdbEl || qdbEl.hidden || e.target !== qdbInp) return;
@@ -9746,7 +9831,7 @@ document.addEventListener('change', e => {
       if (Q.no !== own) qKeep(true);
       qSnap(); Q.items = itemsOf(f).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price }));
       Q.no = own; Q.kind = f.qk || ''; Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.q = ''; toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه'); render();
-    } else { qSnap(); itemsOf(f).forEach(it => Q.items.push({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price })); if (!Q.no) Q.no = qNewNo(); toast('أُضيفت أصناف ' + f.name + '. للتراجع اضغط «تراجع»'); render(); }
+    } else { qSnap(); itemsOf(f).forEach(it => Q.items.push({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price })); qSortItems(Q.sortKey || 'name-asc'); if (!Q.no) Q.no = qNewNo(); toast('أُضيفت أصناف ' + f.name + '. للتراجع اضغط «تراجع»'); render(); }
   } }
   else if (t.id === 'file-quote') { qImport([...t.files]); t.value = ''; }
 });
@@ -9764,17 +9849,14 @@ document.addEventListener('click', e => {
   else if (a === 'sortby') {
     const m = $('#q-smenu'); if (m) m.hidden = true; const sb = document.querySelector('.qsort'); if (sb) sb.setAttribute('aria-expanded', 'false');
     if (Q.items.length < 2) { toast('لا توجد أصناف كافية للترتيب'); return; }
-    const k = b.dataset.k, [f, d] = k.split('-'), dir = d === 'asc' ? 1 : -1, cmp = new Intl.Collator('ar', { numeric: true, sensitivity: 'base' }), pc = new Intl.Collator('en', { numeric: false, sensitivity: 'base' });
-    qSnap();
-    const nk = i => partKey(i.no), dk = i => normAr(String(i.desc || ''));
-    Q.items.sort((x, y) => f === 'name' ? dir * cmp.compare(dk(x), dk(y)) || pc.compare(nk(x), nk(y)) : f === 'alpha' ? (!nk(x) !== !nk(y) ? (nk(x) ? -1 : 1) : (dir * ((/^\d/.test(nk(x)) ? 0 : 1) - (/^\d/.test(nk(y)) ? 0 : 1) || pc.compare(nk(x), nk(y))) || cmp.compare(dk(x), dk(y))))
-      : dir * ((+(f === 'qty' ? x.qty : x.price) || 0) - (+(f === 'qty' ? y.qty : y.price) || 0)) || pc.compare(nk(x), nk(y)));
-    Q.sortKey = k; $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); qSave(); toast('رُتّبت الأصناف: ' + b.textContent + '. للتراجع اضغط «تراجع».');
+    const k = b.dataset.k; qSnap(); qSortItems(k);
+    $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); qSave(); toast('رُتّبت الأصناف: ' + b.textContent + '. للتراجع اضغط «تراجع».');
   }
   else if (a === 'fold') { Q.fold = !Q.fold; const l = $('#q-list'); if (l) l.hidden = Q.fold; b.classList.toggle('shut', Q.fold); b.setAttribute('aria-expanded', Q.fold ? 'false' : 'true'); b.title = Q.fold ? 'فتح القائمة' : 'طي القائمة'; if (!Q.fold) qGrowAll(); qSave(); }
   else if (a === 'addend') { if (Q.fold) { Q.fold = false; const l = $('#q-list'); if (l) l.hidden = false; const fb = document.querySelector('[data-qact=fold]'); if (fb) { fb.classList.remove('shut'); fb.setAttribute('aria-expanded', 'true'); } qGrowAll(); } Q.q = ''; const si = $('#q-search'); if (si) si.value = ''; if (!Q.no) Q.no = qNewNo(); Q.items.push({ id: uid(), on: true, no: '', desc: '', brand: '', qty: 1, price: 0 }); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); const ins = document.querySelectorAll('#q-rows tr input[data-qi="no"]'); const f = ins[ins.length - 1]; if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } }
   else if (a === 'add') { Q.fold = false; Q.items.unshift({ id: uid(), on: true, no: '', desc: '', brand: '', qty: 1, price: 0 }); Q.q = ''; if (!Q.no) Q.no = qNewNo(); render(); const f = $('#q-rows textarea[data-qi="desc"]'); if (f) f.focus(); }
   else if (a === 'all' || a === 'none') { const q = normAr(Q.q || ''); Q.items.forEach(i => { if (!q || qHas(i.desc + ' ' + i.no, q)) i.on = a === 'all'; }); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); }
+  else if (a === 'numfill') qcOpen();
   else if (a === 'zero') { Q.np = !Q.np; qSave(); qNpApply(); toast(Q.np ? 'أُزيلت الأسعار من العرض' : 'عادت الأسعار إلى العرض'); }
   else if (a === 'clear') { if (!Q.items.length) { toast('لا توجد أصناف لحذفها'); return; } if (b.dataset.armed) { qSnap(); const ok = qKeep(true), no = Q.no; Q.items = []; Q.q = ''; if (ok) { Q.no = qNewNo(); Q.date = qToday(); } render(); toast(ok ? 'حُذفت كل الأصناف وحُفظ العرض ' + no + ' في عروضي، ورقم العرض الجديد ' + Q.no : 'حُذفت كل الأصناف'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى لحذف ' + Q.items.length + ' صنف'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'حذف كل الأصناف'; }, 3000); } }
   else if (a === 'del') {
@@ -11846,7 +11928,7 @@ async function cpSubmit() {
   if (CP.me.preview) { toast('هذه معاينة: لا يُرسل الطلب.'); return; }
   const items = [...CP.cart.values()]; if (!items.length || CP.busy) return; const er = document.getElementById('cp-ser'); CP.busy = true; cpCart();
   try {
-    const r = await cpRpc('portal_submit_order', { p_items: items.map(x => ({ id: x.id, qty: x.qty })), p_note: (CP.note || '').trim() || null });
+    const r = await cpRpc('portal_submit_order', { p_items: items.map(x => x.free ? { free: true, no: x.no, brand: x.brand, qty: x.qty } : { id: x.id, qty: x.qty }), p_note: (CP.note || '').trim() || null });
     CP.cart.clear(); CP.note = ''; cpSave(); CP.done = '#' + (r && r.seq != null ? r.seq : ''); CP.orders = null;
   } catch (e) { const m = String(e && e.message || ''); CP.busy = false; cpCart(); const el = document.getElementById('cp-ser'); if (el) el.textContent = /too_many/.test(m) ? 'أرسلت طلبات كثيرة خلال ساعة. حاول لاحقًا.' : /item_not_found/.test(m) ? 'أحد الأصناف لم يعد متاحًا. أزله من السلة وحاول مرة أخرى.' : 'تعذر إرسال الطلب. لم يُرسل شيء، حاول مرة أخرى.'; return; }
   CP.busy = false; { const ov = document.getElementById('cp-ov'); if (ov) ov.remove(); } cpOrderView();
@@ -12011,8 +12093,12 @@ function cpPick(hint, opts) {
   const sc = opts.map(o => { const d = ' ' + cpTx((o.descr || '') + ' ' + (o.category || '')) + ' '; return ws.reduce((a, w) => a + (d.includes(w) ? 1 : 0), 0); });
   const m = Math.max(...sc); if (m < 1 || sc.filter(x => x === m).length !== 1) return null; return opts[sc.indexOf(m)];
 }
+/* رقم لم يوجد في الكتالوج: يؤكده العميل فيُضاف سطرًا خاصًا (طلب بحث)، وتبحث عنه الشركة وتسعّره */
+const cpFreeOk = no => { const t = String(no || '').trim(); return /^[A-Za-z0-9][A-Za-z0-9\-\. \/]{3,38}$/.test(t) && /\d/.test(t); };
+const CP_FREE_NOTE = 'سنبحث عنه ونعود إليك بالسعر';
+const cpUnkHtml = unk => unk && unk.length ? `<div class="cp-amb"><p class="cp-sub">تأكد منها، وإن كانت صحيحة فأضفها لنبحث عنها ونعود إليك بالسعر:</p>${unk.map((a, i) => `<div class="cp-ab"><b dir="ltr">${esc(a.part)}</b> ×${a.qty}<button type="button" class="cp-btn sm ghost" data-cpunk="${i}:t">تأكيد وإضافة · تويوتا</button><button type="button" class="cp-btn sm ghost" data-cpunk="${i}:n">تأكيد وإضافة · نيسان</button></div>`).join('')}</div>` : '';
 async function cpAddLines(lines) {
-  const miss = [], amb = [], near = []; let ok = 0; CP.amb = [];
+  const miss = [], amb = [], near = [], unk = []; let ok = 0; CP.amb = []; CP.unk = [];
   const put = (hit, q) => { const old = CP.cart.get(hit.id); CP.cart.set(hit.id, { id: hit.id, no: hit.no, descr: hit.descr, brand: hit.brand, qty: Math.min(9999, (old ? old.qty : 0) + q), price: hit.price }); };
   /* أسطر الوصف فقط: بحث بالكلمات (كل الكلمات يجب أن تظهر في الوصف) مع مراعاة سنة الموديل ضمن نطاق السنوات المكتوب في الصنف */
   const descLines = lines.filter(L => L.desc && !L.part); lines = lines.filter(L => !(L.desc && !L.part));
@@ -12037,9 +12123,9 @@ async function cpAddLines(lines) {
           const b10 = cpNorm(cc[0].no).slice(0, 10); if (cc.every(x => cpNorm(x.no).slice(0, 10) === b10)) { const pk = cpPick(L.hint, cc) || cc.slice().sort((x, y) => x.no.length - y.no.length)[0]; hit = pk; near.push(L.part + ' ← ' + pk.no); break; } }
         if (cc.length === 1) { hit = cc[0]; near.push(L.part + ' ← ' + hit.no); break; } if (cc.length > 1 && !c.length) c = cc; }
       if (!hit && c.length) { const pk = cpPick(L.hint, c); if (pk) { hit = pk; near.push(L.part + ' ← ' + pk.no + ' (حسب الوصف)'); } else { amb.push({ part: L.part, qty: L.qty, hint: L.hint, opts: c.slice(0, 6) }); return; } }
-      if (!hit) { miss.push(L.part); return; } put(hit, L.qty); ok++; }
+      if (!hit) { if (cpFreeOk(L.part)) unk.push({ part: String(L.part).trim(), qty: L.qty }); else miss.push(L.part); return; } put(hit, L.qty); ok++; }
     catch (e) { miss.push(L.part); } }));
-  CP.amb = amb; cpSave(); cpCart(); cpRes(); return { ok, miss, amb, near };
+  CP.amb = amb; CP.unk = unk; cpSave(); cpCart(); cpRes(); return { ok, miss, amb, near, unk };
 }
 /* قراءة ملف xlsx بدون مكتبات: فك الأرشيف ثم استخراج نصوص الخلايا صفًّا صفًّا */
 async function cpXlsxText(file) {
@@ -12079,9 +12165,9 @@ function cpFileImport() {
     try {
       const lines = await cpFileLines(x);
       if (!lines.length) { box.innerHTML = '<p class="cp-er">لم أجد أرقام قطع في الملف.' + visDbg() + '</p>'; return; }
-      const { ok, miss, amb, near } = await cpAddLines(lines.slice(0, 150));
-      box.innerHTML = `<div class="cp-rs">قرأتُ <b>${lines.length}</b> صنف، وأُضيف <b>${ok}</b> إلى السلة. راجع الكميات في السلة قبل الإرسال.${near.length ? `<br>أُكملت أرقام ناقصة تلقائيًا:<ul>${near.map(m => `<li dir="ltr">${esc(m)}</li>`).join('')}</ul>` : ''}${miss.length ? `<br>لم نجد ${miss.length}:<ul>${miss.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}</div>${cpAmbHtml(amb)}`;
-      if (ok || amb.length) { toast('أُضيف ' + ok + ' صنف إلى السلة', 'ok'); const row = o.querySelector('.row'); row.insertAdjacentHTML('afterbegin', '<button class="cp-btn" type="button" id="cp-pvw">عرض السلة</button>'); o.querySelector('#cp-pvw').onclick = () => { o.remove(); cpCartDlg(); }; }
+      const { ok, miss, amb, near, unk } = await cpAddLines(lines.slice(0, 150));
+      box.innerHTML = `<div class="cp-rs">قرأتُ <b>${lines.length}</b> صنف، وأُضيف <b>${ok}</b> إلى السلة. راجع الكميات في السلة قبل الإرسال.${near.length ? `<br>أُكملت أرقام ناقصة تلقائيًا:<ul>${near.map(m => `<li dir="ltr">${esc(m)}</li>`).join('')}</ul>` : ''}${miss.length ? `<br>تأكد من هذه الأصناف وأعد كتابتها بشكل أوضح:<ul>${miss.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}</div>${cpAmbHtml(amb)}${cpUnkHtml(unk)}`;
+      if (ok || amb.length || unk.length) { toast('أُضيف ' + ok + ' صنف إلى السلة', 'ok'); const row = o.querySelector('.row'); row.insertAdjacentHTML('afterbegin', '<button class="cp-btn" type="button" id="cp-pvw">عرض السلة</button>'); o.querySelector('#cp-pvw').onclick = () => { o.remove(); cpCartDlg(); }; }
     } catch (e) { box.innerHTML = '<p class="cp-er">' + (e && e.xls ? 'صيغة xls القديمة غير مدعومة. احفظ الملف بصيغة xlsx أو PDF.' : esc(e && e.status ? visErr(e) : 'تعذرت قراءة الملف. تأكد من أنه xlsx أو PDF أو صورة أو CSV.')) + '</p>'; }
   }; f.click();
 }
@@ -12099,9 +12185,9 @@ function cpPasteOpen(shot) {
     if (!lines.length) { box.innerHTML = '<p class="cp-er">لم أجد أرقام قطع أو أوصافًا في النص.</p>'; return; }
     if (lines.length > 150) { box.innerHTML = '<p class="cp-er">الحد الأقصى 150 صنفًا في المرة.</p>'; return; }
     b.disabled = true; b.innerHTML = '<span class="cp-spin"></span> جارٍ البحث…';
-    const { ok, miss, amb, near } = await cpAddLines(lines); b.disabled = false; b.textContent = 'إضافة إلى السلة';
-    box.innerHTML = `<div class="cp-rs">أُضيف <b>${ok}</b> صنف إلى السلة.${near.length ? `<br>أُكملت أرقام ناقصة أو أوصاف تلقائيًا، راجعها في السلة.` : ''}${miss.length ? `<br>لم نجد ${miss.length}:<ul>${miss.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>${cpAmbHtml(amb)}`;
-    if (ok && !miss.length && !amb.length) setTimeout(() => { const ov = document.getElementById('cp-ov'); if (ov) ov.remove(); }, 1200);
+    const { ok, miss, amb, near, unk } = await cpAddLines(lines); b.disabled = false; b.textContent = 'إضافة إلى السلة';
+    box.innerHTML = `<div class="cp-rs">أُضيف <b>${ok}</b> صنف إلى السلة.${near.length ? `<br>أُكملت أرقام ناقصة أو أوصاف تلقائيًا، راجعها في السلة.` : ''}${miss.length ? `<br>تأكد من هذه الأصناف وأعد كتابتها بشكل أوضح:<ul>${miss.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>${cpAmbHtml(amb)}${cpUnkHtml(unk)}`;
+    if (ok && !miss.length && !amb.length && !unk.length) setTimeout(() => { const ov = document.getElementById('cp-ov'); if (ov) ov.remove(); }, 1200);
     toast(ok ? 'أُضيف ' + ok + ' صنف إلى السلة' : 'لم نجد أي صنف مطابق', ok ? 'ok' : 'er');
   };
 }
@@ -12109,13 +12195,14 @@ document.addEventListener('click', e => {
   if (!CP) return; const sp = e.target.closest('[data-cpstep]');
   if (sp) { const inp = sp.parentElement.querySelector('input'); if (inp) { const v = Math.min(9999, Math.max(1, (Math.floor(Number(inp.value)) || 1) + Number(sp.dataset.cpstep))); inp.value = v; inp.classList.remove('bump'); void inp.offsetWidth; inp.classList.add('bump'); if (inp.dataset.cpcq) inp.dispatchEvent(new Event('change', { bubbles: true })); } return; }
   if (e.target.closest('[data-cpgo]')) { cpCartDlg(); return; }
-  const t = e.target.closest('[data-cpgc],[data-cpt],[data-cpb],[data-cpadd],[data-cpdel],[data-cpdoc],[data-cpamb],[data-cpa],[data-cpo],[data-cpr],[data-cpretb],[data-cpfav]'); if (!t) return;
+  const t = e.target.closest('[data-cpgc],[data-cpt],[data-cpb],[data-cpadd],[data-cpdel],[data-cpdoc],[data-cpamb],[data-cpunk],[data-cpa],[data-cpo],[data-cpr],[data-cpretb],[data-cpfav]'); if (!t) return;
   if (t.dataset.cpgc !== undefined) { const k = t.dataset.cpgc, S = CP.goAll ? (CP.gx = CP.gx || new Set()) : (CP.go = CP.go || new Set()); if (S.has(k)) S.delete(k); else S.add(k); const y0 = t.getBoundingClientRect().top; cpRes(); const nb = [...document.querySelectorAll('[data-cpgc]')].find(x => x.dataset.cpgc === k); if (nb) { const d = nb.getBoundingClientRect().top - y0; if (Math.abs(d) > 1) window.scrollBy(0, d); } }
   else if (t.dataset.cpa === 'gall') { CP.goAll = !CP.goAll; CP.gx = new Set(); if (!CP.goAll) CP.go = new Set(); cpRes(); }
   else if (t.dataset.cpfav) { const id = t.dataset.cpfav; if (CP.fav.has(id)) CP.fav.delete(id); else { const r = cpFind(id); if (r) CP.fav.set(id, { id: r.id, no: r.no, descr: r.descr, brand: r.brand }); } cpFavSave(); if (CP.tab === 'fav') { const row = t.closest('.cp-it'); if (!CP.fav.has(id) && row) row.remove(); if (!CP.fav.size) cpFavView(); } else { t.classList.toggle('on', CP.fav.has(id)); t.setAttribute('aria-pressed', CP.fav.has(id)); } if (t.closest('li')) t.closest('li').remove(); }
   else if (t.dataset.cpa === 'paste') cpPasteOpen();
   else if (t.dataset.cpa === 'shot') cpPasteOpen(true);
   else if (t.dataset.cpa === 'file') cpFileImport();
+  else if (t.dataset.cpunk) { const [i, br] = t.dataset.cpunk.split(':'), a = (CP.unk || [])[+i]; if (a) { const id = 'f:' + String(a.part).toUpperCase().replace(/[^A-Z0-9]/g, '') + ':' + br, old = CP.cart.get(id); CP.cart.set(id, { id, no: a.part, descr: CP_FREE_NOTE, brand: br, qty: Math.min(9999, (old ? old.qty : 0) + a.qty), price: null, free: true }); cpSave(); cpCart(); toast('أُضيف إلى السلة، وسنبحث عنه', 'ok'); const row = t.closest('.cp-ab'); if (row) row.remove(); } }
   else if (t.dataset.cpamb) { const [i, j] = t.dataset.cpamb.split(':').map(Number), a = (CP.amb || [])[i], o = a && a.opts[j]; if (o) { const old = CP.cart.get(o.id); CP.cart.set(o.id, { id: o.id, no: o.no, descr: o.descr, brand: o.brand, qty: Math.min(9999, (old ? old.qty : 0) + a.qty), price: o.price }); cpSave(); cpCart(); cpRes(); t.closest('.cp-ab').remove(); toast('أُضيف إلى السلة', 'ok'); } }
   else if (t.dataset.cpt) { CP.done = null; cpTab(t.dataset.cpt); }
   else if (t.dataset.cpb !== undefined) { CP.brand = t.dataset.cpb; document.querySelectorAll('.cp-bt').forEach(b => b.classList.toggle('on', b.dataset.cpb === CP.brand)); cpSearch(); }
