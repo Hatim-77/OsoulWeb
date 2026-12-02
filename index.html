@@ -891,7 +891,7 @@ html:has(.cp-ov),html:has(.cp-ov) body{overflow:hidden!important;overscroll-beha
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.5.0</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.5.2</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -11181,13 +11181,13 @@ async function chLoad(id, who, quiet) {
     const L = await cloud.http('/rest/v1/order_messages?select=id,sender,body,created_at,att_path,att_name,kind,ticket_no,topic,order_id&customer_id=eq.' + id + '&order=created_at.asc&limit=600') || [];
     const b2 = document.getElementById('chm-' + id); if (!b2) return;
     const old = b2.scrollHeight - b2.scrollTop - b2.clientHeight < 60;
-    const T = chTickets(L), lt = T[T.length - 1], closed = !!(lt && lt.m[lt.m.length - 1].kind === 'end'), cur = !lt ? [] : closed ? [lt.m[lt.m.length - 1]] : lt.m;
+    const T = chTickets(L), lt = T[T.length - 1], closed = !!(lt && lt.m[lt.m.length - 1].kind === 'end'), cur = !lt ? [] : closed ? (who === 'c' ? [] : [lt.m[lt.m.length - 1]]) : lt.m;
     const cT = new Set(L.filter(m => m.topic === 'complaint').map(m => m.ticket_no)); let ptk = null;
-    b2.innerHTML = cur.length ? cur.map(m => { let h = ''; if (!closed && m.ticket_no && m.ticket_no !== ptk) { ptk = m.ticket_no; h = chTkH(m, cT.has(m.ticket_no)); } return h + chBub(m, who); }).join('') : '<p class="chn">لا توجد رسائل بعد. اكتب رسالتك وسيصل الرد هنا فور وصوله.</p>';
-    CH_H[id] = closed ? T : T.slice(0, -1); chHistDraw(id, who);
+    b2.innerHTML = cur.length ? cur.map(m => { let h = ''; if (!closed && m.ticket_no && m.ticket_no !== ptk) { ptk = m.ticket_no; h = chTkH(m, cT.has(m.ticket_no)); } return h + chBub(m, who); }).join('') : (who === 'c' && closed ? '<p class="chn">محادثة جديدة</p>' : '<p class="chn">لا توجد رسائل بعد. اكتب رسالتك وسيصل الرد هنا فور وصوله.</p>');
+    CH_H[id] = who === 'c' ? [] : closed ? T : T.slice(0, -1); chHistDraw(id, who);
     if (!quiet || old) b2.scrollTop = b2.scrollHeight;
     chState(id, who); CH_L[id] = closed ? [] : L.slice(); chSumDraw(id, who);
-    if (who === 'c' && !L.length && !quiet) cpWizStart(id);
+    if (who === 'c' && (!L.length || closed) && !quiet && !CP.wz) cpWizStart(id);
     if (L.some(m => m.sender === (who === 'c' ? 'staff' : 'customer'))) chRead(id, who);
   } catch (e) {
     box.innerHTML = who === 'c' ? '<p class="chn">المحادثة غير متاحة الآن.</p>' : '<p class="chn">المحادثة غير مفعّلة بعد: شغّل ملف order-chat.sql في Supabase.</p>';
@@ -12572,7 +12572,11 @@ async function cpWizAnswer(ans, typed) {
     else if (st === 'i' || st === 'h') await cpWizAsk('d');
     else if (st === 'd') await cpWizAsk(ans === 'نعم، سأكتبها' ? 't' : 'a');
     else await cpWizFinish();
-  } catch (e) { if (CP.wz) { CP.wz.busy = false; cpWizDraw(); } toast(/slow_down/.test(String((e && e.message) || e)) ? 'أرسلت رسائل كثيرة في وقت قصير، انتظر قليلًا ثم أعد المحاولة.' : 'تعذر الإرسال. تحقق من الاتصال وأعد المحاولة.'); }
+  } catch (e) {
+    const em = String((e && e.message) || e), lk = /locked_by_staff|awaiting_staff/.test(em);
+    if (lk) { const id = w.id; if (/locked_by_staff/.test(em)) CP.mlock = true; CP.wz = null; const el = document.getElementById('cp-wz-' + id); if (el) el.hidden = true; chState(id, 'c'); toast(/locked_by_staff/.test(em) ? 'أوقفت شركة أصول القطع الكتابة في هذه المحادثة مؤقتًا، وسيتواصل معك أحد موظفينا.' : 'وصلت رسالتك إلى شركة أصول القطع، وبعد رد أحد موظفينا يمكنك المتابعة.'); cpChatDraw(); return; }
+    if (CP.wz) { CP.wz.busy = false; cpWizDraw(); } toast(/slow_down/.test(em) ? 'أرسلت رسائل كثيرة في وقت قصير، انتظر قليلًا ثم أعد المحاولة.' : 'تعذر الإرسال. تحقق من الاتصال وأعد المحاولة.');
+  }
 }
 function cpWizAct(a) {
   const [k, v] = a.split(':');
@@ -12594,7 +12598,7 @@ function cpWizAct(a) {
   else if (k === 't') { const d = document.getElementById('cp-wzd'), x = d && d.value.trim(); if (!x) { toast('اكتب إجابتك أولًا.'); return; } cpWizAnswer(x, true); }
 }
 /* قسم «المحادثة»: تُختار الطلب ثم تُفتح محادثته مع الشركة */
-const CP_CS = [['inq', 'الاستفسارات'], ['cmp', 'الشكاوى']];
+const CP_CS = [['inq', 'الاستفسارات'], ['cmp', 'الشكاوى'], ['prev', 'المحادثات السابقة']];
 async function cpChatView() {
   const sub = CP.cs = CP.cs || 'inq', m = document.getElementById('cp-main'); m.innerHTML = '<h2 class="cp-h">تواصل معنا</h2><p class="cp-sub cp-hi">محادثتك مع شركة أصول القطع في مكان واحد، ونحرص على الرد عليك فور وصول رسالتك.</p><div class="cp-vw" role="group" aria-label="أقسام التواصل" style="margin-bottom:12px">' + CP_CS.map(([k, t]) => `<button type="button" data-cpcs="${k}" class="${k === sub ? 'on' : ''}">${t}</button>`).join('') + '</div><div id="cp-cl">' + SKL(2) + '</div>';
   if (CP.me.preview) { document.getElementById('cp-cl').innerHTML = '<p class="cp-sub">المحادثة غير متاحة في المعاينة.</p>'; return; }
@@ -12627,14 +12631,14 @@ document.addEventListener('click', async e => {
 /* الشكاوى والاستفسارات: قسمان (حالية وسابقة)، لكل بند رقمه ورقم الطلب وحالته وملخصه */
 function cpTkTrack(i) { const K = ['new', 'processing', 'done'], L = i.cmp ? ['تم الاستلام', 'قيد المعالجة', 'تمت المعالجة'] : ['تم الاستلام', 'تم الرد', 'انتهى'], k = i.st[1]; return `<div class="cp-trk" style="padding:0 0 10px" aria-hidden="true">${L.map((t, n) => `<div class="cp-tk${n < k ? ' on' : ''}${n === k - 1 ? ' cur st-' + K[n] : ''}" style="--d:${n * 0.18}s"><i></i><span>${stIc(K[n])}${t}</span></div>`).join('')}</div>`; }
 function cpTkHtml(sub) {
-  const cmp = sub === 'cmp', all = (CP.tk || []).filter(i => i.cmp === cmp).reverse(), nm = cmp ? 'شكوى' : 'استفسار', pl = cmp ? 'الشكاوى' : 'الاستفسارات';
-  const head = (i, st) => `<b style="white-space:nowrap">${nm} #${i.no}</b>${i.seq ? '<span style="white-space:nowrap">طلب #' + i.seq + '</span>' : ''}<span style="white-space:nowrap">${fmtWhen(new Date(i.at).getTime())}</span>${st ? `<span class="cp-st s-${i.st[1] === 3 ? 'done' : i.st[1] === 2 ? 'processing' : 'new'}" style="white-space:nowrap">${i.st[0]}</span>` : ''}`;
-  /* الحالي: العنوان وشريط الحالة فقط (الحالة في الشريط)، ويظهر الملخص بعد انتهاء الاستفسار */
+  const pv = sub === 'prev', cmp = sub === 'cmp', all = (CP.tk || []).filter(i => pv ? i.closed : i.cmp === cmp && !i.closed).reverse(), pl = cmp ? 'الشكاوى' : 'الاستفسارات';
+  const nmOf = i => i.cmp ? 'شكوى' : 'استفسار', kOf = i => (i.cmp ? 'c' : 'i') + i.no;
+  const head = (i, st) => `<b style="white-space:nowrap">${nmOf(i)} #${i.no}</b>${i.seq ? '<span style="white-space:nowrap">طلب #' + i.seq + '</span>' : ''}<span style="white-space:nowrap">${fmtWhen(new Date(i.at).getTime())}</span>${st ? `<span class="cp-st s-${i.canc ? 'rejected' : i.st[1] === 3 ? 'done' : i.st[1] === 2 ? 'processing' : 'new'}" style="white-space:nowrap">${i.st[0]}</span>` : ''}`;
   const O = CP.tkO || (CP.tkO = {}), op = k => O[k] ? ' open' : '';
-  const cur = i => `<details class="cp-ord cp-tkd" data-tko="${cmp ? 'c' : 'i'}${i.no}"${op((cmp ? 'c' : 'i') + i.no)}><summary class="cp-oh cp-tkh">${head(i, false)}<div style="flex-basis:100%;margin-top:2px">${cpTkTrack(i)}</div></summary>${i.cmp && !i.rep ? `<div style="padding:2px 14px 10px"><button type="button" class="cp-btn sm ghost" data-cpcx="${i.no}">إلغاء الشكوى</button></div>` : ''}</details>`;
-  const prev = i => `<details class="cp-ord cp-tkd" data-tko="${cmp ? 'c' : 'i'}${i.no}"${op((cmp ? 'c' : 'i') + i.no)}><summary class="cp-oh cp-tkh">${head(i, true)}</summary><div style="padding:4px 14px 12px">${chTkSum(i)}</div></details>`;
-  const A = all.filter(i => !i.closed), B = all.filter(i => i.closed), sec = (t, L, f, em) => { const k = 's' + (cmp ? 'c' : 'i') + t.slice(-5); return `<details class="cp-tks" data-tko="${k}"${O[k] === 0 ? '' : ' open'}><summary class="cp-tkst">${t} <span class="cp-sub" style="font-weight:400">(${L.length})</span></summary>` + (L.length ? L.map(f).join('') : `<p class="cp-sub">${em}</p>`) + '</details>'; };
-  return `<div style="margin-bottom:6px"><button type="button" class="cp-btn sm ghost" data-cpwz="${cmp ? 'complaint' : 'new'}">${cmp ? 'تقديم شكوى جديدة' : 'استفسار جديد'}</button></div>` + sec(cmp ? 'الشكاوى الحالية' : 'الاستفسارات الحالية', A, cur, 'لا توجد ' + pl.replace(/^ال/, '') + ' حالية.') + sec(cmp ? 'الشكاوى السابقة' : 'الاستفسارات السابقة', B, prev, 'لا توجد ' + pl.replace(/^ال/, '') + ' سابقة.');
+  const cur = i => `<details class="cp-ord cp-tkd" data-tko="${kOf(i)}"${op(kOf(i))}><summary class="cp-oh cp-tkh">${head(i, false)}<div style="flex-basis:100%;margin-top:2px">${cpTkTrack(i)}</div></summary>${i.cmp && !i.rep ? `<div style="padding:2px 14px 10px"><button type="button" class="cp-btn sm ghost" data-cpcx="${i.no}">إلغاء الشكوى</button></div>` : ''}</details>`;
+  const prev = i => `<details class="cp-ord cp-tkd" data-tko="${kOf(i)}"${op(kOf(i))}><summary class="cp-oh cp-tkh">${head(i, true)}</summary><div style="padding:4px 14px 12px">${chTkSum(i)}</div></details>`;
+  const t = pv ? 'المحادثات السابقة' : cmp ? 'الشكاوى الحالية' : 'الاستفسارات الحالية', k = 's' + sub, em = pv ? 'لا توجد محادثات سابقة.' : 'لا توجد ' + pl.replace(/^ال/, '') + ' حالية.';
+  return (pv ? '' : `<div style="margin-bottom:6px"><button type="button" class="cp-btn sm ghost" data-cpwz="${cmp ? 'complaint' : 'new'}">${cmp ? 'تقديم شكوى جديدة' : 'استفسار جديد'}</button></div>`) + `<details class="cp-tks" data-tko="${k}"${O[k] === 0 ? '' : ' open'}><summary class="cp-tkst">${t} <span class="cp-sub" style="font-weight:400">(${all.length})</span></summary>` + (all.length ? all.map(pv ? prev : cur).join('') : `<p class="cp-sub">${em}</p>`) + '</details>';
 }
 async function cpOrdersView(quiet) {
   const m = document.getElementById('cp-main'); if (!quiet || !document.getElementById('cp-ol')) m.innerHTML = '<h2 class="cp-h">طلباتي</h2><p class="cp-sub cp-hi">تابع حالة طلباتك السابقة والحالية، واطّلع على عروض الأسعار والفواتير المرسلة من الشركة.</p><div id="cp-ol">' + SKL() + '</div>';
