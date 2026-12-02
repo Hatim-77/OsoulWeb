@@ -820,7 +820,7 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
 .doc-v{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:var(--bg,#0e0f12);color:var(--ink,#f4f1ea);animation:pgin .2s both}.doc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px);padding-top:calc(10px + env(safe-area-inset-top));background:var(--panel2,#1b1d22);border-bottom:1px solid var(--line,rgba(255,255,255,.1))}.doc-h b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.doc-a{display:flex;gap:6px;flex:none}.doc-b{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center}.doc-f{width:100%;height:100%;border:0;background:#fff}.doc-i{max-width:100%;max-height:100%;object-fit:contain}
 .cp-gall{display:flex;justify-content:flex-start;margin:0 0 8px}
 .ordn{margin-inline-start:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d6382f;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;font-style:normal;flex:none}
-.qnn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px 14px;border:1px solid var(--line);border-inline-start:4px solid #d6a23a;border-radius:10px;background:var(--panel)}.qnn span{flex:1;min-width:200px}
+.qnn[hidden]{display:none!important}.qnn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px 14px;border:1px solid var(--line);border-inline-start:4px solid #d6a23a;border-radius:10px;background:var(--panel)}.qnn span{flex:1;min-width:200px}
 .or-dh{width:100%;display:flex;align-items:center;gap:10px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 0;text-align:start}.or-dh b{flex:1}.or-dh .ca-ga{transform:rotate(-90deg)}.or-docs.shut .or-dh .ca-ga{transform:none}.or-docs.shut .or-dbody{display:none}.or-dkv button{padding:6px 14px}
 .or-docs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.or-up{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.or-up select{padding:6px 8px;border-radius:8px}.or-doc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)}.or-dn{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.or-dk,.cp-dkc{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(214,56,47,.14);color:var(--accent,#d6382f)}.or-dk.k-invoice,.cp-dkc{background:rgba(214,56,47,.14)}
 .cp-dkc{margin-inline-start:6px}.cp-docs{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.cp-doc{display:flex;gap:8px;align-items:center;padding:6px 0}.cp-dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -889,7 +889,7 @@ const oemRaw = v => {
 const codeKey = s => oemRaw(s) || normNo(s);
 const headOf = d => (normAr(d).split(/\s+/)[0] || '').replace(/^ال/, '');
 const CAT_MAP = { 'مقصات': 'مقص', 'فلترهواء': 'فلتر', 'فحمه': 'فحمات', 'قماش': 'فحمات', 'قماشه': 'فحمات', 'قماشات': 'فحمات', 'اقمشه': 'فحمات', 'اقمشات': 'فحمات', 'جلدهعكس': 'جلده', 'تماتيك': 'اتماتيك', 'رومان': 'رمان', 'روماني': 'رمان', 'رومانه': 'رمان', 'رومانات': 'رمان', 'رماني': 'رمان', 'رمانه': 'رمان', 'رمانات': 'رمان', 'باكم': 'باكم', 'باكمات': 'باكم', 'باكما': 'باكم', 'مساعدات': 'مساعد' };
-const CAT_NAME = { 'مجموعه': 'مجموعة قزاز', 'باكم': 'الباكمات', 'رمان': 'الرمانات', 'مقص': 'المقصات', 'مساعد': 'المساعدات', 'عكس': 'العكوس', 'علبه': 'العلب', 'علبه كلتش': 'علب الكلتش', 'علبه دركسون': 'علب الدركسون', 'علبه فرامل': 'علب الفرامل', 'فلنجه': 'الفلنجات', 'كرسي': 'الكراسي', 'طرمبه': 'الطرمبات', 'هوب': 'الهوبات', 'ذراع': 'الأذرع', 'دينمو': 'الدينمو', 'فحمات': 'الأقمشة', 'جلبه': 'الجلب', 'سلف': 'السلف', 'فلتر': 'الفلاتر', 'مسمار': 'المسامير', 'حساس': 'الحساسات', 'شريحه': 'الشرائح', 'كويل': 'الكويلات', 'جلده': 'الجلد', 'لديتر': 'الرديترات', 'شداد': 'الشدادات', 'بكره': 'البكرات', 'صحن': 'الصحون', 'كمبروسر': 'الكمبروسرات', 'سلندر': 'السلندرات', 'دسك': 'الدسكات', 'سير': 'السيور', 'مروحه': 'المراوح', 'اتماتيك': 'الاتماتيك', 'شيال': 'الشيالات' };
+const CAT_NAME = { 'مجموعه': 'مجموعة قزاز', 'باكم': 'الباكمات', 'رمان': 'الرمانات', 'مقص': 'المقصات', 'مساعد': 'المساعدات', 'عكس': 'العكوس', 'علبه': 'العلب', 'علبه كلتش': 'علب الكلتش', 'علبه دركسون': 'علب الدركسون', 'فرامل': 'الفرامل', 'كلتش': 'الكلتش', 'فلنجه': 'الفلنجات', 'كرسي': 'الكراسي', 'طرمبه': 'الطرمبات', 'هوب': 'الهوبات', 'ذراع': 'الأذرع', 'دينمو': 'الدينمو', 'فحمات': 'الأقمشة', 'جلبه': 'الجلب', 'سلف': 'السلف', 'فلتر': 'الفلاتر', 'مسمار': 'المسامير', 'حساس': 'الحساسات', 'شريحه': 'الشرائح', 'كويل': 'الكويلات', 'جلده': 'الجلد', 'لديتر': 'الرديترات', 'شداد': 'الشدادات', 'بكره': 'البكرات', 'صحن': 'الصحون', 'كمبروسر': 'الكمبروسرات', 'سلندر': 'السلندرات', 'دسك': 'الدسكات', 'سير': 'السيور', 'مروحه': 'المراوح', 'اتماتيك': 'الاتماتيك', 'شيال': 'الشيالات' };
 const EN_CAT = { arm: 'مقص', arms: 'مقص', shock: 'مساعد', absorber: 'مساعد', strut: 'مساعد', filter: 'فلتر', pump: 'طرمبه', pad: 'فحمات', pads: 'فحمات', disc: 'دسك', rotor: 'دسك', belt: 'سير', radiator: 'لديتر', starter: 'سلف', alternator: 'دينمو', coil: 'كويل', sensor: 'حساس', fan: 'مروحه', compressor: 'كمبروسر', tensioner: 'شداد', pulley: 'بكره', bush: 'جلبه', bushing: 'جلبه', cylinder: 'سلندر', clutch: 'دسك', screw: 'مسمار', bolt: 'مسمار', gasket: 'جلده', seal: 'جلده' };
 const ORIG_W = /^(ساكا|ساكه|sacaa|saka|ياباني|يابانى|ياباني|يابان|ماليزي|ماليزيا|تايواني|تايوان|صيني|صين|كوري|كوريا|تايلندي|اصلي|اصليه|تجاري|تجاريه|وكاله|اورجنال|اورجينال|جنيون|نوعيه|درجه|اولي|ثاني|ترو|حديث|جديد|اصل|اقتصادي|ممتاز|وارد|اوروبي|المانيا|المانى|الماني|امريكي|هندي|ترکي|تركي)$/;
 const catBase = d => {
@@ -909,8 +909,21 @@ const catBase = d => {
   return w || 'أخرى';
 };
 /* العلب أنواع: علب الكلتش وعلب الدركسون وعلب الفرامل، لكل نوع قسمه (بدل قسم واحد للعلب) */
-const BOX_KIND = [[/^(كلتش|كلتج|كلج|كلتس|كلاتش|كليتش|كلتشات|clutch)$/, 'علبه كلتش'], [/^(دركسون|دريكسون|دركسن|دريكسن|دركسيون|دريكسيون|دركسونات|دركشن)$/, 'علبه دركسون'], [/^(فرامل|فرمله|فرملات)$/, 'علبه فرامل']];
+const BOX_KIND = [[/^(كلتش|كلتج|كلج|كلتس|كلاتش|كليتش|كلتشات|clutch)$/, 'علبه كلتش'], [/^(دركسون|دريكسون|دركسن|دريكسن|دركسيون|دريكسيون|دركسونات|دركشن)$/, 'علبه دركسون']];
+/* قسم الفرامل: علب الفرامل وباكماتها. قسم الكلتش: الدسك (الدزق) والصحون والفحمات والباكم. قسم علب الكلتش: علب الكلتش وإصلاحها معًا */
+const CLU_RE = /^(كلتش|كلتج|كلج|كلتس|كلاتش|كليتش|كلتشات|clutch)$/, BRK_RE = /^(فرامل|فرمله|فرملات)$/;
 const catOf = d => {
+  const ws = normAr(String(d ?? '')).split(/\s+/).map(x => x.replace(/^ال/, '')).filter(Boolean), has = re => ws.some(w => re.test(w)), boxHead = /^(علبه|علب|اصلاح|اصلاحات)$/.test(ws[0] || '');
+  if (has(CLU_RE) && !has(/^(مروحه|مراوح)$/)) {
+    if (boxHead) return 'علبه كلتش';
+    if (has(/^(صحن|صحون|دسك|دسكات|دزق|دزك|فحمات|فحمه|قماش|قماشه|اقمشه|اقمشات|باكم|باكمات|باكما|بطانه)$/)) return 'كلتش';
+  }
+  if (!has(BRK_RE) && !has(CLU_RE) && has(/^(دزق|دزك)$/) && has(/^(صحن|صحون)$/)) return 'كلتش';
+  if (has(BRK_RE) && (boxHead || has(/^(باكم|باكمات|باكما)$/))) return 'فرامل';
+  if (boxHead && has(/^(دركسون|دريكسون|دركسن|دريكسن|دركسيون|دريكسيون|دركسونات|دركشن)$/)) return 'علبه دركسون';
+  return catOf0(d);
+};
+const catOf0 = d => {
   let k = catBase(d); if (k === 'علب') k = 'علبه'; if (k !== 'علبه') return k;
   const ws = normAr(String(d ?? '')).split(/\s+/).map(x => x.replace(/^ال/, ''));
   for (const w of ws) { const t = BOX_KIND.find(([re]) => re.test(w)); if (t) return t[1]; }
@@ -11888,8 +11901,10 @@ function cpRow(r, sp) {
 }
 /* الأقسام مطويّة افتراضيًا؛ CP.go الأقسام المفتوحة، وعند «فتح الكل» تُفتح جميعها ما عدا المستثناة في CP.gx */
 const cpGOpen = k => CP.goAll ? !(CP.gx && CP.gx.has(k)) : !!(CP.go && CP.go.has(k));
+/* أقسام الفرامل والكلتش وعلبها تُحسب من وصف الصنف بالقواعد نفسها في المقارنة، وما سواها يبقى تصنيفه من الكتالوج */
+const cpCat = r => { const k = catOf(r.descr || ''); return k === 'علبه كلتش' || k === 'كلتش' || k === 'فرامل' || k === 'علبه دركسون' ? dlName(k) : (r.category || '').trim() || 'أخرى'; };
 function cpGroups(rows, sp) {
-  const g = new Map(); rows.forEach(r => { const k = (r.category || '').trim() || 'أخرى'; if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
+  const g = new Map(); rows.forEach(r => { const k = cpCat(r); if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
   return `<div class="cp-gall"><button type="button" class="cp-btn sm ghost" data-cpa="gall">${CP.goAll ? 'طي جميع الأقسام' : 'فتح جميع الأقسام'}</button></div>` + [...g].map(([k, l]) => { const o = cpGOpen(k); return `<div class="cp-gp${o ? ' open' : ''}"><button type="button" class="cp-gh" data-cpgc="${esc(k)}" aria-expanded="${o}"><b>${esc(k)}</b><span class="cp-gn">${l.length}</span><i class="cp-ga">‹</i></button>${o ? `<div class="cp-gb">${l.map(r => cpRow(r, sp)).join('')}</div>` : ''}</div>`; }).join('');
 }
 const cpHead = sp => `<div class="cp-hd${sp ? '' : ' nop'}"><span>اسم الصنف</span><span>الوصف</span>${sp ? '<span>السعر قبل الضريبة</span>' : ''}<span>الكمية</span></div>`;
