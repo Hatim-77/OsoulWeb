@@ -830,7 +830,10 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
 .chb.me{align-self:flex-start;background:#d63a33;border-color:#d63a33;color:#fff;border-end-start-radius:4px}.chb.ot{align-self:flex-end;border-end-end-radius:4px}
 .chb small{display:block;margin-top:3px;font-size:11px;opacity:.7}
 .chf{display:flex;gap:8px;align-items:flex-end;margin-top:8px}.chf textarea{flex:1;min-height:42px;max-height:120px;resize:none;border-radius:12px;padding:10px 12px;font:inherit;background:var(--panel,#17181b);color:var(--ink,#eee);border:1px solid var(--line)}
-.chn{color:var(--ink2);font-size:13px;margin:4px 0}.chu{display:inline-block;margin-inline-start:6px;padding:1px 9px;border-radius:999px;background:#d63a33;color:#fff;font-size:11.5px;font-weight:700}
+.chn{color:var(--ink2);font-size:13px;margin:4px 0}.chf[hidden],.cp-wz[hidden]{display:none!important}.cha-b{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.cha-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cha-b:hover{color:var(--ink);background:var(--panel2)}.cha-f{display:flex;align-items:center;gap:8px;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.18);color:inherit;font:inherit;font-size:13px;cursor:pointer;max-width:100%}.cha-f svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}.cha-f span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.chb{white-space:pre-wrap}.cp-wz{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--panel)}.cp-wz textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--bg,transparent);color:var(--ink);font:inherit;padding:10px;margin-top:8px}.cp-wzh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:var(--ink2)}.cp-wzo{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cp-wzo button{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer}.cp-wzo button.on,.cp-wzo button:hover{background:var(--accent-fill,#c8372d);border-color:transparent;color:#fff}
+.sc{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}.sc-l{display:flex;flex-direction:column;gap:8px;max-height:70vh}.sc-l #sc-list{overflow-y:auto;display:flex;flex-direction:column;gap:6px}.sc-li{display:flex;align-items:center;gap:8px;text-align:start;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font:inherit;font-size:13.5px;cursor:pointer}.sc-li span:not(.chu){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc-li.on{border-color:var(--accent);color:var(--ink);font-weight:700}.sc-t{font-weight:700;margin-bottom:6px}@media (max-width:760px){.sc{grid-template-columns:1fr}.sc-l{max-height:34vh}}
+.cp-chl{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin-bottom:4px}.cp-ct{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font:inherit;font-size:13.5px;cursor:pointer}.cp-ct.on{background:var(--accent-fill,#c8372d);border-color:transparent;color:#fff;font-weight:700}
+.chu{display:inline-block;margin-inline-start:6px;padding:1px 9px;border-radius:999px;background:#d63a33;color:#fff;font-size:11.5px;font-weight:700}
 .cp-dkc{margin-inline-start:6px}.cp-docs{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.cp-doc{display:flex;gap:8px;align-items:center;padding:6px 0}.cp-dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-ord{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px;overflow:hidden}.cp-oh{width:100%;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}.cp-od{padding:4px 14px 12px}
 .cp-st{padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:700;border:1px solid currentColor;background:color-mix(in srgb,currentColor 14%,transparent)}.cp-st.s-new{color:#4da3ff}.cp-st.s-processing,.cp-st.s-review{color:#d98e00}.cp-st.s-ready,.cp-st.s-accepted{color:#9b5de5}.cp-st.s-done{color:#1f9d55}.cp-st.s-shipping{color:#0f9d8f;font-weight:700}.cp-st.s-canceled,.cp-st.s-rejected{color:#e5484d}
@@ -1153,17 +1156,17 @@ let cloudTouch = () => { };
 const save = () => { store.set(JSON.stringify(saved)); cloudTouch(); };
 
 /* ---------- العروض السابقة ---------- */
-let armed = null, armT, page = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan';
+let armed = null, armT, page = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns', 'chats'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan';
 let lastCmp = 'nissan';
 /* مشروع بوابة العملاء منفصل عن بقية البرنامج: زر واحد يدخل إليه، وله قائمته الخاصة وزر للرجوع */
-const PORTAL_PAGES = ['customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns'], isPortal = p => PORTAL_PAGES.includes(p);
+const PORTAL_PAGES = ['customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns', 'chats'], isPortal = p => PORTAL_PAGES.includes(p);
 /* البوابة تجريبية: تظهر لصاحب الحساب الرئيسي وحده ولا تظهر لحسابات الشركة */
 /* الحسابات الرئيسية (مدير): ترى البوابة كاملة */
 const superOk = () => !!(cloud.sess && typeof ME !== 'undefined' && ME.role === 'admin');
 /* موظف فُعّلت له «بوابة الطلبات» من صلاحياته: يرى قسم الطلبات الواردة فقط */
 const portalOk = () => (superOk() && !(ME.perms && ME.perms.orders === false)) || !!(cloud.sess && typeof ME !== 'undefined' && ME.role !== 'admin' && ME.perms && ME.perms.orders === true);
-const portalTabsAll = () => `<button data-page="${lastCmp}" class="portal-back"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>العودة إلى الصفحة الرئيسية</button><div class="portal-h">بوابة الطلب الإلكتروني</div><button type="button" data-pvw="1"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>معاينة واجهة العميل</button><button data-page="customers" class="${page === 'customers' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>العملاء</button><button data-page="dash" class="${page === 'dash' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>لوحة المتابعة</button><button data-page="orders" class="${page === 'orders' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h12l2 5v13H4V8zM4 8h16M9 12h6"/></svg>الطلبات الواردة${ordBadgeHtml()}</button><button data-page="returns" class="${page === 'returns' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>المرتجعات</button><button data-page="catalog" class="${page === 'catalog' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الكتالوج</button><div class="portal-h">الإحصاءات</div><button data-page="rep-sales" class="${page === 'rep-sales' ? 'on' : ''}"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>المبيعات</button><button data-page="rep-items" class="${page === 'rep-items' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>الأصناف</button><button data-page="rep-custs" class="${page === 'rep-custs' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9"/></svg>أداء العملاء</button>`;
-const portalTabs = () => superOk() ? portalTabsAll() : `<button data-page="${lastCmp}" class="portal-back"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>العودة إلى الصفحة الرئيسية</button><div class="portal-h">بوابة الطلب الإلكتروني</div><button data-page="orders" class="on"><svg viewBox="0 0 24 24"><path d="M6 3h12l2 5v13H4V8zM4 8h16M9 12h6"/></svg>الطلبات الواردة${ordBadgeHtml()}</button>`;
+const portalTabsAll = () => `<button data-page="${lastCmp}" class="portal-back"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>العودة إلى الصفحة الرئيسية</button><div class="portal-h">بوابة الطلب الإلكتروني</div><button type="button" data-pvw="1"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>معاينة واجهة العميل</button><button data-page="customers" class="${page === 'customers' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>العملاء</button><button data-page="dash" class="${page === 'dash' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>لوحة المتابعة</button><button data-page="orders" class="${page === 'orders' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h12l2 5v13H4V8zM4 8h16M9 12h6"/></svg>الطلبات الواردة${ordBadgeHtml()}</button><button data-page="chats" class="${page === 'chats' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>التواصل مع العميل${scBadgeHtml()}</button><button data-page="returns" class="${page === 'returns' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>المرتجعات</button><button data-page="catalog" class="${page === 'catalog' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الكتالوج</button><div class="portal-h">الإحصاءات</div><button data-page="rep-sales" class="${page === 'rep-sales' ? 'on' : ''}"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>المبيعات</button><button data-page="rep-items" class="${page === 'rep-items' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>الأصناف</button><button data-page="rep-custs" class="${page === 'rep-custs' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9"/></svg>أداء العملاء</button>`;
+const portalTabs = () => superOk() ? portalTabsAll() : `<button data-page="${lastCmp}" class="portal-back"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>العودة إلى الصفحة الرئيسية</button><div class="portal-h">بوابة الطلب الإلكتروني</div><button data-page="orders" class="on"><svg viewBox="0 0 24 24"><path d="M6 3h12l2 5v13H4V8zM4 8h16M9 12h6"/></svg>الطلبات الواردة${ordBadgeHtml()}</button><button data-page="chats" class="${page === 'chats' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>التواصل مع العميل${scBadgeHtml()}</button>`;
 const isCmp = p => p === 'nissan' || p === 'toyota' || p === 'all', KIND_AR = { nissan: 'نيسان', toyota: 'تويوتا', all: 'نيسان وتويوتا' };
 function fmtWhen(ts) { if (!ts) return 'تاريخ غير معروف'; const d = new Date(ts), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} · ${p(d.getHours())}:${p(d.getMinutes())}`; }
 let armedAll = null, armedAllT;
@@ -1402,7 +1405,7 @@ function render() {
   if (typeof applyPerms === 'function') applyPerms();
   $('#app').hidden = !isCmp(page); $('#hist').hidden = isCmp(page);
   if (isCmp(page)) $('#hist').innerHTML = '';
-  else if (page === 'history') $('#hist').innerHTML = viewHistory(); else if (page === 'mine') $('#hist').innerHTML = viewMine(); else if (page === 'quote') { $('#hist').innerHTML = viewQuote(); qGrowAll(); qRefresh(); } else if (page === 'vault') { $('#hist').innerHTML = viewVault(); vInit(); } else if (page === 'customers') { $('#hist').innerHTML = viewCustomers(); cuLoad(); } else if (page === 'catalog') { $('#hist').innerHTML = viewCatalog(); caLoad(); } else if (page === 'orders') { $('#hist').innerHTML = viewOrders(); orLoad(); } else if (RP_PG.includes(page)) { $('#hist').innerHTML = viewReports(); rpLoad(); } else if (page === 'dash') { $('#hist').innerHTML = viewDash(); dbLoad(); } else if (page === 'returns') { $('#hist').innerHTML = viewReturns(); rnLoad(); }
+  else if (page === 'history') $('#hist').innerHTML = viewHistory(); else if (page === 'mine') $('#hist').innerHTML = viewMine(); else if (page === 'quote') { $('#hist').innerHTML = viewQuote(); qGrowAll(); qRefresh(); } else if (page === 'vault') { $('#hist').innerHTML = viewVault(); vInit(); } else if (page === 'customers') { $('#hist').innerHTML = viewCustomers(); cuLoad(); } else if (page === 'catalog') { $('#hist').innerHTML = viewCatalog(); caLoad(); } else if (page === 'orders') { $('#hist').innerHTML = viewOrders(); orLoad(); } else if (RP_PG.includes(page)) { $('#hist').innerHTML = viewReports(); rpLoad(); } else if (page === 'dash') { $('#hist').innerHTML = viewDash(); dbLoad(); } else if (page === 'chats') { $('#hist').innerHTML = viewChats(); scLoad(); } else if (page === 'returns') { $('#hist').innerHTML = viewReturns(); rnLoad(); }
   renderAcct();
   if (keep) { const q = $('#q'); if (q) { q.focus(); try { q.setSelectionRange(...keep); } catch (e) { } } }
 }
@@ -10514,7 +10517,7 @@ document.addEventListener('input', e => { if (e.target.id === 'v-q') { V.q = e.t
   const o = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function () { o.apply(this, arguments); if (!kb) { const a = document.activeElement; if (a && this.contains(a) && /^(BUTTON|A)$/.test(a.tagName)) a.blur(); } }; }
 /* تعطيل التكبير بالقرص ليبدو كتطبيق (آيفون) */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
-window.addEventListener('hashchange', () => { const p = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; if (p !== page) { page = p; render(); } });
+window.addEventListener('hashchange', () => { const p = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns', 'chats'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; if (p !== page) { page = p; render(); } });
 render();
 cloud.run();
 </script>
@@ -11036,7 +11039,7 @@ async function orLoad(force) {
   s.loading = true; s.err = '';
   try { s.rows = await cloud.http('/rest/v1/orders?select=id,seq,owner_id,status,source,note,created_at,completed_at,customer_id,customers(name,company,city,phone)&order=created_at.desc&limit=500') || []; s.loaded = true; try { const u = await cloud.http('/rest/v1/order_messages?select=order_id&sender=eq.customer&staff_seen=eq.false&limit=1000') || []; s.unread = new Set(u.map(x => x.order_id)); } catch (_) { s.unread = new Set(); } }
   catch (e) { s.err = String((e && e.message) || e); }
-  s.loading = false; orDraw();
+  s.loading = false; orDraw(); scBadge();
 }
 const orName = r => (r.customers && (r.customers.company || r.customers.name)) || '—';
 function orFiltered() {
@@ -11088,21 +11091,22 @@ function orDetail() {
     ${(() => { const nn = s.items.filter(i => i.brand === 'n').length, tt = s.items.filter(i => i.brand === 't').length; if (!nn || !tt) return ''; return `<div class="or-bf" style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap">${[['', 'الكل', s.items.length], ['t', 'تويوتا', tt], ['n', 'نيسان', nn]].map(([v, l, c]) => `<button type="button" class="btn sm${v === '' ? ' primary' : ''}" data-or="bf" data-v="${v}">${l} (${c})</button>`).join('')}</div>`; })()}
     <div class="tw"><table><thead><tr><th>الصنف</th><th>الماركة</th><th>الكمية</th><th>سعر الوحدة (قبل الضريبة)</th><th>الإجمالي قبل الضريبة</th></tr></thead><tbody>${s.items.map(i => `<tr data-bb="${i.brand}"><td><div>${esc(i.descr)}</div><div class="no" dir="ltr">${esc(i.item_no)}</div></td><td>${i.brand === 't' ? 'تويوتا' : 'نيسان'}</td><td>${i.qty}</td><td><input class="or-pi" type="number" min="0" step="0.01" inputmode="decimal" data-orp="${i.id}" value="${i.unit_price == null ? '' : i.unit_price}" placeholder="—" aria-label="سعر الوحدة"></td><td data-ort="${i.id}">${i.unit_price == null ? '<span class="mut">—</span>' : nf.format(i.unit_price * i.qty)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4"><b>الإجمالي قبل الضريبة</b>${unp ? `<div class="no">بنود بلا سعر: ${unp}</div>` : ''}</td><td id="or-tot"><b>${nf.format(orTotal(s.items))}</b></td></tr><tr><td colspan="4">ضريبة القيمة المضافة (15%)</td><td id="or-vat">${nf.format(orTotal(s.items) * VAT)}</td></tr><tr><td colspan="4"><b>الإجمالي شامل الضريبة</b></td><td id="or-grand"><b>${nf.format(orTotal(s.items) * (1 + VAT))}</b></td></tr></tfoot></table></div>
     <div class="or-docs"><button type="button" class="or-dh" data-or="docs-tg" aria-expanded="true"><b>مستندات الطلب (عرض سعر أو فاتورة)</b><span class="ca-ga" aria-hidden="true">›</span></button><div class="or-dbody">${s.docsOk === false ? '<p class="note">ميزة المستندات غير مفعّلة بعد: شغّل ملف order-docs.sql في Supabase.</p>' : `<div class="or-up"><input type="hidden" id="or-dk" value="quote"><span class="cp-vw or-dkv" role="group" aria-label="نوع المستند"><button type="button" class="on" data-or="dk" data-v="quote">عرض سعر</button><button type="button" data-or="dk" data-v="invoice">فاتورة</button></span><button class="btn sm" type="button" data-or="doc-up">رفع ملف</button><span class="no">PDF أو صورة حتى 15 ميجابايت</span></div><div id="or-dl">${orDocsHtml()}</div>`}</div></div>
-    ${chBox(r.id, 's')}
+    
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-or="save">حفظ الحالة والأسعار</button></div><p class="note" id="or-er" style="color:var(--bad)" hidden></p>`);
-  chLoad(r.id, 's');
+  
 }
 /* ---------- محادثة الطلب: العميل ⇄ الشركة (يلزم order-chat.sql) ---------- */
-const chBox = (id, who) => `<div class="chat" data-who="${who}"><b>${who === 'c' ? 'المحادثة مع الشركة' : 'المحادثة مع العميل'}</b><div class="chm" id="chm-${id}">${SKL(2)}</div><div class="chf"><textarea rows="1" maxlength="2000" data-chi="${id}" data-who="${who}" placeholder="اكتب رسالتك…" aria-label="رسالة"></textarea><button type="button" class="btn primary sm cp-btn" data-chs="${id}" data-who="${who}">إرسال</button></div></div>`;
-const chBub = (m, who) => `<div data-mid="${m.id || ''}" class="chb ${(m.sender === 'customer') === (who === 'c') ? 'me' : 'ot'}">${esc(m.body)}<small>${fmtWhen(new Date(m.created_at).getTime())}</small></div>`;
+const chBox = (id, who) => `<div class="chat" data-who="${who}"><b>${who === 'c' ? 'المحادثة مع الشركة' : 'المحادثة مع العميل'}</b><div class="chm" id="chm-${id}">${SKL(2)}</div>${who === 'c' ? '<div class="cp-wz" id="cp-wz-' + id + '" hidden></div>' : ''}<div class="chf"><button type="button" class="cha-b" data-cha="${id}" data-who="${who}" title="إرفاق ملف" aria-label="إرفاق ملف"><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg></button><textarea rows="1" maxlength="2000" data-chi="${id}" data-who="${who}" placeholder="اكتب رسالتك…" aria-label="رسالة"></textarea><button type="button" class="btn primary sm cp-btn" data-chs="${id}" data-who="${who}">إرسال</button></div></div>`;
+const chBub = (m, who) => `<div data-mid="${m.id || ''}" class="chb ${(m.sender === 'customer') === (who === 'c') ? 'me' : 'ot'}">${m.body ? esc(m.body) : ''}${m.att_path ? `<button type="button" class="cha-f" data-chf="${esc(m.att_path)}" data-nm="${esc(m.att_name || 'مرفق')}"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v4h4"/></svg><span>${esc(m.att_name || 'مرفق')}</span></button>` : ''}<small>${fmtWhen(new Date(m.created_at).getTime())}</small></div>`;
 async function chLoad(id, who, quiet) {
   const box = document.getElementById('chm-' + id); if (!box) return;
   try {
-    const L = await cloud.http('/rest/v1/order_messages?select=id,sender,body,created_at&order_id=eq.' + id + '&order=created_at.asc&limit=300') || [];
+    const L = await cloud.http('/rest/v1/order_messages?select=id,sender,body,created_at,att_path,att_name&order_id=eq.' + id + '&order=created_at.asc&limit=300') || [];
     const b2 = document.getElementById('chm-' + id); if (!b2) return;
     const old = b2.scrollHeight - b2.scrollTop - b2.clientHeight < 60;
     b2.innerHTML = L.length ? L.map(m => chBub(m, who)).join('') : '<p class="chn">لا توجد رسائل بعد. اكتب رسالتك وسيصل الرد هنا فور وصوله.</p>';
     if (!quiet || old) b2.scrollTop = b2.scrollHeight;
+    if (who === 'c' && !L.length && !quiet) cpWizStart(id);
     if (L.some(m => m.sender === (who === 'c' ? 'staff' : 'customer'))) chRead(id, who);
   } catch (e) {
     box.innerHTML = who === 'c' ? '<p class="chn">المحادثة غير متاحة الآن.</p>' : '<p class="chn">المحادثة غير مفعّلة بعد: شغّل ملف order-chat.sql في Supabase.</p>';
@@ -11122,21 +11126,36 @@ async function chRead(id, who) {
     await cloud.http('/rest/v1/rpc/' + (who === 'c' ? 'portal_chat_read' : 'staff_chat_read'), { method: 'POST', body: JSON.stringify({ p_order: id }) });
     /* تُزال شارة «رسالة جديدة» من مكانها فقط، فلا تُعاد رسم القائمة وتُغلق تفاصيل الطلب المفتوحة */
     const dropChip = sel => document.querySelectorAll(sel + ' .chu').forEach(x => x.remove());
-    if (who === 'c') { if (CP && CP.un) CP.un.delete(id); dropChip('.cp-oh[data-cpo="' + id + '"]'); }
-    else { const q = orS(); if (q.unread) q.unread.delete(id); dropChip('tr[data-id="' + id + '"]'); }
+    if (who === 'c') { if (CP && CP.un) CP.un.delete(id); dropChip('.cp-oh[data-cpo="' + id + '"]'); dropChip('.cp-ct[data-cpchat="' + id + '"]'); }
+    else { const q = orS(); if (q.unread) q.unread.delete(id); dropChip('tr[data-id="' + id + '"]'); dropChip('.sc-li[data-sc="' + id + '"]'); scBadge(); }
   } catch (_) { }
 }
-async function chSend(id, who, btn) {
-  const ta = document.querySelector('textarea[data-chi="' + id + '"]'); if (!ta) return; const body = ta.value.trim(); if (!body) return;
+async function chSend(id, who, btn, att) {
+  const ta = document.querySelector('textarea[data-chi="' + id + '"]'); if (!ta) return; const body = ta.value.trim(); if (!body && !att) return;
   if (btn) btn.disabled = true;
   try {
-    let m;
-    if (who === 'c') { const rid = await cloud.http('/rest/v1/rpc/portal_chat_send', { method: 'POST', body: JSON.stringify({ p_order: id, p_body: body }) }); m = { id: typeof rid === 'string' ? rid : '', sender: 'customer', body, created_at: new Date().toISOString() }; }
-    else { const r = orS().cur; const x = await cloud.http('/rest/v1/order_messages?select=id,sender,body,created_at', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ order_id: id, owner_id: r && r.owner_id, sender: 'staff', body, staff_seen: true, customer_seen: false }) }); m = (x && x[0]) || { id: '', sender: 'staff', body, created_at: new Date().toISOString() }; }
+    let m; const A = att || {};
+    if (who === 'c') { const rid = await cloud.http('/rest/v1/rpc/portal_chat_send', { method: 'POST', body: JSON.stringify({ p_order: id, p_body: body, p_att_path: A.path || null, p_att_name: A.name || null, p_att_size: A.size || null, p_att_mime: A.mime || null }) }); m = { id: typeof rid === 'string' ? rid : '', sender: 'customer', body, created_at: new Date().toISOString(), att_path: A.path, att_name: A.name }; }
+    else { const r = orS().cur; const x = await cloud.http('/rest/v1/order_messages?select=id,sender,body,created_at,att_path,att_name', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ order_id: id, owner_id: r && r.owner_id, sender: 'staff', body, staff_seen: true, customer_seen: false, att_path: A.path || null, att_name: A.name || null, att_size: A.size || null, att_mime: A.mime || null }) }); m = (x && x[0]) || { id: '', sender: 'staff', body, created_at: new Date().toISOString(), att_path: A.path, att_name: A.name }; }
     ta.value = ''; ta.style.height = ''; ta.focus(); if (!chAppend(id, who, m)) await chLoad(id, who);
-  } catch (e) { toast(/slow_down/.test(String((e && e.message) || e)) ? 'أرسلت رسائل كثيرة في وقت قصير، انتظر قليلًا ثم أعد المحاولة.' : 'تعذر إرسال الرسالة. تحقق من الاتصال وأعد المحاولة.'); }
+  } catch (e) { if (att && att.path) { try { await cloud.http('/storage/v1/object/order-chat', { method: 'DELETE', body: JSON.stringify({ prefixes: [att.path] }) }); } catch (_) { } } toast(/slow_down/.test(String((e && e.message) || e)) ? 'أرسلت رسائل كثيرة في وقت قصير، انتظر قليلًا ثم أعد المحاولة.' : 'تعذر إرسال الرسالة. تحقق من الاتصال وأعد المحاولة.'); }
   if (btn) btn.disabled = false;
 }
+/* إرفاق ملف (صورة أو PDF أو مستند) حتى 15 ميجابايت: يُرفع إلى مجلد خاص ثم تُرسل رسالة تحمل المرفق */
+function chAttach(id, who, btn) {
+  let f = document.getElementById('ch-f'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'ch-f'; f.hidden = true; document.body.appendChild(f); }
+  f.accept = 'image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt'; f.value = '';
+  f.onchange = async () => {
+    const x = f.files && f.files[0]; if (!x) return; if (x.size > 15728640) { toast('حجم الملف أكبر من 15 ميجابايت.'); return; }
+    if (btn) btn.disabled = true; toast('جارٍ رفع الملف…');
+    const safe = x.name.replace(/[^\w.\-]+/g, '_').slice(-60) || 'file', path = id + '/' + Date.now() + '-' + safe;
+    try { await cloud.http('/storage/v1/object/order-chat/' + path, { method: 'POST', headers: { 'Content-Type': x.type || 'application/octet-stream', 'x-upsert': 'false' }, body: x }); }
+    catch (e) { toast('تعذر رفع الملف.'); if (btn) btn.disabled = false; return; }
+    await chSend(id, who, null, { path, name: x.name.slice(0, 120), size: x.size, mime: x.type || null }); if (btn) btn.disabled = false;
+  };
+  f.click();
+}
+document.addEventListener('click', e => { const a = e.target.closest('[data-cha]'); if (a) { chAttach(a.dataset.cha, a.dataset.who, a); return; } const o = e.target.closest('[data-chf]'); if (o) docView(o.dataset.chf, o.dataset.nm, 'order-chat'); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-chs]'); if (b) chSend(b.dataset.chs, b.dataset.who, b); });
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.matches && t.matches('textarea[data-chi]') && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); chSend(t.dataset.chi, t.dataset.who, document.querySelector('[data-chs="' + t.dataset.chi + '"]')); } });
 document.addEventListener('input', e => { const t = e.target; if (t && t.matches && t.matches('textarea[data-chi]')) { t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; } });
@@ -11147,16 +11166,16 @@ function chLive(d) {
   if (box && box.offsetParent) { if (!chAppend(r.order_id, who, r)) chLoad(r.order_id, who, true); if (!mine) chRead(r.order_id, who); return; }
   if (mine) return;
   const o = who === 'c' ? (CP && CP.orders || []).find(x => x.id === r.order_id) : (orS().rows || []).find(x => x.id === r.order_id);
-  if (who === 'c') { if (CP) { CP.un = CP.un || new Set(); CP.un.add(r.order_id); const h = document.querySelector('.cp-oh[data-cpo="' + r.order_id + '"]'); if (h && !h.querySelector('.chu')) h.insertAdjacentHTML('beforeend', '<span class="chu">رسالة جديدة</span>'); } toast('رسالة جديدة من الشركة' + (o ? ' على طلبك #' + o.seq : ''), 'ok'); }
-  else { const q = orS(); q.unread = q.unread || new Set(); q.unread.add(r.order_id); { const tr = document.querySelector('tr[data-id="' + r.order_id + '"] td b'); if (tr && !tr.parentElement.querySelector('.chu')) tr.insertAdjacentHTML('afterend', '<span class="chu">رسالة جديدة</span>'); } try { retBeep(); } catch (_) { } toast('رسالة جديدة من عميل' + (o ? ' على الطلب #' + o.seq : '')); }
+  if (who === 'c') { if (CP) { CP.un = CP.un || new Set(); CP.un.add(r.order_id); const h = document.querySelector('.cp-oh[data-cpo="' + r.order_id + '"]'); if (h && !h.querySelector('.chu')) h.insertAdjacentHTML('beforeend', '<span class="chu">رسالة جديدة</span>'); const ct = document.querySelector('.cp-ct[data-cpchat="' + r.order_id + '"]'); if (ct && !ct.querySelector('.chu')) ct.insertAdjacentHTML('beforeend', '<span class="chu">جديدة</span>'); } toast('رسالة جديدة من الشركة' + (o ? ' على طلبك #' + o.seq : ''), 'ok'); }
+  else { const q = orS(); q.unread = q.unread || new Set(); q.unread.add(r.order_id); { const tr = document.querySelector('tr[data-id="' + r.order_id + '"] td b'); if (tr && !tr.parentElement.querySelector('.chu')) tr.insertAdjacentHTML('afterend', '<span class="chu">رسالة جديدة</span>'); const sl = document.querySelector('.sc-li[data-sc="' + r.order_id + '"]'); if (sl && !sl.querySelector('.chu')) sl.insertAdjacentHTML('beforeend', '<span class="chu">جديدة</span>'); scBadge(); } try { retBeep(); } catch (_) { } toast('رسالة جديدة من عميل' + (o ? ' على الطلب #' + o.seq : '')); }
 }
 const OR_DK = { quote: 'عرض سعر', invoice: 'فاتورة' };
 function orDocsHtml() {
   const L = orS().docs || []; if (!L.length) return '<p class="note">لا توجد مستندات مرفوعة لهذا الطلب.</p>';
   return L.map(d => `<div class="or-doc"><span class="or-dk k-${d.kind}">${OR_DK[d.kind] || d.kind}</span><span class="or-dn">${esc(d.name)}</span><span class="no">${fmtWhen(new Date(d.created_at).getTime())}</span><button class="btn sm" type="button" data-or="doc-open" data-p="${esc(d.path)}" data-nm="${esc(d.name)}">فتح</button><button class="btn sm" type="button" data-or="doc-open" data-p="${esc(d.path)}" data-n="${esc(d.name)}">تنزيل</button><button class="btn sm" type="button" data-or="doc-del" data-id="${d.id}">حذف</button></div>`).join('');
 }
-async function docSignUrl(path, dl) {
-  const r = await cloud.http('/storage/v1/object/sign/order-docs', { method: 'POST', body: JSON.stringify({ expiresIn: 3600, paths: [path] }) });
+async function docSignUrl(path, dl, bucket) {
+  const r = await cloud.http('/storage/v1/object/sign/' + (bucket || 'order-docs'), { method: 'POST', body: JSON.stringify({ expiresIn: 3600, paths: [path] }) });
   const x = (r || [])[0]; if (!x || !x.signedURL) throw new Error('sign'); return CLOUD.url + '/storage/v1' + x.signedURL + (dl ? (x.signedURL.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(dl) : '');
 }
 async function orDocOpen(path, dl, nm) {
@@ -11164,7 +11183,7 @@ async function orDocOpen(path, dl, nm) {
   docView(path, nm || '');
 }
 /* عارض المستندات داخل البرنامج: يُجلب الملف ويُعرض من الذاكرة، فلا يظهر رابط ولا يخرج العميل من البرنامج */
-async function docView(path, name) {
+async function docView(path, name, bucket) {
   const old = document.getElementById('doc-v'); if (old) old.remove();
   const host = (typeof cpOn === 'function' && cpOn() && document.getElementById('cp')) || document.body, o = document.createElement('div'); o.id = 'doc-v'; o.className = 'doc-v';
   o.innerHTML = `<div class="doc-h"><b>${esc(name || 'مستند')}</b><span class="doc-a"><button type="button" class="cp-btn sm ghost btn" id="doc-dl" disabled>تنزيل</button><button type="button" class="cp-btn sm ghost btn" id="doc-x">إغلاق</button></span></div><div class="doc-b" id="doc-b">${SKL(2)}</div>`;
@@ -11173,7 +11192,7 @@ async function docView(path, name) {
   o.querySelector('#doc-x').onclick = close; document.addEventListener('keydown', esc1);
   const ext = (name.split('.').pop() || path.split('.').pop() || '').toLowerCase(), isPdf = ext === 'pdf', isImg = ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext), mt = isPdf ? 'application/pdf' : isImg ? 'image/' + (ext === 'jpg' ? 'jpeg' : ext) : 'application/octet-stream';
   try {
-    const r = await fetch(await docSignUrl(path)); if (!r.ok) throw new Error('http'); url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: mt }));
+    const r = await fetch(await docSignUrl(path, null, bucket)); if (!r.ok) throw new Error('http'); url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: mt }));
     const b = o.querySelector('#doc-b'), dl = o.querySelector('#doc-dl'); dl.disabled = false; dl.onclick = () => { const a = document.createElement('a'); a.href = url; a.download = name || 'document'; document.body.appendChild(a); a.click(); a.remove(); };
     b.innerHTML = isPdf ? `<iframe class="doc-f" src="${url}" title="${esc(name)}"></iframe>` : isImg ? `<img class="doc-i" src="${url}" alt="${esc(name)}">` : '<p class="cp-sub" style="padding:20px;text-align:center">لا يمكن عرض هذا النوع داخل البرنامج. استخدم زر التنزيل.</p>';
   } catch (e) { o.querySelector('#doc-b').innerHTML = '<p class="cp-er" style="padding:20px;text-align:center">تعذر فتح المستند. حاول مرة أخرى.</p>'; }
@@ -11417,6 +11436,44 @@ const cuSoCss = document.createElement('style'); cuSoCss.textContent = '.cu-sob{
 var RN = null;
 const RN_ST = { new: 'جديد', review: 'قيد المراجعة', accepted: 'مقبول', rejected: 'مرفوض', done: 'مكتمل' }, RN_RSN = { wrong: 'خطأ في الصنف', defect: 'معيب', extra: 'زيادة عن الحاجة', other: 'سبب آخر' };
 function rnS() { return RN || (RN = { rows: [], loaded: false, loading: false, err: '', st: '', q: '', sort: 'new', cur: null, items: [], busy: false, view: 'ret', its: null, itsErr: '' }); }
+/* ---------- قسم «التواصل مع العميل» لفريق الشركة ---------- */
+const SC = { cur: '', q: '' };
+const scUnread = () => (OR && OR.unread ? OR.unread.size : 0);
+const scBadgeHtml = () => scUnread() ? `<span class="ordn">${scUnread()}</span>` : '';
+function scBadge() { document.querySelectorAll('button[data-page="chats"]').forEach(b => { const o = b.querySelector('.ordn'); if (o) o.remove(); if (scUnread()) b.insertAdjacentHTML('beforeend', scBadgeHtml()); }); }
+function viewChats() {
+  const head = '<h2>التواصل مع العميل</h2>';
+  if (!cloud.on || !cloud.sess) return head + '<p class="note">سجّل الدخول بحساب المدير لعرض المحادثات.</p>';
+  if (ME.role !== 'admin') return head + '<p class="note">هذا القسم للمديرين فقط.</p>';
+  return head + '<div id="sc-body">' + SKL(4) + '</div>';
+}
+async function scLoad() {
+  const s = orS(); if (!s.loaded) await orLoad();
+  if (!orS().loaded && page === 'chats') { if (orS().err) { const b = document.getElementById('sc-body'); if (b) b.innerHTML = '<p class="note" style="color:var(--bad)">تعذر تحميل المحادثات.</p>'; } else setTimeout(scLoad, 600); return; }
+  scDraw();
+}
+function scDraw() {
+  const b = document.getElementById('sc-body'); if (!b || page !== 'chats') return; const s = orS();
+  if (!s.rows.length) { b.innerHTML = '<p class="note">لا توجد طلبات بعد، فلا توجد محادثات.</p>'; return; }
+  b.innerHTML = '<div class="sc"><div class="sc-l"><input id="sc-q" class="inp" type="search" placeholder="ابحث برقم الطلب أو اسم العميل" value="' + esc(SC.q) + '" aria-label="بحث"><div id="sc-list"></div></div><div class="sc-c" id="sc-chat"></div></div>';
+  scList(); scChat();
+}
+function scRows() {
+  const s = orS(), q = normAr(SC.q), un = s.unread || new Set(), t = r => new Date(r.created_at).getTime();
+  return s.rows.filter(r => !q || qHas([r.seq, orName(r), r.customers && r.customers.city].join(' '), q)).sort((x, y) => (un.has(y.id) - un.has(x.id)) || t(y) - t(x));
+}
+function scList() {
+  const el = document.getElementById('sc-list'); if (!el) return; const s = orS(), un = s.unread || new Set(), L = scRows();
+  if (!L.some(r => r.id === SC.cur)) SC.cur = L.length ? L[0].id : '';
+  el.innerHTML = L.slice(0, 80).map(r => `<button type="button" class="sc-li${r.id === SC.cur ? ' on' : ''}" data-sc="${r.id}"><b>#${r.seq}</b><span>${esc(orName(r))}</span>${un.has(r.id) ? '<span class="chu">جديدة</span>' : ''}</button>`).join('') || '<p class="note">لا نتائج.</p>';
+}
+function scChat() {
+  const el = document.getElementById('sc-chat'); if (!el) return; const s = orS(), r = s.rows.find(x => x.id === SC.cur);
+  if (!r) { el.innerHTML = ''; return; } s.cur = r;
+  el.innerHTML = `<div class="sc-t">طلب #${r.seq} · ${esc(orName(r))}</div>` + chBox(r.id, 's'); chLoad(r.id, 's');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (!b || page !== 'chats') return; SC.cur = b.dataset.sc; scList(); scChat(); });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'sc-q') { SC.q = e.target.value; const o = SC.cur; scList(); if (SC.cur !== o) scChat(); } });
 function viewReturns() {
   const head = '<h2>المرتجعات</h2>';
   if (!cloud.on || !cloud.sess) return head + '<p class="note">سجّل الدخول بحساب المدير لعرض المرتجعات.</p>';
@@ -11946,14 +12003,14 @@ function cpDesign() {
 function cpShell() {
   cpDesign();
   document.getElementById('cp').innerHTML = (CP.me.preview ? `<div class="cp-pv">وضع المعاينة: لا تُرسل الطلبات<label class="chk sw"><input type="checkbox" id="cp-pvp" ${CP.me.show_prices ? 'checked' : ''}> الأسعار</label><button type="button" class="cp-btn" data-cpa="pvx">خروج</button></div>` : '') + `<div class="cp-app"><aside class="cp-side"><div class="cp-brand"><span class="cp-ico" aria-hidden="true">${OSM}</span><span class="cp-bn"><b>أصول القطع</b><small>OSOUL PARTS CO.</small></span></div>
-    <nav class="cp-nav">${[['order', 'طلب جديد', 'M12 5v14M5 12h14'], ['orders', 'طلباتي', 'M6 3h12l2 5v13H4V8zM4 8h16M9 12h6'], ['fav', 'المفضلة', 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z'], ['docs', 'فواتيري', 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6'], ['returns', 'المرتجعات', 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'], ['settings', 'الإعدادات', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z']].map(([k, t, d]) => `<button type="button" data-cpt="${k}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${t}</span></button>`).join('')}</nav>
+    <nav class="cp-nav">${[['order', 'طلب جديد', 'M12 5v14M5 12h14'], ['orders', 'طلباتي', 'M6 3h12l2 5v13H4V8zM4 8h16M9 12h6'], ['fav', 'المفضلة', 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z'], ['docs', 'فواتيري', 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6'], ['chat', 'تواصل مع الشركة', 'M4 5h16v11H9l-5 4z'], ['returns', 'المرتجعات', 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'], ['settings', 'الإعدادات', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z']].map(([k, t, d]) => `<button type="button" data-cpt="${k}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${t}</span></button>`).join('')}</nav>
     <div class="cp-foot"><div class="cp-who">${esc(CP.me.company || CP.me.name || '')}</div><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button></div></aside><main class="cp-main" id="cp-main"></main></div>`;
   themeSet(themeGet()); cpTab(CP.tab);
 }
 function cpTab(t) {
   CP.tab = t; document.querySelectorAll('.cp-nav button').forEach(b => b.classList.toggle('on', b.dataset.cpt === t));
   const m = document.getElementById('cp-main'); if (!m) return;
-  if (t === 'order') cpOrderView(); else if (t === 'orders') cpOrdersView(); else if (t === 'fav') cpFavView(); else if (t === 'docs') cpDocsView(); else if (t === 'returns') cpReturnsView(); else cpSettingsView();
+  if (t === 'order') cpOrderView(); else if (t === 'orders') cpOrdersView(); else if (t === 'fav') cpFavView(); else if (t === 'docs') cpDocsView(); else if (t === 'chat') cpChatView(); else if (t === 'returns') cpReturnsView(); else cpSettingsView();
   m.classList.remove('pg'); void m.offsetWidth; m.classList.add('pg');
 }
 const cpPrice = v => v == null ? '' : Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -12131,7 +12188,7 @@ function cpOrdersDraw() {
   const el = document.getElementById('cp-ol'); if (!el || !CP.orders) return; const f = CP_OF.find(x => x[0] === (CP.of || 'all')) || CP_OF[0], list0 = f[2] ? CP.orders.filter(o => f[2].includes(o.status)) : CP.orders, bf = CP.ob ? (CP.obf || '') : '', list = bf ? list0.filter(o => CP.ob.has(o.id) && CP.ob.get(o.id).has(bf)) : list0;
   const bar = `<div class="cp-vw" role="group" aria-label="تصفية الطلبات">${CP_OF.map(x => `<button type="button" data-cpa="of" data-v="${x[0]}" class="${x[0] === f[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;
   const bb = CP.ob ? `<div class="cp-vw" role="group" aria-label="تصفية الطلبات حسب الماركة" style="margin-top:8px">${[['', 'الكل'], ['t', 'تويوتا'], ['n', 'نيسان']].map(x => `<button type="button" data-cpa="obf" data-v="${x[0]}" class="${x[0] === bf ? 'on' : ''}">${x[1]}</button>`).join('')}</div>` : '';
-  el.innerHTML = bar + bb + (list.length ? list.map(o => `<div class="cp-ord"><button type="button" class="cp-oh" data-cpo="${o.id}"><b>طلب #${o.seq}</b><span>${fmtWhen(new Date(o.created_at).getTime())}</span><span class="cp-st s-${o.status}">${stIc(o.status)}${CP_ST[o.status] || o.status}</span>${CP.ob && CP.ob.get(o.id) ? [...CP.ob.get(o.id)].sort().map(b => `<span class="cp-bd k-${b}">${CPS[b] || ''}</span>`).join('') : ''}${cpDocChips(o.id)}${CP.un && CP.un.has(o.id) ? '<span class="chu">رسالة جديدة</span>' : ''}</button>${cpTrack(o.status)}<div class="cp-od" id="od-${o.id}" hidden></div></div>`).join('') : EMP('list', CP.orders.length ? 'لا توجد طلبات في هذا التصنيف.' : 'لا توجد طلبات بعد.'));
+  el.innerHTML = bar + bb + (list.length ? list.map(o => `<div class="cp-ord"><button type="button" class="cp-oh" data-cpo="${o.id}"><b>طلب #${o.seq}</b><span>${fmtWhen(new Date(o.created_at).getTime())}</span>${cpTrack(o.status) ? '' : `<span class="cp-st s-${o.status}">${stIc(o.status)}${CP_ST[o.status] || o.status}</span>`}${CP.ob && CP.ob.get(o.id) ? [...CP.ob.get(o.id)].sort().map(b => `<span class="cp-bd k-${b}">${CPS[b] || ''}</span>`).join('') : ''}${cpDocChips(o.id)}${CP.un && CP.un.has(o.id) ? '<span class="chu">رسالة جديدة</span>' : ''}</button>${cpTrack(o.status)}<div class="cp-od" id="od-${o.id}" hidden></div></div>`).join('') : EMP('list', CP.orders.length ? 'لا توجد طلبات في هذا التصنيف.' : 'لا توجد طلبات بعد.'));
 }
 /* تحميل الطلبات ومستنداتها وماركاتها مرة واحدة، تشترك فيه صفحتا «طلباتي» و«فواتيري» */
 async function cpOrdersLoad() { if (!CP.orders) { CP.orders = await cloud.http('/rest/v1/orders?select=id,seq,status,note,created_at&order=created_at.desc&limit=300') || []; try { CP.docs = await cloud.http('/rest/v1/order_docs?select=id,order_id,kind,name,path,created_at&order=created_at.desc&limit=1000') || []; } catch (_) { CP.docs = []; } try { const u = CP.me.preview ? [] : await cloud.http('/rest/v1/order_messages?select=order_id&sender=eq.staff&customer_seen=eq.false&limit=1000') || []; CP.un = new Set(u.map(x => x.order_id)); } catch (_) { CP.un = new Set(); } try { const bs = await cpRpc('portal_order_brands', {}) || []; CP.ob = new Map(); bs.forEach(x => { if (!CP.ob.has(x.order_id)) CP.ob.set(x.order_id, new Set()); CP.ob.get(x.order_id).add(x.brand); }); } catch (_) { CP.ob = null; } } }
@@ -12152,6 +12209,58 @@ async function cpDocsView(quiet) {
   try { await cpOrdersLoad(); } catch (e) { document.getElementById('cp-dl').innerHTML = '<p class="cp-er">تعذر تحميل المستندات.</p>'; return; }
   cpDocsDraw();
 }
+/* خطوات التواصل: يحدّد العميل حاجته بأسئلة قصيرة فتصل الرسالة منظّمة وتتمكن الشركة من الرد بسرعة */
+const CP_WZ = {
+  status: { t: 'الاستفسار عن حالة الطلب', q: 'ما الذي تريد معرفته؟', o: ['موعد تجهيز الطلب', 'موعد الشحن أو الاستلام', 'هل اكتمل الطلب؟'] },
+  edit: { t: 'تعديل الطلب', q: 'ما التعديل المطلوب؟', o: ['إضافة صنف', 'حذف صنف', 'تغيير الكمية', 'استبدال صنف بآخر'] },
+  price: { t: 'السعر أو التوفر', q: 'عن ماذا تسأل؟', o: ['سعر صنف', 'توفر صنف', 'عرض أو خصم خاص'] },
+  problem: { t: 'مشكلة في الطلب المستلم', q: 'ما المشكلة؟', o: ['صنف ناقص', 'صنف غير مطابق للمطلوب', 'صنف تالف', 'تأخر في التسليم'] },
+  docs: { t: 'الفواتير وعروض الأسعار', q: 'ما المطلوب؟', o: ['إرسال فاتورة', 'إرسال عرض سعر', 'تصحيح بيانات في مستند'] },
+  other: { t: 'موضوع آخر', q: '', o: [] }
+};
+function cpWizStart(id) { CP.wz = { id, step: 1, r: '', s: '' }; cpWizDraw(); }
+function cpWizDraw() {
+  const w = CP.wz; if (!w) return; const el = document.getElementById('cp-wz-' + w.id); if (!el) return;
+  const box = el.parentElement, f = box.querySelector('.chf'); el.hidden = false; if (f) f.hidden = true;
+  const R = w.r && CP_WZ[w.r], total = R && !R.o.length ? 2 : 3, cur = w.step === 1 ? 1 : (w.step === 2 ? 2 : total);
+  const bar = `<div class="cp-wzh"><span>الخطوة ${cur} من ${total}</span><button type="button" class="cp-btn sm ghost" data-cpwz="x">إلغاء</button></div>`;
+  let h = '';
+  if (w.step === 1) h = '<b>ما الذي تحتاجه؟</b><p class="cp-sub" style="margin:4px 0 0">أجب عن أسئلة قصيرة لنفهم طلبك ونرد عليك فورًا.</p><div class="cp-wzo">' + Object.keys(CP_WZ).map(k => `<button type="button" data-cpwz="r:${k}">${CP_WZ[k].t}</button>`).join('') + '</div>';
+  else if (w.step === 2) h = `<b>${R.q}</b><div class="cp-wzo">` + R.o.map((x, i) => `<button type="button" data-cpwz="s:${i}">${x}</button>`).join('') + '</div><button type="button" class="cp-btn sm ghost" data-cpwz="b">رجوع</button>';
+  else h = `<b>${R.t}${w.s ? ' · ' + w.s : ''}</b><textarea id="cp-wzd" rows="3" maxlength="1500" placeholder="${w.r === 'other' ? 'اكتب موضوعك بالتفصيل' : 'اكتب التفاصيل (رقم القطعة، الكمية، أو أي معلومة تساعدنا على الرد)'}">${esc(w.d || '')}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="cp-btn" data-cpwz="send">إرسال</button><button type="button" class="cp-btn ghost" data-cpwz="b">رجوع</button></div>`;
+  el.innerHTML = bar + h;
+}
+function cpWizAct(a) {
+  const w = CP.wz; if (!w) return; const [k, v] = a.split(':');
+  if (k === 'new') { cpWizStart(CP.chatO); return; }
+  const d = document.getElementById('cp-wzd'); if (d) w.d = d.value;
+  if (k === 'x') { const el = document.getElementById('cp-wz-' + w.id), f = el && el.parentElement.querySelector('.chf'); if (el) el.hidden = true; if (f) f.hidden = false; CP.wz = null; return; }
+  if (k === 'r') { w.r = v; w.s = ''; w.step = CP_WZ[v].o.length ? 2 : 3; }
+  else if (k === 's') { w.s = CP_WZ[w.r].o[+v]; w.step = 3; }
+  else if (k === 'b') w.step = w.step === 3 && CP_WZ[w.r].o.length ? 2 : 1;
+  else if (k === 'send') {
+    const txt = (w.d || '').trim(); if (w.r === 'other' && !txt) { toast('اكتب موضوعك أولًا.'); return; }
+    const msg = 'الموضوع: ' + CP_WZ[w.r].t + (w.s ? '\nالتفصيل: ' + w.s : '') + (txt ? '\nالملاحظات: ' + txt : '');
+    const id = w.id, ta = document.querySelector('textarea[data-chi="' + id + '"]'), bt = document.querySelector('[data-chs="' + id + '"]'); if (!ta) return;
+    const el = document.getElementById('cp-wz-' + id), f = el && el.parentElement.querySelector('.chf'); if (el) el.hidden = true; if (f) f.hidden = false; CP.wz = null;
+    ta.value = msg; chSend(id, 'c', bt); toast('وصلت رسالتك، وسنرد عليك فورًا.', 'ok'); return;
+  }
+  cpWizDraw();
+}
+/* قسم «المحادثة»: تُختار الطلب ثم تُفتح محادثته مع الشركة */
+async function cpChatView() {
+  const m = document.getElementById('cp-main'); m.innerHTML = '<h2 class="cp-h">تواصل مع الشركة</h2><p class="cp-sub cp-hi">تواصل مع الشركة بشأن أي طلب، ونحرص على الرد عليك فور وصول رسالتك.</p><div id="cp-cl">' + SKL(2) + '</div>';
+  try { await cpOrdersLoad(); } catch (e) { document.getElementById('cp-cl').innerHTML = '<p class="cp-er">تعذر تحميل المحادثات.</p>'; return; }
+  cpChatDraw();
+}
+function cpChatDraw() {
+  const el = document.getElementById('cp-cl'); if (!el || CP.tab !== 'chat') return; const L = CP.orders || [];
+  if (CP.me.preview) { el.innerHTML = '<p class="cp-sub">المحادثة غير متاحة في المعاينة.</p>'; return; }
+  if (!L.length) { el.innerHTML = EMP('box', 'لا توجد طلبات بعد. أرسل طلبًا أولًا لتتمكن من التواصل مع الشركة بشأنه.'); return; }
+  const sel = L.find(o => o.id === CP.chatO) ? CP.chatO : (L.find(o => CP.un && CP.un.has(o.id)) || L[0]).id; CP.chatO = sel;
+  el.innerHTML = '<div class="cp-chl" role="tablist" aria-label="الطلبات">' + L.slice(0, 40).map(o => `<button type="button" class="cp-ct${o.id === sel ? ' on' : ''}" data-cpchat="${o.id}">طلب #${o.seq}${CP.un && CP.un.has(o.id) ? '<span class="chu">جديدة</span>' : ''}</button>`).join('') + '</div>' + chBox(sel, 'c') + '<div style="margin-top:8px"><button type="button" class="cp-btn sm ghost" data-cpwz="new">موضوع جديد بخطوات</button></div>';
+  chLoad(sel, 'c');
+}
 async function cpOrdersView(quiet) {
   const m = document.getElementById('cp-main'); if (!quiet || !document.getElementById('cp-ol')) m.innerHTML = '<h2 class="cp-h">طلباتي</h2><p class="cp-sub cp-hi">تابع حالة طلباتك السابقة والحالية، واطّلع على عروض الأسعار والفواتير المرسلة من الشركة.</p><div id="cp-ol">' + SKL() + '</div>';
   try { await cpOrdersLoad(); } catch (e) { document.getElementById('cp-ol').innerHTML = '<p class="cp-er">تعذر تحميل الطلبات.</p>'; return; }
@@ -12164,9 +12273,8 @@ const cpTrack = st => { if (st === 'done') return ''; const k = { new: 1, proces
 async function cpOpenOrder(id) {
   const d = document.getElementById('od-' + id); if (!d) return; if (!d.hidden) { d.hidden = true; return; } d.hidden = false; d.innerHTML = SKL(2);
   try { const r = await cpRpc('portal_order_items', { p_order: id }), sp = !!CP.me.show_prices, o = (CP.orders || []).find(x => x.id === id);
-    d.innerHTML = (r && r.length ? `<table class="cp-t"><thead><tr><th>رقم القطعة</th><th>الوصف</th><th>الكمية</th>${sp ? '<th>السعر قبل الضريبة</th>' : ''}</tr></thead><tbody>${r.map(x => `<tr><td dir="ltr">${esc(x.item_no)}</td><td>${esc(x.descr)}</td><td>${x.qty}</td>${sp ? `<td>${x.unit_price == null ? '' : cpPrice(x.unit_price)}</td>` : ''}</tr>`).join('')}</tbody></table>` : '<p class="cp-sub">لا توجد بنود.</p>') + (sp && r && r.length && r.every(x => x.unit_price != null) ? vatBox(r.reduce((a, x) => a + x.unit_price * x.qty, 0)) : '') + (o && o.note ? `<p class="cp-sub">ملاحظتك: ${esc(o.note)}</p>` : '') + (cpDocsOf(id).length ? `<div class="cp-docs"><b>مستندات من الشركة</b>${cpDocsOf(id).map(d => `<div class="cp-doc"><span class="cp-dkc">${CP_DK[d.kind] || ''}</span><span class="cp-dn">${esc(d.name)}</span><button type="button" class="cp-btn sm" data-cpdoc="${esc(d.path)}" data-nm="${esc(d.name)}">فتح</button><button type="button" class="cp-btn sm ghost" data-cpdoc="${esc(d.path)}" data-n="${esc(d.name)}">تنزيل</button></div>`).join('')}</div>` : '') + (CP.me.preview ? '' : chBox(id, 'c')) + (o && o.status === 'done' ? `<div style="margin-top:8px"><button class="cp-btn sm ghost" type="button" data-cpretb="${id}">طلب إرجاع</button></div>` : '') + (o && o.status === 'new' && !CP.me.preview ? `<div style="margin-top:8px"><button class="cp-btn sm ghost" type="button" data-cpa="ocx" data-id="${id}">إلغاء الطلب</button><span class="cp-sub" style="margin-inline-start:8px">يمكن الإلغاء ما دامت الشركة لم تقبل الطلب بعد.</span></div>` : ''); }
+    d.innerHTML = (r && r.length ? `<table class="cp-t"><thead><tr><th>رقم القطعة</th><th>الوصف</th><th>الكمية</th>${sp ? '<th>السعر قبل الضريبة</th>' : ''}</tr></thead><tbody>${r.map(x => `<tr><td dir="ltr">${esc(x.item_no)}</td><td>${esc(x.descr)}</td><td>${x.qty}</td>${sp ? `<td>${x.unit_price == null ? '' : cpPrice(x.unit_price)}</td>` : ''}</tr>`).join('')}</tbody></table>` : '<p class="cp-sub">لا توجد بنود.</p>') + (sp && r && r.length && r.every(x => x.unit_price != null) ? vatBox(r.reduce((a, x) => a + x.unit_price * x.qty, 0)) : '') + (o && o.note ? `<p class="cp-sub">ملاحظتك: ${esc(o.note)}</p>` : '') + (cpDocsOf(id).length ? `<div class="cp-docs"><b>مستندات من الشركة</b>${cpDocsOf(id).map(d => `<div class="cp-doc"><span class="cp-dkc">${CP_DK[d.kind] || ''}</span><span class="cp-dn">${esc(d.name)}</span><button type="button" class="cp-btn sm" data-cpdoc="${esc(d.path)}" data-nm="${esc(d.name)}">فتح</button><button type="button" class="cp-btn sm ghost" data-cpdoc="${esc(d.path)}" data-n="${esc(d.name)}">تنزيل</button></div>`).join('')}</div>` : '') + (o && o.status === 'done' ? `<div style="margin-top:8px"><button class="cp-btn sm ghost" type="button" data-cpretb="${id}">طلب إرجاع</button></div>` : '') + (o && o.status === 'new' && !CP.me.preview ? `<div style="margin-top:8px"><button class="cp-btn sm ghost" type="button" data-cpa="ocx" data-id="${id}">إلغاء الطلب</button><span class="cp-sub" style="margin-inline-start:8px">يمكن الإلغاء ما دامت الشركة لم تقبل الطلب بعد.</span></div>` : ''); }
   catch (e) { d.innerHTML = '<p class="cp-er">تعذر تحميل البنود.</p>'; return; }
-  if (!CP.me.preview) chLoad(id, 'c');
 }
 function cpSettingsView() {
   const m = document.getElementById('cp-main'), me = CP.me;
@@ -12345,8 +12453,10 @@ document.addEventListener('click', e => {
   if (!CP) return; const sp = e.target.closest('[data-cpstep]');
   if (sp) { const inp = sp.parentElement.querySelector('input'); if (inp) { const v = Math.min(9999, Math.max(1, (Math.floor(Number(inp.value)) || 1) + Number(sp.dataset.cpstep))); inp.value = v; inp.classList.remove('bump'); void inp.offsetWidth; inp.classList.add('bump'); if (inp.dataset.cpcq) inp.dispatchEvent(new Event('change', { bubbles: true })); } return; }
   if (e.target.closest('[data-cpgo]')) { cpCartDlg(); return; }
-  const t = e.target.closest('[data-cpgc],[data-cpt],[data-cpb],[data-cpadd],[data-cpdel],[data-cpdoc],[data-cpamb],[data-cpunk],[data-cpa],[data-cpo],[data-cpr],[data-cpretb],[data-cpfav]'); if (!t) return;
-  if (t.dataset.cpgc !== undefined) { const k = t.dataset.cpgc, S = CP.goAll ? (CP.gx = CP.gx || new Set()) : (CP.go = CP.go || new Set()); if (S.has(k)) S.delete(k); else S.add(k); const y0 = t.getBoundingClientRect().top; cpRes(); const nb = [...document.querySelectorAll('[data-cpgc]')].find(x => x.dataset.cpgc === k); if (nb) { const d = nb.getBoundingClientRect().top - y0; if (Math.abs(d) > 1) window.scrollBy(0, d); } }
+  const t = e.target.closest('[data-cpwz],[data-cpchat],[data-cpgc],[data-cpt],[data-cpb],[data-cpadd],[data-cpdel],[data-cpdoc],[data-cpamb],[data-cpunk],[data-cpa],[data-cpo],[data-cpr],[data-cpretb],[data-cpfav]'); if (!t) return;
+  if (t.dataset.cpwz) cpWizAct(t.dataset.cpwz);
+  else if (t.dataset.cpchat) { CP.chatO = t.dataset.cpchat; cpChatDraw(); }
+  else if (t.dataset.cpgc !== undefined) { const k = t.dataset.cpgc, S = CP.goAll ? (CP.gx = CP.gx || new Set()) : (CP.go = CP.go || new Set()); if (S.has(k)) S.delete(k); else S.add(k); const y0 = t.getBoundingClientRect().top; cpRes(); const nb = [...document.querySelectorAll('[data-cpgc]')].find(x => x.dataset.cpgc === k); if (nb) { const d = nb.getBoundingClientRect().top - y0; if (Math.abs(d) > 1) window.scrollBy(0, d); } }
   else if (t.dataset.cpa === 'gall') { CP.goAll = !CP.goAll; CP.gx = new Set(); if (!CP.goAll) CP.go = new Set(); cpRes(); }
   else if (t.dataset.cpfav) { const id = t.dataset.cpfav; if (CP.fav.has(id)) CP.fav.delete(id); else { const r = cpFind(id); if (r) CP.fav.set(id, { id: r.id, no: r.no, descr: r.descr, brand: r.brand }); } cpFavSave(); if (CP.tab === 'fav') { const row = t.closest('.cp-it'); if (!CP.fav.has(id) && row) row.remove(); if (!CP.fav.size) cpFavView(); } else { t.classList.toggle('on', CP.fav.has(id)); t.setAttribute('aria-pressed', CP.fav.has(id)); } if (t.closest('li')) t.closest('li').remove(); }
   else if (t.dataset.cpa === 'paste') cpPasteOpen();
