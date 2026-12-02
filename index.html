@@ -891,7 +891,7 @@ html:has(.cp-ov),html:has(.cp-ov) body{overflow:hidden!important;overscroll-beha
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.4.8</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.4.9</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -11673,17 +11673,18 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sc]'
 document.addEventListener('input', e => { if (e.target && e.target.id === 'sc-q') { SC.q = e.target.value; const o = SC.cur; scList(); if (SC.cur !== o) scChat(); } });
 /* إحصائيات استخدام بوابة العملاء (للمدير): الدخول والمدة والصفحات وأكثر العملاء استخدامًا */
 var PS = null;
-function psS() { return PS || (PS = { d: 30, data: null, loading: false, err: '' }); }
+function psS() { return PS || (PS = { d: 30, data: null, rep: null, tab: 'use', loading: false, err: '' }); }
 function viewPStats() {
-  const head = '<h2>إحصائيات الاستخدام</h2>';
+  const head = '<h2>الإحصائيات والتقارير</h2>';
   if (!cloud.on || !cloud.sess) return head + '<p class="note">سجّل الدخول بحساب المدير لعرض الإحصائيات.</p>';
   if (ME.role !== 'admin') return head + '<p class="note">هذا القسم للمديرين فقط.</p>';
-  return head + '<div id="ps-body">' + SKL(5) + '</div>';
+  const s = psS();
+  return head + `<div class="tool" id="ps-tabs">${[['use', 'استخدام البوابة'], ['ret', 'المرتجعات'], ['chat', 'الشكاوى والاستفسارات']].map(([k, t]) => `<button class="btn ${s.tab === k ? 'primary' : ''}" data-pst="${k}">${t}</button>`).join('')}</div><div id="ps-body">` + SKL(5) + '</div>';
 }
 async function psLoad(force) {
-  const s = psS(); if (s.loading) return; if (s.data && !force) { psDraw(); return; }
+  const s = psS(); if (s.loading) return; const rp = s.tab !== 'use'; if ((rp ? s.rep : s.data) && !force) { psDraw(); return; }
   s.loading = true; s.err = '';
-  try { s.data = await cloud.http('/rest/v1/rpc/staff_portal_stats', { method: 'POST', body: JSON.stringify({ p_days: s.d }) }); }
+  try { if (rp) s.rep = await cloud.http('/rest/v1/rpc/staff_reports', { method: 'POST', body: JSON.stringify({ p_days: s.d }) }); else s.data = await cloud.http('/rest/v1/rpc/staff_portal_stats', { method: 'POST', body: JSON.stringify({ p_days: s.d }) }); }
   catch (e) { s.err = String((e && e.message) || e); }
   s.loading = false; psDraw();
 }
@@ -11691,6 +11692,7 @@ const psDur = sec => { sec = Math.round(sec || 0); if (sec < 60) return sec + ' 
 const PS_PG = { order: 'طلب جديد', orders: 'طلباتي', fav: 'المفضلة', docs: 'فواتيري', chat: 'تواصل معنا', returns: 'المرتجعات', settings: 'الإعدادات' };
 function psDraw() {
   const b = document.getElementById('ps-body'); if (!b || page !== 'pstats') return; const s = psS();
+  if (s.tab !== 'use') { psDrawRep(b, s); return; }
   if (s.err) { b.innerHTML = '<p class="note" style="color:var(--bad)">تعذر تحميل الإحصائيات: ' + esc(s.err.slice(0, 140)) + '</p><p class="note">إن لم تُشغّل ملف portal-stats.sql في Supabase بعد، فشغّله أولًا.</p>'; return; }
   if (!s.data) { b.innerHTML = SKL(5); return; }
   const d = s.data, tile = (l, v, sub) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
@@ -11705,7 +11707,35 @@ function psDraw() {
   <h3 style="margin:18px 0 8px">الزيارات اليومية</h3>${day.length ? `<table class="tbl"><tbody>${day.slice().reverse().map(x => `<tr><td style="width:34%">${esc(x.d)}</td><td>${bar(x.sessions, dmax)}</td><td style="width:110px;text-align:end">${x.sessions} زيارة · ${x.users} عميل</td></tr>`).join('')}</tbody></table>` : '<p class="note">—</p>'}
   <h3 style="margin:18px 0 8px">العملاء</h3>${cs.length ? `<table class="tbl"><thead><tr><th>العميل</th><th>الزيارات</th><th>المدة</th><th>الصفحات</th><th>آخر دخول</th></tr></thead><tbody>${cs.map(x => `<tr><td>${esc(x.name || '—')}</td><td>${x.sessions}</td><td>${psDur(x.secs)}</td><td>${x.pages}</td><td>${fmtWhen(new Date(x.last_seen).getTime())}</td></tr>`).join('')}</tbody></table>` : '<p class="note">لا يوجد عملاء دخلوا خلال هذه الفترة.</p>'}`;
 }
-document.addEventListener('click', e => { const t = e.target.closest('[data-ps]'); if (!t) return; const s = psS(); s.d = +t.dataset.ps || 30; s.data = null; psDraw(); psLoad(true); });
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-pst]'); if (tb) { const s = psS(); s.tab = tb.dataset.pst; s.err = ''; document.querySelectorAll('#ps-tabs [data-pst]').forEach(x => x.classList.toggle('primary', x === tb)); psDraw(); psLoad(); return; }
+  const t = e.target.closest('[data-ps]'); if (!t) return; const s = psS(); s.d = +t.dataset.ps || 30; s.data = null; s.rep = null; psDraw(); psLoad(true);
+});
+/* تقارير المرتجعات والشكاوى والاستفسارات */
+function psDrawRep(b, s) {
+  if (s.err) { b.innerHTML = '<p class="note" style="color:var(--bad)">تعذر تحميل التقارير: ' + esc(s.err.slice(0, 140)) + '</p><p class="note">إن لم تُشغّل ملف portal-reports.sql في Supabase بعد، فشغّله أولًا.</p>'; return; }
+  if (!s.rep) { b.innerHTML = SKL(5); return; }
+  const d = s.rep, tile = (l, v, sub) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`, N = v => (+v || 0).toLocaleString('en-US'), pct = (a, t) => t ? Math.round(a / t * 100) + '%' : '—';
+  const bar = (n, m) => `<span style="display:inline-block;height:8px;border-radius:4px;background:var(--accent,#d6382f);width:${Math.max(4, Math.round(n / m * 100))}%;vertical-align:middle"></span>`;
+  const per = `<div class="tool"><div class="grow"></div>${[7, 30, 90].map(n => `<button class="btn ${s.d === n ? 'primary' : ''}" data-ps="${n}">${n === 7 ? 'آخر أسبوع' : n === 30 ? 'آخر شهر' : 'آخر 3 أشهر'}</button>`).join('')}</div>`;
+  if (s.tab === 'ret') {
+    const r = d.ret || {}, st = r.by_status || {}, rs = r.by_reason || {}, it = r.items || [], cs = r.custs || [], im = Math.max(1, ...it.map(x => x.qty)), cm = Math.max(1, ...cs.map(x => x.returns));
+    const sm = Math.max(1, ...Object.values(rs), 1);
+    b.innerHTML = per + (r.total ? `<div class="tiles">${tile('عدد المرتجعات', N(r.total), 'خلال الفترة المختارة')}${tile('عملاء أرجعوا', N(r.customers), 'من ' + N(d.customers_total) + ' عميل (' + pct(r.customers, d.customers_total) + ')')}${tile('نسبة القبول', pct((st.accepted || 0) + (st.done || 0), r.total - (st.new || 0) - (st.review || 0)), 'من المرتجعات المحسومة')}</div>
+      <div class="tiles">${tile('الكمية المطلوبة', N(r.qty_asked), 'قطعة')}${tile('الكمية المقبولة', N(r.qty_accepted), pct(r.qty_accepted, r.qty_asked) + ' من المطلوب')}${tile('قيمة المقبول', N(r.value_accepted), 'قبل الضريبة، بالريال')}${tile('متوسط مدة البتّ', psDur(r.avg_decide_secs), 'من الطلب إلى القرار')}</div>
+      <p class="note">الحالات: ${Object.keys(RN_ST).filter(k => st[k]).map(k => RN_ST[k] + ' ' + st[k]).join(' · ') || '—'}</p>
+      <h3 style="margin:18px 0 8px">أسباب الإرجاع</h3><table class="tbl"><tbody>${Object.keys(RN_RSN).filter(k => rs[k]).sort((a, c) => rs[c] - rs[a]).map(k => `<tr><td style="width:34%">${RN_RSN[k]}</td><td>${bar(rs[k], sm)}</td><td style="width:90px;text-align:end">${rs[k]} (${pct(rs[k], r.total)})</td></tr>`).join('')}</tbody></table>
+      <h3 style="margin:18px 0 8px">أكثر الأصناف إرجاعًا</h3><table class="tbl"><thead><tr><th>الصنف</th><th></th><th>الكمية</th><th>المرات</th><th>المقبول</th></tr></thead><tbody>${it.map(x => `<tr><td><b dir="ltr">${esc(x.no)}</b><div class="note" style="margin:0">${esc(x.descr || '')}</div></td><td style="width:22%">${bar(x.qty, im)}</td><td>${N(x.qty)}</td><td>${x.times}</td><td>${N(x.accepted)}</td></tr>`).join('')}</tbody></table>
+      <h3 style="margin:18px 0 8px">أكثر العملاء إرجاعًا</h3><table class="tbl"><thead><tr><th>العميل</th><th></th><th>المرتجعات</th><th>الكمية</th><th>قيمة المقبول</th></tr></thead><tbody>${cs.map(x => `<tr><td>${esc(x.name || '—')}</td><td style="width:22%">${bar(x.returns, cm)}</td><td>${x.returns}</td><td>${N(x.qty)}</td><td>${N(x.value)}</td></tr>`).join('')}</tbody></table>` : '<p class="note">لا توجد مرتجعات خلال هذه الفترة.</p>');
+    return;
+  }
+  const C = d.chat || {}, blk = (k, nm) => { const x = C[k]; if (!x) return `<h3 style="margin:18px 0 8px">${nm}</h3><p class="note">لا توجد ${nm} خلال هذه الفترة.</p>`;
+    const cm = Math.max(1, ...(x.custs || []).map(c => c.n));
+    return `<h3 style="margin:18px 0 8px">${nm}</h3><div class="tiles">${tile('العدد', N(x.total), N(x.customers) + ' عميل')}${tile('تمت معالجتها', N(x.resolved), pct(x.resolved, x.total) + ' من الإجمالي')}${tile('قيد المتابعة', N(x.open), x.waiting ? N(x.waiting) + ' لم يُردّ عليها بعد' : 'كلها رُدّ عليها')}${x.cancelled ? tile('ألغاها العميل', N(x.cancelled)) : ''}</div>
+      <div class="tiles">${tile('متوسط سرعة الرد', x.answered ? psDur(x.avg_first_secs) : '—', 'من وصول الرسالة إلى أول رد')}${tile('متوسط مدة الحل', x.resolved ? psDur(x.avg_resolve_secs) : '—', 'من البداية إلى الإنهاء')}${tile('رُدّ عليها خلال ساعة', N(x.fast_1h), pct(x.fast_1h, x.answered) + ' من المردود عليها')}${tile('تأخر الرد أكثر من يوم', N(x.slow_day))}</div>
+      ${(x.custs || []).length ? `<table class="tbl"><thead><tr><th>العميل</th><th></th><th>العدد</th></tr></thead><tbody>${x.custs.map(c => `<tr><td>${esc(c.name || '—')}</td><td style="width:40%">${bar(c.n, cm)}</td><td style="width:60px;text-align:end">${c.n}</td></tr>`).join('')}</tbody></table>` : ''}`; };
+  b.innerHTML = per + (C.cmp || C.inq ? blk('cmp', 'الشكاوى') + blk('inq', 'الاستفسارات') : '<p class="note">لا توجد شكاوى أو استفسارات خلال هذه الفترة.</p>');
+}
 function viewReturns() {
   const head = '<h2>المرتجعات</h2>';
   if (!cloud.on || !cloud.sess) return head + '<p class="note">سجّل الدخول بحساب المدير لعرض المرتجعات.</p>';
@@ -12518,7 +12548,7 @@ async function cpWizFinish() {
 /* السؤال التالي في الحوار حسب المرحلة */
 async function cpWizAsk(st) {
   const w = CP.wz; if (!w) return; w.st = st;
-  if (st === 'o') w.sel = []; cpWizSet(w.mode === 'c' ? 'هل تتعلق الشكوى بطلب معيّن؟ يمكنك اختيار طلب أو أكثر ثم تأكيد الاختيار، أو اختيار «لا يتعلق بطلب معيّن».' : 'على أي طلب تريد التواصل؟ يمكنك اختيار طلب أو أكثر ثم تأكيد الاختيار، أو اختيار «لا يتعلق بطلب معيّن».', w.ords.map(x => x.label).concat([CP_WNOORD]));
+  if (st === 'o') { w.sel = []; cpWizSet(w.mode === 'c' ? 'هل تتعلق الشكوى بطلب معيّن؟ يمكنك اختيار طلب أو أكثر ثم تأكيد الاختيار، أو اختيار «لا يتعلق بطلب معيّن».' : 'على أي طلب تريد التواصل؟ يمكنك اختيار طلب أو أكثر ثم تأكيد الاختيار، أو اختيار «لا يتعلق بطلب معيّن».', w.ords.map(x => x.label).concat([CP_WNOORD])); }
   else if (st === 's') cpWizSet(CP_WQ[w.r], CP_WZ[w.r].o);
   else if (st === 'i') { const it = await cpWizItems(); if (!CP.wz) return; cpWizSet('هل يتعلق الأمر بصنف معيّن من هذا الطلب؟ اختره، أو اختر «لا، الأمر عام».', it.concat([CP_WNO]), false, true); }
   else if (st === 'h') cpWizSet('ما الحل الذي تفضّله؟', ['استبدال الصنف', 'استرجاع المبلغ أو خصم', 'اتصال من الإدارة', 'أترك الأمر لكم'], false, true);
