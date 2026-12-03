@@ -885,7 +885,7 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
 .rt-sg.cur[class*="st-"]{color:var(--sc)!important}
 .chh-t em.tk-c{--sc:#c026d3}.chh-t em.tk-i{--sc:#1fb6d9}.chh-t em.tk-x{--sc:#e5484d}.chh-t em.tk-c,.chh-t em.tk-i,.chh-t em.tk-x{background:color-mix(in srgb,var(--sc) 16%,transparent);color:var(--sc);border:1px solid var(--sc)}
 
-.stkb{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;line-height:1.6;background:rgba(31,157,85,.16);color:#2fbf71}.stkb.low{background:rgba(230,160,30,.18);color:#e6a01e}.stkb.none{background:rgba(140,145,152,.16);color:var(--ink3,#8a8f98)}
+.qed td .stkb,.cat td .stkb{display:block;width:fit-content}.stkb{max-width:100%;white-space:normal;box-sizing:border-box;display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;line-height:1.6;background:rgba(31,157,85,.16);color:#2fbf71}.stkb.low{background:rgba(230,160,30,.18);color:#e6a01e}.stkb.none{background:rgba(140,145,152,.16);color:var(--ink3,#8a8f98)}
 .stk-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 14px}.stk-sum>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.stk-sum span{font-size:12.5px;color:var(--ink3,#8a8f98)}.stk-sum b{font-size:20px}
 .stk-pr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px}.stk-pr>b{flex:1 0 100%}.stk-pr label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink3,#8a8f98)}.stk-pr input{width:110px}.stk-pr .mut{flex:1 0 100%;margin:0;font-size:12.5px}
 .stk-bf{margin:10px 0 0}.stk0{color:#e0594f}.stk1{color:#e6a01e}
@@ -925,7 +925,7 @@ html:has(.cp-ov),html:has(.cp-ov) body{overflow:hidden!important;overscroll-beha
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.3</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.4</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -10421,7 +10421,7 @@ function stkOf(no) {
   const a = STK.map.get(stkKeyAs(no, 'n')) || [], b = STK.map.get(stkKeyAs(no, 't')) || [];
   return [...new Set([...a, ...b])];
 }
-const PRC = { n: 0, t: 0, loaded: false };
+const PRC = { n: 0, t: 0, min: 10, loaded: false };
 /* سعر السوق: أقل سعر لنفس القطعة بين عروض الموردين المفعّلة في المقارنة (دون «عروضي») */
 let MKT = { sig: '', map: null };
 function mktMap() {
@@ -10437,10 +10437,10 @@ function mktOf(no) {
 /* السعر المقترح: سعر السوق بحد أدنى «التكلفة + نسبة الربح». يعيد null إن لم تُعرف التكلفة */
 function stkPrice(no, br) {
   const l = stkOf(no).filter(i => i.cost != null && +i.cost > 0); if (!l.length) return null;
-  const it = l.find(i => !br || i.br === br) || l[0], b = br || it.br, pct = +PRC[b] || 0, floor = Math.round(+it.cost * (1 + pct / 100) * 100) / 100, mk = mktOf(no);
+  const it = l.find(i => !br || i.br === br) || l[0], b = br || it.br, pct = +PRC[b] || 0, floor = Math.round(+it.cost * (1 + pct / 100) * 100) / 100, mk = mktOf(no), minP = Math.round(+it.cost * (1 + (+PRC.min || 0) / 100) * 100) / 100;
   let price = floor, src = 'margin';
   if (mk) { if (mk.min >= floor) { price = Math.round(mk.min * 100) / 100; src = 'market'; } else src = 'floor'; }
-  return { cost: +it.cost, price, floor, market: mk ? mk.min : null, src, pct, br: b, has: pct > 0 };
+  return { cost: +it.cost, price, floor, minP, market: mk ? mk.min : null, src, pct, br: b, has: pct > 0 };
 }
 /* خطة التسعير: نسبة الربح هدف للماركة ككل (ربح ÷ تكلفة) لا لكل صنف.
    الصنف الذي له سعر سوق يُسعَّر بسعر السوق (وبحد أدنى التكلفة)، والباقي يوازن حتى يبلغ ربح الماركة هدفها
@@ -10450,10 +10450,10 @@ function stkPlan(lines) {
   lines.forEach((l, ix) => { const p = stkPrice(l.no, l.br); if (p) grp[p.br].push({ ix, p, q: Math.max(1, +l.qty || 1) }); });
   ['n', 't'].forEach(br => {
     const g = grp[br]; if (!g.length) return; const pct = +PRC[br] || 0;
-    let C = 0, M = 0, R = 0; g.forEach(x => { C += x.p.cost * x.q; if (x.p.market != null) { x.price = Math.max(x.p.market, x.p.cost); x.src = 'market'; M += (x.price - x.p.cost) * x.q; } else R += x.p.cost * x.q; });
+    let C = 0, M = 0, R = 0; g.forEach(x => { C += x.p.cost * x.q; if (x.p.market != null) { if (x.p.market >= x.p.minP) { x.price = x.p.market; x.src = 'market'; } else { x.price = x.p.minP; x.src = 'floor'; } M += (x.price - x.p.cost) * x.q; } else R += x.p.cost * x.q; });
     const T = C * pct / 100; let m = pct / 100;
-    if (R > 0) m = Math.min(Math.max((T - M) / R, pct / 100), 2 * pct / 100);
-    let P = M; g.forEach(x => { if (!x.src) { x.price = x.p.cost * (1 + m); x.src = 'balanced'; P += (x.price - x.p.cost) * x.q; } x.price = Math.round(x.price * 100) / 100; out.set(x.ix, { price: x.price, cost: x.p.cost, src: x.src, market: x.p.market }); });
+    const lo = Math.max(pct, +PRC.min || 0) / 100; if (R > 0) m = Math.min(Math.max((T - M) / R, lo), Math.max(2 * pct / 100, lo));
+    let P = M; g.forEach(x => { if (!x.src) { x.price = Math.max(x.p.cost * (1 + m), x.p.minP); x.src = 'balanced'; P += (x.price - x.p.cost) * x.q; } x.price = Math.round(x.price * 100) / 100; out.set(x.ix, { price: x.price, cost: x.p.cost, src: x.src, market: x.p.market }); });
     sum[br] = { target: pct, got: C ? Math.round(P / C * 1000) / 10 : 0 };
   });
   return { map: out, sum };
@@ -10480,7 +10480,7 @@ async function stkLoad(force) {
   try {
     const all = []; for (let off = 0; ; off += 1000) { const r = await cloud.http('/rest/v1/stock_items?select=part_no,name,cat,grp,qty,cost,batch&order=part_no&limit=1000&offset=' + off) || []; all.push(...r); if (r.length < 1000) break; }
     STK.items = all; stkIndex(); STK.loaded = true;
-    try { const r = await cloud.http('/rest/v1/pricing_rules?select=nissan,toyota&limit=1') || []; if (r[0]) { PRC.n = +r[0].nissan || 0; PRC.t = +r[0].toyota || 0; } PRC.loaded = true; } catch (_) { PRC.loaded = false; }
+    try { let r; try { r = await cloud.http('/rest/v1/pricing_rules?select=nissan,toyota,min_pct&limit=1') || []; } catch (_) { r = await cloud.http('/rest/v1/pricing_rules?select=nissan,toyota&limit=1') || []; } if (r[0]) { PRC.n = +r[0].nissan || 0; PRC.t = +r[0].toyota || 0; if (r[0].min_pct != null) PRC.min = +r[0].min_pct; } PRC.loaded = true; } catch (_) { PRC.loaded = false; }
   } catch (e) { STK.err = e && (e.status === 404 || /stock_items/i.test(e.message || '')) ? 'نفّذ ملف stock.sql في Supabase أولًا.' : 'تعذر تحميل المخزون.'; STK.loaded = false; }
   STK.loading = false;
   if (page === 'stock') { const h = document.getElementById('hist'); if (h) { h.innerHTML = viewStock(); stkFill(); } } else if (STK.loaded && (isCmp(page) || page === 'quote')) render();
@@ -10536,7 +10536,7 @@ function viewStock() {
   if (!STK.items.length) return head + `<div class="drop mini"><p>${adm ? 'لم يُرفع المخزون بعد. ارفع ملف Excel لتقرير المخزون.' : 'لم يُرفع المخزون بعد.'}</p><div>${up}</div></div>`;
   return head + `<p class="sub">كميات الأصناف المتوفرة. آخر تحديث: ${fmtWhen(STK.upd)}.</p>
   <div class="stk-sum"><div><span>عدد الأصناف</span><b>${STK.items.length}</b></div><div><span>إجمالي الكمية</span><b>${stkNf(tq)}</b></div>${adm ? `<div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div>` : ''}<div><span>أصناف منخفضة (5 فأقل)</span><b>${low}</b></div></div>
-  ${adm ? `<div class="stk-pr"><b>نسبة الربح للتسعير التلقائي</b><label><span>نيسان %</span><input id="prc-n" type="number" min="0" max="1000" step="0.5" inputmode="decimal" value="${PRC.n || ''}" placeholder="0"></label><label><span>تويوتا %</span><input id="prc-t" type="number" min="0" max="1000" step="0.5" inputmode="decimal" value="${PRC.t || ''}" placeholder="0"></label><button class="btn primary" data-stk="prc">حفظ النسب</button><p class="mut">النسبة هدف لربح الماركة ككل (الربح ÷ التكلفة) لا لكل صنف. يُسعَّر الصنف الذي له سعر في عروض الموردين بسعر السوق، ويوازن التطبيق بقية الأصناف ليبلغ ربح الماركة نسبتك. يُطبَّق بزر «تسعير تلقائي» في الطلب وعرض السعر على الأصناف بلا سعر فقط.</p></div>` : ''}
+  ${adm ? `<div class="stk-pr"><b>نسبة الربح للتسعير التلقائي</b><label><span>نيسان %</span><input id="prc-n" type="number" min="0" max="1000" step="0.5" inputmode="decimal" value="${PRC.n || ''}" placeholder="0"></label><label><span>تويوتا %</span><input id="prc-t" type="number" min="0" max="1000" step="0.5" inputmode="decimal" value="${PRC.t || ''}" placeholder="0"></label><label><span>أدنى ربح للصنف %</span><input id="prc-m" type="number" min="0" max="1000" step="0.5" inputmode="decimal" value="${PRC.min}" placeholder="10"></label><button class="btn primary" data-stk="prc">حفظ النسب</button><p class="mut">النسبة هدف لربح الماركة ككل (الربح ÷ التكلفة) لا لكل صنف، ولا يُسعَّر أي صنف بأقل من «أدنى ربح للصنف» فوق تكلفته. يُسعَّر الصنف الذي له سعر في عروض الموردين بسعر السوق، ويوازن التطبيق بقية الأصناف ليبلغ ربح الماركة نسبتك. يُطبَّق بزر «تسعير تلقائي» في الطلب وعرض السعر على الأصناف بلا سعر فقط.</p></div>` : ''}
   <div class="tool"><div class="grow"><input id="stk-q" type="search" placeholder="ابحث برقم الصنف أو الاسم أو المجموعة" autocomplete="off" value="${esc(STK.q)}" aria-label="بحث في المخزون"></div>${up}</div>
   <div class="cp-vw stk-bf" role="group" aria-label="تصفية حسب الماركة">${[['', 'الكل'], ['n', 'نيسان'], ['t', 'تويوتا']].map(x => `<button type="button" data-stk="b" data-v="${x[0]}" class="${STK.b === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="stk-cnt"></p>
@@ -10552,10 +10552,11 @@ document.addEventListener('click', e => {
   else if (a === 'reload') { STK.tried = 0; STK.err = ''; $('#hist').innerHTML = viewStock(); }
 });
 async function stkSavePrc() {
-  const n = +(document.getElementById('prc-n').value || 0), t = +(document.getElementById('prc-t').value || 0);
-  if (!(n >= 0 && n <= 1000 && t >= 0 && t <= 1000)) { toast('نسبة غير صحيحة.'); return; }
-  try { await cloud.http('/rest/v1/pricing_rules?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ nissan: n, toyota: t, updated_at: new Date().toISOString() }]) }); PRC.n = n; PRC.t = t; PRC.loaded = true; toast('حُفظت نسب الربح.'); }
-  catch (e) { toast('تعذر الحفظ. نفّذ ملف pricing.sql في Supabase أولًا.'); }
+  const n = +(document.getElementById('prc-n').value || 0), t = +(document.getElementById('prc-t').value || 0), m = +(document.getElementById('prc-m').value || 0);
+  if (!(n >= 0 && n <= 1000 && t >= 0 && t <= 1000 && m >= 0 && m <= 1000)) { toast('نسبة غير صحيحة.'); return; }
+  const post = b => cloud.http('/rest/v1/pricing_rules?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ ...b, updated_at: new Date().toISOString() }]) });
+  try { await post({ nissan: n, toyota: t, min_pct: m }); PRC.n = n; PRC.t = t; PRC.min = m; PRC.loaded = true; toast('حُفظت نسب الربح.'); }
+  catch (e) { try { await post({ nissan: n, toyota: t }); PRC.n = n; PRC.t = t; PRC.min = m; toast('حُفظت النسب. لحفظ «أدنى ربح للصنف» نفّذ ملف pricing-min.sql في Supabase.'); } catch (_) { toast('تعذر الحفظ. نفّذ ملف pricing.sql في Supabase أولًا.'); } }
 }
 document.addEventListener('input', e => { if (e.target.id === 'stk-q') { STK.q = e.target.value; STK.lim = 200; stkFill(); } });
 document.addEventListener('change', e => { if (e.target.id === 'stk-file' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; stkUpload(f); } });
@@ -11616,6 +11617,8 @@ function orAutoPrice() {
 async function orSave() {
   const s = orS(), r = s.cur, d = document.getElementById('or-d'); if (!r || !d || s.busy) return;
   const er = d.querySelector('#or-er'), st = d.querySelector('#or-st').value; s.busy = true; er.hidden = true;
+  { const bad = s.items.filter(i => { const inp = d.querySelector('[data-orp="' + i.id + '"]'); if (!inp || inp.value.trim() === '') return false; const sp = stkPrice(i.item_no, i.brand), c = i.cost_price != null ? +i.cost_price : sp ? sp.cost : null; return c != null && +inp.value <= c; });
+    if (bad.length && !await uiConfirm('سعر لا يزيد على التكلفة', bad.length + ' صنف سعره يساوي التكلفة أو أقل منها (مثل ' + bad[0].item_no + '). متابعة الحفظ؟', 'حفظ رغم ذلك', true)) { s.busy = false; return; } }
   try {
     for (const i of s.items) {
       const inp = d.querySelector('[data-orp="' + i.id + '"]'); if (!inp) continue; const v = inp.value.trim() === '' ? null : Math.round(+inp.value * 100) / 100;
@@ -11722,10 +11725,11 @@ function rpSales(rows) {
   const sx = rpS(), rv = sx.ret ? sx.ret.reduce((a, x) => a + (+x.accepted_qty || 0) * (+x.unit_price || 0), 0) : 0;
   return rpTiles(tot, ords.length) + (sx.ret && sx.st !== 'canceled' ? `<div class="tiles"><div class="tile"><div class="l">المرتجعات المقبولة</div><div class="v">${rpM(rv)}</div></div><div class="tile"><div class="l">صافي المبيعات</div><div class="v">${rpM(tot.sales - rv)}</div><div class="no">الربح أعلاه قبل خصم المرتجعات</div></div></div>` : '') + rpChart(rows) + `<div class="tw"><table class="or-t"><thead><tr><th>رقم الطلب</th><th>العميل</th><th>التاريخ</th><th>الحالة</th><th>الإجمالي</th><th>الربح</th></tr></thead><tbody>${ords.map(g => { const c = g.o.customers || {}; return `<tr><td><b>#${g.o.seq}</b></td><td>${esc(c.company || c.name || '—')}</td><td>${fmtWhen(new Date(g.o.created_at).getTime())}</td><td><span class="or-st ${g.o.status}">${stIc(g.o.status)}${OR_ST[g.o.status] || ''}</span></td><td>${g.unp ? `<span class="mut">${rpM(g.sales)} *</span>` : rpM(g.sales)}</td><td>${g.cost ? rpM(g.profit) : '<span class="mut">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
-const PF_SRC = { market: 'سعر السوق', balanced: 'موازنة للهدف', manual: 'يدوي', none: 'غير مسجَّل' };
+const PF_SRC = { market: 'سعر السوق', balanced: 'موازنة للهدف', floor: 'الحد الأدنى للربح', manual: 'يدوي', none: 'غير مسجَّل' };
 function pfWhy(r) {
   const mk = r.market_price != null ? +r.market_price : null, tg = r.brand === 't' ? PRC.t : PRC.n, src = r.price_src || 'none';
   if (src === 'market') return 'سُعّر بأقل سعر لدى الموردين وقتها (' + nf.format(mk) + ') ' + (r.cost_price != null ? 'وبحد أدنى التكلفة.' : '');
+  if (src === 'floor') return 'سعر السوق' + (mk != null ? ' (' + nf.format(mk) + ')' : '') + ' أقل من الحد الأدنى للربح، فسُعّر بالحد الأدنى حتى لا يقترب من التكلفة.';
   if (src === 'balanced') return 'لا يوجد سعر سوق له، فوُزّع ربح الماركة ليبلغ هدفها (' + tg + '%).';
   if (src === 'manual') return 'سعر كتبته يدويًا' + (mk != null ? '، وسعر السوق وقتها ' + nf.format(mk) : '') + '.';
   return 'سُعّر قبل تسجيل أساس التسعير.';
