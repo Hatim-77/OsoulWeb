@@ -878,6 +878,10 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
 .cp-t{width:100%;border-collapse:collapse;font-size:14px}.cp-t th,.cp-t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start}.cp-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.cp-row span{color:var(--ink2)}
 @media (max-width:760px){.cp-nav{position:fixed;bottom:0;inset-inline:0;z-index:60;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;gap:0!important}.cp-nav button{flex:1;min-width:0;padding:5px 2px!important;font-size:11px!important;line-height:1.25;text-align:center;justify-content:center}.cp-nav button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp-side{padding-top:calc(8px + env(safe-area-inset-top))!important;justify-content:center}.cp-main{padding-bottom:96px!important}.cp-sticky{bottom:calc(58px + env(safe-area-inset-bottom))!important;padding-bottom:10px!important}#cp{overflow-x:hidden}}
 .cp-sticky{}
+
+.stkb{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;line-height:1.6;background:rgba(31,157,85,.16);color:#2fbf71}.stkb.low{background:rgba(230,160,30,.18);color:#e6a01e}.stkb.none{background:rgba(140,145,152,.16);color:var(--ink3,#8a8f98)}
+.stk-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 14px}.stk-sum>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.stk-sum span{font-size:12.5px;color:var(--ink3,#8a8f98)}.stk-sum b{font-size:20px}
+.stk-bf{margin:10px 0 0}.stk0{color:#e0594f}.stk1{color:#e6a01e}
 @media (max-width:760px){#cp .cp-main.pg>#cp-cart,#cp .cp-main>#cp-cart{animation:none!important;transform:none!important;will-change:auto;filter:none}}
 @media (max-width:760px){.cp-sticky{inset-inline-start:0}.cp-bt{height:44px}.cp-app{flex-direction:column}.cp-side{width:auto;height:auto;position:sticky;z-index:3;flex-direction:row;align-items:center;padding:8px 10px;border-inline-end:0;border-bottom:1px solid var(--line);gap:8px}.cp-who{display:none}.cp-brand{justify-content:center;flex:1 1 auto}.cp-foot{margin-inline-start:auto;flex:none;margin-top:0}.cp-ico{width:46px}.cp-bn b{font-size:15px}.cp-wl.sm{width:min(230px,70vw)}.cp-side{padding-top:calc(10px + env(safe-area-inset-top))!important;padding-bottom:10px!important}.cp-nav{flex-direction:row;flex:1;justify-content:space-around}.cp-nav button{flex-direction:column;gap:2px;padding:6px 8px;font-size:12px;align-items:center}.cp-main{padding:16px 14px 60px}.cp-it{grid-template-columns:1fr auto}.cp-it .cp-i1{grid-column:1}.cp-it .cp-i2{grid-column:1/-1;order:3}.cp-it .cp-pr{grid-column:2;grid-row:1}.cp-it .cp-i3{grid-column:1/-1;order:4}}
 #cp input[type=number]{-moz-appearance:textfield;appearance:textfield}#cp input[type=number]::-webkit-inner-spin-button,#cp input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -914,7 +918,7 @@ html:has(.cp-ov),html:has(.cp-ov) body{overflow:hidden!important;overscroll-beha
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.5.9</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.0</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -1234,7 +1238,7 @@ let cloudTouch = () => { };
 const save = () => { store.set(JSON.stringify(saved)); cloudTouch(); };
 
 /* ---------- العروض السابقة ---------- */
-let armed = null, armT, page = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns', 'chats', 'pstats'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan';
+let armed = null, armT, page = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'stock', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns', 'chats', 'pstats'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan';
 let lastCmp = 'nissan';
 /* مشروع بوابة العملاء منفصل عن بقية البرنامج: زر واحد يدخل إليه، وله قائمته الخاصة وزر للرجوع */
 const PORTAL_PAGES = ['customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns', 'chats', 'pstats'], isPortal = p => PORTAL_PAGES.includes(p);
@@ -1259,7 +1263,7 @@ function hpOpen() {
 }
 function viewHistory() {
   const list = saved.filter(f => !f.mine).sort((a, b) => (b.date || 0) - (a.date || 0));
-  return `<h2>العروض السابقة</h2><p class="sub">أرشيف عروض الشركات الموردة التي رفعتها سابقًا، محفوظة للرجوع إليها.</p>${delAllBtn('hist', list.length)}${list.length ? '<div class="hgrid">' + list.map(f => {
+  return `<h2>العروض السابقة</h2><p class="sub">عروض الشركات الموردة المحفوظة للرجوع إليها.</p>${delAllBtn('hist', list.length)}${list.length ? '<div class="hgrid">' + list.map(f => {
     const on = f.active !== false;
     return `<div class="h-it ${on ? 'on' : ''}"><div class="h-n">${esc(f.name)}</div><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div>${on ? '<span class="chip lo">في المقارنة</span>' : ''} <span class="chip">${KIND_AR[f.kind === 'toyota' ? 'toyota' : 'nissan']}</span><div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm" data-toggle="${f.id}">${on ? 'إزالة من المقارنة' : 'إضافة للمقارنة'}</button><button class="btn sm" data-kind="${f.id}">نقل إلى ${f.kind === 'toyota' ? 'نيسان' : 'تويوتا'}</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد الحذف' : 'حذف'}</button></div></div>`;
   }).join('') + '</div>' : '<p class="note">لا توجد عروض محفوظة بعد. كل ملف ترفعه يُحفظ هنا تلقائياً لتعود إليه لاحقاً.</p>'}`;
@@ -1276,7 +1280,7 @@ function viewMine() {
   const all = saved.filter(f => f.mine).sort((a, b) => (b.date || 0) - (a.date || 0)), cnt = { nissan: 0, toyota: 0, mixed: 0 }; all.forEach(f => cnt[mineK(f)]++);
   const list = mineF === 'all' ? all : all.filter(f => mineK(f) === mineF);
   const fil = all.length ? `<div class="vfold" id="mine-fil">` + [['all', 'الكل', all.length], ['nissan', 'نيسان', cnt.nissan], ['toyota', 'تويوتا', cnt.toyota], ['mixed', 'نيسان وتويوتا معًا', cnt.mixed]].map(([k, l, n]) => `<button type="button" class="vf${mineF === k ? ' on' : ''}" data-mf="${k}">${l}<span class="n">${n}</span></button>`).join('') + '</div>' : '';
-  return `<h2>عروضي</h2><p class="sub">عروض الأسعار التي أنشأتها شركة أصول لعملائها. لا تدخل ضمن مقارنة الشركات الموردة.</p>
+  return `<h2>عروضي</h2><p class="sub">عروض الأسعار التي أنشأتها لعملائك.</p>
   <div class="drop mini"><p>أضف عرضاً بصيغة PDF أو Excel أو CSV. يمكنك أيضاً سحب الملفات وإفلاتها في هذه الصفحة.</p><div><button class="btn primary" id="pick-mine">إضافة عرض</button></div></div>
   ${delAllBtn('mine', all.length)}${fil}
   ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it"><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد الحذف' : 'حذف'}</button></div></div>`).join('') + '</div>' : `<p class="note">${all.length ? 'لا توجد عروض في قسم «' + QKIND[mineF] + '» بعد.' : 'لا توجد عروض بعد. أضف أول عرض لشركتك.'}</p>`}`;
@@ -1446,7 +1450,7 @@ function viewResults() {
     }).join('');
     const cls = g.pct >= 30 ? 'hi' : (g.pct >= 10 ? 'mid' : 'lo');
     const names = g.best.map(id => files.find(f => f.id === id)).filter(Boolean).map(f => `<span class="bn" style="--c:${colorOf(f)}"><span class="dot"></span>${esc(f.name)}</span>`).join('');
-    return `<tr><td><div title="${esc(g.desc)}"><span class="sn">${ix + 1}</span>${esc(g.desc)}</div>${g.no ? `<div class="no"${g.nos && g.nos.size > 1 ? ` title="${esc([...g.nos].join(' | '))}"` : ''}>${esc(g.no)}</div>` : ''}</td>${cells}${files.length > 1 ? `<td class="diff">${g.count > 1 ? `<b>${nf.format(g.diff)}</b> <span class="chip ${cls}">${g.pct.toFixed(0)}%</span>` : '<span class="mut">—</span>'}</td><td>${g.count > 1 ? names : '<span class="mut">—</span>'}</td>` : ''}</tr>`;
+    return `<tr><td><div title="${esc(g.desc)}"><span class="sn">${ix + 1}</span>${esc(g.desc)}</div>${g.no ? `<div class="no"${g.nos && g.nos.size > 1 ? ` title="${esc([...g.nos].join(' | '))}"` : ''}>${esc(g.no)}</div>` : ''}${stkBadge(g.no)}</td>${cells}${files.length > 1 ? `<td class="diff">${g.count > 1 ? `<b>${nf.format(g.diff)}</b> <span class="chip ${cls}">${g.pct.toFixed(0)}%</span>` : '<span class="mut">—</span>'}</td><td>${g.count > 1 ? names : '<span class="mut">—</span>'}</td>` : ''}</tr>`;
   };
   const thead = `<thead><tr><th>الصنف</th>${head}${files.length > 1 ? '<th>الفرق</th><th>الأرخص عند</th>' : ''}</tr></thead>`;
   /* تجميع الأصناف في أقسام: قسم لكل نوع، مغلق افتراضياً */
@@ -1479,11 +1483,12 @@ function render() {
     : `<div class="drop mini" id="drop"><p>أضف ملفاً آخر لإضافة شركة لمقارنة ${KIND_AR[page]}.</p><div><button class="btn primary" id="pick">إضافة ملفات</button> <button class="btn link" id="pastebtn">لصق نص</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button> <button class="btn link" id="clear">إزالة الكل من المقارنة</button></div>${ui.paste ? `<div style="flex-basis:100%">${pasteBox()}</div>` : ''}</div>`;
   $('#app').innerHTML = !isCmp(page) ? '' : `<div class="ktop"><div class="kseg" role="tablist">${['nissan', 'toyota', 'all'].map(k => `<button data-page="${k}" role="tab" aria-selected="${page === k}" class="${page === k ? 'on' : ''}">${k === 'all' ? 'الكل' : KIND_AR[k]}<span class="n">${(k === 'nissan' ? filesN : k === 'toyota' ? filesT : filesA).length}</span></button>`).join('')}</div><button type="button" class="btn ccb" data-cc="open">مقارنة خاصة</button></div>` + dz + viewFiles() + `<div id="res">${viewResults()}</div>`;
   { const ps = document.getElementById('portslot'); if (ps) ps.innerHTML = !isPortal(page) && portalOk() ? `<button data-page="${superOk() ? 'customers' : 'orders'}" class="portalb"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>بوابة الطلب الإلكتروني${portBadgeHtml()}</button>` : ''; }
-  $('#tabs').innerHTML = isPortal(page) ? portalTabs() : `<button data-page="${lastCmp}" class="${isCmp(page) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>المقارنة<span class="n">${filesN.length + filesT.length}</span></button><button data-page="history" class="${page === 'history' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>العروض السابقة<span class="n">${saved.filter(f => !f.mine).length}</span></button><button data-page="mine" class="${page === 'mine' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>عروضي<span class="n">${saved.filter(f => f.mine).length}</span></button><button data-page="quote" class="${page === 'quote' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>عرض سعر</button><button data-page="vault" class="${page === 'vault' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>المخزن</button><button data-gov="1" type="button"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg>الدوائر الحكومية</button>`;
+  $('#tabs').innerHTML = isPortal(page) ? portalTabs() : `<button data-page="${lastCmp}" class="${isCmp(page) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>المقارنة<span class="n">${filesN.length + filesT.length}</span></button><button data-page="history" class="${page === 'history' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>العروض السابقة<span class="n">${saved.filter(f => !f.mine).length}</span></button><button data-page="mine" class="${page === 'mine' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>عروضي<span class="n">${saved.filter(f => f.mine).length}</span></button><button data-page="quote" class="${page === 'quote' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>عرض سعر</button><button data-page="vault" class="${page === 'vault' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>الملفات</button><button data-page="stock" class="${page === 'stock' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>المخزون</button><button data-gov="1" type="button"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg>الدوائر الحكومية</button>`;
   if (typeof applyPerms === 'function') applyPerms();
+  if (page !== 'stock' && typeof stkOn === 'function' && stkOn() && !STK.loaded && !STK.loading) stkLoad();
   $('#app').hidden = !isCmp(page); $('#hist').hidden = isCmp(page);
   if (isCmp(page)) $('#hist').innerHTML = '';
-  else if (page === 'history') $('#hist').innerHTML = viewHistory(); else if (page === 'mine') $('#hist').innerHTML = viewMine(); else if (page === 'quote') { $('#hist').innerHTML = viewQuote(); qGrowAll(); qRefresh(); } else if (page === 'vault') { $('#hist').innerHTML = viewVault(); vInit(); } else if (page === 'customers') { $('#hist').innerHTML = viewCustomers(); cuLoad(); } else if (page === 'catalog') { $('#hist').innerHTML = viewCatalog(); caLoad(); } else if (page === 'orders') { $('#hist').innerHTML = viewOrders(); orLoad(); } else if (RP_PG.includes(page)) { $('#hist').innerHTML = viewReports(); rpLoad(); } else if (page === 'dash') { $('#hist').innerHTML = viewDash(); dbLoad(); } else if (page === 'chats') { $('#hist').innerHTML = viewChats(); scLoad(); } else if (page === 'returns') { $('#hist').innerHTML = viewReturns(); rnLoad(); } else if (page === 'pstats') { $('#hist').innerHTML = viewPStats(); psLoad(); }
+  else if (page === 'history') $('#hist').innerHTML = viewHistory(); else if (page === 'mine') $('#hist').innerHTML = viewMine(); else if (page === 'quote') { $('#hist').innerHTML = viewQuote(); qGrowAll(); qRefresh(); } else if (page === 'vault') { $('#hist').innerHTML = viewVault(); vInit(); } else if (page === 'stock') { $('#hist').innerHTML = viewStock(); stkFill(); } else if (page === 'customers') { $('#hist').innerHTML = viewCustomers(); cuLoad(); } else if (page === 'catalog') { $('#hist').innerHTML = viewCatalog(); caLoad(); } else if (page === 'orders') { $('#hist').innerHTML = viewOrders(); orLoad(); } else if (RP_PG.includes(page)) { $('#hist').innerHTML = viewReports(); rpLoad(); } else if (page === 'dash') { $('#hist').innerHTML = viewDash(); dbLoad(); } else if (page === 'chats') { $('#hist').innerHTML = viewChats(); scLoad(); } else if (page === 'returns') { $('#hist').innerHTML = viewReturns(); rnLoad(); } else if (page === 'pstats') { $('#hist').innerHTML = viewPStats(); psLoad(); }
   renderAcct();
   if (keep) { const q = $('#q'); if (q) { q.focus(); try { q.setSelectionRange(...keep); } catch (e) { } } }
 }
@@ -2062,11 +2067,11 @@ function qPaper() {
 }
 function qRows() {
   const q = normAr(Q.q || ''), LIM = 300, all = Q.items.filter(i => !q || qHas(i.desc + ' ' + i.no, q));
-  return all.slice(0, LIM).map(i => `<tr data-id="${i.id}"><td><input type="checkbox" data-qi="on" ${i.on ? 'checked' : ''} aria-label="تضمين"></td><td><input data-qi="no" value="${esc(i.no)}" dir="ltr"></td><td><textarea data-qi="desc" rows="1" spellcheck="false">${esc(i.desc)}</textarea></td><td><input data-qi="price" type="number" min="0" step="0.01" value="${+i.price > 0 && !Q.np ? i.price : ''}" class="sm"${Q.np ? ' disabled placeholder="مخفي"' : ''}></td><td><button class="btn sm link" data-qact="del">حذف</button></td></tr>`).join('') + (all.length > LIM ? `<tr><td colspan="5" class="mut">يُعرض أول ${LIM} من ${all.length} صنف. استخدم البحث للوصول لبقية الأصناف.</td></tr>` : '') || '<tr><td colspan="5" class="mut">لا توجد أصناف. ارفع ملفاً أو أضف صنفاً يدوياً.</td></tr>';
+  return all.slice(0, LIM).map(i => `<tr data-id="${i.id}"><td><input type="checkbox" data-qi="on" ${i.on ? 'checked' : ''} aria-label="تضمين"></td><td><input data-qi="no" value="${esc(i.no)}" dir="ltr">${stkBadge(i.no)}</td><td><textarea data-qi="desc" rows="1" spellcheck="false">${esc(i.desc)}</textarea></td><td><input data-qi="price" type="number" min="0" step="0.01" value="${+i.price > 0 && !Q.np ? i.price : ''}" class="sm"${Q.np ? ' disabled placeholder="مخفي"' : ''}></td><td><button class="btn sm link" data-qact="del">حذف</button></td></tr>`).join('') + (all.length > LIM ? `<tr><td colspan="5" class="mut">يُعرض أول ${LIM} من ${all.length} صنف. استخدم البحث للوصول لبقية الأصناف.</td></tr>` : '') || '<tr><td colspan="5" class="mut">لا توجد أصناف. ارفع ملفاً أو أضف صنفاً يدوياً.</td></tr>';
 }
 function viewQuote() {
   const mine = saved.filter(f => f.mine), fld = (k, l, ex = '') => `<label class="qf1"><span>${l}</span><input data-qf="${k}" value="${esc(Q[k] === 0 ? '' : Q[k])}" ${ex}></label>`, co = (k, l) => `<label class="qf1"><span>${l}</span><input data-qco="${k}" value="${esc(Q.co[k])}"></label>`;
-  return `<div id="qwrap"><h2>إنشاء عرض سعر</h2><p class="sub">عرض سعر لعميل، يُحفظ بصيغة PDF.</p>
+  return `<div id="qwrap"><h2>إنشاء عرض سعر</h2><p class="sub">أنشئ عروض الأسعار لعملائك.</p>
   <div class="drop mini"><p>ارفع ملف الأصناف هنا (PDF أو Excel أو CSV)، أو اسحبه وأفلته في الصفحة.</p><div><button class="btn primary" data-qact="pick">رفع ملف الأصناف</button> ${mine.length ? `<select id="q-mine" aria-label="عروضي"><option value="">من أحد عروضي...</option>${mine.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select>` : ''} <button class="btn link" data-qact="new">عرض جديد</button></div></div>
   <div class="qgrid"><label class="qf1"><span>شهر العرض</span><select data-qf="month"><option value="" ${Q.month === '' ? 'selected' : ''}>بدون شهر</option>${QMON.map((m, i) => `<option value="${i}" ${String(Q.month) === String(i) ? 'selected' : ''}>${m}</option>`).join('')}</select></label><label class="qf1 qnaf"><span>نوع العرض</span><span class="qnac"><input type="checkbox" data-qf="na" ${Q.na ? 'checked' : ''}> وصل حديثًا</span></label><label class="qf1 qnaf"><span>ترتيب الأصناف</span><span class="qnac"><input type="checkbox" data-qf="split" ${Q.split ? 'checked' : ''}> فصل نيسان عن تويوتا</span></label><label class="qf1 qnaf"><span>الفئات</span><span class="qnac"><input type="checkbox" data-qf="flat" ${Q.flat ? 'checked' : ''}> بدون تقسيم الفئات</span></label><label class="qf1"><span>نوع القطع</span><select data-qf="kind"><option value="" ${!Q.kind ? 'selected' : ''}>تلقائي</option>${Object.keys(QKIND).map(k => `<option value="${k}" ${Q.kind === k ? 'selected' : ''}>${QKIND[k]}</option>`).join('')}</select></label>${fld('no', 'رقم العرض (تلقائي)', 'readonly tabindex="-1" style="opacity:.7;cursor:not-allowed"')}${fld('date', 'التاريخ', 'type="date"')}${fld('valid', 'مدة الصلاحية (أيام)', 'type="number" min="0" placeholder="اتركها فارغة لعرض بلا صلاحية"')}</div>
   
@@ -10193,7 +10198,7 @@ const vUid = () => { if (typeof ME !== 'undefined' && ME && ME.owner) return ME.
 const vSize = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' جيجابايت' : n >= 1048576 ? (n / 1048576).toFixed(1) + ' ميجابايت' : Math.max(1, Math.round(n / 1024)) + ' كيلوبايت';
 const vIsImg = i => /^image\//.test(i.mime || '');
 const vErr = e => { const m = String((e && e.message) || e || ''), st = e && e.status ? ' [' + e.status + ']' : ''; return vErr0(e) + (/غير مُجهَّز|غير موجود/.test(vErr0(e)) ? ' (التفصيل: ' + m.slice(0, 90) + st + ')' : ''); };
-const vErr0 = e => { const m = String((e && e.message) || e || ''); return /relation|vault_files|PGRST20|schema cache|404|not found/i.test(m) && !/Bucket not found/i.test(m) ? 'المخزن غير مُجهَّز بعد في Supabase. شغّل ملف vault.sql مرة واحدة في SQL Editor.' : /Bucket not found/i.test(m) ? 'مجلد التخزين غير موجود في Supabase. شغّل ملف vault.sql مرة واحدة.' : /too large|payload|413|exceeded/i.test(m) ? 'الملف أكبر من الحد المسموح.' : m.slice(0, 140); };
+const vErr0 = e => { const m = String((e && e.message) || e || ''); return /relation|vault_files|PGRST20|schema cache|404|not found/i.test(m) && !/Bucket not found/i.test(m) ? 'قسم الملفات غير مُجهَّز بعد في Supabase. شغّل ملف vault.sql مرة واحدة في SQL Editor.' : /Bucket not found/i.test(m) ? 'مجلد التخزين غير موجود في Supabase. شغّل ملف vault.sql مرة واحدة.' : /too large|payload|413|exceeded/i.test(m) ? 'الملف أكبر من الحد المسموح.' : m.slice(0, 140); };
 async function vSign(items) {
   const need = items.filter(i => !V.urls[i.id] || V.urls[i.id].exp < Date.now());
   if (!need.length) return;
@@ -10225,7 +10230,7 @@ async function vSyncQuiet() {
 }
 (function vaultLoop() { setTimeout(async () => { await vSyncQuiet(); vaultLoop(); }, (window.RT && RT.ok) ? 60000 : idleMs() < 60000 ? 6000 : idleMs() < 300000 ? 20000 : 60000); })(); document.addEventListener('visibilitychange', () => { if (!document.hidden) vSyncQuiet(); });
 
-/* التحديث الفوري: اتصال Realtime يُخبر هذا الجهاز لحظة تغيّر العروض أو المخزن من أي جهاز آخر فيسحب التغيير فورًا.
+/* التحديث الفوري: اتصال Realtime يُخبر هذا الجهاز لحظة تغيّر العروض أو الملفات من أي جهاز آخر فيسحب التغيير فورًا.
    المراجعة الدورية تبقى احتياطًا، وتتباطأ فقط عند نجاح الاشتراك. يلزم تشغيل ملف realtime.sql مرة واحدة في Supabase. */
 var RT = { ws: null, ok: false, ref: 1, hb: null, tk: '', wait: 2000, timer: null, t1: 0, t2: 0 };
 const rtTopic = 'realtime:osoul-sync', rtTopicO = 'realtime:osoul-orders', rtTopicP = 'realtime:osoul-portal2', rtTopicM = 'realtime:osoul-chat', rtTopicT = 'realtime:osoul-typing', rtTopicL = 'realtime:osoul-locks';
@@ -10343,7 +10348,7 @@ function rtChange(d) {
   else if (d.table === 'orders') { stFresh(); if (d.type === 'INSERT') ordNotify(d.record); else { clearTimeout(RT.t3); RT.t3 = setTimeout(() => { ordCount(); if (OR) OR.loaded = false; if (page === 'orders' && !document.querySelector('#or-d[open]')) orLoad(true); }, 600); } }
   else if (d.table === 'vault_files') { clearTimeout(RT.t2); RT.t2 = setTimeout(() => { if (page === 'vault' && V.loaded) vSyncQuiet(); else V.loaded = false; }, 350); }
 }
-/* قناة مستقلة للطلبات حتى لا يتعطل تحديث العروض والمخزن إن لم يُشغَّل orders-realtime.sql بعد */
+/* قناة مستقلة للطلبات حتى لا يتعطل تحديث العروض والملفات إن لم يُشغَّل orders-realtime.sql بعد */
 function rtJoinOrders() { if (RT.oj || !RT.ws || RT.ws.readyState !== 1 || !rtWho()) return; RT.oj = true; rtSend({ topic: rtTopicO, event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [{ event: '*', schema: 'public', table: 'orders' }] }, access_token: cloud.sess.access_token }, ref: String(RT.ref++), join_ref: '2' }); if (rtWho() === 's') { ordCount(); retCount(); } }
 /* قناة ثانية للمرتجعات ومستندات الطلبات (يلزم portal-realtime.sql) */
 function rtJoinP() { if (RT.pj || !RT.ws || RT.ws.readyState !== 1 || !rtWho()) return; RT.pj = true; rtSend({ topic: rtTopicP, event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [{ event: '*', schema: 'public', table: 'returns' }, { event: '*', schema: 'public', table: 'order_docs' }] }, access_token: cloud.sess.access_token }, ref: String(RT.ref++), join_ref: '3' }); }
@@ -10386,18 +10391,117 @@ const vAllFolders = () => {
 const vKids = p => vAllFolders().filter(f => vPar(f) === p);
 const vCount = p => V.items.filter(i => vUnder(vFold(i), p)).length;
 const ICO = { dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>', fold: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>' };
+/* ===== المخزون: يُرفع من ملف Excel (لاحقًا من الـ API) ويُربط بالمقارنة وعرض السعر والطلبات ===== */
+const STK = { items: [], map: new Map(), loaded: false, loading: false, q: '', b: '', lim: 200, err: '', upd: null, tried: 0 };
+const stkOn = () => !!(cloud.sess && cloud.sess.kind !== 'customer' && allowed('stock'));
+const stkNf = n => (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const stkBrand = it => /^TOY|^Y/i.test(it.cat || '') || (!it.cat && /^Y/i.test(it.part_no)) ? 't' : 'n';
+function stkKeyAs(no, br) { const c = ctxPage; ctxPage = br === 't' ? 'toyota' : 'nissan'; try { return partKey(no); } finally { ctxPage = c; } }
+function stkIndex() {
+  STK.map = new Map(); STK.items.forEach(it => { it.br = stkBrand(it); const k = stkKeyAs(it.part_no, it.br); if (!k) return; if (!STK.map.has(k)) STK.map.set(k, []); STK.map.get(k).push(it); });
+  STK.upd = STK.items.reduce((m, i) => i.batch > m ? i.batch : m, '') || null;
+}
+/* يعيد أصناف المخزون المطابقة لرقم قطعة (قد يوجد أكثر من جودة: ياباني، ساكا…) */
+function stkOf(no) {
+  if (!STK.loaded || !no) return [];
+  const a = STK.map.get(stkKeyAs(no, 'n')) || [], b = STK.map.get(stkKeyAs(no, 't')) || [];
+  return [...new Set([...a, ...b])];
+}
+function stkBadge(no) {
+  if (!stkOn() || !STK.loaded || !STK.items.length || !no) return '';
+  const l = stkOf(no), q = l.reduce((s, i) => s + (+i.qty || 0), 0);
+  if (!l.length) return '<span class="stkb none" title="لا يوجد هذا الصنف في ملف المخزون">المخزون: غير موجود</span>';
+  return `<span class="stkb ${q <= 0 ? 'none' : q <= 5 ? 'low' : 'ok'}" title="${esc(l.map(i => i.part_no + ' · ' + stkNf(i.qty)).join('\n'))}">المخزون: ${stkNf(q)}${l.length > 1 ? ' (' + l.length + ' جودات)' : ''}</span>`;
+}
+async function stkLoad(force) {
+  if (!stkOn() || STK.loading || (STK.loaded && !force)) return;
+  if (!force && STK.tried && Date.now() - STK.tried < 30000) return;
+  STK.loading = true; STK.tried = Date.now(); STK.err = '';
+  try {
+    const all = []; for (let off = 0; ; off += 1000) { const r = await cloud.http('/rest/v1/stock_items?select=part_no,name,cat,grp,qty,cost,batch&order=part_no&limit=1000&offset=' + off) || []; all.push(...r); if (r.length < 1000) break; }
+    STK.items = all; stkIndex(); STK.loaded = true;
+  } catch (e) { STK.err = e && (e.status === 404 || /stock_items/i.test(e.message || '')) ? 'نفّذ ملف stock.sql في Supabase أولًا.' : 'تعذر تحميل المخزون.'; STK.loaded = false; }
+  STK.loading = false;
+  if (page === 'stock') { const h = document.getElementById('hist'); if (h) { h.innerHTML = viewStock(); stkFill(); } } else if (STK.loaded && (isCmp(page) || page === 'quote')) render();
+}
+function stkParse(buf) {
+  const wb = XLSX.read(buf, { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]], rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+  const H = { part: ['رقم الصنف', 'رقم القطعة'], name: ['اسم الصنف', 'الاسم'], cat: ['التصنيفات', 'التصنيف'], grp: ['المجموعه', 'المجموعة'], qty: ['آخر المدة', 'الكمية', 'الرصيد'], cost: ['التكلفة', 'سعر التكلفة'] };
+  const hi = rows.findIndex(r => r.some(c => H.part.includes(String(c).trim())) && r.some(c => H.qty.includes(String(c).trim())));
+  if (hi < 0) throw new Error('لم أجد عمودَي «رقم الصنف» و«آخر المدة» في الملف.');
+  const col = {}; for (const k in H) col[k] = rows[hi].findIndex(c => H[k].includes(String(c).trim()));
+  const out = new Map();
+  rows.slice(hi + 1).forEach(r => {
+    const no = String(r[col.part] ?? '').trim(), q = Number(r[col.qty]);
+    if (!/^[A-Za-z0-9][A-Za-z0-9\-\/ ._]*$/.test(no) || !/[A-Za-z]/.test(no) || /المجموع/.test(String(r[col.name] ?? '')) || !isFinite(q) || r[col.qty] === '') return;
+    const c = col.cost >= 0 && r[col.cost] !== '' ? Number(r[col.cost]) : null;
+    out.set(no, { part_no: no, name: String(r[col.name] ?? '').trim() || null, cat: col.cat >= 0 ? String(r[col.cat] ?? '').trim() || null : null, grp: col.grp >= 0 ? String(r[col.grp] ?? '').trim() || null : null, qty: q, cost: isFinite(c) ? c : null });
+  });
+  return [...out.values()];
+}
+async function stkUpload(file) {
+  if (typeof XLSX === 'undefined') { toast('تعذر تحميل مكتبة Excel.'); return; }
+  let rows; try { rows = stkParse(await file.arrayBuffer()); } catch (e) { toast(e.message || 'تعذرت قراءة الملف.'); return; }
+  if (!rows.length) { toast('لا توجد أصناف صالحة في الملف.'); return; }
+  const tq = rows.reduce((s, r) => s + r.qty, 0);
+  if (!await uiConfirm('تحديث المخزون', `سيُستبدل المخزون الحالي (${STK.items.length} صنف) بمحتوى الملف: ${rows.length} صنف، وإجمالي الكمية ${stkNf(tq)}.`, 'تحديث')) return;
+  const b = document.getElementById('stk-up'); if (b) { b.disabled = true; b.textContent = 'جارٍ الرفع…'; }
+  const stamp = new Date().toISOString();
+  try {
+    for (let i = 0; i < rows.length; i += 200) await cloud.http('/rest/v1/stock_items?on_conflict=user_id,part_no', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows.slice(i, i + 200).map(r => ({ ...r, batch: stamp }))) });
+    await cloud.http('/rest/v1/stock_items?batch=lt.' + encodeURIComponent(stamp), { method: 'DELETE' });
+    toast('تم تحديث المخزون: ' + rows.length + ' صنف.'); await stkLoad(true); if (page !== 'stock') render();
+  } catch (e) { toast('تعذر رفع المخزون. تأكد من تنفيذ stock.sql وأنك المدير.'); if (b) { b.disabled = false; b.textContent = 'تحديث المخزون من ملف'; } }
+}
+function stkRows() {
+  const q = normAr(STK.q || ''), l = STK.items.filter(i => (!STK.b || i.br === STK.b) && (!q || normAr(i.part_no + ' ' + (i.name || '') + ' ' + (i.grp || '')).includes(q)));
+  const cost = superOk();
+  return { n: l.length, html: l.slice(0, STK.lim).map(i => `<tr><td data-l="رقم الصنف"><span class="no" dir="ltr">${esc(i.part_no)}</span></td><td data-l="الاسم">${esc(i.name || '')}</td><td data-l="المجموعة">${esc((i.grp || '').split('>').pop() || '—')}</td><td data-l="الكمية"><b class="${i.qty <= 0 ? 'stk0' : i.qty <= 5 ? 'stk1' : ''}">${stkNf(i.qty)}</b></td>${cost ? `<td data-l="التكلفة">${i.cost == null ? '—' : stkNf(i.cost)}</td>` : ''}</tr>`).join(''), more: l.length > STK.lim };
+}
+function stkFill() {
+  const t = document.getElementById('stk-body'); if (!t) return; const r = stkRows();
+  t.innerHTML = r.html || `<tr><td colspan="5" class="mut">لا توجد أصناف مطابقة.</td></tr>`;
+  const m = document.getElementById('stk-more'); if (m) { m.hidden = !r.more; m.textContent = 'عرض المزيد (' + (r.n - STK.lim) + ')'; }
+  const c = document.getElementById('stk-cnt'); if (c) c.textContent = r.n + ' صنف';
+}
+function viewStock() {
+  const head = '<h2>المخزون</h2>';
+  if (!cloud.sess) return head + '<p class="sub">سجّل الدخول لعرض المخزون.</p>';
+  if (!allowed('stock')) return head + '<p class="note">لا تملك صلاحية هذا القسم.</p>';
+  if (STK.err) return head + `<p class="note">${esc(STK.err)}</p><button class="btn" data-stk="reload">إعادة المحاولة</button>`;
+  if (!STK.loaded) { stkLoad(); return head + '<p class="sub">جارٍ تحميل المخزون…</p>'; }
+  const adm = superOk(), tq = STK.items.reduce((s, i) => s + (+i.qty || 0), 0), tc = STK.items.reduce((s, i) => s + (+i.qty || 0) * (+i.cost || 0), 0), low = STK.items.filter(i => i.qty <= 5).length;
+  const up = adm ? `<button class="btn primary" id="stk-up" data-stk="pick">تحديث المخزون من ملف</button><input type="file" id="stk-file" accept=".xlsx,.xls,.xlsm,.csv" hidden>` : '';
+  if (!STK.items.length) return head + `<div class="drop mini"><p>${adm ? 'لم يُرفع المخزون بعد. ارفع ملف Excel لتقرير المخزون.' : 'لم يُرفع المخزون بعد.'}</p><div>${up}</div></div>`;
+  return head + `<p class="sub">كميات الأصناف المتوفرة. آخر تحديث: ${fmtWhen(STK.upd)}.</p>
+  <div class="stk-sum"><div><span>عدد الأصناف</span><b>${STK.items.length}</b></div><div><span>إجمالي الكمية</span><b>${stkNf(tq)}</b></div>${adm ? `<div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div>` : ''}<div><span>أصناف منخفضة (5 فأقل)</span><b>${low}</b></div></div>
+  <div class="tool"><div class="grow"><input id="stk-q" type="search" placeholder="ابحث برقم الصنف أو الاسم أو المجموعة" autocomplete="off" value="${esc(STK.q)}" aria-label="بحث في المخزون"></div>${up}</div>
+  <div class="cp-vw stk-bf" role="group" aria-label="تصفية حسب الماركة">${[['', 'الكل'], ['n', 'نيسان'], ['t', 'تويوتا']].map(x => `<button type="button" data-stk="b" data-v="${x[0]}" class="${STK.b === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <p class="mut" style="margin:8px 2px" id="stk-cnt"></p>
+  <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>الاسم</th><th>المجموعة</th><th>الكمية</th>${adm ? '<th>التكلفة</th>' : ''}</tr></thead><tbody id="stk-body"></tbody></table></div>
+  <button class="btn" id="stk-more" data-stk="more" hidden style="margin-top:10px"></button>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-stk]'); if (!t) return; const a = t.dataset.stk;
+  if (a === 'pick') { const f = document.getElementById('stk-file'); if (f) f.click(); }
+  else if (a === 'b') { STK.b = t.dataset.v; STK.lim = 200; document.querySelectorAll('[data-stk="b"]').forEach(x => x.classList.toggle('on', x === t)); stkFill(); }
+  else if (a === 'more') { STK.lim += 300; stkFill(); }
+  else if (a === 'reload') { STK.tried = 0; STK.err = ''; $('#hist').innerHTML = viewStock(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'stk-q') { STK.q = e.target.value; STK.lim = 200; stkFill(); } });
+document.addEventListener('change', e => { if (e.target.id === 'stk-file' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; stkUpload(f); } });
 function viewVault() {
-  const head = '<h2>المخزن</h2>';
-  if (!cloud.on) return head + '<p class="note">المزامنة السحابية غير مفعّلة، والمخزن يحتاجها لحفظ الملفات.</p>';
-  if (!cloud.sess) return head + '<p class="sub">المخزن لحفظ ملفاتك وصورك وتصفحها من أي جهاز. سجّل الدخول أولًا.</p><button class="btn primary" id="acct-in">تسجيل الدخول</button>';
-  return head + `<div class="tool"><div class="grow"><input id="v-q" type="search" placeholder="ابحث باسم ملف أو مجلد" aria-label="بحث في المخزن" value="${esc(V.q)}"></div>
-    <button class="btn primary" data-vact="pick">رفع ملفات</button><button type="button" class="vdots tb" data-vact="menu" data-k="g" aria-label="خيارات المخزن" title="خيارات">${ICO.dots}</button><input type="file" id="v-in" multiple hidden></div>
+  const head = '<h2>الملفات</h2>';
+  if (!cloud.on) return head + '<p class="note">المزامنة السحابية غير مفعّلة، وقسم الملفات يحتاجها لحفظ الملفات.</p>';
+  if (!cloud.sess) return head + '<p class="sub">ملفاتك وصورك محفوظة وتصلك من أي جهاز.</p><button class="btn primary" id="acct-in">تسجيل الدخول</button>';
+  return head + `<div class="tool"><div class="grow"><input id="v-q" type="search" placeholder="ابحث باسم ملف أو مجلد" aria-label="بحث في الملفات" value="${esc(V.q)}"></div>
+    <button class="btn primary" data-vact="pick">رفع ملفات</button><button type="button" class="vdots tb" data-vact="menu" data-k="g" aria-label="خيارات الملفات" title="خيارات">${ICO.dots}</button><input type="file" id="v-in" multiple hidden></div>
   <nav class="vcrumb" id="v-crumb" aria-label="مسار المجلد"></nav><p class="vtip">اضغط على الملف لفتحه داخل التطبيق، ومن زر ⋮ تجد: إعادة التسمية والنقل والحذف.</p><div id="v-grid"></div>`;
 }
 function vCrumb() {
   const c = $('#v-crumb'); if (!c) return;
   const parts = V.path ? V.path.split('/') : [];
-  c.innerHTML = (parts.length ? `<button type="button" class="vback" data-vact="up" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>رجوع</span></button>` : '') + `<button type="button" class="vcr${parts.length ? '' : ' on'}" data-vact="nav" data-p="">المخزن</button>` + parts.map((n, k) => { const p = parts.slice(0, k + 1).join('/'); return `<span class="sep">›</span><button type="button" class="vcr${k === parts.length - 1 ? ' on' : ''}" data-vact="nav" data-p="${esc(p)}" data-f="${esc(p)}">${esc(n)}</button>`; }).join('');
+  c.innerHTML = (parts.length ? `<button type="button" class="vback" data-vact="up" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>رجوع</span></button>` : '') + `<button type="button" class="vcr${parts.length ? '' : ' on'}" data-vact="nav" data-p="">الملفات</button>` + parts.map((n, k) => { const p = parts.slice(0, k + 1).join('/'); return `<span class="sep">›</span><button type="button" class="vcr${k === parts.length - 1 ? ' on' : ''}" data-vact="nav" data-p="${esc(p)}" data-f="${esc(p)}">${esc(n)}</button>`; }).join('');
 }
 function vGrid() {
   const g = $('#v-grid'); if (!g) return; vCrumb();
@@ -10406,7 +10510,7 @@ function vGrid() {
   const q = normAr(V.q || '');
   const dirs = q ? vAllFolders().filter(f => qHas(vLeaf(f), q)) : vKids(V.path);
   const files = V.items.filter(i => q ? qHas(i.name, q) : vFold(i) === V.path);
-  if (!dirs.length && !files.length) { g.innerHTML = `<p class="note">${q ? 'لا توجد نتائج مطابقة.' : V.path ? 'هذا المجلد فارغ. ارفع ملفات إليه أو أنشئ مجلدًا بداخله من زر ⋮ أعلى الصفحة.' : 'المخزن فارغ. اضغط «رفع ملفات» لإضافة أول ملف.'}</p>`; return; }
+  if (!dirs.length && !files.length) { g.innerHTML = `<p class="note">${q ? 'لا توجد نتائج مطابقة.' : V.path ? 'هذا المجلد فارغ. ارفع ملفات إليه أو أنشئ مجلدًا بداخله من زر ⋮ أعلى الصفحة.' : 'قسم الملفات فارغ. اضغط «رفع ملفات» لإضافة أول ملف.'}</p>`; return; }
   g.innerHTML = '<div class="vgrid">' + dirs.map(f => {
     const n = vCount(f), sub = vKids(f).length;
     return `<div class="vc vfc" data-fp="${esc(f)}" data-f="${esc(f)}"><button type="button" class="vt fd" data-vact="openf" aria-label="فتح المجلد">${ICO.fold}</button><div class="vr"><b class="vn2" title="${esc(f)}">${esc(vLeaf(f))}</b><button type="button" class="vdots" data-vact="menu" data-k="d" aria-label="خيارات المجلد">${ICO.dots}</button></div><div class="vm">${n} ملف${sub ? ' · ' + sub + ' مجلد' : ''}${q && vPar(f) ? ' · في ' + esc(vPar(f)) : ''}</div></div>`;
@@ -10507,7 +10611,7 @@ const vConfirm = (title, msg, okTxt) => new Promise(res => {
 });
 const vPick = (title, exclude, allowRoot) => new Promise(res => {
   const all = vAllFolders().filter(f => !exclude || !vUnder(f, exclude)), depth = f => f.split('/').length - 1;
-  const d = vDlg(`<div class="vq"><b>${esc(title)}</b><div class="vpick">${allowRoot ? '<button type="button" class="vpi" data-pp="">المخزن (المستوى الرئيسي)</button>' : ''}${all.map(f => `<button type="button" class="vpi" data-pp="${esc(f)}" style="padding-inline-start:${12 + depth(f) * 18}px">${ICO.fold}${esc(vLeaf(f))}</button>`).join('')}</div><div class="r"><button type="button" class="btn" data-no="1">إلغاء</button></div></div>`);
+  const d = vDlg(`<div class="vq"><b>${esc(title)}</b><div class="vpick">${allowRoot ? '<button type="button" class="vpi" data-pp="">الملفات (المستوى الرئيسي)</button>' : ''}${all.map(f => `<button type="button" class="vpi" data-pp="${esc(f)}" style="padding-inline-start:${12 + depth(f) * 18}px">${ICO.fold}${esc(vLeaf(f))}</button>`).join('')}</div><div class="r"><button type="button" class="btn" data-no="1">إلغاء</button></div></div>`);
   let done = false; const fin = v => { if (done) return; done = true; d.close(); res(v); };
   d.querySelector('[data-no]').onclick = () => fin(null); d.onclose = () => fin(null); d.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => fin(b.dataset.pp));
 });
@@ -10614,7 +10718,7 @@ document.addEventListener('input', e => { if (e.target.id === 'v-q') { V.q = e.t
   const o = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function () { o.apply(this, arguments); if (!kb) { const a = document.activeElement; if (a && this.contains(a) && /^(BUTTON|A)$/.test(a.tagName)) a.blur(); } }; }
 /* تعطيل التكبير بالقرص ليبدو كتطبيق (آيفون) */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
-window.addEventListener('hashchange', () => { const p = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns', 'chats', 'pstats'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; if (p !== page) { page = p; render(); } });
+window.addEventListener('hashchange', () => { const p = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'stock', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns', 'chats', 'pstats'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; if (p !== page) { page = p; render(); } });
 render();
 cloud.run();
 </script>
@@ -10729,7 +10833,7 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
     const body = rows.map(({ it, g }, i) => {
       const cells = fl.map(f => { const c = g && g.cells[f.id]; if (!c) return '<td class="p"><span class="mut">—</span></td>'; const best = multi && g.count > 1 && c.price === g.min; return `<td class="p has ${best ? 'best' : ''}" style="--c:${colorOf(f)}"><b>${nf.format(c.price)}</b>${best ? '<span class="mk sq" title="الأرخص" aria-label="الأرخص"></span>' : ''}</td>`; }).join('');
       const nm = g && g.best && g.count > 1 ? g.best.map(id => fl.find(f => f.id === id)).filter(Boolean).map(f => `<span class="bn" style="--c:${colorOf(f)}"><span class="dot"></span>${esc(f.name)}</span>`).join('') : '';
-      return `<tr><td><div title="${esc(it.desc)}"><span class="sn">${i + 1}</span>${esc(it.desc)}</div>${it.no ? `<div class="no">${esc(it.no)}</div>` : ''}${g ? '' : '<div class="no">غير موجود في عروض الشركات</div>'}</td>${cells}${multi ? `<td class="diff">${g && g.count > 1 ? `<b>${nf.format(g.diff)}</b>` : '<span class="mut">—</span>'}</td><td>${nm}</td>` : ''}<td><button type="button" class="ccx" data-cc="rm" data-id="${it.id}" aria-label="حذف الصنف" title="حذف من القائمة">✕</button></td></tr>`;
+      return `<tr><td><div title="${esc(it.desc)}"><span class="sn">${i + 1}</span>${esc(it.desc)}</div>${it.no ? `<div class="no">${esc(it.no)}</div>` : ''}${stkBadge(it.no)}${g ? '' : '<div class="no">غير موجود في عروض الشركات</div>'}</td>${cells}${multi ? `<td class="diff">${g && g.count > 1 ? `<b>${nf.format(g.diff)}</b>` : '<span class="mut">—</span>'}</td><td>${nm}</td>` : ''}<td><button type="button" class="ccx" data-cc="rm" data-id="${it.id}" aria-label="حذف الصنف" title="حذف من القائمة">✕</button></td></tr>`;
     }).join('');
     let foot = '';
     if (multi) {
@@ -11186,7 +11290,7 @@ function orDetail() {
     <label class="cu-f" style="max-width:220px"><span>حالة الطلب</span><select id="or-st">${Object.keys(OR_ST).map(t => `<option value="${t}" ${r.status === t ? 'selected' : ''}>${OR_ST[t]}</option>`).join('')}</select></label></div>
     ${r.note ? `<p class="note">ملاحظة العميل: ${esc(r.note)}</p>` : ''}
     ${(() => { const nn = s.items.filter(i => i.brand === 'n').length, tt = s.items.filter(i => i.brand === 't').length; if (!nn || !tt) return ''; return `<div class="or-bf" style="display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap">${[['', 'الكل', s.items.length], ['t', 'تويوتا', tt], ['n', 'نيسان', nn]].map(([v, l, c]) => `<button type="button" class="btn sm${v === '' ? ' primary' : ''}" data-or="bf" data-v="${v}">${l} (${c})</button>`).join('')}</div>`; })()}
-    <div class="tw"><table><thead><tr><th>الصنف</th><th>نوع القطعة</th><th>الكمية</th><th>سعر الوحدة (قبل الضريبة)</th><th>الإجمالي قبل الضريبة</th></tr></thead><tbody>${s.items.map(i => `<tr data-bb="${i.brand}"><td><div>${esc(i.descr)}</div><div class="no" dir="ltr">${esc(i.item_no)}</div></td><td>${esc(orKind(i.descr))}</td><td>${i.qty}</td><td><input class="or-pi" type="number" min="0" step="0.01" inputmode="decimal" data-orp="${i.id}" value="${i.unit_price == null ? '' : i.unit_price}" placeholder="—" aria-label="سعر الوحدة"></td><td data-ort="${i.id}">${i.unit_price == null ? '<span class="mut">—</span>' : nf.format(i.unit_price * i.qty)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4"><b>الإجمالي قبل الضريبة</b>${unp ? `<div class="no">بنود بلا سعر: ${unp}</div>` : ''}</td><td id="or-tot"><b>${nf.format(orTotal(s.items))}</b></td></tr><tr><td colspan="4">ضريبة القيمة المضافة (15%)</td><td id="or-vat">${nf.format(orTotal(s.items) * VAT)}</td></tr><tr><td colspan="4"><b>الإجمالي شامل الضريبة</b></td><td id="or-grand"><b>${nf.format(orTotal(s.items) * (1 + VAT))}</b></td></tr></tfoot></table></div>
+    <div class="tw"><table><thead><tr><th>الصنف</th><th>نوع القطعة</th><th>الكمية</th><th>سعر الوحدة (قبل الضريبة)</th><th>الإجمالي قبل الضريبة</th></tr></thead><tbody>${s.items.map(i => `<tr data-bb="${i.brand}"><td><div>${esc(i.descr)}</div><div class="no" dir="ltr">${esc(i.item_no)}</div>${stkBadge(i.item_no)}</td><td>${esc(orKind(i.descr))}</td><td>${i.qty}</td><td><input class="or-pi" type="number" min="0" step="0.01" inputmode="decimal" data-orp="${i.id}" value="${i.unit_price == null ? '' : i.unit_price}" placeholder="—" aria-label="سعر الوحدة"></td><td data-ort="${i.id}">${i.unit_price == null ? '<span class="mut">—</span>' : nf.format(i.unit_price * i.qty)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4"><b>الإجمالي قبل الضريبة</b>${unp ? `<div class="no">بنود بلا سعر: ${unp}</div>` : ''}</td><td id="or-tot"><b>${nf.format(orTotal(s.items))}</b></td></tr><tr><td colspan="4">ضريبة القيمة المضافة (15%)</td><td id="or-vat">${nf.format(orTotal(s.items) * VAT)}</td></tr><tr><td colspan="4"><b>الإجمالي شامل الضريبة</b></td><td id="or-grand"><b>${nf.format(orTotal(s.items) * (1 + VAT))}</b></td></tr></tfoot></table></div>
     <div class="or-docs"><button type="button" class="or-dh" data-or="docs-tg" aria-expanded="true"><b>مستندات الطلب (عرض سعر أو فاتورة)</b><span class="ca-ga" aria-hidden="true">›</span></button><div class="or-dbody">${s.docsOk === false ? '<p class="note">ميزة المستندات غير مفعّلة بعد: شغّل ملف order-docs.sql في Supabase.</p>' : `<div class="or-up"><input type="hidden" id="or-dk" value="quote"><span class="cp-vw or-dkv" role="group" aria-label="نوع المستند"><button type="button" class="on" data-or="dk" data-v="quote">عرض سعر</button><button type="button" data-or="dk" data-v="invoice">فاتورة</button></span><button class="btn sm" type="button" data-or="doc-up">رفع ملف</button><span class="no">PDF أو صورة حتى 15 ميجابايت</span></div><div id="or-dl">${orDocsHtml()}</div>`}</div></div>
     
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-or="save">حفظ الحالة والأسعار</button></div><p class="note" id="or-er" style="color:var(--bad)" hidden></p>`);
@@ -12076,7 +12180,7 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => { if (e.target.id === 'ca-q') { const s = caS(); clearTimeout(s.qt); const v = e.target.value; s.qt = setTimeout(() => { s.q = v; caLoad(true); }, 300); } });
 
 /* ---------- الصلاحيات: الحساب الرئيسي يمنح أو يسحب الأقسام عن بقية الحسابات (يتطلب perms.sql في Supabase) ---------- */
-const SECS = [['cmp', 'المقارنة'], ['history', 'العروض السابقة'], ['mine', 'عروضي'], ['quote', 'عرض سعر'], ['vault', 'المخزن'], ['gov', 'الدوائر الحكومية'], ['acc', 'النظام المحاسبي']];
+const SECS = [['cmp', 'المقارنة'], ['history', 'العروض السابقة'], ['mine', 'عروضي'], ['quote', 'عرض سعر'], ['vault', 'الملفات'], ['stock', 'المخزون'], ['gov', 'الدوائر الحكومية'], ['acc', 'النظام المحاسبي']];
 /* صلاحيات تُمنح صراحةً (مطفأة افتراضيًا) */
 const SECS_STRICT = [['orders', 'بوابة الطلبات']];
 const ME_KEY = 'usool.me';
@@ -12093,7 +12197,7 @@ function applyPerms() {
   document.querySelectorAll('.accb').forEach(b => hide(b, 'acc'));
   const g = document.getElementById('gear'); if (g) g.hidden = !cloud.sess;
 }
-function guardPage() { if (isPortal(page) && !portalOk()) { page = lastCmp || 'nissan'; try { location.hash = page; } catch (e) { } return true; } if (isPortal(page) && !superOk() && page !== 'orders') { page = 'orders'; try { location.hash = page; } catch (e) { } return true; } if (allowed(pageKey(page))) return false; const nx = [['cmp', lastCmp || 'nissan'], ['history', 'history'], ['mine', 'mine'], ['quote', 'quote'], ['vault', 'vault']].find(([k]) => allowed(k)); if (nx) { page = nx[1]; try { location.hash = page; } catch (e) { } return true; } return false; }
+function guardPage() { if (isPortal(page) && !portalOk()) { page = lastCmp || 'nissan'; try { location.hash = page; } catch (e) { } return true; } if (isPortal(page) && !superOk() && page !== 'orders') { page = 'orders'; try { location.hash = page; } catch (e) { } return true; } if (allowed(pageKey(page))) return false; const nx = [['cmp', lastCmp || 'nissan'], ['history', 'history'], ['mine', 'mine'], ['quote', 'quote'], ['vault', 'vault'], ['stock', 'stock']].find(([k]) => allowed(k)); if (nx) { page = nx[1]; try { location.hash = page; } catch (e) { } return true; } return false; }
 let meBusy = false;
 let meAt = 0, meFor = '';
 let meRetry = 0;
