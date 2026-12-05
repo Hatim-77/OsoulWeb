@@ -124,7 +124,7 @@ function viewLoginKeep(msg) { const r = $('#lr'), b = $('#lb'); if (r) { r.textC
 /* القائمة */
 const days = c => c.expires_at ? Math.ceil((new Date(c.expires_at).getTime() - Date.now()) / 864e5) : null;
 const fmt = v => v ? new Date(v).toLocaleDateString('ar-SA-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' }) : 'لا يوجد';
-const link = s => location.origin + '/?c=' + s;
+const link = s => location.origin + location.pathname.replace(/[^/]*$/, '') + '?c=' + s;
 async function load(first) {
   app.innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>'; $('#out').hidden = false;
   try { LIST = await rpc('super_companies') || []; EDIT = null; draw(); }
