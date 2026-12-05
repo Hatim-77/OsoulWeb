@@ -1756,11 +1756,15 @@ const cloud = {
   },
   async push() {
     const up = (id, data) => this.http('/rest/v1/offers?on_conflict=user_id,id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ id, data }]) });
-    for (const f of saved) { const str = this.strOf(f); if (this.last.get(f.id) === str) continue; f.upd = Date.now(); await up(f.id, f); this.last.set(f.id, str); }
+    /* العروض المتغيرة تُرفع دفعات في طلب واحد بدل طلب لكل عرض: أسرع بكثير عند تعديل عدة عروض معًا */
+    let dirty = false; const chg = []; for (const f of saved) { const str = this.strOf(f); if (this.last.get(f.id) !== str) chg.push([f, str]); }
+    for (let k = 0; k < chg.length; k += 6) { const part = chg.slice(k, k + 6), now = Date.now(); part.forEach(([f]) => { f.upd = now; });
+      await this.http('/rest/v1/offers?on_conflict=user_id,id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(part.map(([f]) => ({ id: f.id, data: f }))) });
+      part.forEach(([f, str]) => this.last.set(f.id, str)); dirty = true; }
     const ids = new Set(saved.map(f => f.id)); const gone = [...this.last.keys()].filter(id => id !== '__names__' && !ids.has(id));
-    if (gone.length) { await this.http('/rest/v1/offers?id=in.(' + gone.map(encodeURIComponent).join(',') + ')', { method: 'DELETE' }); gone.forEach(id => this.last.delete(id)); }
+    if (gone.length) { await this.http('/rest/v1/offers?id=in.(' + gone.map(encodeURIComponent).join(',') + ')', { method: 'DELETE' }); gone.forEach(id => this.last.delete(id)); dirty = true; }
     const ns = JSON.stringify(names.get()); if (ns !== '{}' && ns !== this.namesStr) { await up('__names__', names.get()); this.namesStr = ns; }
-    store.set(JSON.stringify(saved)); this.persist();
+    if (dirty) { store.set(JSON.stringify(saved)); this.persist(); }
   }
 };
 /* استعادة كلمة المرور: يصل المستخدم من رابط البريد وفي عنوانه رمز مؤقت */
