@@ -1,0 +1,18 @@
+{
+  "id": "/admin.html",
+  "name": "بوصلة · إدارة الشركات",
+  "short_name": "بوصلة",
+  "description": "لوحة مالك المنتج لإدارة الشركات والاشتراكات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./admin.html",
+  "scope": "./admin.html",
+  "display": "standalone",
+  "background_color": "#1a0d17",
+  "theme_color": "#1a0d17",
+  "icons": [
+    { "src": "bw-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "bw-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "bw-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
