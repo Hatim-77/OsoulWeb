@@ -993,8 +993,11 @@ html.nx #drop h2{display:table;margin-inline:auto}
 html.nx #drop h2::before,html.nx #hist h2::before,html.nx #qwrap h2::before{content:"";position:absolute;inset-inline-start:0;top:.16em;bottom:.12em;width:8px;border-radius:4px;background:var(--accent-fill)}
 html.nx .main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button]),html.nx .main select,html.nx .main textarea{background:transparent;border:0;border-bottom:2px solid var(--line);border-radius:0;box-shadow:none}
 html.nx .main input:focus,html.nx .main select:focus,html.nx .main textarea:focus{border-bottom-color:var(--accent-fill);outline:0}
-html.nx .main .btn:not(.primary):not(.link){background:transparent;border:1.5px dashed var(--accent);color:var(--accent);font-weight:700}
-html.nx .main .btn:not(.primary):not(.link):hover{background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:var(--accent)}
+html.nx .main .btn:not(.primary):not(.link){background:var(--panel2);border:1.5px solid var(--line);color:var(--ink);font-weight:700}
+html.nx .main .btn:not(.primary):not(.link):hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel2))}
+/* الحد المنقّط محجوز للأفعال الحسّاسة والتحذيرية فقط */
+html.nx .main .btn[data-del],html.nx .main .btn[data-purge],html.nx .main .btn[data-purgeall],html.nx .main .btn[data-rmall],html.nx .main .btn.rm,html.nx .main .btn.danger:not(.primary){background:transparent;border:1.5px dashed var(--accent);color:var(--accent)}
+html.nx .main .btn[data-del]:hover,html.nx .main .btn[data-purge]:hover,html.nx .main .btn[data-purgeall]:hover,html.nx .main .btn[data-rmall]:hover,html.nx .main .btn.rm:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 html.nx .main .btn.primary{font-weight:900}
 html.nx .drop,html.nx #drop{border:1.5px solid var(--line);border-radius:28px 28px 28px 7px;box-shadow:6px 6px 0 var(--sh);background:var(--panel)}
 html.nx .h-it,html.nx .tile,html.nx .cat{border:1.5px solid var(--line);border-radius:18px 18px 18px 5px;box-shadow:4px 4px 0 var(--sh)}
