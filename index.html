@@ -823,6 +823,15 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
   body.mnu-open .mbd{opacity:1;pointer-events:auto}
   html .side{z-index:95!important;height:100vh!important;height:100dvh!important;touch-action:manipulation}
   .side button,.side a{touch-action:manipulation}
+  /* تصميم الحساب الرئيسي (nx) يجعل الشريط أفقيًا بعرض المحتوى؛ في الجوال يبقى قائمة منزلقة بعرض ثابت */
+  html.nx .side,html.nx .side:has(.tabs .portal-h){width:min(310px,86vw)!important;max-width:86vw;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:18px!important;padding:calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;overflow-x:hidden!important;box-shadow:none}
+  html.nx .side::before,html.nx .side::after{display:none!important}
+  html.nx .side .tabs,html.nx .side:has(.tabs .portal-h) .tabs{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;flex:none!important;width:100%;padding:0!important;overflow:visible!important;gap:4px}
+  html.nx .side .tabs>*,html.nx .side:has(.tabs .portal-h) .tabs>*{order:0!important;width:100%;margin:0!important;max-width:none;height:auto!important;justify-content:flex-start}
+  html.nx .side .brand{order:0!important;margin:0!important;justify-content:center}
+  html.nx .side .tabs,html.nx .side:has(.tabs .portal-h) .tabs{order:1!important}
+  html.nx .side .sidebot,html.nx .side:has(.tabs .portal-h) .sidebot{order:2!important;margin:auto 0 0!important;flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+  html.nx.nxin .side{animation:none}
   body.mnu-open{overflow:hidden}
   .mbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;margin:-16px -12px 14px;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:var(--panel);border-bottom:1px solid var(--line)}
   .mbar .mbtn{width:42px;height:42px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;padding:0}
@@ -830,6 +839,7 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
   .mbar .mbl{display:flex;align-items:center;gap:8px;min-width:0}
   .mbar .mbl svg{width:46px;height:auto;color:var(--ink);flex:none}
   .mbar .mbl b{font-size:16px;white-space:nowrap}
+  .mbar .mbl svg.logo{width:150px;max-width:52vw;height:auto}
   .mbar .mbp{margin-inline-start:auto;font-size:13.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw}
 }
 /* === نهاية قائمة الجوال === */
@@ -983,7 +993,7 @@ html.nx #intro{background:var(--bg)}
 html.nx #intro .ibg{background:radial-gradient(60% 55% at 12% 8%,rgba(181,64,58,.28) 0,transparent 70%),radial-gradient(55% 50% at 92% 12%,rgba(255,255,255,.12) 0,transparent 70%),radial-gradient(60% 55% at 85% 100%,rgba(142,21,16,.55) 0,transparent 70%),radial-gradient(45% 40% at 5% 95%,rgba(255,255,255,.07) 0,transparent 70%)}
 html.nx[data-theme="light"] #intro .ibg{background:radial-gradient(60% 55% at 12% 8%,rgba(181,64,58,.30) 0,transparent 70%),radial-gradient(55% 50% at 92% 12%,rgba(14,14,15,.10) 0,transparent 70%),radial-gradient(60% 55% at 85% 100%,rgba(181,64,58,.22) 0,transparent 70%)}
 html.nx #intro .il{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:38px 56px 44px;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:30px 30px 30px 8px;box-shadow:10px 10px 0 var(--accent-fill);animation:nxCard .7s cubic-bezier(.2,.9,.3,1.1) both;overflow:hidden}
-html.nx #intro .il::after{content:"";position:absolute;inset-inline:0;bottom:0;height:6px;background:var(--accent-fill);transform-origin:right;transform:scaleX(0);animation:nxBar 2.6s .9s cubic-bezier(.45,0,.2,1) forwards}
+html.nx #intro .il::after{display:none}
 html.nx #intro .ilg svg{width:clamp(110px,22vmin,170px);height:auto;filter:none}
 html.nx #intro .ilg svg path:not(.ds){stroke:var(--panel)!important}
 html.nx #intro .il>div:last-child{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -1111,7 +1121,7 @@ html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.10</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.11</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -13652,6 +13662,7 @@ document.addEventListener('click', e => {
   const main = document.querySelector('.main'), side = document.querySelector('.side'); if (!main || !side) return;
   const bar = document.createElement('div'); bar.className = 'mbar';
   bar.innerHTML = '<button type="button" class="mbtn" id="mbtn" aria-label="فتح الأقسام" aria-expanded="false" aria-controls="tabs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mbl">' + (coIsDef(CO) ? OSM : '') + '<b>' + esc(CO.name) + '</b></span><span class="mbp" id="mbp"></span>';
+  try { const lg = coIsDef(CO) && document.querySelector('.side .brand svg.logo'); if (lg) { const m = bar.querySelector('.mbl'); m.innerHTML = ''; let h = lg.outerHTML; const ids = [...h.matchAll(/ id="([^"]+)"/g)].map(x => x[1]); ids.forEach(i => { h = h.split('id="' + i + '"').join('id="' + i + '-m"').split('#' + i + ')').join('#' + i + '-m)').split('#' + i + '"').join('#' + i + '-m"'); }); m.innerHTML = h; } } catch (_) { }
   main.insertBefore(bar, main.firstChild);
   const bd = document.createElement('div'); bd.className = 'mbd'; document.body.appendChild(bd);
   const x = document.createElement('button'); x.type = 'button'; x.className = 'mclose'; x.setAttribute('aria-label', 'إغلاق القائمة'); x.textContent = '×'; side.insertBefore(x, side.firstChild);
@@ -13736,6 +13747,36 @@ html.nx .hb-t.por .hb-i{background:#D2A347;color:#1a1100}html.nx .hb-t.por::afte
 html.nx .hb-t.acc{grid-column:1/-1;order:99;flex-direction:row;align-items:center;min-height:0;gap:18px;padding:16px 24px}html.nx .hb-t.acc .hb-n{font-size:30px}html.nx .hb-t.acc .hb-c{margin:0;margin-inline-start:auto}html.nx .hb-t.acc .hb-i{flex:none}
 @media(max-width:560px){html.nx .hb-t.acc{flex-wrap:wrap}html.nx .hb-t.acc .hb-c{margin-inline-start:0;width:100%}}
 html.nx .hb-t.hb-last{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0!important;gap:18px;padding:16px 24px}html.nx .hb-t.hb-last .hb-c{margin:0;margin-inline-start:auto}html.nx .hb-t.hb-last .hb-i{flex:none}
+/* الجوال: بطاقات وأزرار أصغر وهوامش جانبية بسيطة لحساب المالك */
+@media (max-width:560px){
+html.nx .main{padding:14px 6px 44px!important;font-size:13.5px}
+html.nx .mbar{margin:-14px -6px 10px}
+html.nx .main .btn{font-size:13px;padding:6px 12px;min-height:34px;box-shadow:none}
+html.nx .main .btn.primary{box-shadow:2px 2px 0 var(--sh)}
+html.nx .drop,html.nx #drop{border-radius:18px 18px 18px 5px;box-shadow:3px 3px 0 var(--sh);padding:12px 12px!important}
+html.nx .drop.mini{padding:10px 12px!important}
+html.nx .drop h2,html.nx #drop h2{font-size:22px!important}
+html.nx .drop p{font-size:12.5px;margin:4px 0}
+html.nx .kseg{border-radius:12px 12px 12px 3px}
+html.nx .kseg button{padding:6px 12px;font-size:13px}
+html.nx .file{padding:10px 11px;gap:6px;border-radius:14px 14px 14px 4px;box-shadow:3px 3px 0 var(--sh)}
+html.nx .file .fm{font-size:12.5px;padding-inline-start:0}
+html.nx .file .fh .no{width:28px;height:28px;font-size:14px;border-radius:9px}
+html.nx .file .fh input.nm{font-size:15px}
+html.nx .chip{font-size:11.5px;padding:2px 8px}
+html.nx .main h2:not(.cp-h){font-size:clamp(22px,6vw,28px)!important}
+html.nx .h-it{padding:10px 12px}
+html.nx #hub{padding:20px 8px 34px}
+html.nx .hb-h{margin-bottom:12px}
+html.nx .hb-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html.nx .hb-t{min-height:104px;padding:12px 12px 10px;gap:8px;border-radius:16px 16px 16px 4px;box-shadow:3px 3px 0 var(--sh)}
+html.nx .hb-g.pm .hb-t:not(.acc){min-height:96px}
+html.nx .hb-n{font-size:14.5px}
+html.nx .hb-c{font-size:12px}
+html.nx .hb-t .hb-i{width:34px;height:34px;border-radius:10px}
+html.nx .hb-t .hb-i svg{width:18px;height:18px}
+html.nx .hb-t.acc,html.nx .hb-t.hb-last{padding:10px 12px;min-height:0!important}
+}
 html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{background:#3E67B8}html.nx .hb-t.acc:hover,html.nx .hb-t.acc:focus-visible{border-color:#5278C4}</style>
 <script>
 (() => {
@@ -13805,6 +13846,8 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
     if (t.dataset.gset !== String(GOPEN)) t.dataset.gset = GOPEN;
   }
   tickV(groupSync, 150);
+  /* عند إعادة رسم الأزرار تُجمَّع المجموعات فورًا قبل الرسم، فلا يظهر صف الأزرار كاملًا لحظة الانتقال */
+  try { const tb = Q('#tabs'); if (tb) new MutationObserver(() => { try { groupSync(); } catch (_) { } }).observe(tb, { childList: true }); } catch (_) { }
   document.addEventListener('click', ev => { const h = ev.target.closest('#tabs > .portal-h'); if (!h || !mine()) return; ev.stopPropagation(); GOPEN = +h.dataset.gh; groupSync(); }, true);
   /* إن بقي مربع وحيد في آخر صف يتحول إلى مستطيل بعرض الصف */
   function fitLast() { if (CHIP.busy) return; const g = Q('#hub .hb-g'); if (!g) return; const ts = [...g.querySelectorAll('.hb-t:not(.acc)')]; ts.forEach(t => t.classList.remove('hb-last')); if (ts.length < 2) return; const t0 = ts[0].offsetTop; let cols = 0; ts.forEach(t => { if (t.offsetTop === t0) cols++; }); if (cols > 1 && ts.length % cols === 1) ts[ts.length - 1].classList.add('hb-last'); }
@@ -13851,10 +13894,10 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
   let pq = false; document.addEventListener('click', ev => { pq = !!(ev.isTrusted && ev.target.closest && ev.target.closest('#portslot .portalb')); }, true);
   document.addEventListener('click', ev => { if (!pq || !mine()) return; pq = false; try { if (isPortal(page) && Q('#tabs .portal-h')) { show(true); wasP = true; } } catch (_) { } });
   let tries = 0; const boot = setInterval(() => { tries++; if (tries > 400) { clearInterval(boot); return; } if (!mine()) return;
-    if (Q('#intro') || Q('dialog[open]') || !Q('#tabs > button') || document.documentElement.classList.contains('recovmode')) return;
+    if (Q('dialog[open]') || !Q('#tabs > button') || document.documentElement.classList.contains('recovmode')) return;
     if (!live().length) return; clearInterval(boot);
     try { if (typeof cpOn === 'function' && cpOn()) return; } catch (_) { }
-    if (/(^|[#&])(nissan|toyota|all|history|mine|quote|vault|stock|orders)/.test(location.hash)) return; show(); }, 300);
+    if (/(^|[#&])(nissan|toyota|all|history|mine|quote|vault|stock|orders)/.test(location.hash)) return; show(); }, 100);
 })();
 </script>
 </body>
