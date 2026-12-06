@@ -1083,6 +1083,10 @@ html.nx.nxin .side{animation:nxRise .5s .05s both}
 html.nx .hb-t.pvw .hb-i{background:#7B5FC0;color:#fff}html.nx .hb-t.pvw::after{background:#7B5FC0}html.nx .hb-t.pvw:hover,html.nx .hb-t.pvw:focus-visible{border-color:#8F74D2}
 html.nx .side .sidebot>[data-gov]{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;font-size:14px;white-space:nowrap;font-weight:900;background:#33A06C!important;color:#fff!important;border:0!important;border-radius:12px 12px 12px 3px;box-shadow:3px 3px 0 #000;cursor:pointer;font-family:inherit}html.nx .side .sidebot>[data-gov]:hover{background:#3BCB7C!important}html.nx .side .sidebot>[data-gov] svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}html.nx .side .sidebot>[data-gov][hidden]{display:none!important}
 html.nx .main h2:not(.cp-h),html.nx #drop h2,html.nx #hist h2,html.nx #qwrap h2,html.nx .hb-h h1{font-family:"Lalezar","Cairo",sans-serif!important;font-weight:400!important;font-size:clamp(30px,3vw,38px)!important;line-height:1.15!important;letter-spacing:0}
+html.nx .file{position:relative;background:color-mix(in srgb,var(--c) 22%,var(--panel))!important;border:1.5px solid color-mix(in srgb,var(--c) 55%,var(--line));border-radius:22px 22px 22px 6px;box-shadow:5px 5px 0 var(--sh);padding:16px;transition:transform .18s,box-shadow .18s,border-color .18s}
+html.nx .file:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--sh)}
+html.nx .file .no{width:40px;height:40px;border-radius:13px 13px 13px 4px;display:grid;place-items:center;font-weight:900;font-size:17px;box-shadow:3px 3px 0 var(--sh);color:#fff;text-shadow:0 1px 0 #0003}
+html.nx .file.off{opacity:.7;background:var(--panel)!important;border-color:var(--line)}html.nx .file.off .no{color:#fff}
 html.nx #nxchip{display:none!important}
 html.nx #hub .hb-n{font-size:18px!important;font-weight:800!important}
 html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
@@ -1590,12 +1594,12 @@ const fileHead = f => `${f.name}`;
 function viewFiles() {
   /* كل عروض هذا القسم تظهر هنا: الفعّالة في المقارنة، وغيرها بلون باهت وعلامة «خارج المقارنة» ليعود إليها بضغطة */
   const off = saved.filter(f => !f.mine && f.active === false && (page === 'all' || (page === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota'))).sort((a, b) => (b.date || 0) - (a.date || 0));
-  const rmAll = files.length ? `<div style="margin:16px 0 12px"><button type="button" class="btn sm${armedAll === 'cmp' ? ' primary' : ''}" data-rmall="1">${armedAll === 'cmp' ? 'اضغط مرة أخرى للتأكيد: حذف نهائي لكل العروض' : 'حذف كل العروض (' + files.length + ')'}</button></div>` : '';
+  const rmAll = '';
   return rmAll + `<div class="files">${[...files, ...off].map((f, i) => {
     const on = f.active !== false, n = itemsOf(f).length, bad = f.map.price < 0 || (f.map.desc < 0 && f.map.no < 0);
     const cols = Math.max(0, ...f.rows.slice(0, 30).map(r => r.length)), hr = f.hdr >= 0 ? f.rows[f.hdr] || [] : [];
     const opt = sel => `<option value="-1">— لا يوجد —</option>` + Array.from({ length: cols }, (_, c) => `<option value="${c}" ${sel === c ? 'selected' : ''}>${c + 1}${String(hr[c] ?? '').trim() ? ' · ' + esc(String(hr[c]).slice(0, 22)) : ''}</option>`).join('');
-    return `<div class="file${on ? '' : ' off'}" style="--c:${on ? colorOf(f) : '#6b7075'}"><div class="fh"><span class="no">${on ? i + 1 : '–'}</span><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم الشركة"><button class="btn sm op" data-open="${f.id}">فتح العرض</button>${on ? `<button class="btn sm rm" data-del="${f.id}" title="إزالة من المقارنة" aria-label="إزالة من المقارنة">إزالة من المقارنة</button>` : `<button class="btn sm rm" data-toggle="${f.id}">إضافة للمقارنة</button>`}<button class="x del1" data-purge1="${f.id}" title="حذف العرض نهائيًا" aria-label="حذف العرض نهائيًا">حذف</button></div>
+    return `<div class="file${on ? '' : ' off'}" style="--c:${on ? colorOf(f) : '#6b7075'}"><div class="fh"><span class="no">${on ? i + 1 : '–'}</span><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم الشركة"><button class="btn sm op" data-open="${f.id}">فتح العرض</button>${on ? `<button class="btn sm rm" data-del="${f.id}" title="إزالة من المقارنة" aria-label="إزالة من المقارنة">إزالة من المقارنة</button>` : `<button class="btn sm rm" data-toggle="${f.id}">إضافة للمقارنة</button>`}</div>
     <div class="fm"><span class="cnt"><b>${n}</b> صنف</span> ${on ? '<span class="chip lo">في المقارنة</span>' : '<span class="chip">خارج المقارنة</span>'}${bad ? '<span class="warn">لم أتعرف على الأعمدة، اخترها من «تصحيح الأعمدة»</span>' : ''}</div>
     ${bad ? `<details open><summary>تصحيح الأعمدة</summary><div class="cols">${[['price', 'السعر'], ['desc', 'اسم الصنف'], ['no', 'رقم الصنف'], ['brand', 'الماركة']].map(([k, t]) => `<div><label>${t}</label><select data-col="${f.id}:${k}">${opt(f.map[k])}</select></div>`).join('')}
     <div><label>صف العناوين</label><select data-hdr="${f.id}"><option value="-1" ${f.hdr < 0 ? 'selected' : ''}>بلا عناوين</option>${Array.from({ length: Math.min(10, f.rows.length) }, (_, r) => `<option value="${r}" ${f.hdr === r ? 'selected' : ''}>الصف ${r + 1}</option>`).join('')}</select></div></div></details>` : ''}</div>`;
@@ -13673,7 +13677,7 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* التصميم الجديد تجريبي: يظهر لحساب المالك فقط، وبقية الحسابات ترى التصميم المعتمد */
   const mine = () => { try { return HIDE_ACC.includes(String((cloud && cloud.sess && cloud.sess.email) || '').toLowerCase()); } catch (_) { return false; } };
-  const nxSync = () => { const on = mine(), c = document.documentElement.classList; if (c.contains('nx') !== on) { c.toggle('nx', on); if (!on) { const h = Q('#hub'); if (h) h.hidden = true; document.body.style.overflow = ''; } } };
+  const nxSync = () => { const on = mine(), c = document.documentElement.classList; if (c.contains('nx') !== on) { c.toggle('nx', on); try { nxGov(); } catch (_) { } if (!on) { const h = Q('#hub'); if (h) h.hidden = true; document.body.style.overflow = ''; } } };
   nxSync(); tickV(nxSync, 700);
   /* ---- مؤشر التحميل ---- */
   let oslN = 0, oslT = 0;
