@@ -319,7 +319,7 @@ html[data-theme="light"] dialog::backdrop{background:rgba(20,22,25,.45)}
 #intro{position:fixed;inset:0;z-index:99999;background:var(--bg,#0e0f10);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .55s ease}
 #intro.out{opacity:0;pointer-events:none}
 #intro .il{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,28px);padding:0 20px;text-align:center}
-#intro svg{width:clamp(130px,22vw,200px);height:auto;display:block;animation:inLogo 1.1s cubic-bezier(.2,.8,.2,1) both}
+#intro svg{width:clamp(84px,13vw,120px);height:auto;display:block;animation:inLogo 1.1s cubic-bezier(.2,.8,.2,1) both}
 #intro svg{color:#f3f1ee}html[data-theme="light"] #intro svg{color:#0b0b0b}
 #intro .i1{animation:inUp .9s .7s cubic-bezier(.2,.8,.2,1) both}
 #intro .i2{animation:inLine .9s 1.2s ease both}
@@ -371,7 +371,7 @@ html[data-theme="light"] #intro.sc,html[data-theme="light"].cpi #intro{--scf:#14
 #intro .ilg svg{overflow:visible;animation:inLogo 1s .1s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 0 22px #d63a3366)}
 #intro .ilg .dc{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation:idr 1.3s .35s cubic-bezier(.65,0,.35,1) forwards}
 #intro .ilg .ds{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation:idr 1.2s .85s cubic-bezier(.65,0,.35,1) forwards}
-#intro .ipb{width:min(220px,56vw);height:3px;border-radius:3px;background:#ffffff1f;overflow:hidden;margin:4px auto 0;opacity:0;animation:inUp .6s 1.7s ease forwards}
+#intro .ipb{display:none!important;width:min(220px,56vw);height:3px;border-radius:3px;background:#ffffff1f;overflow:hidden;margin:4px auto 0;opacity:0;animation:inUp .6s 1.7s ease forwards}
 #intro .ipb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d63a33,#f3f1ee);border-radius:3px;transform:scaleX(0);transform-origin:right;animation:ipf 2s 1.8s cubic-bezier(.45,0,.2,1) forwards}
 html[data-theme="light"] #intro .ib{opacity:0;filter:blur(80px)}html[data-theme="light"] #intro .ig{background-image:linear-gradient(#00000012 1px,transparent 1px),linear-gradient(90deg,#00000012 1px,transparent 1px)}html[data-theme="light"] #intro .ir{border-color:#00000026}html[data-theme="light"] #intro .ip{background:#d63a33}html[data-theme="light"] #intro .ipb{background:#0000001a}html[data-theme="light"] #intro .i1{color:#0b0b0b}
 @keyframes ibIn{to{opacity:.3}}@keyframes ibA{to{transform:translate(14vmax,10vmax) scale(1.18)}}@keyframes ibB{to{transform:translate(-12vmax,-9vmax) scale(1.12)}}
@@ -923,8 +923,8 @@ html:has(.cp-ov),html:has(.cp-ov) body{overflow:hidden!important;overscroll-beha
 
 /* ===== هوية «أصول» بتصميم «بوصلة»: أحمر وأسود وأبيض. زوايا مقصوصة وظل صلب وخط لالزار للعناوين ===== */
 
-html.nx{--top:#050505;--sh:#000;--accent:#E4655D;--accent-fill:#B5403A;--bg:#0b0b0c;--panel:#151516;--panel2:#212123;--line:#38383d;--ink:#F7F4F2;--ink2:#BDB5B3}
-html.nx[data-theme="light"]{--top:#0E0E0F;--sh:#0E0E0F;--bg:#F6F2F0;--panel:#ffffff;--panel2:#F0EBE8;--line:#DDD4D0;--ink:#0E0E0F;--ink2:#5E5654;--accent:#A83B34;--accent-fill:#B5403A}
+html.nx{--top:#050505;--sh:#000;--accent:#EE6C62;--accent-fill:#C6453D;--bg:#0b0b0c;--panel:#151516;--panel2:#212123;--line:#38383d;--ink:#F7F4F2;--ink2:#BDB5B3}
+html.nx[data-theme="light"]{--top:#0E0E0F;--sh:#0E0E0F;--bg:#F6F2F0;--panel:#ffffff;--panel2:#F0EBE8;--line:#DDD4D0;--ink:#0E0E0F;--ink2:#5E5654;--accent:#B8403A;--accent-fill:#C6453D}
 html.nx .lz,html.nx #hist h2,html.nx .drop h2,html.nx dialog .h b,html.nx .tile .v,html.nx .bw-t{font-family:"Cairo",sans-serif!important;font-weight:800!important}
 html.nx #hist h2{color:var(--accent)!important;font-size:26px}html.nx .drop h2{font-size:26px}html.nx dialog .h b{font-size:21px}
 /* الشريط الجانبي: أسود دائمًا كشريط بوصلة العلوي */html.nx .side{--panel:#050505;--panel2:#1f1f21;--line:#333337;--ink:#F7F4F2;--ink2:#CFC7C5;--accent:#E67D75;background:var(--top);color:#F7F4F2;border-inline-end:0;box-shadow:inset -3px 0 0 var(--accent-fill)}
@@ -937,8 +937,8 @@ html.nx .tabs button.on .n{background:#fff;color:var(--accent-fill)}
 html.nx .tabs .n{background:#26262a;color:#CFC7C5}
 html.nx .tabs button[data-gov],html.nx[data-theme="light"] .tabs button[data-gov]{background:rgba(95,170,130,.14);color:#8CC4A5;border:1px solid rgba(95,170,130,.3)}
 html.nx .tabs button[data-gov]:hover,html.nx[data-theme="light"] .tabs button[data-gov]:hover{background:rgba(95,170,130,.24);color:#A9D3BC}
-html.nx .side button.portalb,html.nx[data-theme="light"] .side button.portalb{background:#C09A50;color:#1a1100;border:0;border-radius:12px 12px 12px 3px;font-weight:900;box-shadow:3px 3px 0 #000}
-html.nx .side button.portalb:hover,html.nx[data-theme="light"] .side button.portalb:hover{background:#CDA95E;color:#1a1100}
+html.nx .side button.portalb,html.nx[data-theme="light"] .side button.portalb{background:#D2A347;color:#1a1100;border:0;border-radius:12px 12px 12px 3px;font-weight:900;box-shadow:3px 3px 0 #000}
+html.nx .side button.portalb:hover,html.nx[data-theme="light"] .side button.portalb:hover{background:#DDB259;color:#1a1100}
 html.nx .side .accb,html.nx .side .govb{border-radius:12px 12px 12px 3px}
 /* الأزرار: زاوية مقصوصة وظل صلب */html.nx .btn{border-radius:14px 14px 14px 4px;border-width:1.5px}
 html.nx .btn.primary{border:0;color:#fff;box-shadow:3px 3px 0 var(--sh)}
@@ -952,7 +952,7 @@ html.nx dialog .h{border-bottom:2px dotted var(--line)}html.nx dialog .f{border-
 html.nx #login,html.nx #reset{border-radius:26px 26px 26px 6px}
 html.nx #login input,html.nx #reset input{background:transparent;border:0;border-bottom:2px solid var(--line);border-radius:0}
 html.nx #login input:focus,html.nx #reset input:focus{border-bottom-color:var(--accent-fill);outline:0}
-html.nx .side .accb,html.nx[data-theme="light"] .side .accb{background:#40609E!important;color:#fff!important;border:0!important;box-shadow:3px 3px 0 #000;font-weight:900}html.nx .side .accb:hover{background:#4C6EAE!important;color:#fff!important}
+html.nx .side .accb,html.nx[data-theme="light"] .side .accb{background:#3E67B8!important;color:#fff!important;border:0!important;box-shadow:3px 3px 0 #000;font-weight:900}html.nx .side .accb:hover{background:#5278C4!important;color:#fff!important}
 html.nx .kseg button.on{background:var(--accent-fill);color:#fff}
 html.nx .tile{border-radius:16px 16px 16px 5px}
 /* شريحة القسم الحالي والمربع المتحرك */
@@ -1028,6 +1028,58 @@ html.nx .side .accb,html.nx .side .govb{width:auto;height:40px;padding:0 16px;fo
 html.nx .side #acct{margin:0;flex-direction:row;align-items:center;gap:8px;padding:0;background:none;border:0}html.nx .side #acct .em{display:none}
 html.nx .side .sidefoot{margin:0;gap:6px}html.nx .side .sidefoot .appver{display:none}
 html.nx .main{max-width:1280px;margin-inline:auto;padding:22px 30px 60px;font-size:14.5px}html.nx .main .btn{font-size:14px}
+/* ترويسة بوابة الطلب في الشريط العلوي: عنوان واضح بسطر واحد وزر عودة هادئ */
+html.nx .side .tabs .portal-h{order:-1;flex:none;margin:0;padding:7px 14px;border:0;white-space:nowrap;font-size:14px;font-weight:800;letter-spacing:0;color:#D6B26A!important;background:rgba(192,154,80,.13);border-radius:12px 12px 12px 3px;cursor:pointer;position:relative}
+html.nx .side .tabs .portal-h::before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:8px;background:#D2A347;transform:rotate(45deg)}
+html.nx .side .tabs .portal-back{order:-2;flex:none;opacity:1;font-size:13.5px!important;padding:7px 12px!important;color:#BDB5B3;border:1.5px solid #333337;border-radius:12px 12px 12px 3px}
+html.nx .side .tabs .portal-back:hover{color:#fff;border-color:#58585e}
+html.nx .side .tabs .portal-back::after{content:"";width:1px;height:18px;background:transparent}
+html.nx .side .tabs .portal-h:not(:first-of-type){order:0;background:none;color:#8F8886!important;font-size:12.5px;font-weight:700;padding:7px 6px 7px 10px;cursor:default}
+html.nx .side .tabs .portal-h:not(:first-of-type)::before{background:#6e6866;width:6px;height:6px}
+html.nx .side .tabs:has(.portal-h){flex-wrap:wrap;overflow:visible;row-gap:6px}
+/* وضع بوابة الطلب: زرّا «العودة» و«معاينة واجهة العميل» في الصف العلوي بجانب النظام المحاسبي، لكلٍّ لونه */
+html.nx .side:has(.tabs .portal-h){flex-wrap:wrap;height:auto;padding:8px 24px 10px;gap:8px 14px}
+html.nx .side:has(.tabs .portal-h)::after{content:"";order:5;flex:0 0 100%;height:0}
+html.nx .side:has(.tabs .portal-h) .tabs{display:contents}
+html.nx .side:has(.tabs .portal-h) .brand{order:1}
+html.nx .side:has(.tabs .portal-h) .sidebot{order:4;margin-inline-start:0}
+html.nx .side:has(.tabs .portal-h) .tabs>*{order:6}
+html.nx .side:has(.tabs .portal-h) .tabs>.portal-back{order:2;margin-inline-start:auto;background:#3E8E96;color:#fff;border:0;box-shadow:3px 3px 0 #000;font-weight:800;font-size:14px!important;padding:0 16px!important;height:40px;opacity:1}
+html.nx .side:has(.tabs .portal-h) .tabs>.portal-back:hover{background:#4A9CA4;color:#fff}
+html.nx .side:has(.tabs .portal-h) .tabs>button[data-pvw]{order:3;background:#7468B0;color:#fff;border:0;box-shadow:3px 3px 0 #000;font-weight:800;padding:0 16px;height:40px}
+html.nx .side:has(.tabs .portal-h) .tabs>button[data-pvw]:hover{background:#8277C0;color:#fff}
+html.nx .side:has(.tabs .portal-h) .tabs>.portal-h:not(:first-of-type){margin-inline-start:6px}
+html.nx .side:has(.tabs .portal-h) .tabs{padding-bottom:0}
+/* عناوين المجموعات كأزرار متجاورة، وأقسام المجموعة المفتوحة في صف ثانٍ */
+html.nx .side:has(.tabs .portal-h)::before{content:"";order:7;flex:0 0 100%;height:0}
+html.nx .side .tabs>.portal-h,html.nx .side .tabs>.portal-h:not(:first-of-type){order:6;display:flex;align-items:center;margin:0!important;padding:8px 18px;cursor:pointer;font-size:14.5px;font-weight:800;color:#D6B26A!important;background:rgba(192,154,80,.12);border-radius:12px 12px 12px 3px}
+html.nx .side .tabs>.portal-h::before,html.nx .side .tabs>.portal-h:not(:first-of-type)::before{width:8px;height:8px;margin-inline-end:9px;background:#D2A347}
+html.nx .side .tabs>.portal-h:hover{background:rgba(192,154,80,.2)}
+html.nx .side .tabs[data-gset="0"]>.portal-h[data-gh="0"],html.nx .side .tabs[data-gset="1"]>.portal-h[data-gh="1"],html.nx .side .tabs[data-gset="2"]>.portal-h[data-gh="2"]{background:#D2A347;color:#1a1100!important}
+html.nx .side .tabs[data-gset="0"]>.portal-h[data-gh="0"]::before,html.nx .side .tabs[data-gset="1"]>.portal-h[data-gh="1"]::before,html.nx .side .tabs[data-gset="2"]>.portal-h[data-gh="2"]::before{background:#1a1100}
+html.nx .side:has(.tabs .portal-h) .tabs>[data-g]{order:8}
+html.nx .side:has(.tabs .portal-h) .tabs>.portal-h{order:6}
+html.nx .side .tabs[data-gset="0"]>[data-g]:not([data-g="0"]),html.nx .side .tabs[data-gset="1"]>[data-g]:not([data-g="1"]),html.nx .side .tabs[data-gset="2"]>[data-g]:not([data-g="2"]){display:none}
+/* خلفية الشبكة اللونية في كامل البرنامج: داكنًا وفاتحًا */
+html.nx body{background:var(--bg);isolation:isolate}
+html.nx body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 55% at 12% 8%,rgba(181,64,58,.26) 0,transparent 70%),radial-gradient(55% 50% at 92% 12%,rgba(255,255,255,.10) 0,transparent 70%),radial-gradient(60% 55% at 85% 100%,rgba(142,21,16,.42) 0,transparent 70%),radial-gradient(45% 40% at 5% 95%,rgba(255,255,255,.06) 0,transparent 70%)}
+html.nx[data-theme="light"] body::before{background:radial-gradient(60% 55% at 12% 8%,rgba(181,64,58,.30) 0,transparent 70%),radial-gradient(55% 50% at 92% 12%,rgba(14,14,15,.10) 0,transparent 70%),radial-gradient(60% 55% at 85% 100%,rgba(181,64,58,.22) 0,transparent 70%),radial-gradient(45% 40% at 5% 95%,rgba(14,14,15,.06) 0,transparent 70%)}
+html.nx .shell,html.nx .main{background:transparent}
+/* انسحاب للداخل: المربع يغمر الشاشة ثم يتكشّف القسم بحركة دخول متتابعة */
+html.nx #nxfl{position:fixed;inset:0;z-index:400;pointer-events:none;display:grid;place-items:center;background:color-mix(in srgb,var(--ac,#C6453D) 20%,var(--bg));will-change:clip-path;box-shadow:none;border:0;border-radius:0;overflow:hidden}
+html.nx #nxfl::before{content:"";position:absolute;inset:0;background:radial-gradient(55% 50% at 50% 45%,color-mix(in srgb,var(--ac,#C6453D) 35%,transparent) 0,transparent 70%)}
+html.nx #nxfl .fx{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px}
+html.nx #nxfl .fi{width:88px;height:88px;border-radius:26px 26px 26px 8px;background:var(--ac,#C6453D);color:var(--fg,#fff);display:grid;place-items:center;box-shadow:6px 6px 0 #000}
+html.nx #nxfl .fi svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.nx #nxfl b{font:800 26px/1.2 "Cairo",sans-serif;color:var(--ink)}
+@keyframes nxRise{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:none}}
+html.nx.nxin #app>*,html.nx.nxin #hist>*{animation:nxRise .6s cubic-bezier(.2,.8,.2,1) both}
+html.nx.nxin #app>*:nth-child(2),html.nx.nxin #hist>*:nth-child(2){animation-delay:.07s}
+html.nx.nxin #app>*:nth-child(3),html.nx.nxin #hist>*:nth-child(3){animation-delay:.14s}
+html.nx.nxin #app>*:nth-child(4),html.nx.nxin #hist>*:nth-child(4){animation-delay:.21s}
+html.nx.nxin #app>*:nth-child(n+5),html.nx.nxin #hist>*:nth-child(n+5){animation-delay:.28s}
+html.nx.nxin .side{animation:nxRise .5s .05s both}
+@media (prefers-reduced-motion:reduce){html.nx.nxin #app>*,html.nx.nxin #hist>*,html.nx.nxin .side{animation:none}}
 html.nx #nxchip{display:none!important}
 html.nx #hub .hb-n{font-size:18px!important;font-weight:800!important}
 html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
@@ -1076,19 +1128,22 @@ const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { re
 
 /* ---------- تطبيع النصوص وقراءة الأرقام ---------- */
 const MARKS = /[ً-ٰٟـ]/g;
-const normAr = s => String(s ?? '').normalize('NFKC').toLowerCase().replace(MARKS, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/لديتر/g, 'رديتر').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+/* دوال نقية تُستدعى ملايين المرات في الدمج: نحفظ ناتج كل نص مرة واحدة */
+const tickV = (f, n) => setInterval(() => { if (!document.hidden) f(); }, n);
+const memoS = fn => { const c = new Map(); return v => { const k = String(v ?? ''); let r = c.get(k); if (r === undefined) { r = fn(v); if (c.size > 80000) c.clear(); c.set(k, r); } return r; }; };
+const normAr = memoS(s => String(s ?? '').normalize('NFKC').toLowerCase().replace(MARKS, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/لديتر/g, 'رديتر').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim());
 /* البحث بالكلمات في كل الأقسام: يكفي أن تظهر كل كلمة يكتبها المستخدم في النص، بأي ترتيب أو تباعد، مع تسامح في الهمزات والتاء المربوطة والأرقام */
 let _qhQ = null, _qhW = [];
 const qHas = (hay, q) => { if (_qhQ !== q) { _qhQ = q; _qhW = normAr(q).split(' ').filter(Boolean); } if (!_qhW.length) return true; const h = normAr(hay); return _qhW.every(w => h.includes(w)); };
 /* يستخرج رقم الوكالة (5 خانات - 5 خانات) ولو سبقه اسم ماركة (CTR 48069-06100) أو لحقته رموز أو رقم زائد */
-const oemRaw = v => {
+const oemRaw = memoS(v => {
   const t = String(v ?? '').toUpperCase().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u2010-\u2015\u2212]/g, '-').replace(/(?<=[A-Z0-9])[.\/](?=[A-Z0-9])/g, '-');
   for (const x of [t, t.replace(/^[\s\u200E\u200F]*[A-Z]{1,5}[-\s_:\/]*(?=\d)/, '')]) {
     const m = x.match(/(?<![A-Z0-9])([A-Z0-9]{5})[-\s_]?([A-Z0-9]{5})/);
     if (m && /\d.*\d.*\d/.test(m[1]) && /\d/.test(m[2])) return m[1] + m[2];
   }
   return '';
-};
+});
 const codeKey = s => oemRaw(s) || normNo(s);
 const headOf = d => (normAr(d).split(/\s+/)[0] || '').replace(/^ال/, '');
 const CAT_MAP = { 'مقصات': 'مقص', 'فلترهواء': 'فلتر', 'فحمه': 'فحمات', 'قماش': 'فحمات', 'قماشه': 'فحمات', 'قماشات': 'فحمات', 'اقمشه': 'فحمات', 'اقمشات': 'فحمات', 'جلدهعكس': 'جلده', 'تماتيك': 'اتماتيك', 'رومان': 'رمان', 'روماني': 'رمان', 'رومانه': 'رمان', 'رومانات': 'رمان', 'رماني': 'رمان', 'رمانه': 'رمان', 'رمانات': 'رمان', 'باكم': 'باكم', 'باكمات': 'باكم', 'باكما': 'باكم', 'مساعدات': 'مساعد', 'لي': 'ليه', 'ليات': 'ليه', 'ليي': 'ليه', 'مكينات': 'مجموعه', 'لديتر': 'رديتر', 'لديترات': 'رديتر', 'خراطيش': 'خرطوش', 'خرطوشه': 'خرطوش', 'رديترات': 'رديتر', 'رديترات': 'رديتر', 'راديتر': 'رديتر', 'رادياتير': 'رديتر', 'ردياتير': 'رديتر', 'رادياتر': 'رديتر' };
@@ -1153,7 +1208,7 @@ const catOf0 = d => {
 const BOX_SKIP = /^(صني|نيسان|تويوتا|كورولا|كامري|يمين|يسار|امام|اماميه|خلف|خلفيه|فوق|تحت|داخل|خارج|اصلي|جديد|قديم|ياباني|ماليزي|صيني|كوري|تايواني|هندي|تايلندي|تركي|مع|بدون|من|في|على|الي|الى|ولا)$/;
 /* رقم الوكالة (تويوتا/نيسان): 5 خانات - 5 خانات، ويُهمل ما بعده من رموز الشركة مثل SSS أو YMC */
 const oemNo = v => { const k = oemRaw(v); return k ? k.slice(0, 5) + '-' + k.slice(5) : ''; };
-const normNo = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const normNo = memoS(s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''));
 const toks = s => new Set(normAr(s).split(' ').filter(w => w.length > 1));
 const sideOf = s => { const n = normAr(s); return n.includes('يمين') ? 'يمين' : (n.includes('يسار') ? 'يسار' : ''); };
 function toNum(v) {
@@ -11204,7 +11259,7 @@ try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) &&
   };
   const ups = [mk('srail-p', '0px', 'الصفحة', pg, () => isPortal(page) ? 100 : 500), mk('srail-t', '28px', 'الأصناف', pickTable, 60, true), mk('srail-c', '0px', 'الصفحة', () => document.body.classList.contains('cpmode') ? document.getElementById('cp') : null, 300)];
   let raf = 0; const all = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; ups.forEach(f => f()); }); };
-  window.addEventListener('scroll', all, { passive: true, capture: true }); window.addEventListener('resize', all); setInterval(all, 700); all();
+  window.addEventListener('scroll', all, { passive: true, capture: true }); window.addEventListener('resize', all); tickV(all, 700); all();
 }
 
 /* ---------- الدوائر الحكومية: قائمة مواقع تُفتح داخل التطبيق ---------- */
@@ -12674,7 +12729,7 @@ document.addEventListener('click', e => { if (e.target.closest('#helpb')) helpOp
   const load = async () => { const b = d.querySelector('.b'); b.innerHTML = SKL(3);
     try { let rows; try { rows = await cloud.http('/rest/v1/app_users?select=user_id,email,name,role,perms,phone,owner_id&order=created_at.asc'); } catch (e0) { rows = await cloud.http('/rest/v1/app_users?select=user_id,email,name,role,perms,owner_id&order=created_at.asc'); } const me = uidOf();
       if (ME.role !== 'admin') { b.innerHTML = '<p class="note">إدارة الحسابات والصلاحيات للحساب الرئيسي فقط. يمكنك من الأسفل تغيير كلمة المرور.</p>'; return; }
-      const owner = HIDE_ACC.includes(String((cloud.sess && cloud.sess.email) || '').toLowerCase()), mine = (rows || []).find(u => u.user_id === me), tn = mine ? (mine.owner_id || mine.user_id) : null, vis = (rows || []).filter(u => !HIDE_ACC.includes(String(u.email || '').toLowerCase()) && (!tn || (u.owner_id || u.user_id) === tn)), mains = vis.filter(u => u.role === 'admin'), others = vis.filter(u => u.role !== 'admin');
+      const owner = HIDE_ACC.includes(String((cloud.sess && cloud.sess.email) || '').toLowerCase()), mine = (rows || []).find(u => u.user_id === me), tn = owner ? 'ca56c1c5-855d-4ed1-9f91-6f2a71ea3a45' /* الحساب الرئيسي لأصول القطع: يرى مالك النظام حسابه وموظفيه فقط دون عملاء بوصلة */ : (mine ? (mine.owner_id || mine.user_id) : null), vis = (rows || []).filter(u => !HIDE_ACC.includes(String(u.email || '').toLowerCase()) && (!tn || (u.owner_id || u.user_id) === tn)), mains = vis.filter(u => u.role === 'admin'), others = vis.filter(u => u.role !== 'admin');
       if (lastCred) { const cu = others.find(u => u.email === lastCred.email); if (cu) empOpen.add(cu.user_id); }
       b.innerHTML = addForm + '<p class="note" style="margin-top:0">الحساب الرئيسي يتحكم في صلاحيات بقية الحسابات: فعّل الأقسام المسموح بها لكل حساب، وألغِ التفعيل لسحب الصلاحية. يسري التغيير عند فتح الحساب الآخر للتطبيق من جديد.</p>'
         + mains.map(u => owner ? `<div class="sup adm" data-u="${esc(u.user_id)}" data-main="1"><div class="un">${esc(u.name || 'الحساب الرئيسي')} <span class="chip">حساب رئيسي</span></div><div class="ue">${esc(u.email || '')}</div><div class="ue">الأقسام التي يراها هذا الحساب (من حسابك فقط):</div><div class="pl">${secsOn().map(([k, n]) => `<label><input type="checkbox" data-k="${k}" ${!u.perms || u.perms[k] !== false ? 'checked' : ''}>${n}</label>`).join('')}</div></div>` : `<div class="sup adm"><div class="un">الحساب الرئيسي</div><div class="ue">${esc(u.email || '')}</div></div>`).join('')
@@ -12772,7 +12827,7 @@ if (IMP && IMP.back) {
   bar.querySelector('button').onclick = () => { cloud.sess = IMP.back; lsSet(SESS_KEY, JSON.stringify(IMP.back)); lsSet(IMP_KEY, 'null'); lsSet(ME_KEY, 'null'); cloud.last = new Map(); cloud.persist(); location.reload(); };
 }
 const mcCheck = () => { if (typeof cloud !== 'undefined' && cloud.sess && cloud.sess.mc && !IMP) { const d = document.getElementById('pw-d'); if (!d || !d.open) pwOpen(true); } };
-setInterval(mcCheck, 1500);
+tickV(mcCheck, 1500);
 /* ملء الشاشة على الحاسوب: يختفي شريط المتصفح العلوي ويظهر عند تحريك المؤشر إلى أعلى الشاشة */
 (() => { const b = document.getElementById('fs-b'); if (!b) return; const de = document.documentElement, can = !!(de.requestFullscreen && document.fullscreenEnabled), std = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
   if (!can || std || !matchMedia('(hover: hover) and (min-width: 761px)').matches) return; b.hidden = false;
@@ -13319,6 +13374,7 @@ function cpParse(text) {
 (function () {
   const mq = window.matchMedia('(max-width:760px)'); let y = 0, on = false;
   const sync = () => {
+    if (!mq.matches && !on) return;
     const open = mq.matches && !!document.getElementById('cp-ov'), b = document.body;
     if (open && !on) { on = true; y = window.scrollY || 0; b.style.cssText += ';position:fixed;top:-' + y + 'px;left:0;right:0;width:100%'; }
     else if (!open && on) { on = false; b.style.position = b.style.top = b.style.left = b.style.right = b.style.width = ''; window.scrollTo(0, y); }
@@ -13501,7 +13557,7 @@ if (cpOn() || (cpIsOrderUrl() && !cloud.sess)) cpBoot();
 else if (cpIsOrderUrl() && cloud.sess && cloud.sess.kind !== 'customer') setTimeout(async () => {
   try { if (await uiConfirm('رابط العملاء', 'هذا الجهاز مسجَّل الدخول فيه بحساب موظف. للدخول إلى بوابة العملاء يلزم تسجيل الخروج أولًا. هل تريد تسجيل الخروج وفتح البوابة؟', 'تسجيل الخروج وفتح البوابة')) { cloud.logout(); location.reload(); } } catch (e) { }
 }, 700);
-setInterval(() => { if (cpOn() && !CP) location.reload(); }, 1500);
+tickV(() => { if (cpOn() && !CP) location.reload(); }, 1500);
 
 
 /* تفاصيل الحساب: الاسم والبريد أو الجوال والدور */
@@ -13593,17 +13649,18 @@ html.nx #hfx .bar{position:absolute;inset-inline:0;height:50%;background:#050505
 html.nx #osl .bx{display:flex;flex-direction:column;align-items:center;gap:18px;padding:30px 44px 26px;background:#0b0b0c;border:1.5px solid #38383d;border-radius:26px 26px 26px 6px;box-shadow:6px 6px 0 #000;color:#fff;min-width:260px}
 html.nx #osl .ldr{padding:0;min-height:0}html.nx #osl .ldr svg{width:128px;opacity:1;color:#fff}html.nx #osl .ldr .ls{stroke:#FF3B30}
 html.nx #osl b{font:800 20px/1.2 "Cairo",sans-serif}html.nx #osl small{color:#BDB5B3;font-size:13px;margin-top:-10px}
-html.nx #osl .pg{width:200px;height:5px;border-radius:5px;background:#26262a;overflow:hidden}html.nx #osl .pg i{display:block;height:100%;width:40%;background:var(--accent-fill,#B5403A);border-radius:5px;animation:oslBar 1.15s ease-in-out infinite}
+html.nx #osl .pg{width:200px;height:5px;border-radius:5px;background:#26262a;overflow:hidden}html.nx #osl .pg i{display:block;height:100%;width:40%;background:var(--accent-fill,#C6453D);border-radius:5px;animation:oslBar 1.15s ease-in-out infinite}
 @keyframes oslBar{0%{transform:translateX(250%)}100%{transform:translateX(-250%)}}@keyframes oslIn{from{opacity:0}to{opacity:1}}
 html.nx .ldr svg{opacity:.9!important}html.nx .ldr .ls{stroke:var(--accent-fill)!important}
 html.nx[dir=rtl] .side .brand{cursor:pointer}
-html.nx .hb-t.gov .hb-i{background:#3F8F66;color:#fff}html.nx .hb-t.gov::after{background:#3F8F66}html.nx .hb-t.gov:hover,html.nx .hb-t.gov:focus-visible{border-color:#2DBF70}
+html.nx .hb-t.gov .hb-i{background:#33A06C;color:#fff}html.nx .hb-t.gov::after{background:#33A06C}html.nx .hb-t.gov:hover,html.nx .hb-t.gov:focus-visible{border-color:#3BCB7C}
 html.nx .hb-bt{display:flex;gap:10px;flex-wrap:wrap}
 html.nx .hb-g.pm .hb-t:not(.acc){min-height:150px}
-html.nx .hb-t.por .hb-i{background:#C09A50;color:#1a1100}html.nx .hb-t.por::after{background:#C09A50}html.nx .hb-t.por:hover,html.nx .hb-t.por:focus-visible{border-color:#CDA95E}
+html.nx .hb-t.por .hb-i{background:#D2A347;color:#1a1100}html.nx .hb-t.por::after{background:#D2A347}html.nx .hb-t.por:hover,html.nx .hb-t.por:focus-visible{border-color:#DDB259}
 html.nx .hb-t.acc{grid-column:1/-1;order:99;flex-direction:row;align-items:center;min-height:0;gap:18px;padding:16px 24px}html.nx .hb-t.acc .hb-n{font-size:30px}html.nx .hb-t.acc .hb-c{margin:0;margin-inline-start:auto}html.nx .hb-t.acc .hb-i{flex:none}
 @media(max-width:560px){html.nx .hb-t.acc{flex-wrap:wrap}html.nx .hb-t.acc .hb-c{margin-inline-start:0;width:100%}}
-html.nx .hb-t.acc .hb-i{background:#40609E;color:#fff}html.nx .hb-t.acc::after{background:#40609E}html.nx .hb-t.acc:hover,html.nx .hb-t.acc:focus-visible{border-color:#4C6EAE}</style>
+html.nx .hb-t.hb-last{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0!important;gap:18px;padding:16px 24px}html.nx .hb-t.hb-last .hb-c{margin:0;margin-inline-start:auto}html.nx .hb-t.hb-last .hb-i{flex:none}
+html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{background:#3E67B8}html.nx .hb-t.acc:hover,html.nx .hb-t.acc:focus-visible{border-color:#5278C4}</style>
 <script>
 (() => {
   const Q = s => document.querySelector(s), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -13611,7 +13668,7 @@ html.nx .hb-t.acc .hb-i{background:#40609E;color:#fff}html.nx .hb-t.acc::after{b
   /* التصميم الجديد تجريبي: يظهر لحساب المالك فقط، وبقية الحسابات ترى التصميم المعتمد */
   const mine = () => { try { return HIDE_ACC.includes(String((cloud && cloud.sess && cloud.sess.email) || '').toLowerCase()); } catch (_) { return false; } };
   const nxSync = () => { const on = mine(), c = document.documentElement.classList; if (c.contains('nx') !== on) { c.toggle('nx', on); if (!on) { const h = Q('#hub'); if (h) h.hidden = true; document.body.style.overflow = ''; } } };
-  nxSync(); setInterval(nxSync, 700);
+  nxSync(); tickV(nxSync, 700);
   /* ---- مؤشر التحميل ---- */
   let oslN = 0, oslT = 0;
   window.osBusy = (label) => {
@@ -13637,7 +13694,7 @@ html.nx .hb-t.acc .hb-i{background:#40609E;color:#fff}html.nx .hb-t.acc::after{b
   function build() {
     const h = Q('#hub'); if (!h) return; const bs = live(); cur = sig();
     const logo = Q('.side .brand'); 
-    h.innerHTML = '<div class="hb-top"><div class="lg">' + (logo ? logo.innerHTML : '') + '</div><div class="hb-bt">' + (PM ? '<button type="button" class="hb-x" data-hb="home">العودة إلى الرئيسية</button>' : '') + '<button type="button" class="hb-x" data-hb="close">متابعة العمل</button></div></div>'
+    h.innerHTML = '<div class="hb-top"><div class="lg">' + (logo ? logo.innerHTML : '') + '</div><div class="hb-bt">' + (PM ? '<button type="button" class="hb-x" data-hb="home">العودة إلى الرئيسية</button>' : '') + '</div></div>'
       + (PM ? '<div class="hb-h"><h1>بوابة <b>الطلب الإلكتروني</b></h1><p>اختر ما تريد متابعته.</p></div>' : '<div class="hb-h"><h1>أهلًا بك في <b>أصول</b></h1><p>اختر القسم الذي تريد العمل فيه.</p></div>') + '<div class="hb-g' + (PM ? ' pm' : '') + '">'
       + bs.map((b, i) => { const n = (b.querySelector('.n') || {}).textContent, ic = b.querySelector('svg'); const alt = false, por = PM || b.matches('.portalb'), acc = b.matches('.accb'), gov = b.matches('[data-gov]');
         return '<button type="button" class="hb-t' + (alt ? ' alt' : '') + (acc ? ' acc' : '') + (gov ? ' gov' : '') + (por ? ' por' : '') + '" style="--d:' + (120 + i * 55) + 'ms" data-hi="' + i + '"><span class="hb-i">' + (ic ? ic.outerHTML : '') + '</span><span class="hb-n">' + esc(labelOf(b)) + '</span>' + (n !== undefined && n !== '' ? '<span class="hb-c"><i>' + esc(n) + '</i>عنصر</span>' : '') + '</button>'; }).join('') + '</div>';
@@ -13654,40 +13711,62 @@ html.nx .hb-t.acc .hb-i{background:#40609E;color:#fff}html.nx .hb-t.acc::after{b
       c.addEventListener('click', () => { let p = false; try { p = typeof isPortal === 'function' && isPortal(page); } catch (_) { } show(p); }); (Q('.main') || document.body).appendChild(c); } return c; };
   const chipFill = (c, name, icon) => { c.innerHTML = '<span class="ci">' + (icon || '') + '</span><b>' + esc(name) + '</b>'; };
   function chipSync() {
+    if (CHIP.busy) return;
     const c = chipEl(), h = Q('#hub'); if (!mine() || (h && !h.hidden) || CHIP.busy) { if (!CHIP.busy) c.hidden = true; return; }
     const on = Q('#tabs > button.on:not(.portal-back)'); if (!on) { return; } const name = labelOf(on), ic = on.querySelector('svg'), key = name;
     if (key !== CHIP.key || c.hidden) { CHIP.key = key; chipFill(c, name, ic ? ic.outerHTML : ''); } c.hidden = false;
   }
-  setInterval(chipSync, 350);
+  /* عناوين بوابة الطلب: تُعرض متجاورة، وبالضغط على عنوان تظهر أقسامه تحتها في صف ثانٍ */
+  let GOPEN = null, GLASTON = null;
+  function groupSync() {
+    if (CHIP.busy) return;
+    const t = Q('#tabs'); if (!t) return; const hs = [...t.querySelectorAll(':scope > .portal-h')];
+    if (!mine() || !hs.length) { if (t.dataset.gset) { delete t.dataset.gset; t.querySelectorAll('[data-g]').forEach(b => b.removeAttribute('data-g')); } GOPEN = null; GLASTON = null; return; }
+    let g = -1, onG = null;
+    [...t.children].forEach(el => { if (el.classList.contains('portal-h')) { g++; if (el.dataset.gh !== String(g)) el.dataset.gh = g; return; } if (el.classList.contains('portal-back') || el.hasAttribute('data-pvw')) return; if (g < 0) return; if (el.dataset.g !== String(g)) el.dataset.g = g; if (el.classList.contains('on')) onG = g; });
+    if (onG !== null && onG !== GLASTON) { GLASTON = onG; GOPEN = onG; }
+    if (GOPEN === null) GOPEN = 0;
+    if (t.dataset.gset !== String(GOPEN)) t.dataset.gset = GOPEN;
+  }
+  tickV(groupSync, 150);
+  document.addEventListener('click', ev => { const h = ev.target.closest('#tabs > .portal-h'); if (!h || !mine()) return; ev.stopPropagation(); GOPEN = +h.dataset.gh; groupSync(); }, true);
+  /* إن بقي مربع وحيد في آخر صف يتحول إلى مستطيل بعرض الصف */
+  function fitLast() { if (CHIP.busy) return; const g = Q('#hub .hb-g'); if (!g) return; const ts = [...g.querySelectorAll('.hb-t:not(.acc)')]; ts.forEach(t => t.classList.remove('hb-last')); if (ts.length < 2) return; const t0 = ts[0].offsetTop; let cols = 0; ts.forEach(t => { if (t.offsetTop === t0) cols++; }); if (cols > 1 && ts.length % cols === 1) ts[ts.length - 1].classList.add('hb-last'); }
+  tickV(fitLast, 300); addEventListener('resize', fitLast);
+  tickV(chipSync, 350);
   function go(btn, tile) {
     if (!btn) return; const name = labelOf(btn), ic = btn.querySelector('svg'), icon = ic ? ic.outerHTML : '';
     const open = () => { try { btn.click(); } catch (_) { } };
     const h = Q('#hub');
     if (REDUCE || !Element.prototype.animate) { hide(); open(); return; }
-    const r = tile.getBoundingClientRect(), chip = chipEl(), main = Q('.main');
-    CHIP.busy = true; chipFill(chip, name, icon); chip.hidden = false; chip.style.visibility = 'hidden'; CHIP.key = name;
-    let tr = btn.getBoundingClientRect(); if (!tr.width) tr = { left: innerWidth - 220, top: 12, width: 150, height: 40 }; /* موضع الهبوط: زر القسم في الشريط العلوي */
+    CHIP.busy = true;
+    const r = tile.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    const hi = tile.querySelector('.hb-i'); const ac = hi ? getComputedStyle(hi).backgroundColor : '#C6453D';
+    const fg = hi ? getComputedStyle(hi).color : '#fff';
     const fl = document.createElement('div'); fl.id = 'nxfl';
-    fl.innerHTML = '<div class="la"><span class="hb-i">' + icon + '</span><span class="hb-n">' + esc(name) + '</span></div><div class="lb"><span class="ci">' + icon + '</span><b>' + esc(name) + '</b></div>';
-    Object.assign(fl.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); document.body.appendChild(fl);
-    tile.style.visibility = 'hidden';
-    const EZ = 'cubic-bezier(.65,0,.2,1.08)', T0 = 140, TM = 760;
-    /* باقي المربعات والترويسة تتلاشى */
-    h.querySelectorAll('.hb-t, .hb-top, .hb-h').forEach(el => { if (el !== tile) el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94) translateY(10px)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' }); });
-    fl.animate([{ transform: 'scale(1)' }, { transform: 'scale(.95)' }, { transform: 'scale(1)' }], { duration: T0 + 60, easing: 'ease-out' });
-    const mv = fl.animate([{ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '24px 24px 24px 6px' },
-      { offset: .55, left: (r.left + (tr.left - r.left) * .62) + 'px', top: (Math.min(r.top, tr.top) - 18 + (tr.top - r.top) * .55) + 'px', width: (r.width + (tr.width - r.width) * .6) + 'px', height: (r.height + (tr.height - r.height) * .62) + 'px', borderRadius: '18px 18px 18px 5px' },
-      { left: tr.left + 'px', top: tr.top + 'px', width: tr.width + 'px', height: tr.height + 'px', borderRadius: '12px 12px 12px 3px' }], { duration: TM, delay: T0, easing: EZ, fill: 'forwards' });
-    fl.querySelector('.la').animate([{ opacity: 1 }, { opacity: 1, offset: .12 }, { opacity: 0 }], { duration: TM * .55, delay: T0, fill: 'both' });
-    fl.querySelector('.lb').animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], { duration: TM * .8, delay: T0, fill: 'both' });
-    /* القسم يُفتح تحت الغطاء ثم تتلاشى الخلفية لتكشفه */
-    setTimeout(open, T0 + 260);
-    setTimeout(() => { h.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-in-out', fill: 'forwards' }); }, T0 + 330);
-    mv.onfinish = () => { h.getAnimations().forEach(a => a.cancel()); h.querySelectorAll('*').forEach(el => el.getAnimations && el.getAnimations().forEach(a => a.cancel())); hide(); tile.style.visibility = '';
-      chip.style.visibility = ''; fl.remove(); CHIP.busy = false; btn.animate([{ boxShadow: '0 0 0 0 rgba(255,82,71,.8)' }, { boxShadow: '0 0 0 12px rgba(255,82,71,0)' }], { duration: 560, easing: 'ease-out' }); };
+    fl.style.setProperty('--ac', ac); fl.style.setProperty('--fg', fg);
+    fl.innerHTML = '<div class="fx"><span class="fi">' + icon + '</span><b>' + esc(name) + '</b></div>';
+    document.body.appendChild(fl);
+    const from = 'inset(' + r.top + 'px ' + (W - r.right) + 'px ' + (H - r.bottom) + 'px ' + r.left + 'px round 24px 24px 24px 6px)', to = 'inset(0px 0px 0px 0px round 0px)';
+    /* ينفتح القسم من موضع المربع نفسه ليغمر الشاشة: حركة بالقص فقط دون تحريك عناصر ثقيلة */
+    const ex = fl.animate([{ clipPath: from }, { clipPath: to }], { duration: 560, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'forwards' });
+    const fx = fl.querySelector('.fx');
+    fx.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 0, transform: 'scale(.7)', offset: .3 }, { opacity: 1, transform: 'scale(1)' }], { duration: 560, easing: 'ease-out', fill: 'forwards' });
+    h.animate([{ transform: 'scale(1)', filter: 'none' }, { transform: 'scale(.97)', filter: 'none' }], { duration: 560, easing: 'ease-in', fill: 'forwards' });
+    ex.onfinish = () => {
+      hide(); open(); h.getAnimations().forEach(a => a.cancel());
+      const root = document.documentElement; root.classList.add('nxin');
+      setTimeout(() => {
+        fx.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.12)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
+        const out = fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 460, delay: 80, easing: 'ease-out', fill: 'forwards' });
+        out.onfinish = () => { fl.remove(); CHIP.busy = false; };
+        btn.animate([{ boxShadow: '0 0 0 0 rgba(228,101,93,.8)' }, { boxShadow: '0 0 0 12px rgba(228,101,93,0)' }], { duration: 600, delay: 200, easing: 'ease-out' });
+        setTimeout(() => root.classList.remove('nxin'), 1100);
+      }, 90);
+    };
   }
   /* ---- التشغيل: تظهر الرئيسية عند فتح التطبيق، وبالضغط على الشعار في أي وقت ---- */
-  document.addEventListener('click', ev => { if (!mine()) return; if (ev.target.closest('.side .brand')) show(false); else if (ev.target.closest('#tabs .portal-h')) show(true); });
+  document.addEventListener('click', ev => { if (!mine()) return; if (ev.target.closest('.side .brand')) show(false); });
   setInterval(() => { const h = Q('#hub'); if (h && !h.hidden && sig() !== cur) { const y = h.scrollTop; build(); h.scrollTop = y; } }, 800);
   /* الدخول إلى بوابة الطلب (من الرئيسية أو الشريط الجانبي) يفتح مربعات البوابة */
   let wasP = false; setInterval(() => { if (!mine()) { wasP = false; return; } let inP = false; try { inP = typeof isPortal === 'function' && isPortal(page); } catch (_) { }
