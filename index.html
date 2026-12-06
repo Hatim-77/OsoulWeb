@@ -510,6 +510,9 @@ input.cctab{width:190px;cursor:text;color:var(--ink);background:var(--panel)}
 .ccp{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
 .ccp label{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}.ccp label:last-child{border-bottom:0}
 #gov-d .b{padding:14px 18px}#gov-d input[type=search]{width:100%;margin-bottom:10px}
+.adv{margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.advh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.advh small{color:var(--ink2);font-size:12px}
+.advg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.advc{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.advc .l{font-size:12.5px;color:var(--ink2)}.advc .v{font-size:22px;font-weight:800;margin:2px 0}.advc .s{font-size:12px;color:var(--ink2)}.advc.w{border-color:#d9a14a}
+.advl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.advb{width:100%;text-align:start;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}.advb span{font-size:12px;color:var(--ink2)}.advb:hover{border-color:var(--accent,#d6453d)}
 .gvl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-height:60vh;overflow:auto}
 .gv{display:flex;flex-direction:column;gap:3px;text-align:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);cursor:pointer;font:inherit;text-decoration:none}
 .gv[hidden]{display:none}.gv small{color:var(--ink2);direction:ltr;text-align:right;font-size:11.5px}.gv:hover{border-color:var(--accent,#d6453d)}
@@ -1087,6 +1090,7 @@ html.nx .file{position:relative;background:color-mix(in srgb,var(--c) 22%,var(--
 html.nx .file:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--sh)}
 html.nx .file .no{width:40px;height:40px;border-radius:13px 13px 13px 4px;display:grid;place-items:center;font-weight:900;font-size:17px;box-shadow:3px 3px 0 var(--sh);color:#fff;text-shadow:0 1px 0 #0003}
 html.nx .file.off{opacity:.7;background:var(--panel)!important;border-color:var(--line)}html.nx .file.off .no{color:#fff}
+html.nx .adv{border-radius:18px 18px 18px 5px;box-shadow:4px 4px 0 var(--sh);border-width:1.5px}
 html.nx #nxchip{display:none!important}
 html.nx #hub .hb-n{font-size:18px!important;font-weight:800!important}
 html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
@@ -1115,6 +1119,7 @@ html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
 <dialog id="kw"><div class="h"><b>تنبيه: نوع العرض</b><button class="btn sm" id="kw-x" type="button" aria-label="إلغاء رفع العرض">✕ إلغاء الرفع</button></div><div class="b"><p id="kw-t"></p></div><div class="f"><button class="btn primary" id="kw-mv" type="button">نقله إلى المقارنة الصحيحة</button><button class="btn" id="kw-ok" type="button">إبقاؤه هنا</button></div></dialog>
 <dialog id="reset"><img class="rp-logo" src="icon-192.png" alt=""><div class="h"><b>تعيين كلمة مرور جديدة</b></div><div class="b"><p class="note" style="margin:0">اكتب كلمة المرور الجديدة مرتين، وبعد حفظها ستسجّل دخولك بها من شاشة الدخول.</p><label for="rs-p">كلمة المرور الجديدة</label><input id="rs-p" type="password" autocomplete="new-password"><label for="rs-c">تأكيد كلمة المرور</label><input id="rs-c" type="password" autocomplete="new-password"><div class="err" id="rs-err" role="alert"></div></div><div class="f"><button class="btn primary" id="rs-go">حفظ كلمة المرور</button></div></dialog>
 <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
+<input id="ai-in" type="file" accept="image/*,.pdf" style="display:none">
 <input id="file-in" type="file" multiple accept=".pdf,.xlsx,.xls,.xlsm,.csv,.tsv,.txt" style="display:none">
 <input id="file-quote" type="file" multiple accept=".pdf,.xlsx,.xls,.xlsm,.csv,.tsv,.txt" style="display:none">
 <input id="file-mine" type="file" multiple accept=".pdf,.xlsx,.xls,.xlsm,.csv,.tsv,.txt" style="display:none">
@@ -1617,6 +1622,33 @@ function groupCats(rows) {
   const cats = new Map(); rows.forEach(g => { let k = g.cat || catOf(g.desc); if (cnt[k] < 3 && !CAT_NAME[k]) k = 'أخرى'; if (!cats.has(k)) cats.set(k, []); cats.get(k).push(g); });
   return [...cats.entries()].sort((a, b) => (a[0] === 'أخرى') - (b[0] === 'أخرى') || dlName(a[0]).localeCompare(dlName(b[0]), 'ar'));
 }
+/* المساعد (إحصائي، بلا نموذج ذكاء): يلتقط الأسعار المشكوك فيها ويحسب فرص التوفير، ويشرح سبب كل ملاحظة */
+function adviceData(cmp) {
+  const med = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+  const sus = [];
+  let save = 0, n = 0;
+  cmp.forEach(g => {
+    const list = Object.entries(g.cells).filter(([, c]) => c.price > 0); if (list.length < 2) return;
+    const pr = list.map(([, c]) => c.price), md = med(pr);
+    let flagged = false;
+    list.forEach(([id, c]) => {
+      const r = c.price / md, hi = list.length >= 3 ? 3 : 4, lo = list.length >= 3 ? 1 / 3 : 1 / 4;
+      if (r >= hi || r <= lo) { sus.push({ g, id, c, md, r }); flagged = true; }
+    });
+    if (!flagged) { const avg = pr.reduce((a, b) => a + b, 0) / pr.length; save += avg - Math.min(...pr); n++; }
+  });
+  sus.sort((a, b) => Math.abs(Math.log(b.r)) - Math.abs(Math.log(a.r)));
+  return { sus, save, n };
+}
+function adviceHtml(cmp) {
+  if (!cmp.length) return '';
+  const { sus, save, n } = adviceData(cmp);
+  const top = sus.slice(0, 5).map(x => { const f = files.find(y => y.id === x.id); return `<li><button type="button" class="advb" data-vsn="${esc(String(x.c.no || x.g.desc).slice(0, 40))}"><b>${esc(x.g.desc.slice(0, 60))}</b><span>${esc(f ? f.name : '')}: ${nf.format(x.c.price)} ر.س، وبقية الأسعار حول ${nf.format(Math.round(x.md))} (${x.r >= 1 ? 'أعلى' : 'أدنى'} بنحو ${x.r >= 1 ? x.r.toFixed(1) : (1 / x.r).toFixed(1)} أضعاف)</span></button></li>`; }).join('');
+  return `<div class="adv"><div class="advh"><b>ملاحظات المساعد</b><small>حسابات إحصائية على أسعار الملفات، دون ذكاء اصطناعي بعد</small></div>
+    <div class="advg"><div class="advc"><div class="l">فرصة توفير</div><div class="v">${nf.format(Math.round(save))} ر.س</div><div class="s">لو اشتريت وحدة من كل صنف من الأرخص بدل متوسط الموردين (${n} صنف)</div></div>
+    <div class="advc ${sus.length ? 'w' : ''}"><div class="l">أسعار مشكوك فيها</div><div class="v">${sus.length}</div><div class="s">${sus.length ? 'سعر بعيد جدًا عن بقية الموردين، قد يكون خطأ قراءة. الأصناف المشكوك فيها لا تدخل في حساب التوفير.' : 'لا توجد أسعار شاذة بين الأصناف المشتركة.'}</div></div></div>
+    ${top ? `<ul class="advl">${top}</ul>${sus.length > 5 ? `<div class="s">وهناك ${sus.length - 5} أخرى.</div>` : ''}` : ''}</div>`;
+}
 function viewResults() {
   if (!files.length) return '';
   const { all, rows, multi } = resultsData();
@@ -1627,7 +1659,7 @@ function viewResults() {
   const tiles = files.length > 1 ? `<div class="tiles">
     <div class="tile"><div class="l">أصناف موجودة عند أكثر من شركة</div><div class="v">${cmp.length}</div><div class="s">من ${all.length} صنف في كل الملفات</div></div>
     <div class="tile"><div class="l">الأرخص في أكثر الأصناف</div><div class="v" style="font-size:20px">${tf ? `<span class="bn" style="--c:${colorOf(tf)}"><span class="dot"></span>${esc(tf.name)}</span>` : '—'}</div><div class="s">${top ? top[1] + ' صنف' : ''}</div></div>
-    <div class="tile"><div class="l">متوسط الفرق بين أرخص وأغلى سعر</div><div class="v">${avg.toFixed(0)}%</div><div class="s">نسبة الزيادة عن الأرخص</div></div></div>` : '';
+    <div class="tile"><div class="l">متوسط الفرق بين أرخص وأغلى سعر</div><div class="v">${avg.toFixed(0)}%</div><div class="s">نسبة الزيادة عن الأرخص</div></div></div>` + adviceHtml(cmp) : '';
   const head = files.map(f => `<th class="co" style="--c:${colorOf(f)}"><span class="dot"></span>${esc(fileHead(f))}</th>`).join('');
   /* الأصفر لمنشأ غير الياباني (ماليزي، تايواني، صيني...)؛ الياباني وساكا والأصلي كما هي */
   const ogDiff = (g, c) => !!c.og && !/ياباني|ساكا|اصلي/.test(c.og);
@@ -1668,8 +1700,8 @@ function render() {
   ctxPage = page; ui = page === 'mine' ? uiM : page === 'toyota' ? uiT : page === 'all' ? uiA : uiN; files = page === 'mine' ? filesM : page === 'toyota' ? filesT : page === 'all' ? filesA : filesN;
   const a = document.activeElement, keep = a && a.id === 'q' ? [a.selectionStart, a.selectionEnd] : null;
   const dz = !isCmp(page) ? '' : !files.length
-    ? `<div class="drop" id="drop"><h2>ارفع ملفات عروض ${KIND_AR[page]}</h2><p>مقارنة أسعار الشركات الموردة صنفًا بصنف، من ملفات PDF أو Excel أو CSV.</p><button class="btn primary" id="pick">اختيار الملفات</button> <button class="btn link" id="pastebtn">أو الصق نصاً</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button>${ui.paste ? pasteBox() : ''}<p class="note">ملفات PDF العادية تُقرأ مباشرة. أما الصور وملفات PDF الممسوحة ضوئياً فلا يمكن قراءتها هنا.</p></div>`
-    : `<div class="drop mini" id="drop"><p>أضف ملفاً آخر لإضافة شركة لمقارنة ${KIND_AR[page]}.</p><div><button class="btn primary" id="pick">إضافة ملفات</button> <button class="btn link" id="pastebtn">لصق نص</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button> <button class="btn link" id="clear">إزالة الكل من المقارنة</button></div>${ui.paste ? `<div style="flex-basis:100%">${pasteBox()}</div>` : ''}</div>`;
+    ? `<div class="drop" id="drop"><h2>ارفع ملفات عروض ${KIND_AR[page]}</h2><p>مقارنة أسعار الشركات الموردة صنفًا بصنف، من ملفات PDF أو Excel أو CSV.</p><button class="btn primary" id="pick">اختيار الملفات</button> <button class="btn" id="aibtn" title="يقرأ صورة أو PDF ممسوحاً ضوئياً بالذكاء الاصطناعي">قراءة بالذكاء الاصطناعي</button> <button class="btn link" id="pastebtn">أو الصق نصاً</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button>${ui.paste ? pasteBox() : ''}<p class="note">ملفات PDF العادية تُقرأ مباشرة. أما الصور وملفات PDF الممسوحة ضوئياً فلا يمكن قراءتها هنا.</p></div>`
+    : `<div class="drop mini" id="drop"><p>أضف ملفاً آخر لإضافة شركة لمقارنة ${KIND_AR[page]}.</p><div><button class="btn primary" id="pick">إضافة ملفات</button> <button class="btn" id="aibtn" title="يقرأ صورة أو PDF ممسوحاً ضوئياً بالذكاء الاصطناعي">قراءة بالذكاء الاصطناعي</button> <button class="btn link" id="pastebtn">لصق نص</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button> <button class="btn link" id="clear">إزالة الكل من المقارنة</button></div>${ui.paste ? `<div style="flex-basis:100%">${pasteBox()}</div>` : ''}</div>`;
   $('#app').innerHTML = !isCmp(page) ? '' : `<div class="ktop"><div class="kseg" role="tablist">${['nissan', 'toyota', 'all'].map(k => `<button data-page="${k}" role="tab" aria-selected="${page === k}" class="${page === k ? 'on' : ''}">${k === 'all' ? 'الكل' : KIND_AR[k]}<span class="n">${(k === 'nissan' ? filesN : k === 'toyota' ? filesT : filesA).length}</span></button>`).join('')}</div><button type="button" class="btn ccb" data-cc="open">مقارنة خاصة</button></div>` + (typeof obCard === 'function' ? obCard() : '') + dz + viewFiles() + `<div id="res">${viewResults()}</div>`;
   { const ps = document.getElementById('portslot'); if (ps) ps.innerHTML = !isPortal(page) && portalOk() ? `<button data-page="${superOk() ? 'customers' : 'orders'}" class="portalb"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>بوابة الطلب الإلكتروني${portBadgeHtml()}</button>` : ''; }
   $('#tabs').innerHTML = isPortal(page) ? portalTabs() : `<button data-page="${lastCmp}" class="${isCmp(page) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>المقارنة<span class="n">${filesN.length + filesT.length}</span></button><button data-page="history" class="${page === 'history' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>العروض السابقة<span class="n">${saved.filter(f => !f.mine).length}</span></button><button data-page="mine" class="${page === 'mine' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>عروضي<span class="n">${saved.filter(f => f.mine).length}</span></button><button data-page="quote" class="${page === 'quote' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>عرض سعر</button><button data-page="vault" class="${page === 'vault' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>الملفات</button><button data-page="stock" class="${page === 'stock' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>المخزون</button><button data-gov="1" type="button"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg>الدوائر الحكومية</button>`;
@@ -1769,6 +1801,33 @@ function guessCompany(rows, extra, head) {
     if (cells.length === 1) { const t = cleanCo(cells[0]); if (t) return t; }
   }
   return '';
+}
+/* ---------- قارئ العروض الذكي: صورة أو PDF ممسوح ضوئياً يتحول إلى عرض (الدالة offers-ai على Supabase) ---------- */
+let aiBusy = false;
+async function aiRead(file) {
+  const isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name || '');
+  if (aiBusy) return; aiBusy = true;
+  try {
+    toast('جارٍ قراءة الملف بالذكاء الاصطناعي، قد يستغرق دقيقة...');
+    let body;
+    if (isPdf) { if (file.size > 4.4e6) throw { status: 413 }; body = { pdf: await cpB64(file) }; }
+    else {
+      const img = await new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; i.src = u; });
+      const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      body = { image: c.toDataURL('image/jpeg', .85).split(',')[1] };
+    }
+    const ac = new AbortController(), tk = setTimeout(() => ac.abort(), 170000); let r; try { r = await cloud.http('/functions/v1/offers-ai', { method: 'POST', body: JSON.stringify(body), signal: ac.signal }); } finally { clearTimeout(tk); }
+    const its = r && Array.isArray(r.items) ? r.items : [];
+    if (!its.length) { toast('لم أجد أصنافاً بأسعار في هذا الملف. جرّب صورة أوضح.'); return; }
+    const rows = [['الصنف', 'رقم الصنف', 'السعر', 'الماركة'], ...its.map(x => [x.desc || '', x.no || '', x.price, x.brand || ''])];
+    const base = String(file.name || '').replace(/\.[^.]+$/, '');
+    const id = addRows(rows, base || 'شركة ' + (saved.length + 1), null, false);
+    if (id) { const inp = document.querySelector('input[data-name="' + id + '"]'); if (inp) { inp.focus(); inp.select(); } kindCheck(id, base); toast('قُرئ ' + its.length + ' صنفاً بالذكاء الاصطناعي. راجعها بفتح العرض قبل الاعتماد عليها.', 'ok'); }
+  } catch (e) {
+    const st = e && e.status, code = e && e.data && e.data.code;
+    toast(st === 429 ? 'تعذرت القراءة الآن. حاول لاحقًا.' : st === 404 ? 'خدمة القراءة الذكية غير مفعّلة بعد.' : st === 413 ? 'الملف كبير جدًا، جرّب صورة أصغر.' : st === 403 ? 'هذه الخدمة للموظفين فقط.' : code === 'credits' ? 'تعذرت القراءة: رصيد OpenRouter غير كافٍ.' : 'تعذرت قراءة الملف. حاول مرة أخرى بصورة أوضح.');
+  } finally { aiBusy = false; }
 }
 async function addFiles(list, mine) { for (const f of list) await addFile(f, mine); }
 
@@ -1874,7 +1933,7 @@ const cloud = {
     let r, txt; try { r = await fetch(CLOUD.url + path, { ...opt, headers: h, ...(ac && !opt.signal ? { signal: ac.signal } : {}) }); txt = await r.text(); }
     catch (e) { if (e && e.name === 'AbortError') { const t = new Error('انتهت مهلة الاتصال'); t.status = 0; throw t; } throw e; }
     finally { clearTimeout(tk); } let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
-    if (!r.ok) { const e = new Error((j && (j.msg || j.error_description || j.message || j.error)) || ('http ' + r.status)); e.status = r.status; throw e; }
+    if (!r.ok) { const e = new Error((j && (j.msg || j.error_description || j.message || j.error)) || ('http ' + r.status)); e.status = r.status; e.data = j; throw e; }
     return j;
   },
   setSess(j) { this.sess = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || (this.sess && this.sess.email) || '', name: (j.user && j.user.user_metadata && j.user.user_metadata.name) || (this.sess && this.sess.name) || '', mc: (j.user && j.user.user_metadata) ? !!j.user.user_metadata.must_change : !!(this.sess && this.sess.mc), kind: (j.user && j.user.user_metadata && j.user.user_metadata.kind) || (this.sess && this.sess.kind) || '' }; lsSet(SESS_KEY, JSON.stringify(this.sess)); },
@@ -2112,6 +2171,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.open) openOffer(t.dataset.open);
   else if (t.dataset.page) { page = t.dataset.page; try { location.hash = page; } catch (x) { } render(); window.scrollTo(0, 0); }
   else if (t.id === 'pick') $('#file-in').click();
+  else if (t.id === 'aibtn') { if (aiBusy) { toast('جارٍ قراءة ملف، انتظر انتهاءه'); } else $('#ai-in').click(); }
   else if (t.id === 'pick-mine') $('#file-mine').click();
   else if (t.id === 'pastebtn') { ui.paste = !ui.paste; render(); }
   else if (t.id === 'padd') { const tx = $('#ptext').value; if (!tx.trim()) { toast('الصق النص أولاً'); return; } ui.paste = false; addRows(parseText(tx), $('#pname').value.trim() || 'شركة ' + (files.length + 1)); }
@@ -2170,6 +2230,7 @@ window.addEventListener('pagehide', flushName);
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'file-in') { addFiles([...t.files]); t.value = ''; }
+  else if (t.id === 'ai-in') { const f = t.files && t.files[0]; t.value = ''; if (f) aiRead(f); }
   else if (t.id === 'file-mine') { addFiles([...t.files], true); t.value = ''; }
   else if (t.id === 'sort') { ui.sort = t.value; refreshResults(); }
   else if (t.id === 'single') { ui.single = t.checked; refreshResults(); }
