@@ -1073,6 +1073,21 @@ html.nx .side:has(.tabs .portal-h)::before{content:"";order:7;flex:0 0 100%;heig
 html.nx .side .tabs>.portal-h,html.nx .side .tabs>.portal-h:not(:first-of-type){order:6;display:flex;align-items:center;margin:0!important;padding:8px 18px;cursor:pointer;font-size:14.5px;font-weight:800;color:#D6B26A!important;background:rgba(192,154,80,.12);border-radius:12px 12px 12px 3px}
 html.nx .side .tabs>.portal-h::before,html.nx .side .tabs>.portal-h:not(:first-of-type)::before{width:8px;height:8px;margin-inline-end:9px;background:#D2A347}
 html.nx .side .tabs>.portal-h:hover{background:rgba(192,154,80,.2)}
+/* ===== لمسة اللابتوب: شعار أكبر، تبويبات متباعدة، وشريط عنوان النافذة مدمج في الشريط العلوي ===== */
+@media (min-width:821px){
+  html.nx .side{height:76px;gap:26px}
+  html.nx .side .brand .logo{width:210px!important;max-width:210px!important}
+  html.nx .side .tabs{gap:12px}
+  html.nx .side .tabs button{padding:10px 18px;font-size:15px}
+  html.nx .side:has(.tabs .portal-h){height:auto;padding:12px 24px 18px;gap:12px 18px}
+  html.nx .side:has(.tabs .portal-h) .brand .logo{width:210px!important}
+  html.nx .side:has(.tabs .portal-h) .tabs>*{margin-block:2px}
+  html.nx .side .tabs>.portal-h,html.nx .side .tabs>.portal-h:not(:first-of-type){padding:10px 20px}
+}
+@media (display-mode:window-controls-overlay){
+  html.nx .side{-webkit-app-region:drag;app-region:drag;padding-inline:24px;padding-left:max(24px,calc(env(titlebar-area-x,0px) + 14px));padding-right:max(24px,calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 14px));min-height:calc(env(titlebar-area-height,0px) + 52px)}
+  html.nx .side button,html.nx .side a,html.nx .side input,html.nx .side .brand{-webkit-app-region:no-drag;app-region:no-drag}
+}
 html.nx .side .tabs[data-gset="0"]>.portal-h[data-gh="0"],html.nx .side .tabs[data-gset="1"]>.portal-h[data-gh="1"],html.nx .side .tabs[data-gset="2"]>.portal-h[data-gh="2"]{background:#D2A347;color:#1a1100!important}
 html.nx .side .tabs[data-gset="0"]>.portal-h[data-gh="0"]::before,html.nx .side .tabs[data-gset="1"]>.portal-h[data-gh="1"]::before,html.nx .side .tabs[data-gset="2"]>.portal-h[data-gh="2"]::before{background:#1a1100}
 html.nx .side:has(.tabs .portal-h) .tabs>[data-g]{order:8}
@@ -1121,7 +1136,7 @@ html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.12</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.14</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -13887,7 +13902,7 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
     };
   }
   /* ---- التشغيل: تظهر الرئيسية عند فتح التطبيق، وبالضغط على الشعار في أي وقت ---- */
-  document.addEventListener('click', ev => { if (!mine()) return; if (ev.target.closest('.side .brand')) show(false); });
+  document.addEventListener('click', ev => { if (!mine()) return; if (ev.target.closest('.side .brand')) { let p = false; try { p = typeof isPortal === 'function' && isPortal(page) && !!Q('#tabs .portal-h'); } catch (_) { } show(p); } });
   setInterval(() => { const h = Q('#hub'); if (h && !h.hidden && sig() !== cur) { const y = h.scrollTop; build(); h.scrollTop = y; } }, 800);
   /* الدخول إلى بوابة الطلب (من الرئيسية أو الشريط الجانبي) يفتح مربعات البوابة */
   let wasP = false; setInterval(() => { if (!mine()) { wasP = false; return; } let inP = false; try { inP = typeof isPortal === 'function' && isPortal(page); } catch (_) { }
