@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="شركة أصول القطع"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="color-scheme" content="dark light">
 <script>try{var T=localStorage.getItem("osoul_theme");if(T==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
-<script>try{var c=/^#order/i.test(location.hash)||/"kind":"customer"/.test(localStorage.getItem("usool-sess-v1")||"");if(c){document.documentElement.classList.add("cpi");var ml=document.querySelector('link[rel=manifest]');if(ml)ml.setAttribute("href","manifest-order.webmanifest");}}catch(e){}</script>
+<script>try{var h=/^#order/i.test(location.hash)||/(^|[-.])(order|orders|portal)([-.]|$)/i.test(location.hostname),v=localStorage.getItem("usool-sess-v1")||"",q=localStorage.getItem("usool-sess-cp")||"",vc=/"kind":"customer"/.test(v),pc=/"kind":"customer"/.test(q),vs=!!v&&v!=="null"&&!vc,c=h||vc||(pc&&!vs);window.__CPM=c;window.__CPK=c?"usool-sess-cp":"usool-sess-v1";if(c&&vc&&!pc){localStorage.setItem("usool-sess-cp",v);localStorage.setItem("usool-sess-v1","null");}if(c){document.documentElement.classList.add("cpi");var ml=document.querySelector('link[rel=manifest]');if(ml)ml.setAttribute("href","manifest-order.webmanifest");}}catch(e){}</script>
 <script>try{if(/"email":"hatimwork4@gmail\.com"/i.test(localStorage.getItem("usool-sess-v1")||""))document.documentElement.classList.add("nx");}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1147,7 +1147,7 @@ html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.33</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.35</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -1909,7 +1909,7 @@ $('#of-q').addEventListener('input', () => { focusI = null; fillOffer(); });
 /* بعد إنشاء مشروع Supabase ضع هنا عنوانه والمفتاح العام (anon). اتركهما فارغين ليعمل الموقع على هذا الجهاز فقط. */
 const CLOUD = Object.assign({ url: 'https://vfolxamiflablfoekbhd.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmb2x4YW1pZmxhYmxmb2VrYmhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MjY3NjEsImV4cCI6MjExMTAwMjc2MX0.ffmy79luRsRHI32HqvNEtDWKG0WMv4YJoa9f8yPBG5s' }, window.USOOL_CLOUD || {});
 const HIDE_ACC = ['hatimwork4@gmail.com'];
-const IMP_KEY = 'usool-imp-v1', SESS_KEY = 'usool-sess-v1', SYNCED_KEY = 'usool-synced-v1';
+const IMP_KEY = 'usool-imp-v1', SESS_KEY = window.__CPK || 'usool-sess-v1', SYNCED_KEY = 'usool-synced-v1';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
 /* الجوال كاسم دخول: يُحوَّل داخليًا إلى بريد غير ظاهر للمستخدم */
@@ -2327,7 +2327,7 @@ const QD = { brand: QBRAND, own: QOWN, fixed: Object.assign({}, QFIXED) }; /* ا
 /* انترو العميل المتحرك: يظهر عند كل فتح للتطبيق ويُتخطى باللمس، فلا يظهر الانترو القديم للعميل أبدًا */
 (() => {
   const el = document.getElementById('intro'); if (!el || !introOn) { document.documentElement.classList.remove('cpi'); return; }
-  let cust = /^#order/i.test(location.hash); try { if (!cust) cust = /"kind":"customer"/.test(localStorage.getItem('usool-sess-v1') || ''); } catch (e) { }
+  let cust = !!window.__CPM || /^#order/i.test(location.hash);
   if (cust && !recov && !recovErr && matchMedia('(prefers-reduced-motion:reduce)').matches) { document.documentElement.classList.remove('cpi'); endIntro(); return; }
   if (!cust || recov || recovErr || matchMedia('(prefers-reduced-motion:reduce)').matches) { document.documentElement.classList.remove('cpi'); return; }
   clearTimeout(window.__itm); el.classList.add('sc');
@@ -13120,7 +13120,7 @@ function cpShell() {
 const CPI = { ev: null };
 const cpInstStandalone = () => { try { return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode:standalone)').matches)); } catch (_) { return false; } };
 const cpInstIos = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const cpInstHidden = () => { try { return Date.now() - (+localStorage.getItem('cp-inst-x') || 0) < 14 * 864e5; } catch (_) { return false; } };
+const cpInstHidden = () => { try { if (localStorage.getItem('cp-inst-d')) return true; return Date.now() - (+localStorage.getItem('cp-inst-x') || 0) < 14 * 864e5; } catch (_) { return false; } };
 function cpInstShow() {
   const old = document.getElementById('cp-inst'); if (old) old.remove();
   const host = document.getElementById('cp'); if (!host || !CP || !CP.me || CP.me.preview || cpInstStandalone() || cpInstHidden() || !(CPI.ev || cpInstIos())) return;
@@ -13141,8 +13141,7 @@ function cpInstDlg() {
 async function cpInstall() {
   const ev = CPI.ev;
   if (!ev) { cpInstDlg(); return; }
-  CPI.ev = null; try { ev.prompt(); const c = await ev.userChoice; if (c && c.outcome === 'accepted') { const b = document.getElementById('cp-inst'); if (b) b.remove(); return; } } catch (_) { }
-  cpInstShow();
+  CPI.ev = null; try { ev.prompt(); await ev.userChoice; } catch (_) { }
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); CPI.ev = e; try { if (typeof CP !== 'undefined' && CP && CP.me) cpInstShow(); } catch (_) { } });
 window.addEventListener('appinstalled', () => { CPI.ev = null; const b = document.getElementById('cp-inst'); if (b) b.remove(); try { toast('ثُبّت التطبيق على جهازك.'); } catch (_) { } });
@@ -13804,7 +13803,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.cpa === 'gall') { CP.goAll = !CP.goAll; CP.gx = new Set(); if (!CP.goAll) CP.go = new Set(); cpRes(); }
   else if (t.dataset.cpfav) { const id = t.dataset.cpfav; if (CP.fav.has(id)) CP.fav.delete(id); else { const r = cpFind(id); if (r) CP.fav.set(id, { id: r.id, no: r.no, descr: r.descr, brand: r.brand }); } cpFavSave(); if (CP.tab === 'fav') { const row = t.closest('.cp-it'); if (!CP.fav.has(id) && row) row.remove(); if (!CP.fav.size) cpFavView(); } else { t.classList.toggle('on', CP.fav.has(id)); t.setAttribute('aria-pressed', CP.fav.has(id)); } if (t.closest('li')) t.closest('li').remove(); }
   else if (t.dataset.cpa === 'paste') cpPasteOpen();
-  else if (t.dataset.cpa === 'inst') cpInstall();
+  else if (t.dataset.cpa === 'inst') { try { localStorage.setItem('cp-inst-d', '1'); } catch (_) { } const cb = document.getElementById('cp-inst'); if (cb) cb.remove(); cpInstall(); }
   else if (t.dataset.cpa === 'instx') { try { localStorage.setItem('cp-inst-x', String(Date.now())); } catch (_) { } const b = document.getElementById('cp-inst'); if (b) b.remove(); }
   else if (t.dataset.cpa === 'stmt') cpStmtView(CP.sp || 'm');
   else if (t.dataset.cpa === 'stmtp') cpStmtView(t.dataset.v);
