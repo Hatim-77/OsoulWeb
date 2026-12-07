@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="شركة أصول القطع"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="color-scheme" content="dark light">
 <script>try{var T=localStorage.getItem("osoul_theme");if(T==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
-<script>try{var h=/^#order/i.test(location.hash)||/[?&]app=order(&|$)/.test(location.search)||/(^|[-.])(order|orders|portal)([-.]|$)/i.test(location.hostname)||/\/order(\.html)?\/?$/i.test(location.pathname),v=localStorage.getItem("usool-sess-v1")||"",q=localStorage.getItem("usool-sess-cp")||"",vc=/"kind":"customer"/.test(v),pc=/"kind":"customer"/.test(q),vs=!!v&&v!=="null"&&!vc,c=h||vc||(pc&&!vs);window.__CPM=c;window.__CPK=c?"usool-sess-cp":"usool-sess-v1";if(c&&vc&&!pc){localStorage.setItem("usool-sess-cp",v);localStorage.setItem("usool-sess-v1","null");}if(c){try{var u=new URLSearchParams(location.search);if(u.get("app")!=="order"){u.set("app","order");history.replaceState(null,"",location.pathname+"?"+u.toString()+"#order");}}catch(e){}document.documentElement.classList.add("cpi");var ml=document.querySelector('link[rel=manifest]');if(ml)ml.setAttribute("href","manifest-order.webmanifest?v=2");}}catch(e){}</script>
+<script>try{var h=/^#order/i.test(location.hash)||/[?&]app=order(&|$)/.test(location.search)||/(^|[-.])(order|orders|portal)([-.]|$)/i.test(location.hostname)||/\/order(\.html)?\/?$/i.test(location.pathname),v=localStorage.getItem("usool-sess-v1")||"",q=localStorage.getItem("usool-sess-cp")||"",vc=/"kind":"customer"/.test(v),pc=/"kind":"customer"/.test(q),vs=!!v&&v!=="null"&&!vc,c=h||vc||(pc&&!vs);window.__CPM=c;window.__CPK=c?"usool-sess-cp":"usool-sess-v1";if(c&&vc&&!pc){localStorage.setItem("usool-sess-cp",v);localStorage.setItem("usool-sess-v1","null");}if(c){try{var u=new URLSearchParams(location.search);if(u.get("app")!=="order"&&!/access_token|error/.test(location.hash)){u.set("app","order");history.replaceState(null,"",location.pathname+"?"+u.toString()+"#order");}}catch(e){}document.documentElement.classList.add("cpi");var ml=document.querySelector('link[rel=manifest]');if(ml)ml.setAttribute("href","manifest-order.webmanifest?v=2");}}catch(e){}</script>
 <script>try{if(/"email":"hatimwork4@gmail\.com"/i.test(localStorage.getItem("usool-sess-v1")||""))document.documentElement.classList.add("nx");}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -854,7 +854,7 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
 /* بطاقة الصنف على الجوال: أصغر، ورقم القطعة والماركة والنوع في سطر واحد فوق الاسم */
 /* شريط حالة المرتجع (للموظف) */
 .rt-stw{margin:12px 0 14px}.rt-sth{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.rt-sth .note{margin:0;font-size:12.5px}
-.rt-trk{display:flex;gap:6px;align-items:flex-end}.rt-sep{width:10px;flex:none}
+.rt-trk{display:flex;gap:6px;align-items:flex-end;padding-inline:8px 2px}.rt-sep{width:10px;flex:none}
 .rt-sg{flex:1;min-width:0;background:transparent;border:0;border-radius:10px;padding:6px 4px 6px;color:var(--ink2,#9a9aa5);font:inherit;font-size:13px;text-align:start;cursor:pointer;transition:background .15s,color .15s}
 .rt-sg i{display:block;height:7px;border-radius:4px;background:var(--line,#333);margin-bottom:6px;transition:background .2s}
 .rt-sg.on i{background:var(--accent-fill,#d6382f)}.rt-sg.rej.on i{background:var(--bad,#e5484d)}
@@ -863,7 +863,7 @@ html[data-cpd="3"]:not([data-theme="light"]) #cp .cp-gh b{color:var(--ink)}
 .rt-sg.cur{color:var(--ink,#f4f1ea);font-weight:800}.rt-sg.cur span{background:color-mix(in srgb,currentColor 12%,transparent);border-color:color-mix(in srgb,currentColor 45%,transparent)}
 .rt-sg.cur.st-new{color:#4da3ff}.rt-sg.cur.st-review{color:#d98e00}.rt-sg.cur.st-accepted{color:#9b5de5}.rt-sg.cur.st-done{color:#2fbf71}.rt-sg.cur.st-rejected{color:var(--bad,#e5484d)}
 .rt-sg svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:760px){.rt-sg{font-size:12px}.rt-sg span{padding:2px 5px}}
+@media (max-width:760px){.rt-sg{font-size:12px}.rt-sg span{padding:2px 5px}}@media (max-width:760px){.or-trk{flex-wrap:wrap;row-gap:10px}.or-trk .rt-sg{flex:1 1 28%}.or-trk .rt-sep{display:none}}
 .cp-ct2{display:none}.chlk{margin:8px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;color:var(--ink2);font-size:14px;line-height:1.6;text-align:center}
 @media (max-width:760px){
   .cp-it{gap:6px 8px!important;padding:8px 10px!important}
@@ -1156,7 +1156,7 @@ html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.50</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.54</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -11554,20 +11554,39 @@ async function cuProvGo() {
       done += (r && r.done) || 0; (r && r.failed || []).forEach(f => failed.push(f));
       pr.textContent = `تم ${done} من ${ids.length}…`;
     }
+    { const bad = new Set(failed.map(f => String(f.phone))); cuTpSet(ids.filter(i => { const r = s.rows.find(x => x.id === i); return r && !bad.has(String(r.phone)); }), pw); }
     pr.innerHTML = `اكتمل: فُعّل ${done} من ${ids.length}.` + (failed.length ? '<br>تعذر: ' + failed.slice(0, 8).map(f => esc(cuShow(f.phone)) + ' (' + esc(f.error) + ')').join('، ') : '');
   } catch (e) { pr.style.color = 'var(--bad)'; pr.textContent = /404|not found|Failed to fetch/i.test(String(e.message)) ? 'الدالة customer-admin غير منشورة في Supabase.' : 'توقف التفعيل: ' + String(e.message || e).slice(0, 120) + ` (فُعّل ${done})`; }
   s.busy = false; go.disabled = false; go.textContent = 'إعادة المحاولة للمتبقين'; cuLoad(true);
 }
 function cuPwDlg(id) {
-  const r = cuS().rows.find(x => x.id === id); if (!r) return;
-  cuDlg('كلمة مرور مؤقتة: ' + r.name, `<p class="note" style="margin-top:0">تُستبدل كلمة مرور هذا العميل بالتالية، ويُلزَم بتغييرها عند دخوله.</p><label class="cu-f"><span>كلمة المرور المؤقتة</span><input id="cu-pw" type="text" dir="ltr" autocomplete="off" value="${cuGenPw()}"></label><p class="note" id="cu-pr"></p>
+  const r = cuS().rows.find(x => x.id === id); if (!r) return; const sv = cuTpGet(id);
+  const d = cuDlg('كلمة مرور مؤقتة: ' + r.name, (sv ? `<div class="cu-saved" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px"><div class="note" style="margin:0 0 6px">آخر كلمة مؤقتة عُيّنت لهذا العميل (محفوظة على هذا الجهاز، وصالحة إن لم يغيّرها العميل بعد):</div><input id="cu-pwr" type="text" dir="ltr" readonly value="${esc(sv.pw)}" onfocus="this.select()" style="width:100%;margin-bottom:8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-cucp="pw">نسخ كلمة المرور</button><button class="btn sm" type="button" data-cucp="all">نسخ بيانات الدخول كاملة</button></div></div>` : '') + `<p class="note" style="margin-top:0">تُستبدل كلمة مرور هذا العميل بالتالية، ويُلزَم بتغييرها عند دخوله.</p><label class="cu-f"><span>كلمة المرور المؤقتة</span><input id="cu-pw" type="text" dir="ltr" autocomplete="off" value="${cuGenPw()}"></label><p class="note" id="cu-pr"></p>
     <div style="margin-top:12px"><button class="btn primary" data-cu="pwgo" data-id="${id}">تعيين</button> <button class="btn" data-cu="unlink" data-id="${id}">إلغاء حساب الدخول</button></div>`);
+  if (sv) d.dataset.cp = JSON.stringify({ pw: sv.pw, all: cuCredText(r, sv.pw) }); else delete d.dataset.cp;
 }
+/* بعد تعيين كلمة المرور تبقى ظاهرة في النافذة ويمكن نسخها لإرسالها للعميل */
+const cuTpGet = id => { try { return (JSON.parse(localStorage.getItem('usool-cu-tp') || '{}'))[id] || null; } catch (_) { return null; } };
+const cuTpSet = (ids, pw) => { try { const m = JSON.parse(localStorage.getItem('usool-cu-tp') || '{}'); ids.forEach(i => { if (pw) m[i] = { pw, at: Date.now() }; else delete m[i]; }); localStorage.setItem('usool-cu-tp', JSON.stringify(m)); } catch (_) { } };
+function cuCredText(r, pw) { return 'شركة أصول القطع\nاسم الدخول (رقم الجوال): ' + (r.phone ? cuShow(r.phone) : '') + '\nكلمة المرور المؤقتة: ' + pw + '\nيُطلب منك تغييرها عند أول دخول.'; }
+function cuCredShow(r, pw) {
+  const d = cuDlg('تمت إعادة التعيين: ' + (r.company || r.name || ''), `<p class="note" style="margin-top:0">عُيّنت كلمة المرور المؤقتة. انسخها وأرسلها للعميل. تبقى محفوظة على هذا الجهاز وتظهر لك عند فتح «كلمة مرور» لهذا العميل، ويُلزَم بتغييرها عند أول دخول.</p>
+    <label class="cu-f"><span>رقم الجوال (اسم الدخول)</span><input type="text" dir="ltr" readonly value="${esc(r.phone ? cuShow(r.phone) : '')}"></label>
+    <label class="cu-f"><span>كلمة المرور المؤقتة</span><input id="cu-pwr" type="text" dir="ltr" readonly value="${esc(pw)}" onfocus="this.select()"></label>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-cucp="pw">نسخ كلمة المرور</button><button class="btn" type="button" data-cucp="all">نسخ بيانات الدخول كاملة</button></div>`);
+  d.dataset.cp = JSON.stringify({ pw, all: cuCredText(r, pw) });
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-cucp]'); if (!b) return; const d = document.getElementById('cu-d'); if (!d || !d.dataset.cp) return;
+  const t = JSON.parse(d.dataset.cp)[b.dataset.cucp] || '';
+  try { await navigator.clipboard.writeText(t); } catch (_) { const i = d.querySelector('#cu-pwr'); if (i) { i.select(); try { document.execCommand('copy'); } catch (__) { } } }
+  const o = b.textContent; b.textContent = 'تم النسخ ✓'; setTimeout(() => { b.textContent = o; }, 1600);
+});
 async function cuAcct(id, act) {
   const d = document.getElementById('cu-d'), pr = d.querySelector('#cu-pr'), pw = d.querySelector('#cu-pw').value.trim();
   if (act === 'setpw' && pw.length < 8) { pr.style.color = 'var(--bad)'; pr.textContent = 'كلمة المرور 8 أحرف على الأقل.'; return; }
   const s = cuS(); s.busy = true;
-  try { await cloud.http('/functions/v1/customer-admin', { method: 'POST', body: JSON.stringify({ action: act, id, password: pw }) }); s.busy = false; d.close(); toast(act === 'setpw' ? 'عُيّنت كلمة المرور المؤقتة' : 'أُلغي حساب الدخول'); cuLoad(true); }
+  try { await cloud.http('/functions/v1/customer-admin', { method: 'POST', body: JSON.stringify({ action: act, id, password: pw }) }); s.busy = false; cuTpSet([id], act === 'setpw' ? pw : ''); cuLoad(true); if (act === 'setpw') { const r = s.rows.find(x => x.id === id) || {}; cuCredShow(r, pw); } else { d.close(); toast('أُلغي حساب الدخول'); } }
   catch (e) { s.busy = false; pr.style.color = 'var(--bad)'; pr.textContent = 'تعذر التنفيذ: ' + String(e.message || e).slice(0, 120); }
 }
 /* نوافذ التأكيد والإدخال داخل البرنامج (بدل نوافذ المتصفح) */
@@ -13885,7 +13904,8 @@ document.addEventListener('change', e => {
   if (t.id === 'cp-pvp') { CP.me.show_prices = t.checked; CP.res = []; cpSearch(true); cpTab(CP.tab); return; }
   if (t.dataset && t.dataset.cpcq) { const x = CP.cart.get(t.dataset.cpcq), q = Math.floor(Number(t.value)); if (x && q >= 1 && q <= 9999) { x.qty = q; cpSave(); cpCart(); } else { toast('الكمية من 1 إلى 9999'); if (x) t.value = x.qty; } }
 });
-if (cpOn() || (cpIsOrderUrl() && !cloud.sess)) cpBoot();
+if (recov || recovErr) { /* رابط استعادة كلمة المرور: تظهر نافذة التعيين لا شاشة دخول البوابة */ }
+else if (cpOn() || (cpIsOrderUrl() && !cloud.sess)) cpBoot();
 /* رابط العميل على جهاز مسجَّل فيه موظف: بدل فتح شاشة الموظف بصمت، يُعرض خيار الخروج وفتح بوابة العملاء */
 else if (cpIsOrderUrl() && cloud.sess && cloud.sess.kind !== 'customer') setTimeout(async () => {
   try { if (await uiConfirm('رابط العملاء', 'هذا الجهاز مسجَّل الدخول فيه بحساب موظف. للدخول إلى بوابة العملاء يلزم تسجيل الخروج أولًا. هل تريد تسجيل الخروج وفتح البوابة؟', 'تسجيل الخروج وفتح البوابة')) { cloud.logout(); location.reload(); } } catch (e) { }
