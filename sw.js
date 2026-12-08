@@ -1,5 +1,5 @@
 /* خدمة التخزين المؤقت لتطبيق أصول القطع: تعمل بدون إنترنت بعد أول فتح */
-const V = 'usool-v158', CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3'];
+const V = 'usool-v159', CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3'];
 const LIBS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
 /* إشعارات الطلبات الجديدة (Web Push): تصل حتى والتطبيق مغلق، وعند الضغط عليها يُفتح البرنامج على الطلبات */
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'طلب جديد', { body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'osoul-order', renotify: true, lang: 'ar', dir: 'rtl', data: { url: d.url || './#orders' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'طلب جديد', { body: d.body || '', icon: d.icon || 'icon-192.png', badge: d.icon || 'icon-192.png', tag: d.tag || 'osoul-order', renotify: true, lang: 'ar', dir: 'rtl', data: { url: d.url || './#orders' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const u = (e.notification.data && e.notification.data.url) || './#orders';
