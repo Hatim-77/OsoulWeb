@@ -10926,15 +10926,18 @@ async function stkSavePrc() {
 document.addEventListener('input', e => { if (e.target.id === 'stk-q') { STK.q = e.target.value; STK.lim = 200; stkFill(); } });
 document.addEventListener('change', e => { if (e.target.id === 'stk-file' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; stkUpload(f); } });
 /* ---------- مخزون أساس (تجريبي): قراءة فقط عبر الدالة asas-read، لحساب المالك فقط ---------- */
-const AS = { trunc: false, items: [], loaded: false, loading: false, err: '', q: '', f: 'all', lim: 200, upd: null, asOf: '', count: 0 };
+const AS = { autoErr: '', trunc: false, items: [], loaded: false, loading: false, err: '', q: '', f: 'all', lim: 200, upd: null, asOf: '', count: 0 };
 function asasOk() { try { return !!(cloud.sess && typeof superOk === 'function' && superOk() && /^hatimwork4@gmail\.com$/i.test(String(cloud.sess.email || ''))); } catch (e) { return false; } }
 function asasTabs() { return asasOk() ? `<div class="portal-h">الإحصاء — أساس (تجريبي)</div><button data-page="asas-stock" class="${page === 'asas-stock' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>مخزون أساس</button><button data-page="asas-recv" class="${page === 'asas-recv' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7"/></svg>ذمم العملاء</button>` : ''; }
 function asBad(i) { const c = +i.costPrice || 0, out = []; if (c > 0) { [['البيع', i.sellingPrice], ['الجملة', i.wholesalePrice], ['أدنى سعر', i.lowestPrice]].forEach(([n, v]) => { v = +v || 0; if (v > 0 && v < c) out.push(['lt', n]); else if (v > 0 && v === c) out.push(['eq', n]); }); } return out; }
-async function asLoad() {
-  if (AS.loading) return; AS.loading = true; AS.err = '';
-  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', limit: 500 }) }); AS.items = Array.isArray(r && r.items) ? r.items : []; AS.count = (r && r.count) || AS.items.length; AS.asOf = (r && r.asOf) || ''; AS.trunc = !!(r && r.truncated); AS.upd = Date.now(); AS.loaded = true; }
-  catch (e) { AS.err = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب البيانات من أساس: ' + ((e && e.message) || ''); }
-  AS.loading = false; if (page === 'asas-stock') { $('#hist').innerHTML = viewAsasStock(); asFill(); }
+async function asLoad(silent) {
+  if (AS.loading) return; AS.loading = true; if (!silent) AS.err = '';
+  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', limit: 500 }) }); AS.items = Array.isArray(r && r.items) ? r.items : []; AS.count = (r && r.count) || AS.items.length; AS.asOf = (r && r.asOf) || ''; AS.trunc = !!(r && r.truncated); AS.upd = Date.now(); AS.loaded = true; AS.autoErr = ''; }
+  catch (e) { const m = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب البيانات من أساس: ' + ((e && e.message) || ''); if (silent) AS.autoErr = m; else AS.err = m; }
+  AS.loading = false; if (page !== 'asas-stock') return;
+  /* التحديث الصامت يبدّل الملخص والجدول فقط، فلا يضيع موضع البحث أو التمرير */
+  const t = silent && document.getElementById('as-top');
+  if (t) { t.innerHTML = asTop(); asFill(); } else { $('#hist').innerHTML = viewAsasStock(); asFill(); }
 }
 function asRows() {
   const q = AS.q.trim().toLowerCase(); let n = 0, html = '';
@@ -10956,16 +10959,20 @@ function asFill() {
   const m = document.getElementById('as-more'); if (m) { m.style.display = r.more ? '' : 'none'; m.textContent = 'عرض المزيد (' + Math.max(0, r.n - AS.lim) + ')'; }
   const c = document.getElementById('as-cnt'); if (c) c.textContent = r.n + ' صنف';
 }
+const asTm = ts => { try { return new Date(ts).toLocaleTimeString('en-GB'); } catch (e) { return ''; } };
+function asTop() {
+  const tq = AS.items.reduce((s, i) => s + (+i.qty || 0), 0), tc = AS.items.reduce((s, i) => s + (+i.qty || 0) * (+i.costPrice || 0), 0), lt = AS.items.filter(i => asBad(i).some(x => x[0] === 'lt')).length, z = AS.items.filter(i => i.qty === 0).length;
+  return `<p class="sub">قراءة فقط من أساس (حساب التجربة). آخر تحديث: ${asTm(AS.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-as="reload">تحديث من أساس</button></p>${AS.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(AS.autoErr)}</p>` : ''}
+  <div class="stk-sum"><div><span>عدد الأصناف</span><b>${AS.items.length}</b></div><div><span>إجمالي الكمية</span><b>${stkNf(tq)}</b></div><div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div><div><span>أصناف سعرها تحت التكلفة</span><b class="${lt ? 'stk0' : ''}">${lt}</b></div><div><span>أصناف كميتها صفر</span><b>${z}</b></div></div>
+  ${AS.count > AS.items.length ? `<p class="note">المعروض ${AS.items.length} من ${AS.count} صنفًا.</p>` : ''}
+  ${AS.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
+}
 function viewAsasStock() {
   const head = '<h2>مخزون أساس <span class="asb eq">تجريبي</span></h2>';
   if (!asasOk()) return head + '<p class="note">هذا القسم لحساب المالك فقط.</p>';
   if (AS.err) return head + `<p class="note">${esc(AS.err)}</p><button class="btn" data-as="reload">إعادة المحاولة</button>`;
   if (!AS.loaded) { asLoad(); return head + '<p class="sub">جارٍ جلب المخزون من أساس…</p>'; }
-  const tq = AS.items.reduce((s, i) => s + (+i.qty || 0), 0), tc = AS.items.reduce((s, i) => s + (+i.qty || 0) * (+i.costPrice || 0), 0), lt = AS.items.filter(i => asBad(i).some(x => x[0] === 'lt')).length, z = AS.items.filter(i => i.qty === 0).length;
-  return head + `<p class="sub">قراءة فقط من أساس (حساب التجربة). آخر جلب: ${fmtWhen(AS.upd)}. <button class="btn sm" data-as="reload">تحديث من أساس</button></p>
-  <div class="stk-sum"><div><span>عدد الأصناف</span><b>${AS.items.length}</b></div><div><span>إجمالي الكمية</span><b>${stkNf(tq)}</b></div><div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div><div><span>أصناف سعرها تحت التكلفة</span><b class="${lt ? 'stk0' : ''}">${lt}</b></div><div><span>أصناف كميتها صفر</span><b>${z}</b></div></div>
-  ${AS.count > AS.items.length ? `<p class="note">المعروض ${AS.items.length} من ${AS.count} صنفًا.</p>` : ''}
-  ${AS.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}
+  return head + `<div id="as-top">${asTop()}</div>
   <div class="tool"><div class="grow"><input id="as-q" type="search" placeholder="ابحث برقم الصنف أو الاسم أو التصنيف" autocomplete="off" value="${esc(AS.q)}" aria-label="بحث في مخزون أساس"></div></div>
   <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['under', 'سعرها تحت التكلفة'], ['zero', 'كميتها صفر']].map(x => `<button type="button" data-as="f" data-v="${x[0]}" class="${AS.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="as-cnt"></p>
@@ -10980,12 +10987,14 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'as-q') { AS.q = e.target.value; AS.lim = 200; asFill(); } });
 /* ---------- ذمم العملاء من أساس (تجريبي): قراءة فقط عبر الدالة asas-read، لحساب المالك فقط ---------- */
-const RC = { trunc: false, rows: [], loaded: false, loading: false, err: '', q: '', f: 'due', upd: null, asOf: '' };
-async function rcLoad() {
-  if (RC.loading) return; RC.loading = true; RC.err = '';
-  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'receivables' }) }); RC.rows = Array.isArray(r && r.customers) ? r.customers : []; RC.asOf = (r && r.asOf) || ''; RC.trunc = !!(r && r.truncated); RC.upd = Date.now(); RC.loaded = true; }
-  catch (e) { RC.err = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب الذمم من أساس: ' + ((e && e.message) || ''); }
-  RC.loading = false; if (page === 'asas-recv') { $('#hist').innerHTML = viewAsasRecv(); rcFill(); }
+const RC = { autoErr: '', trunc: false, rows: [], loaded: false, loading: false, err: '', q: '', f: 'due', upd: null, asOf: '' };
+async function rcLoad(silent) {
+  if (RC.loading) return; RC.loading = true; if (!silent) RC.err = '';
+  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'receivables' }) }); RC.rows = Array.isArray(r && r.customers) ? r.customers : []; RC.asOf = (r && r.asOf) || ''; RC.trunc = !!(r && r.truncated); RC.upd = Date.now(); RC.loaded = true; RC.autoErr = ''; }
+  catch (e) { const m = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب الذمم من أساس: ' + ((e && e.message) || ''); if (silent) RC.autoErr = m; else RC.err = m; }
+  RC.loading = false; if (page !== 'asas-recv') return;
+  const t = silent && document.getElementById('rc-top');
+  if (t) { t.innerHTML = rcTop(); rcFill(); } else { $('#hist').innerHTML = viewAsasRecv(); rcFill(); }
 }
 const rcOver = c => c.limit != null && c.limit > 0 && c.balance > c.limit;
 function rcRows() {
@@ -11004,15 +11013,18 @@ function rcFill() {
   t.innerHTML = r.html || '<tr><td colspan="7" class="mut">لا يوجد عملاء مطابقون.</td></tr>';
   const c = document.getElementById('rc-cnt'); if (c) c.textContent = r.n + ' عميل';
 }
+function rcTop() {
+  const due = RC.rows.filter(c => c.balance > 0), tot = due.reduce((s, c) => s + c.balance, 0), ov = RC.rows.filter(rcOver).length, cr = RC.rows.filter(c => c.balance < 0).length;
+  return `<p class="sub">قراءة فقط من أساس (حساب التجربة)، حتى تاريخ ${esc(RC.asOf)}. آخر تحديث: ${asTm(RC.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-rc="reload">تحديث من أساس</button></p>${RC.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(RC.autoErr)}</p>` : ''}
+  <div class="stk-sum"><div><span>عدد العملاء</span><b>${RC.rows.length}</b></div><div><span>إجمالي الذمم (على العملاء)</span><b>${stkNf(tot)}</b></div><div><span>عملاء عليهم رصيد</span><b>${due.length}</b></div><div><span>تجاوزوا حد الائتمان</span><b class="${ov ? 'stk0' : ''}">${ov}</b></div><div><span>أرصدة دائنة (لهم)</span><b>${cr}</b></div></div>
+  ${RC.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
+}
 function viewAsasRecv() {
   const head = '<h2>ذمم العملاء <span class="asb eq">تجريبي</span></h2>';
   if (!asasOk()) return head + '<p class="note">هذا القسم لحساب المالك فقط.</p>';
   if (RC.err) return head + `<p class="note">${esc(RC.err)}</p><button class="btn" data-rc="reload">إعادة المحاولة</button>`;
   if (!RC.loaded) { rcLoad(); return head + '<p class="sub">جارٍ جلب أرصدة العملاء من أساس…</p>'; }
-  const due = RC.rows.filter(c => c.balance > 0), tot = due.reduce((s, c) => s + c.balance, 0), ov = RC.rows.filter(rcOver).length, cr = RC.rows.filter(c => c.balance < 0).length;
-  return head + `<p class="sub">قراءة فقط من أساس (حساب التجربة)، حتى تاريخ ${esc(RC.asOf)}. آخر جلب: ${fmtWhen(RC.upd)}. <button class="btn sm" data-rc="reload">تحديث من أساس</button></p>
-  <div class="stk-sum"><div><span>عدد العملاء</span><b>${RC.rows.length}</b></div><div><span>إجمالي الذمم (على العملاء)</span><b>${stkNf(tot)}</b></div><div><span>عملاء عليهم رصيد</span><b>${due.length}</b></div><div><span>تجاوزوا حد الائتمان</span><b class="${ov ? 'stk0' : ''}">${ov}</b></div><div><span>أرصدة دائنة (لهم)</span><b>${cr}</b></div></div>
-  ${RC.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}
+  return head + `<div id="rc-top">${rcTop()}</div>
   <div class="tool"><div class="grow"><input id="rc-q" type="search" placeholder="ابحث برقم العميل أو اسمه أو جواله" autocomplete="off" value="${esc(RC.q)}" aria-label="بحث في ذمم العملاء"></div></div>
   <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['due', 'عليهم رصيد'], ['over', 'تجاوزوا الحد'], ['cr', 'أرصدة دائنة'], ['all', 'الكل']].map(x => `<button type="button" data-rc="f" data-v="${x[0]}" class="${RC.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="rc-cnt"></p>
@@ -11024,6 +11036,14 @@ document.addEventListener('click', e => {
   else if (a === 'f') { RC.f = t.dataset.v; document.querySelectorAll('[data-rc="f"]').forEach(x => x.classList.toggle('on', x === t)); rcFill(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'rc-q') { RC.q = e.target.value; rcFill(); } });
+/* تحديث تلقائي مؤقت للتجربة: كل 30 ثانية ما دامت إحدى صفحتي أساس مفتوحة والتبويب ظاهر. سيحلّ محلّه المراقب الدائم في الخادم (المهمة 77) */
+function asAuto() {
+  if (document.hidden || !asasOk()) return;
+  if (page === 'asas-stock' && AS.loaded && !AS.loading && Date.now() - (AS.upd || 0) >= 30000) asLoad(true);
+  else if (page === 'asas-recv' && RC.loaded && !RC.loading && Date.now() - (RC.upd || 0) >= 30000) rcLoad(true);
+}
+setInterval(asAuto, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) asAuto(); });
 
 function viewVault() {
   const head = '<h2>الملفات</h2>';
