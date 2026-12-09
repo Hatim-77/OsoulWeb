@@ -10569,13 +10569,22 @@ const vSize = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' جيجاب�
 const vIsImg = i => /^image\//.test(i.mime || '');
 const vErr = e => { const m = String((e && e.message) || e || ''), st = e && e.status ? ' [' + e.status + ']' : ''; return vErr0(e) + (/غير مُجهَّز|غير موجود/.test(vErr0(e)) ? ' (التفصيل: ' + m.slice(0, 90) + st + ')' : ''); };
 const vErr0 = e => { const m = String((e && e.message) || e || ''); return /relation|vault_files|PGRST20|schema cache|404|not found/i.test(m) && !/Bucket not found/i.test(m) ? 'قسم الملفات غير مُجهَّز بعد في Supabase. شغّل ملف vault.sql مرة واحدة في SQL Editor.' : /Bucket not found/i.test(m) ? 'مجلد التخزين غير موجود في Supabase. شغّل ملف vault.sql مرة واحدة.' : /too large|payload|413|exceeded/i.test(m) ? 'الملف أكبر من الحد المسموح.' : m.slice(0, 140); };
+/* التخزين: الملفات الجديدة والمنقولة على Cloudflare R2 عبر الدالة file-sign (روابط موقّعة مؤقتة)، وتبقى نسخ Supabase القديمة احتياطًا */
+const vFn = body => cloud.http('/functions/v1/file-sign', { method: 'POST', body: JSON.stringify(body) });
+async function vSbSign(list) {
+  if (!list.length) return;
+  try {
+    const r = await cloud.http('/storage/v1/object/sign/' + VAULT.bucket, { method: 'POST', body: JSON.stringify({ expiresIn: 3600, paths: list.map(i => i.path) }) });
+    (r || []).forEach(x => { const it = list.find(i => i.path === x.path); if (it && x.signedURL) V.urls[it.id] = { u: CLOUD.url + '/storage/v1' + x.signedURL, exp: Date.now() + 3300000 }; });
+  } catch (e) { }
+}
 async function vSign(items) {
   const need = items.filter(i => !V.urls[i.id] || V.urls[i.id].exp < Date.now());
   if (!need.length) return;
-  try {
-    const r = await cloud.http('/storage/v1/object/sign/' + VAULT.bucket, { method: 'POST', body: JSON.stringify({ expiresIn: 3600, paths: need.map(i => i.path) }) });
-    (r || []).forEach(x => { const it = need.find(i => i.path === x.path); if (it && x.signedURL) V.urls[it.id] = { u: CLOUD.url + '/storage/v1' + x.signedURL, exp: Date.now() + 3300000 }; });
-  } catch (e) { }
+  const r2 = need.filter(i => i.store === 'r2'), sb = need.filter(i => i.store !== 'r2'), q = r2.slice();
+  const worker = async () => { for (let i; (i = q.shift());) { try { const r = await vFn({ action: 'sign-get', bucket: VAULT.bucket, key: i.path }); if (r && r.url) V.urls[i.id] = { u: r.url, exp: Date.now() + 3300000, r2: 1 }; else sb.push(i); } catch (e) { sb.push(i); } } };
+  await Promise.all(Array.from({ length: Math.min(6, r2.length) }, worker));
+  await vSbSign(sb);
 }
 async function vLoad(force) {
   if (V.loading || (V.loaded && !force) || !cloud.on || !cloud.sess) return;
@@ -10763,7 +10772,7 @@ const vCount = p => V.items.filter(i => vUnder(vFold(i), p)).length;
 const ICO = { dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>', fold: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>' };
 /* ===== المخزون: يُرفع من ملف Excel (لاحقًا من الـ API) ويُربط بالمقارنة وعرض السعر والطلبات ===== */
 const STK = { items: [], map: new Map(), loaded: false, loading: false, q: '', b: '', lim: 200, err: '', upd: null, tried: 0 };
-const stkOn = () => !!(cloud.sess && cloud.sess.kind !== 'customer' && allowed('stock'));
+const stkOn = () => !!(cloud.sess && cloud.sess.kind !== 'customer' && typeof allowed === 'function' && allowed('stock'));
 const stkNf = n => (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const stkBrand = it => /^TOY|^Y/i.test(it.cat || '') || (!it.cat && /^Y/i.test(it.part_no)) ? 't' : 'n';
 function stkKeyAs(no, br) { const c = ctxPage; ctxPage = br === 't' ? 'toyota' : 'nissan'; try { return partKey(no); } finally { ctxPage = c; } }
@@ -10965,8 +10974,13 @@ async function vUpload(list) {
       if (f0.size > VAULT.max * 4) throw new Error('too large');
       const f = await vShrink(f0); if (f.size > VAULT.max) throw new Error('too large');
       const ext = (f.name.match(/\.([A-Za-z0-9]{1,8})$/) || [])[0] || '', path = uid + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + ext.toLowerCase();
-      await cloud.http('/storage/v1/object/' + VAULT.bucket + '/' + path, { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'false' }, body: f });
-      const row = await cloud.http('/rest/v1/vault_files', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: f.name, folder: V.path || (/^image\//.test(f.type) ? 'صور' : 'عام'), size: f.size, mime: f.type || '', path }) });
+      let store = 'r2', sha = null, r2err = null;
+      try {
+        const ct = f.type || 'application/octet-stream', sg = await vFn({ action: 'sign-put', bucket: VAULT.bucket, key: path, contentType: ct });
+        const pr = await fetch(sg.url, { method: 'PUT', headers: { 'Content-Type': sg.contentType || ct }, body: f }); if (!pr.ok) throw new Error('r2 ' + pr.status);
+        try { sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))).map(x => x.toString(16).padStart(2, '0')).join(''); } catch (_) { }
+      } catch (e0) { store = 'supabase'; sha = null; r2err = String((e0 && e0.message) || e0 || 'unknown').slice(0, 200); await cloud.http('/storage/v1/object/' + VAULT.bucket + '/' + path, { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'false' }, body: f }); }
+      const row = await cloud.http('/rest/v1/vault_files', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: f.name, folder: V.path || (/^image\//.test(f.type) ? 'صور' : 'عام'), size: f.size, mime: f.type || '', path, store, sha256: sha, r2_error: r2err }) });
       if (row && row[0]) { V.items.unshift(row[0]); ok++; }
     } catch (e) { toast('تعذر رفع «' + f0.name + '»: ' + vErr(e)); }
     V.up--; vBusy();
@@ -11014,8 +11028,11 @@ async function vView(it, url) {
   } catch (e) { if (my === vTok) { d.close(); toast('تعذر فتح الملف'); } }
 }
 async function vDownload(it) {
-  await vSign([it]); const u = V.urls[it.id]; if (!u) { toast('تعذر تنزيل الملف'); return; }
-  const l = document.createElement('a'); l.href = u.u + (u.u.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(it.name); l.rel = 'noopener'; document.body.appendChild(l); l.click(); l.remove();
+  let href = '';
+  if (it.store === 'r2') { try { const r = await vFn({ action: 'sign-get', bucket: VAULT.bucket, key: it.path, download: it.name }); href = (r && r.url) || ''; } catch (e) { } if (!href) { await vSbSign([it]); const u0 = V.urls[it.id]; if (u0) href = u0.u + (u0.u.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(it.name); } }
+  else { await vSign([it]); const u = V.urls[it.id]; if (u) href = u.u + (u.u.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(it.name); }
+  if (!href) { toast('تعذر تنزيل الملف'); return; }
+  const l = document.createElement('a'); l.href = href; l.rel = 'noopener'; document.body.appendChild(l); l.click(); l.remove();
 }
 async function vOpen(it) { if (!vPrev(it)) { vDownload(it); return; } await vSign([it]); const u = V.urls[it.id]; if (!u) { toast('تعذر فتح الملف'); return; } vView(it, u.u); }
 /* نافذة صغيرة للأسئلة والتأكيد واختيار المجلد */
@@ -11117,7 +11134,8 @@ document.addEventListener('click', async e => {
     else if (a === 'del' && it) {
       if (!await vConfirm('حذف الملف؟', '«' + it.name + '» سيُحذف نهائيًا.', 'حذف')) return;
       try {
-        await cloud.http('/storage/v1/object/' + VAULT.bucket, { method: 'DELETE', body: JSON.stringify({ prefixes: [it.path] }) });
+        if (it.store === 'r2') { await vFn({ action: 'delete', bucket: VAULT.bucket, key: it.path }); try { await cloud.http('/storage/v1/object/' + VAULT.bucket, { method: 'DELETE', body: JSON.stringify({ prefixes: [it.path] }) }); } catch (_) { } }
+        else await cloud.http('/storage/v1/object/' + VAULT.bucket, { method: 'DELETE', body: JSON.stringify({ prefixes: [it.path] }) });
         await cloud.http('/rest/v1/vault_files?id=eq.' + encodeURIComponent(it.id), { method: 'DELETE' });
         V.items = V.items.filter(x => x.id !== it.id); delete V.urls[it.id]; vGrid(); vUsage(); toast('حُذف الملف');
       } catch (e2) { toast('تعذر الحذف: ' + vErr(e2)); }
