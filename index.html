@@ -10939,6 +10939,7 @@ async function asLoad(silent) {
   const t = silent && document.getElementById('as-top');
   if (t) { t.innerHTML = asTop(); asFill(); } else { $('#hist').innerHTML = viewAsasStock(); asFill(); }
 }
+const asN = v => (v == null ? '<span class="mut">—</span>' : (+v === 0 ? '<span class="mut">0</span>' : '<b>' + stkNf(v) + '</b>'));
 function asRows() {
   const q = AS.q.trim().toLowerCase(); let n = 0, html = '';
   for (const i of AS.items) {
@@ -10949,13 +10950,13 @@ function asRows() {
     const pr = v => (+v > 0 ? stkNf(v) : '<span class="mut">—</span>'), w = [];
     if (lt.length) w.push(`<span class="asb bad">تحت التكلفة: ${lt.map(x => x[1]).join('، ')}</span>`);
     const eq = bad.filter(x => x[0] === 'eq'); if (eq.length) w.push(`<span class="asb eq">يساوي التكلفة: ${eq.map(x => x[1]).join('، ')}</span>`);
-    html += `<tr class="${lt.length ? 'as-lt' : ''}"><td>${esc(i.itemNo)}</td><td>${esc(i.itemName)}${w.length ? '<div>' + w.join(' ') + '</div>' : ''}</td><td>${esc(i.categoryName || '')}</td><td class="${i.qty === 0 ? 'stk0' : ''}">${i.qty == null ? '<span class="mut">—</span>' : stkNf(i.qty)}</td><td>${pr(i.costPrice)}</td><td>${pr(i.lowestPrice)}</td><td>${pr(i.wholesalePrice)}</td><td>${pr(i.sellingPrice)}</td></tr>`;
+    html += `<tr class="${lt.length ? 'as-lt' : ''}"><td>${esc(i.itemNo)}</td><td>${esc(i.itemName)}${w.length ? '<div>' + w.join(' ') + '</div>' : ''}</td><td>${esc(i.categoryName || '')}</td><td class="${i.qty === 0 ? 'stk0' : ''}">${i.qty == null ? '<span class="mut">—</span>' : stkNf(i.qty)}</td><td>${asN(i.booked)}</td><td>${i.qty == null ? '<span class="mut">—</span>' : stkNf((+i.qty || 0) - (+i.booked || 0))}</td><td>${asN(i.inTransit)}</td><td>${pr(i.costPrice)}</td><td>${pr(i.lowestPrice)}</td><td>${pr(i.wholesalePrice)}</td><td>${pr(i.sellingPrice)}</td></tr>`;
   }
   return { html, n, more: n > AS.lim };
 }
 function asFill() {
   const t = document.getElementById('as-body'); if (!t) return; const r = asRows();
-  t.innerHTML = r.html || '<tr><td colspan="8" class="mut">لا توجد أصناف مطابقة.</td></tr>';
+  t.innerHTML = r.html || '<tr><td colspan="11" class="mut">لا توجد أصناف مطابقة.</td></tr>';
   const m = document.getElementById('as-more'); if (m) { m.style.display = r.more ? '' : 'none'; m.textContent = 'عرض المزيد (' + Math.max(0, r.n - AS.lim) + ')'; }
   const c = document.getElementById('as-cnt'); if (c) c.textContent = r.n + ' صنف';
 }
@@ -10976,7 +10977,7 @@ function viewAsasStock() {
   <div class="tool"><div class="grow"><input id="as-q" type="search" placeholder="ابحث برقم الصنف أو الاسم أو التصنيف" autocomplete="off" value="${esc(AS.q)}" aria-label="بحث في مخزون أساس"></div></div>
   <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['under', 'سعرها تحت التكلفة'], ['zero', 'كميتها صفر']].map(x => `<button type="button" data-as="f" data-v="${x[0]}" class="${AS.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="as-cnt"></p>
-  <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>الاسم</th><th>التصنيف</th><th>الكمية</th><th>التكلفة</th><th>أدنى سعر</th><th>الجملة</th><th>البيع</th></tr></thead><tbody id="as-body"></tbody></table></div>
+  <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>الاسم</th><th>التصنيف</th><th>الكمية</th><th>المحجوز</th><th>المتاح</th><th>في الطريق</th><th>التكلفة</th><th>أدنى سعر</th><th>الجملة</th><th>البيع</th></tr></thead><tbody id="as-body"></tbody></table></div>
   <button class="btn" id="as-more" data-as="more" style="margin-top:10px;display:none"></button>`;
 }
 document.addEventListener('click', e => {
