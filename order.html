@@ -11060,7 +11060,7 @@ function bkRows() {
     if (BK.f !== 'all' && String(r.status) !== BK.f) continue;
     if (q && !(String(r.no) + ' ' + (r.customer || '') + ' ' + (r.salesman || '')).toLowerCase().includes(q)) continue;
     n++; const c = bkSt(r.status);
-    html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(bkNm(r.status))}</span></td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td><button class="btn sm" data-bk="view" data-id="${r.id}" data-no="${esc(String(r.no))}">عرض</button> ${r.status === 1 ? `<button class="btn sm" data-bk="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--bad)">إلغاء</button>` : '<span class="mut">—</span>'}</td></tr>`;
+    html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(bkNm(r.status))}</span></td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td><button class="btn sm" data-bk="view" data-id="${r.id}" data-no="${esc(String(r.no))}">عرض</button> ${r.status === 1 ? `<button class="btn sm" data-bk="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--bad)">إلغاء</button>` : ''}</td></tr>`;
   }
   return { html, n };
 }
@@ -11211,15 +11211,33 @@ async function asDocView(type, id, no) {
   try {
     const r = await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'preview', type, id: String(id) }) });
     const h = r.header || {}, it = Array.isArray(r.items) ? r.items : [];
-    let cols = DOC_COLS.filter(c => it.some(x => x && x[c[0]] != null));
-    if (!cols.length && it.length) cols = Object.keys(it[0]).filter(k => it[0][k] === null || typeof it[0][k] !== 'object').slice(0, 8).map(k => [k, k]);
-    const cell = v => v == null ? '<span class="mut">—</span>' : esc(typeof v === 'number' ? stkNf(v) : String(v));
+    const row = (type === 'booking' ? BK.rows : OF.rows).find(x => String(x.id) === String(id)) || {};
+    const cust = (h.customer && h.customer.name) || h.customerName || row.customer || '—';
     const nn = v => (v == null ? 0 : +v || 0), tax = it.reduce((q, x) => q + nn(x.taxValue), 0);
     const tot = h.amountTotal != null ? nn(h.amountTotal) : it.reduce((q, x) => q + nn(x.price) * nn(x.quantity) - nn(x.discount), 0) + tax, pre = tot - tax;
     const dtot = `<div class="stk-sum" style="margin-top:12px"><div><span>الإجمالي قبل الضريبة</span><b>${stkNf(pre)}</b></div><div><span>إجمالي الضريبة</span><b>${stkNf(tax)}</b></div><div><span>الإجمالي مع الضريبة</span><b>${stkNf(tot)}</b></div></div>`;
-    orDlg(nm + esc(String(h.no != null ? h.no : no || '')),
-      `<p class="sub">العميل: <b>${esc((h.customer && h.customer.name) || '—')}</b> · التاريخ: <b>${esc(bkDt(h.dateTime))}</b> · عدد الأصناف: <b>${r.itemsCount == null ? it.length : r.itemsCount}</b>${h.note ? '<br>ملاحظة: ' + esc(h.note) : ''}<br><span class="mut">قراءة فقط من أساس.</span></p>
-      ${it.length ? `<div class="tw"><table class="cu-t"><thead><tr>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${it.map(x => `<tr>${cols.map(c => `<td>${cell(x[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${dtot}` : '<p class="note">لا أصناف في هذا المستند.</p>'}`);
+    let cols = DOC_COLS.filter(c => it.some(x => x && x[c[0]] != null));
+    if (!cols.length && it.length) cols = Object.keys(it[0]).filter(k => it[0][k] === null || typeof it[0][k] !== 'object').slice(0, 8).map(k => [k, k]);
+    const cell = v => v == null ? '<span class="mut">—</span>' : esc(typeof v === 'number' ? stkNf(v) : String(v));
+    /* مقارنة كمية كل صنف بالمتوفر في المخزون (كمية المستودع في أساس)؛ الصنف المكرر يُجمع */
+    const need = {}; it.forEach(x => { if (x && x.itemNo != null) need[x.itemNo] = (need[x.itemNo] || 0) + nn(x.quantity); });
+    const draw = (stk, stkErr) => {
+      const neg = it.filter(x => x && stk && stk[x.itemNo] != null && need[x.itemNo] > nn(stk[x.itemNo]));
+      const negNos = new Set(neg.map(x => x.itemNo));
+      const sumLine = stkErr ? `<p class="note">تعذّر قراءة المخزون للمقارنة: ${esc(stkErr)}</p>` : !stk ? '<p class="sub">جارٍ مقارنة الكميات بالمخزون…</p>' : negNos.size ? `<p class="note" style="border-color:#7c5cff"><b>${negNos.size}</b> من الأصناف سيُباع بالسالب (الكمية المطلوبة أكبر من المتوفر في المخزون).</p>` : '<p class="sub">كل الأصناف كمياتها متوفرة في المخزون.</p>';
+      const nameCell = x => esc(String(x.itemName == null ? '' : x.itemName)) + (negNos.has(x.itemNo) ? `<div><span class="asb hi">بالسالب: المتوفر ${stkNf(nn(stk[x.itemNo]))} والمطلوب ${stkNf(need[x.itemNo])}</span></div>` : '');
+      orDlg(nm + esc(String(h.no != null ? h.no : no || '')),
+        `<p class="sub">العميل: <b>${esc(cust)}</b> · التاريخ: <b>${esc(bkDt(h.dateTime))}</b> · عدد الأصناف: <b>${r.itemsCount == null ? it.length : r.itemsCount}</b>${h.note ? '<br>ملاحظة: ' + esc(h.note) : ''}<br><span class="mut">قراءة فقط من أساس.</span></p>
+        ${it.length ? sumLine : ''}
+        ${it.length ? `<div class="tw"><table class="cu-t"><thead><tr>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${it.map(x => `<tr>${cols.map(c => `<td>${c[0] === 'itemName' ? nameCell(x) : cell(x[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${dtot}` : '<p class="note">لا أصناف في هذا المستند.</p>'}`);
+    };
+    draw(null, '');
+    if (!it.length) return;
+    try {
+      const sr = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', itemNos: Object.keys(need), limit: 200 }) });
+      const stk = {}; (Array.isArray(sr && sr.items) ? sr.items : []).forEach(x => { stk[x.itemNo] = x.qty; });
+      if (document.getElementById('or-d') && document.getElementById('or-d').open) draw(stk, '');
+    } catch (e2) { if (document.getElementById('or-d') && document.getElementById('or-d').open) draw(null, (e2 && e2.message) || ''); }
   } catch (e) { orDlg('تفاصيل المستند', `<p class="note">${esc((e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : (e && e.message) || ''))}</p>`); }
 }
 async function arView(id) {
