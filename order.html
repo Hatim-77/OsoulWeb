@@ -11214,9 +11214,12 @@ async function asDocView(type, id, no) {
     let cols = DOC_COLS.filter(c => it.some(x => x && x[c[0]] != null));
     if (!cols.length && it.length) cols = Object.keys(it[0]).filter(k => it[0][k] === null || typeof it[0][k] !== 'object').slice(0, 8).map(k => [k, k]);
     const cell = v => v == null ? '<span class="mut">—</span>' : esc(typeof v === 'number' ? stkNf(v) : String(v));
+    const nn = v => (v == null ? 0 : +v || 0), tax = it.reduce((q, x) => q + nn(x.taxValue), 0);
+    const tot = h.amountTotal != null ? nn(h.amountTotal) : it.reduce((q, x) => q + nn(x.price) * nn(x.quantity) - nn(x.discount), 0) + tax, pre = tot - tax;
+    const dtot = `<div class="stk-sum" style="margin-top:12px"><div><span>الإجمالي قبل الضريبة</span><b>${stkNf(pre)}</b></div><div><span>إجمالي الضريبة</span><b>${stkNf(tax)}</b></div><div><span>الإجمالي مع الضريبة</span><b>${stkNf(tot)}</b></div></div>`;
     orDlg(nm + esc(String(h.no != null ? h.no : no || '')),
-      `<p class="sub">العميل: <b>${esc((h.customer && h.customer.name) || '—')}</b> · التاريخ: <b>${esc(bkDt(h.dateTime))}</b> · الإجمالي: <b>${h.amountTotal == null ? '—' : stkNf(h.amountTotal)}</b> · عدد الأصناف: <b>${r.itemsCount == null ? it.length : r.itemsCount}</b>${h.note ? '<br>ملاحظة: ' + esc(h.note) : ''}<br><span class="mut">قراءة فقط من أساس.</span></p>
-      ${it.length ? `<div class="tw"><table class="cu-t"><thead><tr>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${it.map(x => `<tr>${cols.map(c => `<td>${cell(x[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="note">لا أصناف في هذا المستند.</p>'}`);
+      `<p class="sub">العميل: <b>${esc((h.customer && h.customer.name) || '—')}</b> · التاريخ: <b>${esc(bkDt(h.dateTime))}</b> · عدد الأصناف: <b>${r.itemsCount == null ? it.length : r.itemsCount}</b>${h.note ? '<br>ملاحظة: ' + esc(h.note) : ''}<br><span class="mut">قراءة فقط من أساس.</span></p>
+      ${it.length ? `<div class="tw"><table class="cu-t"><thead><tr>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${it.map(x => `<tr>${cols.map(c => `<td>${cell(x[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${dtot}` : '<p class="note">لا أصناف في هذا المستند.</p>'}`);
   } catch (e) { orDlg('تفاصيل المستند', `<p class="note">${esc((e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : (e && e.message) || ''))}</p>`); }
 }
 async function arView(id) {
