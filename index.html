@@ -1486,7 +1486,7 @@ const save = () => { store.set(JSON.stringify(saved)); cloudTouch(); };
 let armed = null, armT, page = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'stock', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'rep-profit', 'rep-costs', 'dash', 'returns', 'chats', 'pstats'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; /* صفحتا أساس لا تُفتحان من الرابط عند التشغيل، لأن الصلاحيات لم تُحمَّل بعد؛ تُفتحان من القائمة */
 let lastCmp = 'nissan';
 /* مشروع بوابة العملاء منفصل عن بقية البرنامج: زر واحد يدخل إليه، وله قائمته الخاصة وزر للرجوع */
-const PORTAL_PAGES = ['customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'rep-profit', 'rep-costs', 'dash', 'returns', 'chats', 'pstats', 'asas-stock', 'asas-recv'], isPortal = p => PORTAL_PAGES.includes(p);
+const PORTAL_PAGES = ['customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'rep-profit', 'rep-costs', 'dash', 'returns', 'chats', 'pstats', 'asas-stock', 'asas-recv', 'asas-book', 'asas-offer', 'asas-arch'], isPortal = p => PORTAL_PAGES.includes(p);
 /* البوابة تجريبية: تظهر لصاحب الحساب الرئيسي وحده ولا تظهر لحسابات الشركة */
 /* الحسابات الرئيسية (مدير): ترى البوابة كاملة */
 const superOk = () => !!(cloud.sess && typeof ME !== 'undefined' && ME.role === 'admin');
@@ -1763,7 +1763,7 @@ function render() {
   if (page !== 'stock' && typeof stkOn === 'function' && stkOn() && !STK.loaded && !STK.loading) stkLoad();
   $('#app').hidden = !isCmp(page); $('#hist').hidden = isCmp(page);
   if (isCmp(page)) $('#hist').innerHTML = '';
-  else if (page === 'history') $('#hist').innerHTML = viewHistory(); else if (page === 'mine') $('#hist').innerHTML = viewMine(); else if (page === 'quote') { $('#hist').innerHTML = viewQuote(); qGrowAll(); qRefresh(); } else if (page === 'vault') { $('#hist').innerHTML = viewVault(); vInit(); } else if (page === 'stock') { $('#hist').innerHTML = viewStock(); stkFill(); } else if (page === 'customers') { $('#hist').innerHTML = viewCustomers(); cuLoad(); } else if (page === 'catalog') { $('#hist').innerHTML = viewCatalog(); caLoad(); } else if (page === 'orders') { $('#hist').innerHTML = viewOrders(); orLoad(); } else if (RP_PG.includes(page)) { $('#hist').innerHTML = viewReports(); rpLoad(); } else if (page === 'dash') { $('#hist').innerHTML = viewDash(); dbLoad(); } else if (page === 'chats') { $('#hist').innerHTML = viewChats(); scLoad(); } else if (page === 'returns') { $('#hist').innerHTML = viewReturns(); rnLoad(); } else if (page === 'pstats') { $('#hist').innerHTML = viewPStats(); psLoad(); } else if (page === 'asas-stock') { $('#hist').innerHTML = viewAsasStock(); asFill(); } else if (page === 'asas-recv') { $('#hist').innerHTML = viewAsasRecv(); rcFill(); }
+  else if (page === 'history') $('#hist').innerHTML = viewHistory(); else if (page === 'mine') $('#hist').innerHTML = viewMine(); else if (page === 'quote') { $('#hist').innerHTML = viewQuote(); qGrowAll(); qRefresh(); } else if (page === 'vault') { $('#hist').innerHTML = viewVault(); vInit(); } else if (page === 'stock') { $('#hist').innerHTML = viewStock(); stkFill(); } else if (page === 'customers') { $('#hist').innerHTML = viewCustomers(); cuLoad(); } else if (page === 'catalog') { $('#hist').innerHTML = viewCatalog(); caLoad(); } else if (page === 'orders') { $('#hist').innerHTML = viewOrders(); orLoad(); } else if (RP_PG.includes(page)) { $('#hist').innerHTML = viewReports(); rpLoad(); } else if (page === 'dash') { $('#hist').innerHTML = viewDash(); dbLoad(); } else if (page === 'chats') { $('#hist').innerHTML = viewChats(); scLoad(); } else if (page === 'returns') { $('#hist').innerHTML = viewReturns(); rnLoad(); } else if (page === 'pstats') { $('#hist').innerHTML = viewPStats(); psLoad(); } else if (page === 'asas-stock') { $('#hist').innerHTML = viewAsasStock(); asFill(); } else if (page === 'asas-recv') { $('#hist').innerHTML = viewAsasRecv(); rcFill(); } else if (page === 'asas-book') { $('#hist').innerHTML = viewAsasBook(); bkFill(); } else if (page === 'asas-offer') { $('#hist').innerHTML = viewAsasOffer(); ofFill(); } else if (page === 'asas-arch') { $('#hist').innerHTML = viewAsasArch(); arFill(); }
   renderAcct();
   if (keep) { const q = $('#q'); if (q) { q.focus(); try { q.setSelectionRange(...keep); } catch (e) { } } }
 }
@@ -10928,7 +10928,7 @@ document.addEventListener('change', e => { if (e.target.id === 'stk-file' && e.t
 /* ---------- مخزون أساس (تجريبي): قراءة فقط عبر الدالة asas-read، لحساب المالك فقط ---------- */
 const AS = { autoErr: '', trunc: false, items: [], loaded: false, loading: false, err: '', q: '', f: 'all', lim: 200, upd: null, asOf: '', count: 0 };
 function asasOk() { try { return !!(cloud.sess && typeof superOk === 'function' && superOk() && /^hatimwork4@gmail\.com$/i.test(String(cloud.sess.email || ''))); } catch (e) { return false; } }
-function asasTabs() { return asasOk() ? `<div class="portal-h">الإحصاء — أساس (تجريبي)</div><button data-page="asas-stock" class="${page === 'asas-stock' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>مخزون أساس</button><button data-page="asas-recv" class="${page === 'asas-recv' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7"/></svg>ذمم العملاء</button>` : ''; }
+function asasTabs() { return asasOk() ? `<div class="portal-h">الإحصاء — أساس (تجريبي)</div><button data-page="asas-stock" class="${page === 'asas-stock' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>مخزون أساس</button><button data-page="asas-recv" class="${page === 'asas-recv' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7"/></svg>ذمم العملاء</button><button data-page="asas-book" class="${page === 'asas-book' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4zM9 8h6"/></svg>حجز بضاعة</button><button data-page="asas-offer" class="${page === 'asas-offer' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>عروض الأسعار</button><button data-page="asas-arch" class="${page === 'asas-arch' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>أرشيف الإلغاء</button>` : ''; }
 function asBad(i) { const c = +i.costPrice || 0, out = []; if (c > 0) { [['البيع', i.sellingPrice], ['الجملة', i.wholesalePrice], ['أدنى سعر', i.lowestPrice]].forEach(([n, v]) => { v = +v || 0; if (v > 0 && v < c) out.push(['lt', n]); else if (v > 0 && v === c) out.push(['eq', n]); }); } return out; }
 async function asLoad(silent) {
   if (AS.loading) return; AS.loading = true; if (!silent) AS.err = '';
@@ -10950,13 +10950,13 @@ function asRows() {
     const pr = v => (+v > 0 ? stkNf(v) : '<span class="mut">—</span>'), w = [];
     if (lt.length) w.push(`<span class="asb bad">تحت التكلفة: ${lt.map(x => x[1]).join('، ')}</span>`);
     const eq = bad.filter(x => x[0] === 'eq'); if (eq.length) w.push(`<span class="asb eq">يساوي التكلفة: ${eq.map(x => x[1]).join('، ')}</span>`);
-    html += `<tr class="${lt.length ? 'as-lt' : ''}"><td>${esc(i.itemNo)}</td><td>${esc(i.itemName)}${w.length ? '<div>' + w.join(' ') + '</div>' : ''}</td><td>${esc(i.categoryName || '')}</td><td class="${i.qty === 0 ? 'stk0' : ''}">${i.qty == null ? '<span class="mut">—</span>' : stkNf(i.qty)}</td><td>${asN(i.booked)}</td><td>${i.qty == null ? '<span class="mut">—</span>' : stkNf((+i.qty || 0) - (+i.booked || 0))}</td><td>${asN(i.inTransit)}</td><td>${pr(i.costPrice)}</td><td>${pr(i.lowestPrice)}</td><td>${pr(i.wholesalePrice)}</td><td>${pr(i.sellingPrice)}</td></tr>`;
+    html += `<tr class="${lt.length ? 'as-lt' : ''}"><td>${esc(i.itemNo)}</td><td>${esc(i.itemName)}${w.length ? '<div>' + w.join(' ') + '</div>' : ''}</td><td>${esc(i.categoryName || '')}</td><td class="${i.qty === 0 ? 'stk0' : ''}">${i.qty == null ? '<span class="mut">—</span>' : stkNf(i.qty)}</td><td>${asN(i.inTransit)}</td><td>${pr(i.costPrice)}</td><td>${pr(i.lowestPrice)}</td><td>${pr(i.wholesalePrice)}</td><td>${pr(i.sellingPrice)}</td></tr>`;
   }
   return { html, n, more: n > AS.lim };
 }
 function asFill() {
   const t = document.getElementById('as-body'); if (!t) return; const r = asRows();
-  t.innerHTML = r.html || '<tr><td colspan="11" class="mut">لا توجد أصناف مطابقة.</td></tr>';
+  t.innerHTML = r.html || '<tr><td colspan="9" class="mut">لا توجد أصناف مطابقة.</td></tr>';
   const m = document.getElementById('as-more'); if (m) { m.style.display = r.more ? '' : 'none'; m.textContent = 'عرض المزيد (' + Math.max(0, r.n - AS.lim) + ')'; }
   const c = document.getElementById('as-cnt'); if (c) c.textContent = r.n + ' صنف';
 }
@@ -10977,7 +10977,7 @@ function viewAsasStock() {
   <div class="tool"><div class="grow"><input id="as-q" type="search" placeholder="ابحث برقم الصنف أو الاسم أو التصنيف" autocomplete="off" value="${esc(AS.q)}" aria-label="بحث في مخزون أساس"></div></div>
   <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['under', 'سعرها تحت التكلفة'], ['zero', 'كميتها صفر']].map(x => `<button type="button" data-as="f" data-v="${x[0]}" class="${AS.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="as-cnt"></p>
-  <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>الاسم</th><th>التصنيف</th><th>الكمية</th><th>المحجوز</th><th>المتاح</th><th>في الطريق</th><th>التكلفة</th><th>أدنى سعر</th><th>الجملة</th><th>البيع</th></tr></thead><tbody id="as-body"></tbody></table></div>
+  <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>الاسم</th><th>التصنيف</th><th>الكمية</th><th>في الطريق</th><th>التكلفة</th><th>أدنى سعر</th><th>الجملة</th><th>البيع</th></tr></thead><tbody id="as-body"></tbody></table></div>
   <button class="btn" id="as-more" data-as="more" style="margin-top:10px;display:none"></button>`;
 }
 document.addEventListener('click', e => {
@@ -11037,11 +11037,190 @@ document.addEventListener('click', e => {
   else if (a === 'f') { RC.f = t.dataset.v; document.querySelectorAll('[data-rc="f"]').forEach(x => x.classList.toggle('on', x === t)); rcFill(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'rc-q') { RC.q = e.target.value; rcFill(); } });
+/* ---------- حجز بضاعة من أساس (تجريبي): قراءة فقط. الحجز مستند مستقل لا يخصم من الكمية؛ يتحول إلى فاتورة مبيعات فيتأثر المخزون عندها ---------- */
+const BK = { autoErr: '', trunc: false, rows: [], loaded: false, loading: false, err: '', q: '', f: 'all', upd: null, asOf: '' };
+async function bkLoad(silent) {
+  if (BK.loading) return; BK.loading = true; if (!silent) BK.err = '';
+  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'bookings' }) }); BK.rows = Array.isArray(r && r.bookings) ? r.bookings : []; BK.asOf = (r && r.asOf) || ''; BK.trunc = !!(r && r.truncated); BK.upd = Date.now(); BK.loaded = true; BK.autoErr = ''; }
+  catch (e) { const m = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب الحجوزات من أساس: ' + ((e && e.message) || ''); if (silent) BK.autoErr = m; else BK.err = m; }
+  BK.loading = false; if (page !== 'asas-book') return;
+  const t = silent && document.getElementById('bk-top');
+  if (t) { t.innerHTML = bkTop(); bkFill(); } else { $('#hist').innerHTML = viewAsasBook(); bkFill(); }
+}
+const bkSt = s => ({ 1: ['#e6f4ea', '#1e6b34'], 2: ['#e8eefc', '#2a4aa0'], 3: ['#fdf1e0', '#8a5a0a'], 4: ['#f3e8fb', '#6a2a9a'] }[s] || ['#eee', '#444']);
+const bkNm = s => ({ 1: 'فعال', 2: 'صدر بفاتورة' }[s] || 'حالة ' + s);
+const bkDt = d => { try { return new Date(d).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return d || ''; } };
+function bkRows() {
+  const q = BK.q.trim().toLowerCase(); let n = 0, html = '';
+  const list = BK.rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  for (const r of list) {
+    if (BK.f !== 'all' && String(r.status) !== BK.f) continue;
+    if (q && !(String(r.no) + ' ' + (r.customer || '') + ' ' + (r.salesman || '')).toLowerCase().includes(q)) continue;
+    n++; const c = bkSt(r.status);
+    html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(bkNm(r.status))}</span></td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td>${r.status === 1 ? `<button class="btn sm" data-bk="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--bad)">إلغاء</button>` : '<span class="mut">—</span>'}</td></tr>`;
+  }
+  return { html, n };
+}
+function bkFill() {
+  const t = document.getElementById('bk-body'); if (!t) return; const r = bkRows();
+  t.innerHTML = r.html || '<tr><td colspan="10" class="mut">لا توجد حجوزات مطابقة.</td></tr>';
+  const c = document.getElementById('bk-cnt'); if (c) c.textContent = r.n + ' حجز';
+}
+function bkTop() {
+  const tot = BK.rows.reduce((s, r) => s + (+r.total || 0), 0), sts = [...new Set(BK.rows.map(r => String(r.status)))].sort();
+  return `<p class="sub">قراءة فقط من أساس (حساب التجربة). الحجز مستند مستقل لا يخصم من الكمية، ويتحول إلى فاتورة مبيعات فيتأثر المخزون عندها. آخر تحديث: ${asTm(BK.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-bk="reload">تحديث من أساس</button></p>${BK.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(BK.autoErr)}</p>` : ''}
+  <div class="stk-sum"><div><span>عدد الحجوزات</span><b>${BK.rows.length}</b></div><div><span>إجمالي الحجوزات (شامل الضريبة)</span><b>${stkNf(tot)}</b></div><div><span>فعّالة</span><b>${BK.rows.filter(r => r.status === 1).length}</b></div><div><span>صدرت بفاتورة</span><b>${BK.rows.filter(r => r.status === 2).length}</b></div></div>
+  ${BK.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
+}
+function viewAsasBook() {
+  const head = '<h2>حجز بضاعة <span class="asb eq">تجريبي</span></h2>';
+  if (!asasOk()) return head + '<p class="note">هذا القسم لحساب المالك فقط.</p>';
+  if (BK.err) return head + `<p class="note">${esc(BK.err)}</p><button class="btn" data-bk="reload">إعادة المحاولة</button>`;
+  if (!BK.loaded) { bkLoad(); return head + '<p class="sub">جارٍ جلب الحجوزات من أساس…</p>'; }
+  const sts = [...new Set(BK.rows.map(r => String(r.status)))].sort();
+  return head + `<div id="bk-top">${bkTop()}</div>
+  <div class="tool"><div class="grow"><input id="bk-q" type="search" placeholder="ابحث برقم الحجز أو العميل أو المندوب" autocomplete="off" value="${esc(BK.q)}" aria-label="بحث في حجز البضاعة"></div></div>
+  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل']].concat(sts.map(x => [x, bkNm(+x)])).map(x => `<button type="button" data-bk="f" data-v="${x[0]}" class="${BK.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <p class="mut" style="margin:8px 2px" id="bk-cnt"></p>
+  <div class="tw"><table class="cu-t"><thead><tr><th>الرقم</th><th>العميل</th><th>المندوب</th><th>التاريخ</th><th>النوع</th><th>الحالة</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th></th></tr></thead><tbody id="bk-body"></tbody></table></div>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-bk]'); if (!t) return; const a = t.dataset.bk;
+  if (a === 'cancel') docCancel('booking', t.dataset.id, t.dataset.no);
+  else if (a === 'reload') { BK.loaded = false; BK.err = ''; if (page === 'asas-book') $('#hist').innerHTML = viewAsasBook(); }
+  else if (a === 'f') { BK.f = t.dataset.v; document.querySelectorAll('[data-bk="f"]').forEach(x => x.classList.toggle('on', x === t)); bkFill(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'bk-q') { BK.q = e.target.value; bkFill(); } });
+/* ---------- عروض الأسعار من أساس (تجريبي): قراءة فقط. الحجز مستند مستقل لا يخصم من الكمية؛ يتحول إلى فاتورة مبيعات فيتأثر المخزون عندها ---------- */
+const OF = { autoErr: '', trunc: false, rows: [], loaded: false, loading: false, err: '', q: '', f: 'all', upd: null, asOf: '' };
+async function ofLoad(silent) {
+  if (OF.loading) return; OF.loading = true; if (!silent) OF.err = '';
+  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'offers' }) }); OF.rows = Array.isArray(r && r.offers) ? r.offers : []; OF.asOf = (r && r.asOf) || ''; OF.trunc = !!(r && r.truncated); OF.upd = Date.now(); OF.loaded = true; OF.autoErr = ''; }
+  catch (e) { const m = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب عروض الأسعار من أساس: ' + ((e && e.message) || ''); if (silent) OF.autoErr = m; else OF.err = m; }
+  OF.loading = false; if (page !== 'asas-offer') return;
+  const t = silent && document.getElementById('of-top');
+  if (t) { t.innerHTML = ofTop(); ofFill(); } else { $('#hist').innerHTML = viewAsasOffer(); ofFill(); }
+}
+const ofNm = s => 'حالة ' + s;
+function ofRows() {
+  const q = OF.q.trim().toLowerCase(); let n = 0, html = '';
+  const list = OF.rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  for (const r of list) {
+    if (OF.f !== 'all' && String(r.status) !== OF.f) continue;
+    if (q && !(String(r.no) + ' ' + (r.customer || '') + ' ' + (r.salesman || '')).toLowerCase().includes(q)) continue;
+    n++; const c = bkSt(r.status);
+    html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(ofNm(r.status))}</span></td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td><button class="btn sm" data-of="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--bad)">إلغاء</button></td></tr>`;
+  }
+  return { html, n };
+}
+function ofFill() {
+  const t = document.getElementById('of-body'); if (!t) return; const r = ofRows();
+  t.innerHTML = r.html || '<tr><td colspan="10" class="mut">لا توجد عروض مطابقة.</td></tr>';
+  const c = document.getElementById('of-cnt'); if (c) c.textContent = r.n + ' عرض';
+}
+function ofTop() {
+  const tot = OF.rows.reduce((s, r) => s + (+r.total || 0), 0), sts = [...new Set(OF.rows.map(r => String(r.status)))].sort();
+  return `<p class="sub">قراءة من أساس (حساب التجربة). يمكن إلغاء العرض بسبب إلزامي، فيُحفظ في «أرشيف الإلغاء» ويُحذف من أساس. آخر تحديث: ${asTm(OF.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-of="reload">تحديث من أساس</button></p>${OF.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(OF.autoErr)}</p>` : ''}
+  <div class="stk-sum"><div><span>عدد العروض</span><b>${OF.rows.length}</b></div><div><span>إجمالي العروض (شامل الضريبة)</span><b>${stkNf(tot)}</b></div></div>
+  ${OF.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
+}
+function viewAsasOffer() {
+  const head = '<h2>عروض الأسعار <span class="asb eq">تجريبي</span></h2>';
+  if (!asasOk()) return head + '<p class="note">هذا القسم لحساب المالك فقط.</p>';
+  if (OF.err) return head + `<p class="note">${esc(OF.err)}</p><button class="btn" data-of="reload">إعادة المحاولة</button>`;
+  if (!OF.loaded) { ofLoad(); return head + '<p class="sub">جارٍ جلب عروض الأسعار من أساس…</p>'; }
+  const sts = [...new Set(OF.rows.map(r => String(r.status)))].sort();
+  return head + `<div id="of-top">${ofTop()}</div>
+  <div class="tool"><div class="grow"><input id="of-q" type="search" placeholder="ابحث برقم العرض أو العميل أو المندوب" autocomplete="off" value="${esc(OF.q)}" aria-label="بحث في حجز البضاعة"></div></div>
+  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل']].concat(sts.map(x => [x, ofNm(+x)])).map(x => `<button type="button" data-of="f" data-v="${x[0]}" class="${OF.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <p class="mut" style="margin:8px 2px" id="of-cnt"></p>
+  <div class="tw"><table class="cu-t"><thead><tr><th>الرقم</th><th>العميل</th><th>المندوب</th><th>التاريخ</th><th>النوع</th><th>الحالة</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th></th></tr></thead><tbody id="of-body"></tbody></table></div>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-of]'); if (!t) return; const a = t.dataset.of;
+  if (a === 'cancel') docCancel('offer', t.dataset.id, t.dataset.no);
+  else if (a === 'reload') { OF.loaded = false; OF.err = ''; if (page === 'asas-offer') $('#hist').innerHTML = viewAsasOffer(); }
+  else if (a === 'f') { OF.f = t.dataset.v; document.querySelectorAll('[data-of="f"]').forEach(x => x.classList.toggle('on', x === t)); ofFill(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'of-q') { OF.q = e.target.value; ofFill(); } });
+
+/* ---------- إلغاء الحجز أو عرض السعر في أساس مع سبب إلزامي وأرشفة (الدالة asas-docs؛ للمالك فقط) ---------- */
+const RSN_DOC = ['العميل ألغى الطلب', 'العميل وجد سعرًا أفضل', 'العميل لم يستلم في الموعد', 'البضاعة غير متوفرة', 'خطأ في الصنف أو الكمية', 'تكرار المستند'];
+let docBusy = false;
+async function docCancel(type, id, no) {
+  if (docBusy) return; const nm = type === 'booking' ? 'الحجز' : 'عرض السعر';
+  const reason = await rsnAsk('إلغاء ' + nm + ' رقم ' + no, 'سيُحذف ' + nm + ' من أساس نهائيًا، وتُحفظ نسخة كاملة منه في «أرشيف الإلغاء» مع السبب. اختر سبب الإلغاء.', RSN_DOC, 'إلغاء وحذف من أساس');
+  if (!reason) return; docBusy = true; toast('جارٍ الإلغاء والحذف من أساس…');
+  try {
+    await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'cancel', type, id: String(id), reason }) });
+    toast('تم إلغاء ' + nm + ' وحُذف من أساس وحُفظ في الأرشيف'); AR.loaded = false;
+    if (type === 'booking') { BK.loaded = false; if (page === 'asas-book') $('#hist').innerHTML = viewAsasBook(); } else { OF.loaded = false; if (page === 'asas-offer') $('#hist').innerHTML = viewAsasOffer(); }
+  } catch (e) { toast('تعذّر الإلغاء: ' + ((e && e.message) || '')); }
+  docBusy = false;
+}
+const AR = { err: '', rows: [], loaded: false, loading: false, q: '', f: 'all' };
+async function arLoad() {
+  if (AR.loading) return; AR.loading = true; AR.err = '';
+  try { const r = await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'archive-list' }) }); AR.rows = Array.isArray(r && r.rows) ? r.rows : []; AR.loaded = true; }
+  catch (e) { AR.err = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب الأرشيف: ' + ((e && e.message) || ''); }
+  AR.loading = false; if (page !== 'asas-arch') return; $('#hist').innerHTML = viewAsasArch(); arFill();
+}
+const arSt = { deleted: ['محذوف من أساس', '#e6f4ea', '#1e6b34'], delete_failed: ['لم يُحذف من أساس', '#fde8e8', '#a32020'], pending: ['جارٍ', '#fdf1e0', '#8a5a0a'] };
+function arRows() {
+  const q = AR.q.trim().toLowerCase(); let n = 0, html = '';
+  for (const r of AR.rows) {
+    if (AR.f !== 'all' && r.doc_type !== AR.f) continue;
+    if (q && !((r.doc_no || '') + ' ' + (r.customer || '') + ' ' + (r.reason || '') + ' ' + (r.by_email || '')).toLowerCase().includes(q)) continue;
+    n++; const st = arSt[r.state] || ['?', '#eee', '#444'];
+    html += `<tr><td>${r.doc_type === 'booking' ? 'حجز' : 'عرض سعر'}</td><td>${esc(r.doc_no || '')}</td><td>${esc(r.customer || '')}</td><td>${r.total == null ? '<span class="mut">—</span>' : stkNf(r.total)}</td><td>${esc(r.reason || '')}</td><td>${esc((r.by_email || '').split('@')[0])}</td><td>${esc(bkDt(r.created_at))}</td><td><span class="asb" style="background:${st[1]};color:${st[2]}">${st[0]}</span>${r.error ? `<div class="no">${esc(r.error)}</div>` : ''}</td><td><button class="btn sm" data-ar="view" data-id="${r.id}">التفاصيل</button></td></tr>`;
+  }
+  return { html, n };
+}
+function arFill() {
+  const t = document.getElementById('ar-body'); if (!t) return; const r = arRows();
+  t.innerHTML = r.html || '<tr><td colspan="9" class="mut">لا توجد سجلات مطابقة.</td></tr>';
+  const c = document.getElementById('ar-cnt'); if (c) c.textContent = r.n + ' سجل';
+}
+function arTop() {
+  const ok = AR.rows.filter(r => r.state === 'deleted'), by = {}; ok.forEach(r => { by[r.reason] = (by[r.reason] || 0) + 1; });
+  const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = top.length ? top[0][1] : 1, val = ok.reduce((s, r) => s + (+r.total || 0), 0);
+  return `<div class="stk-sum"><div><span>المستندات الملغاة</span><b>${ok.length}</b></div><div><span>حجوزات</span><b>${ok.filter(r => r.doc_type === 'booking').length}</b></div><div><span>عروض أسعار</span><b>${ok.filter(r => r.doc_type === 'offer').length}</b></div><div><span>قيمتها (شاملة الضريبة)</span><b>${stkNf(val)}</b></div><div><span>لم تُحذف من أساس</span><b class="${AR.rows.some(r => r.state === 'delete_failed') ? 'stk0' : ''}">${AR.rows.filter(r => r.state === 'delete_failed').length}</b></div></div>
+  ${top.length ? `<h3 style="margin:14px 0 6px">أكثر أسباب الإلغاء</h3><div>${top.map(([k, v]) => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="min-width:190px">${esc(k)}</span><i style="display:block;height:10px;border-radius:5px;background:var(--bad,#c0392b);width:${Math.max(6, Math.round(v / mx * 220))}px"></i><b>${v}</b></div>`).join('')}</div>` : ''}`;
+}
+function viewAsasArch() {
+  const head = '<h2>أرشيف الإلغاء <span class="asb eq">تجريبي</span></h2>';
+  if (!asasOk()) return head + '<p class="note">هذا القسم لحساب المالك فقط.</p>';
+  if (AR.err) return head + `<p class="note">${esc(AR.err)}</p><button class="btn" data-ar="reload">إعادة المحاولة</button>`;
+  if (!AR.loaded) { arLoad(); return head + '<p class="sub">جارٍ جلب الأرشيف…</p>'; }
+  return head + `<p class="sub">كل حجز أو عرض سعر يُلغى من التطبيق يُحفظ هنا بنسخة كاملة وسبب، ثم يُحذف من أساس. <button class="btn sm" data-ar="reload">تحديث</button></p>${arTop()}
+  <div class="tool"><div class="grow"><input id="ar-q" type="search" placeholder="ابحث برقم المستند أو العميل أو السبب" autocomplete="off" value="${esc(AR.q)}" aria-label="بحث في الأرشيف"></div></div>
+  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['booking', 'حجوزات'], ['offer', 'عروض أسعار']].map(x => `<button type="button" data-ar="f" data-v="${x[0]}" class="${AR.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <p class="mut" style="margin:8px 2px" id="ar-cnt"></p>
+  <div class="tw"><table class="cu-t"><thead><tr><th>النوع</th><th>الرقم</th><th>العميل</th><th>الإجمالي</th><th>السبب</th><th>ألغاه</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody id="ar-body"></tbody></table></div>`;
+}
+async function arView(id) {
+  orDlg('تفاصيل المستند الملغى', '<p class="sub">جارٍ التحميل…</p>');
+  try {
+    const r = (await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'archive-get', id: +id }) })).row || {}, it = Array.isArray(r.items) ? r.items : [];
+    const keys = it.length ? Object.keys(it[0]).filter(k => it[0][k] === null || typeof it[0][k] !== 'object').slice(0, 7) : [];
+    orDlg((r.doc_type === 'booking' ? 'حجز رقم ' : 'عرض سعر رقم ') + esc(r.doc_no || ''), `<p class="sub">العميل: <b>${esc(r.customer || '—')}</b> · الإجمالي: <b>${r.total == null ? '—' : stkNf(r.total)}</b> · السبب: <b>${esc(r.reason || '')}</b><br>ألغاه ${esc(r.by_email || '')} في ${esc(bkDt(r.created_at))}</p>
+      ${it.length ? `<div class="tw"><table class="cu-t"><thead><tr>${keys.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${it.map(x => `<tr>${keys.map(k => `<td>${x[k] == null ? '<span class="mut">—</span>' : esc(String(x[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="note">لا أصناف محفوظة.</p>'}`);
+  } catch (e) { orDlg('تفاصيل المستند الملغى', `<p class="note">${esc((e && e.message) || '')}</p>`); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-ar]'); if (!t) return; const a = t.dataset.ar;
+  if (a === 'reload') { AR.loaded = false; AR.err = ''; if (page === 'asas-arch') $('#hist').innerHTML = viewAsasArch(); }
+  else if (a === 'f') { AR.f = t.dataset.v; document.querySelectorAll('[data-ar="f"]').forEach(x => x.classList.toggle('on', x === t)); arFill(); }
+  else if (a === 'view') arView(t.dataset.id);
+});
+document.addEventListener('input', e => { if (e.target.id === 'ar-q') { AR.q = e.target.value; arFill(); } });
 /* تحديث تلقائي مؤقت للتجربة: كل 30 ثانية ما دامت إحدى صفحتي أساس مفتوحة والتبويب ظاهر. سيحلّ محلّه المراقب الدائم في الخادم (المهمة 77) */
 function asAuto() {
   if (document.hidden || !asasOk()) return;
   if (page === 'asas-stock' && AS.loaded && !AS.loading && Date.now() - (AS.upd || 0) >= 30000) asLoad(true);
   else if (page === 'asas-recv' && RC.loaded && !RC.loading && Date.now() - (RC.upd || 0) >= 30000) rcLoad(true);
+  else if (page === 'asas-book' && BK.loaded && !BK.loading && Date.now() - (BK.upd || 0) >= 30000) bkLoad(true);
+  else if (page === 'asas-offer' && OF.loaded && !OF.loading && Date.now() - (OF.upd || 0) >= 30000) ofLoad(true);
 }
 setInterval(asAuto, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) asAuto(); });
@@ -11283,7 +11462,7 @@ document.addEventListener('input', e => { if (e.target.id === 'v-q') { V.q = e.t
   const o = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function () { o.apply(this, arguments); if (!kb) { const a = document.activeElement; if (a && this.contains(a) && /^(BUTTON|A)$/.test(a.tagName)) a.blur(); } }; }
 /* تعطيل التكبير بالقرص ليبدو كتطبيق (آيفون) */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
-window.addEventListener('hashchange', () => { const p = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'stock', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'rep-profit', 'rep-costs', 'dash', 'returns', 'chats', 'pstats', 'asas-stock', 'asas-recv'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; if (p !== page) { page = p; render(); } });
+window.addEventListener('hashchange', () => { const p = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'stock', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'rep-profit', 'rep-costs', 'dash', 'returns', 'chats', 'pstats', 'asas-stock', 'asas-recv', 'asas-book', 'asas-offer', 'asas-arch'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; if (p !== page) { page = p; render(); } });
 render();
 cloud.run();
 </script>
