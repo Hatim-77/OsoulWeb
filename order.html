@@ -925,7 +925,7 @@ html.cpi,html.cpi body{background:var(--bg,#1d0709)}
 .qed td .stkb,.cat td .stkb{display:block;width:fit-content}.stkb{max-width:100%;white-space:normal;box-sizing:border-box;display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;line-height:1.6;background:rgba(31,157,85,.16);color:#2fbf71}.stkb.low{background:rgba(230,160,30,.18);color:#e6a01e}.stkb.none{background:rgba(140,145,152,.16);color:var(--ink3,#8a8f98)}
 .stk-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 14px}.stk-sum>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.stk-sum span{font-size:12.5px;color:var(--ink3,#8a8f98)}.stk-sum b{font-size:20px}
 .stk-pr{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px}.stk-pr>b{flex:1 0 100%}.stk-pr label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink3,#8a8f98)}.stk-pr input{width:110px}.stk-pr .mut{flex:1 0 100%;margin:0;font-size:12.5px}
-.asb{display:inline-block;margin:3px 0 0;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;line-height:1.6;white-space:nowrap}.asb.bad{background:rgba(229,72,77,.16);color:#e5484d}.asb.eq{background:rgba(230,160,30,.18);color:#e6a01e}tr.as-lt td{background:rgba(229,72,77,.06)}.stk-bf{margin:10px 0 0}.stk0{color:#e0594f}.stk1{color:#e6a01e}
+.asb{display:inline-block;margin:3px 0 0;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;line-height:1.6;white-space:nowrap}.asb.bad{background:rgba(229,72,77,.16);color:#e5484d}.asb.eq{background:rgba(230,160,30,.18);color:#e6a01e}.asb.hi{background:rgba(124,92,255,.16);color:#7c5cff}tr.as-lt td{background:rgba(229,72,77,.06)}.stk-bf{margin:10px 0 0}.stk0{color:#e0594f}.stk1{color:#e6a01e}
 @media (max-width:760px){#cp .cp-main.pg>#cp-cart,#cp .cp-main>#cp-cart{animation:none!important;transform:none!important;will-change:auto;filter:none}}
 @media (max-width:760px){.cp-sticky{inset-inline-start:0}.cp-bt{height:44px}.cp-app{flex-direction:column}.cp-side{width:auto;height:auto;position:sticky;z-index:3;flex-direction:row;align-items:center;padding:8px 10px;border-inline-end:0;border-bottom:1px solid var(--line);gap:8px}.cp-who{display:none}.cp-brand{justify-content:center;flex:1 1 auto}.cp-foot{margin-inline-start:auto;flex:none;margin-top:0}.cp-ico{width:46px}.cp-bn b{font-size:15px}.cp-wl.sm{width:min(230px,70vw)}.cp-side{padding-top:calc(10px + max(env(safe-area-inset-top),var(--sat,0px)))!important;padding-bottom:10px!important}.cp-nav{flex-direction:row;flex:1;justify-content:space-around}.cp-nav button{flex-direction:column;gap:2px;padding:6px 8px;font-size:12px;align-items:center}.cp-main{padding:16px 14px 60px}.cp-it{grid-template-columns:1fr auto}.cp-it .cp-i1{grid-column:1}.cp-it .cp-i2{grid-column:1/-1;order:3}.cp-it .cp-pr{grid-column:2;grid-row:1}.cp-it .cp-i3{grid-column:1/-1;order:4}}
 #cp input[type=number]{-moz-appearance:textfield;appearance:textfield}#cp input[type=number]::-webkit-inner-spin-button,#cp input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -10929,7 +10929,9 @@ document.addEventListener('change', e => { if (e.target.id === 'stk-file' && e.t
 const AS = { autoErr: '', trunc: false, items: [], loaded: false, loading: false, err: '', q: '', f: 'all', lim: 200, upd: null, asOf: '', count: 0 };
 function asasOk() { try { return !!(cloud.sess && typeof superOk === 'function' && superOk() && /^hatimwork4@gmail\.com$/i.test(String(cloud.sess.email || ''))); } catch (e) { return false; } }
 function asasTabs() { return asasOk() ? `<div class="portal-h">الإحصاء — أساس (تجريبي)</div><button data-page="asas-stock" class="${page === 'asas-stock' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>مخزون أساس</button><button data-page="asas-recv" class="${page === 'asas-recv' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7"/></svg>ذمم العملاء</button><button data-page="asas-book" class="${page === 'asas-book' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4zM9 8h6"/></svg>حجز بضاعة</button><button data-page="asas-offer" class="${page === 'asas-offer' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>عروض الأسعار</button><button data-page="asas-arch" class="${page === 'asas-arch' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>أرشيف الإلغاء</button>` : ''; }
-function asBad(i) { const c = +i.costPrice || 0, out = []; if (c > 0) { [['البيع', i.sellingPrice], ['الجملة', i.wholesalePrice], ['أدنى سعر', i.lowestPrice]].forEach(([n, v]) => { v = +v || 0; if (v > 0 && v < c) out.push(['lt', n]); else if (v > 0 && v === c) out.push(['eq', n]); }); } return out; }
+/* حدّ التنبيه على السعر المرتفع: أعلى من التكلفة بأكثر من 50% (سيصير قابلًا للضبط من الإعدادات) */
+const AS_HI = 1.5;
+function asBad(i) { const c = +i.costPrice || 0, out = []; if (c > 0) { [['البيع', i.sellingPrice], ['الجملة', i.wholesalePrice], ['أدنى سعر', i.lowestPrice]].forEach(([n, v]) => { v = +v || 0; if (v > 0 && v < c) out.push(['lt', n]); else if (v > 0 && v === c) out.push(['eq', n]); else if (v > c * AS_HI) out.push(['hi', n]); }); } return out; }
 async function asLoad(silent) {
   if (AS.loading) return; AS.loading = true; if (!silent) AS.err = '';
   try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', limit: 500 }) }); AS.items = Array.isArray(r && r.items) ? r.items : []; AS.count = (r && r.count) || AS.items.length; AS.asOf = (r && r.asOf) || ''; AS.trunc = !!(r && r.truncated); AS.upd = Date.now(); AS.loaded = true; AS.autoErr = ''; }
@@ -10944,12 +10946,13 @@ function asRows() {
   const q = AS.q.trim().toLowerCase(); let n = 0, html = '';
   for (const i of AS.items) {
     const bad = asBad(i), lt = bad.filter(x => x[0] === 'lt');
-    if (AS.f === 'under' && !lt.length) continue; if (AS.f === 'zero' && !(i.qty === 0)) continue;
+    if (AS.f === 'under' && !lt.length) continue; if (AS.f === 'high' && !bad.some(x => x[0] === 'hi')) continue; if (AS.f === 'zero' && !(i.qty === 0)) continue;
     if (q && !((i.itemNo || '') + ' ' + (i.itemName || '') + ' ' + (i.categoryName || '')).toLowerCase().includes(q)) continue;
     n++; if (n > AS.lim) continue;
     const pr = v => (+v > 0 ? stkNf(v) : '<span class="mut">—</span>'), w = [];
     if (lt.length) w.push(`<span class="asb bad">تحت التكلفة: ${lt.map(x => x[1]).join('، ')}</span>`);
     const eq = bad.filter(x => x[0] === 'eq'); if (eq.length) w.push(`<span class="asb eq">يساوي التكلفة: ${eq.map(x => x[1]).join('، ')}</span>`);
+    const hi = bad.filter(x => x[0] === 'hi'); if (hi.length) w.push(`<span class="asb hi">أعلى من التكلفة بأكثر من 50%: ${hi.map(x => x[1]).join('، ')}</span>`);
     html += `<tr class="${lt.length ? 'as-lt' : ''}"><td>${esc(i.itemNo)}</td><td>${esc(i.itemName)}${w.length ? '<div>' + w.join(' ') + '</div>' : ''}</td><td>${esc(i.categoryName || '')}</td><td class="${i.qty === 0 ? 'stk0' : ''}">${i.qty == null ? '<span class="mut">—</span>' : stkNf(i.qty)}</td><td>${asN(i.inTransit)}</td><td>${pr(i.costPrice)}</td><td>${pr(i.lowestPrice)}</td><td>${pr(i.wholesalePrice)}</td><td>${pr(i.sellingPrice)}</td></tr>`;
   }
   return { html, n, more: n > AS.lim };
@@ -10962,9 +10965,9 @@ function asFill() {
 }
 const asTm = ts => { try { return new Date(ts).toLocaleTimeString('en-GB'); } catch (e) { return ''; } };
 function asTop() {
-  const tq = AS.items.reduce((s, i) => s + (+i.qty || 0), 0), tc = AS.items.reduce((s, i) => s + (+i.qty || 0) * (+i.costPrice || 0), 0), lt = AS.items.filter(i => asBad(i).some(x => x[0] === 'lt')).length, z = AS.items.filter(i => i.qty === 0).length;
+  const tq = AS.items.reduce((s, i) => s + (+i.qty || 0), 0), tc = AS.items.reduce((s, i) => s + (+i.qty || 0) * (+i.costPrice || 0), 0), lt = AS.items.filter(i => asBad(i).some(x => x[0] === 'lt')).length, z = AS.items.filter(i => i.qty === 0).length, hiN = AS.items.filter(i => asBad(i).some(x => x[0] === 'hi')).length;
   return `<p class="sub">قراءة فقط من أساس (حساب التجربة). آخر تحديث: ${asTm(AS.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-as="reload">تحديث من أساس</button></p>${AS.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(AS.autoErr)}</p>` : ''}
-  <div class="stk-sum"><div><span>عدد الأصناف</span><b>${AS.items.length}</b></div><div><span>إجمالي الكمية</span><b>${stkNf(tq)}</b></div><div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div><div><span>أصناف سعرها تحت التكلفة</span><b class="${lt ? 'stk0' : ''}">${lt}</b></div><div><span>أصناف كميتها صفر</span><b>${z}</b></div></div>
+  <div class="stk-sum"><div><span>عدد الأصناف</span><b>${AS.items.length}</b></div><div><span>إجمالي الكمية</span><b>${stkNf(tq)}</b></div><div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div><div><span>أصناف سعرها تحت التكلفة</span><b class="${lt ? 'stk0' : ''}">${lt}</b></div><div><span>أصناف سعرها أعلى من التكلفة بأكثر من 50%</span><b>${hiN}</b></div><div><span>أصناف كميتها صفر</span><b>${z}</b></div></div>
   ${AS.count > AS.items.length ? `<p class="note">المعروض ${AS.items.length} من ${AS.count} صنفًا.</p>` : ''}
   ${AS.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
 }
@@ -10975,7 +10978,7 @@ function viewAsasStock() {
   if (!AS.loaded) { asLoad(); return head + '<p class="sub">جارٍ جلب المخزون من أساس…</p>'; }
   return head + `<div id="as-top">${asTop()}</div>
   <div class="tool"><div class="grow"><input id="as-q" type="search" placeholder="ابحث برقم الصنف أو الاسم أو التصنيف" autocomplete="off" value="${esc(AS.q)}" aria-label="بحث في مخزون أساس"></div></div>
-  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['under', 'سعرها تحت التكلفة'], ['zero', 'كميتها صفر']].map(x => `<button type="button" data-as="f" data-v="${x[0]}" class="${AS.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['under', 'سعرها تحت التكلفة'], ['high', 'سعرها مرتفع عن التكلفة'], ['zero', 'كميتها صفر']].map(x => `<button type="button" data-as="f" data-v="${x[0]}" class="${AS.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="as-cnt"></p>
   <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>الاسم</th><th>التصنيف</th><th>الكمية</th><th>في الطريق</th><th>التكلفة</th><th>أدنى سعر</th><th>الجملة</th><th>البيع</th></tr></thead><tbody id="as-body"></tbody></table></div>
   <button class="btn" id="as-more" data-as="more" style="margin-top:10px;display:none"></button>`;
