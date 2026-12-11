@@ -11101,14 +11101,15 @@ async function ofLoad(silent) {
   const t = silent && document.getElementById('of-top');
   if (t) { t.innerHTML = ofTop(); ofFill(); } else { $('#hist').innerHTML = viewAsasOffer(); ofFill(); }
 }
-const ofNm = s => 'حالة ' + s;
+const ofNm = s => String(s == null ? '' : s);
+const ofSt = s => ({ 'غير مدرجة': ['#fdf1e0', '#8a5a0a'], 'مدرجة': ['#e6f4ea', '#1e6b34'], 'ملغاة': ['#fde8e8', '#a02a2a'] }[String(s)] || ['#eee', '#444']);
 function ofRows() {
   const q = OF.q.trim().toLowerCase(); let n = 0, html = '';
   const list = OF.rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   for (const r of list) {
     if (OF.f !== 'all' && String(r.status) !== OF.f) continue;
     if (q && !(String(r.no) + ' ' + (r.customer || '') + ' ' + (r.salesman || '')).toLowerCase().includes(q)) continue;
-    n++; const c = bkSt(r.status);
+    n++; const c = ofSt(r.status);
     html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(ofNm(r.status))}</span></td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td><button class="btn sm" data-of="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--bad)">إلغاء</button></td></tr>`;
   }
   return { html, n };
@@ -11132,7 +11133,7 @@ function viewAsasOffer() {
   const sts = [...new Set(OF.rows.map(r => String(r.status)))].sort();
   return head + `<div id="of-top">${ofTop()}</div>
   <div class="tool"><div class="grow"><input id="of-q" type="search" placeholder="ابحث برقم العرض أو العميل أو المندوب" autocomplete="off" value="${esc(OF.q)}" aria-label="بحث في حجز البضاعة"></div></div>
-  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل']].concat(sts.map(x => [x, ofNm(+x)])).map(x => `<button type="button" data-of="f" data-v="${x[0]}" class="${OF.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل']].concat(sts.map(x => [x, ofNm(x)])).map(x => `<button type="button" data-of="f" data-v="${x[0]}" class="${OF.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="of-cnt"></p>
   <div class="tw"><table class="cu-t"><thead><tr><th>الرقم</th><th>العميل</th><th>المندوب</th><th>التاريخ</th><th>النوع</th><th>الحالة</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th></th></tr></thead><tbody id="of-body"></tbody></table></div>`;
 }
