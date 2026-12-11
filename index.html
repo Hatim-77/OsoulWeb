@@ -11057,7 +11057,7 @@ function bkRows() {
     if (BK.f !== 'all' && String(r.status) !== BK.f) continue;
     if (q && !(String(r.no) + ' ' + (r.customer || '') + ' ' + (r.salesman || '')).toLowerCase().includes(q)) continue;
     n++; const c = bkSt(r.status);
-    html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(bkNm(r.status))}</span></td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td>${r.status === 1 ? `<button class="btn sm" data-bk="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--bad)">إلغاء</button>` : '<span class="mut">—</span>'}</td></tr>`;
+    html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(bkNm(r.status))}</span></td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td><button class="btn sm" data-bk="view" data-id="${r.id}" data-no="${esc(String(r.no))}">عرض</button> ${r.status === 1 ? `<button class="btn sm" data-bk="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--bad)">إلغاء</button>` : '<span class="mut">—</span>'}</td></tr>`;
   }
   return { html, n };
 }
@@ -11087,6 +11087,7 @@ function viewAsasBook() {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-bk]'); if (!t) return; const a = t.dataset.bk;
   if (a === 'cancel') docCancel('booking', t.dataset.id, t.dataset.no);
+  else if (a === 'view') asDocView('booking', t.dataset.id, t.dataset.no);
   else if (a === 'reload') { BK.loaded = false; BK.err = ''; if (page === 'asas-book') $('#hist').innerHTML = viewAsasBook(); }
   else if (a === 'f') { BK.f = t.dataset.v; document.querySelectorAll('[data-bk="f"]').forEach(x => x.classList.toggle('on', x === t)); bkFill(); }
 });
@@ -11110,7 +11111,7 @@ function ofRows() {
     if (OF.f !== 'all' && String(r.status) !== OF.f) continue;
     if (q && !(String(r.no) + ' ' + (r.customer || '') + ' ' + (r.salesman || '')).toLowerCase().includes(q)) continue;
     n++; const c = ofSt(r.status);
-    html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(ofNm(r.status))}</span></td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td><button class="btn sm" data-of="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--bad)">إلغاء</button></td></tr>`;
+    html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(ofNm(r.status))}</span></td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td><button class="btn sm" data-of="view" data-id="${r.id}" data-no="${esc(String(r.no))}">عرض</button> <button class="btn sm" data-of="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--bad)">إلغاء</button></td></tr>`;
   }
   return { html, n };
 }
@@ -11140,6 +11141,7 @@ function viewAsasOffer() {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-of]'); if (!t) return; const a = t.dataset.of;
   if (a === 'cancel') docCancel('offer', t.dataset.id, t.dataset.no);
+  else if (a === 'view') asDocView('offer', t.dataset.id, t.dataset.no);
   else if (a === 'reload') { OF.loaded = false; OF.err = ''; if (page === 'asas-offer') $('#hist').innerHTML = viewAsasOffer(); }
   else if (a === 'f') { OF.f = t.dataset.v; document.querySelectorAll('[data-of="f"]').forEach(x => x.classList.toggle('on', x === t)); ofFill(); }
 });
@@ -11198,6 +11200,21 @@ function viewAsasArch() {
   <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['booking', 'حجوزات'], ['offer', 'عروض أسعار']].map(x => `<button type="button" data-ar="f" data-v="${x[0]}" class="${AR.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="ar-cnt"></p>
   <div class="tw"><table class="cu-t"><thead><tr><th>النوع</th><th>الرقم</th><th>العميل</th><th>الإجمالي</th><th>السبب</th><th>ألغاه</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody id="ar-body"></tbody></table></div>`;
+}
+const DOC_COLS = [['itemNo', 'رقم الصنف'], ['itemName', 'الاسم'], ['warehouseName', 'المستودع'], ['unitName', 'الوحدة'], ['quantity', 'الكمية'], ['price', 'السعر'], ['discount', 'الخصم'], ['taxValue', 'الضريبة']];
+async function asDocView(type, id, no) {
+  const nm = type === 'booking' ? 'حجز رقم ' : 'عرض سعر رقم ';
+  orDlg(nm + esc(String(no || '')), '<p class="sub">جارٍ التحميل من أساس…</p>');
+  try {
+    const r = await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'preview', type, id: String(id) }) });
+    const h = r.header || {}, it = Array.isArray(r.items) ? r.items : [];
+    let cols = DOC_COLS.filter(c => it.some(x => x && x[c[0]] != null));
+    if (!cols.length && it.length) cols = Object.keys(it[0]).filter(k => it[0][k] === null || typeof it[0][k] !== 'object').slice(0, 8).map(k => [k, k]);
+    const cell = v => v == null ? '<span class="mut">—</span>' : esc(typeof v === 'number' ? stkNf(v) : String(v));
+    orDlg(nm + esc(String(h.no != null ? h.no : no || '')),
+      `<p class="sub">العميل: <b>${esc((h.customer && h.customer.name) || '—')}</b> · التاريخ: <b>${esc(bkDt(h.dateTime))}</b> · الإجمالي: <b>${h.amountTotal == null ? '—' : stkNf(h.amountTotal)}</b> · عدد الأصناف: <b>${r.itemsCount == null ? it.length : r.itemsCount}</b>${h.note ? '<br>ملاحظة: ' + esc(h.note) : ''}<br><span class="mut">قراءة فقط من أساس.</span></p>
+      ${it.length ? `<div class="tw"><table class="cu-t"><thead><tr>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${it.map(x => `<tr>${cols.map(c => `<td>${cell(x[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="note">لا أصناف في هذا المستند.</p>'}`);
+  } catch (e) { orDlg('تفاصيل المستند', `<p class="note">${esc((e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : (e && e.message) || ''))}</p>`); }
 }
 async function arView(id) {
   orDlg('تفاصيل المستند الملغى', '<p class="sub">جارٍ التحميل…</p>');
