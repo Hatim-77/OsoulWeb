@@ -1763,7 +1763,7 @@ function render() {
   if (page !== 'stock' && typeof stkOn === 'function' && stkOn() && !STK.loaded && !STK.loading) stkLoad();
   $('#app').hidden = !isCmp(page); $('#hist').hidden = isCmp(page);
   if (isCmp(page)) $('#hist').innerHTML = '';
-  else if (page === 'history') $('#hist').innerHTML = viewHistory(); else if (page === 'mine') $('#hist').innerHTML = viewMine(); else if (page === 'quote') { $('#hist').innerHTML = viewQuote(); qGrowAll(); qRefresh(); } else if (page === 'vault') { $('#hist').innerHTML = viewVault(); vInit(); } else if (page === 'stock') { if (asasOk()) { $('#hist').innerHTML = viewAsasStock(); asFill(); } else { $('#hist').innerHTML = viewStock(); stkFill(); } } else if (page === 'customers') { $('#hist').innerHTML = viewCustomers(); cuLoad(); } else if (page === 'catalog') { $('#hist').innerHTML = viewCatalog(); caLoad(); } else if (page === 'orders') { $('#hist').innerHTML = viewOrders(); orLoad(); } else if (RP_PG.includes(page)) { $('#hist').innerHTML = viewReports(); rpLoad(); } else if (page === 'dash') { $('#hist').innerHTML = viewDash(); dbLoad(); } else if (page === 'chats') { $('#hist').innerHTML = viewChats(); scLoad(); } else if (page === 'returns') { $('#hist').innerHTML = viewReturns(); rnLoad(); } else if (page === 'pstats') { $('#hist').innerHTML = viewPStats(); psLoad(); } else if (page === 'asas-stock') { $('#hist').innerHTML = viewAsasStock(); asFill(); } else if (page === 'asas-recv') { $('#hist').innerHTML = viewAsasRecv(); rcFill(); } else if (page === 'asas-book') { $('#hist').innerHTML = viewAsasBook(); bkFill(); } else if (page === 'asas-offer') { $('#hist').innerHTML = viewAsasOffer(); ofFill(); } else if (page === 'asas-arch') { $('#hist').innerHTML = viewAsasArch(); arFill(); }
+  else if (page === 'history') $('#hist').innerHTML = viewHistory(); else if (page === 'mine') $('#hist').innerHTML = viewMine(); else if (page === 'quote') { $('#hist').innerHTML = viewQuote(); qGrowAll(); qRefresh(); } else if (page === 'vault') { $('#hist').innerHTML = viewVault(); vInit(); } else if (page === 'stock') { if (asStockOk()) { $('#hist').innerHTML = viewAsasStock(); asFill(); } else { $('#hist').innerHTML = viewStock(); stkFill(); } } else if (page === 'customers') { $('#hist').innerHTML = viewCustomers(); cuLoad(); } else if (page === 'catalog') { $('#hist').innerHTML = viewCatalog(); caLoad(); } else if (page === 'orders') { $('#hist').innerHTML = viewOrders(); orLoad(); } else if (RP_PG.includes(page)) { $('#hist').innerHTML = viewReports(); rpLoad(); } else if (page === 'dash') { $('#hist').innerHTML = viewDash(); dbLoad(); } else if (page === 'chats') { $('#hist').innerHTML = viewChats(); scLoad(); } else if (page === 'returns') { $('#hist').innerHTML = viewReturns(); rnLoad(); } else if (page === 'pstats') { $('#hist').innerHTML = viewPStats(); psLoad(); } else if (page === 'asas-stock') { $('#hist').innerHTML = viewAsasStock(); asFill(); } else if (page === 'asas-recv') { $('#hist').innerHTML = viewAsasRecv(); rcFill(); } else if (page === 'asas-book') { $('#hist').innerHTML = viewAsasBook(); bkFill(); } else if (page === 'asas-offer') { $('#hist').innerHTML = viewAsasOffer(); ofFill(); } else if (page === 'asas-arch') { $('#hist').innerHTML = viewAsasArch(); arFill(); }
   renderAcct();
   if (keep) { const q = $('#q'); if (q) { q.focus(); try { q.setSelectionRange(...keep); } catch (e) { } } }
 }
@@ -10843,13 +10843,13 @@ async function stkLoad(force) {
   if (!force && STK.tried && Date.now() - STK.tried < 30000) return;
   STK.loading = true; STK.tried = Date.now(); STK.err = '';
   try {
-    if (asasOk()) { if (AS.loading) await asWait(); if (!AS.loaded) await asLoad(true); if (!AS.loaded) throw new Error('asas'); stkSyncFromAs(); }
+    if (asStockOk()) { if (AS.loading) await asWait(); if (!AS.loaded) await asLoad(true); if (!AS.loaded) throw new Error('asas'); stkSyncFromAs(); }
     else { const all = []; for (let off = 0; ; off += 1000) { const r = await cloud.http('/rest/v1/stock_items?select=part_no,name,cat,grp,qty,cost,batch&order=part_no&limit=1000&offset=' + off) || []; all.push(...r); if (r.length < 1000) break; }
     STK.items = all; stkIndex(); STK.loaded = true; }
     try { let r; try { r = await cloud.http('/rest/v1/pricing_rules?select=nissan,toyota,min_pct&limit=1') || []; } catch (_) { r = await cloud.http('/rest/v1/pricing_rules?select=nissan,toyota&limit=1') || []; } if (r[0]) { PRC.n = +r[0].nissan || 0; PRC.t = +r[0].toyota || 0; if (r[0].min_pct != null) PRC.min = +r[0].min_pct; } PRC.loaded = true; } catch (_) { PRC.loaded = false; }
-  } catch (e) { STK.err = asasOk() ? 'تعذر تحميل المخزون من أساس.' : e && (e.status === 404 || /stock_items/i.test(e.message || '')) ? 'نفّذ ملف stock.sql في Supabase أولًا.' : 'تعذر تحميل المخزون.'; STK.loaded = false; }
+  } catch (e) { STK.err = asStockOk() ? 'تعذر تحميل المخزون من أساس.' : e && (e.status === 404 || /stock_items/i.test(e.message || '')) ? 'نفّذ ملف stock.sql في Supabase أولًا.' : 'تعذر تحميل المخزون.'; STK.loaded = false; }
   STK.loading = false;
-  if (page === 'stock') { const h = document.getElementById('hist'); if (h) { if (asasOk()) { h.innerHTML = viewAsasStock(); asFill(); } else { h.innerHTML = viewStock(); stkFill(); } } } else if (STK.loaded && (isCmp(page) || page === 'quote')) render();
+  if (page === 'stock') { const h = document.getElementById('hist'); if (h) { if (asStockOk()) { h.innerHTML = viewAsasStock(); asFill(); } else { h.innerHTML = viewStock(); stkFill(); } } } else if (STK.loaded && (isCmp(page) || page === 'quote')) render();
 }
 function stkParse(buf) {
   const wb = XLSX.read(buf, { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]], rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
@@ -10934,8 +10934,10 @@ function asasTabs() { return asasOk() ? `<div class="portal-h">الإحصاء �
 const AS_HI = 1.5;
 function asBad(i) { const c = +i.costPrice || 0, out = []; if (c > 0) { [['البيع', i.sellingPrice], ['الجملة', i.wholesalePrice], ['أدنى سعر', i.lowestPrice]].forEach(([n, v]) => { v = +v || 0; if (v > 0 && v < c) out.push(['lt', n]); else if (v > 0 && v === c) out.push(['eq', n]); else if (v > c * AS_HI) out.push(['hi', n]); }); } return out; }
 /* المخزون الموحّد: لحساب المالك يُبنى مخزون البرنامج (المقارنة وعرض السعر والطلبات) من أساس نفسه */
+const asCostOk = () => asasOk() || AS.items.some(i => i.costPrice != null);
+const asStockOk = () => asasOk() || (typeof stkOn === 'function' && stkOn());
 function stkSyncFromAs() {
-  if (!asasOk() || !AS.loaded) return;
+  if (!asStockOk() || !AS.loaded) return;
   const b = new Date(AS.upd || Date.now()).toISOString();
   STK.items = AS.items.map(i => ({ part_no: i.itemNo, name: i.itemName || null, cat: i.categoryName || null, grp: i.categoryName || null, qty: +i.qty || 0, cost: i.costPrice != null && +i.costPrice > 0 ? +i.costPrice : null, batch: b }));
   stkIndex(); STK.loaded = true; STK.err = '';
@@ -10944,7 +10946,7 @@ async function asWait() { for (let k = 0; k < 120 && AS.loading; k++) await new 
 async function asLoad(silent) {
   if (AS.loading) return; AS.loading = true; if (!silent) AS.err = '';
   try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', limit: 20000 }) }); AS.items = Array.isArray(r && r.items) ? r.items : []; AS.count = (r && r.count) || AS.items.length; AS.asOf = (r && r.asOf) || ''; AS.trunc = !!(r && r.truncated); AS.upd = Date.now(); AS.loaded = true; AS.autoErr = ''; stkSyncFromAs(); }
-  catch (e) { const m = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب البيانات من أساس: ' + ((e && e.message) || ''); if (silent) AS.autoErr = m; else AS.err = m; }
+  catch (e) { const m = e && e.status === 403 ? (asasOk() ? 'هذا القسم لحساب المالك فقط.' : 'لا تملك صلاحية المخزون.') : 'تعذر جلب البيانات من أساس: ' + ((e && e.message) || ''); if (silent) AS.autoErr = m; else AS.err = m; }
   AS.loading = false; if (page !== 'asas-stock' && page !== 'stock') return;
   /* التحديث الصامت يبدّل الملخص والجدول فقط، فلا يضيع موضع البحث أو التمرير */
   const t = silent && document.getElementById('as-top');
@@ -10962,7 +10964,7 @@ function asRows() {
     if (lt.length) w.push(`<span class="asb bad">تحت التكلفة: ${lt.map(x => x[1]).join('، ')}</span>`);
     const eq = bad.filter(x => x[0] === 'eq'); if (eq.length) w.push(`<span class="asb eq">يساوي التكلفة: ${eq.map(x => x[1]).join('، ')}</span>`);
     const hi = bad.filter(x => x[0] === 'hi'); if (hi.length) w.push(`<span class="asb hi">أعلى من التكلفة بأكثر من 50%: ${hi.map(x => x[1]).join('، ')}</span>`);
-    html += `<tr class="${lt.length ? 'as-lt' : ''}"><td>${esc(i.itemNo)}</td><td>${esc(i.itemName)}${w.length ? '<div>' + w.join(' ') + '</div>' : ''}</td><td>${esc(i.categoryName || '')}</td><td class="${i.qty === 0 ? 'stk0' : ''}">${i.qty == null ? '<span class="mut">—</span>' : stkNf(i.qty)}</td><td>${asN(i.inTransit)}</td><td>${pr(i.costPrice)}</td><td>${pr(i.lowestPrice)}</td><td>${pr(i.wholesalePrice)}</td><td>${pr(i.sellingPrice)}</td></tr>`;
+    html += `<tr><td>${esc(i.itemNo)}</td><td>${esc(i.itemName)}${w.length ? '<div>' + w.join(' ') + '</div>' : ''}</td><td>${esc(i.categoryName || '')}</td><td class="${i.qty === 0 ? 'stk0' : ''}">${i.qty == null ? '<span class="mut">—</span>' : stkNf(i.qty)}</td><td>${asN(i.inTransit)}</td><td>${pr(i.costPrice)}</td><td>${pr(i.lowestPrice)}</td><td>${pr(i.wholesalePrice)}</td><td>${pr(i.sellingPrice)}</td></tr>`;
   }
   return { html, n, more: n > AS.lim };
 }
@@ -10976,18 +10978,18 @@ const asTm = ts => { try { return new Date(ts).toLocaleTimeString('en-GB'); } ca
 function asTop() {
   const tq = AS.items.reduce((s, i) => s + (+i.qty || 0), 0), tc = AS.items.reduce((s, i) => s + (+i.qty || 0) * (+i.costPrice || 0), 0), lt = AS.items.filter(i => asBad(i).some(x => x[0] === 'lt')).length, z = AS.items.filter(i => i.qty === 0).length, hiN = AS.items.filter(i => asBad(i).some(x => x[0] === 'hi')).length;
   return `<p class="sub">قراءة فقط من أساس (حساب التجربة). آخر تحديث: ${asTm(AS.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-as="reload">تحديث من أساس</button></p>${AS.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(AS.autoErr)}</p>` : ''}
-  <div class="stk-sum"><div><span>عدد الأصناف</span><b>${AS.items.length}</b></div><div><span>إجمالي الكمية</span><b>${stkNf(tq)}</b></div><div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div><div><span>أصناف سعرها تحت التكلفة</span><b class="${lt ? 'stk0' : ''}">${lt}</b></div><div><span>أصناف سعرها أعلى من التكلفة بأكثر من 50%</span><b>${hiN}</b></div><div><span>أصناف كميتها صفر</span><b>${z}</b></div></div>
+  <div class="stk-sum"><div><span>عدد الأصناف</span><b>${AS.items.length}</b></div><div><span>إجمالي الكمية</span><b>${stkNf(tq)}</b></div>${asCostOk() ? `<div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div><div><span>أصناف سعرها أعلى من التكلفة بأكثر من 50%</span><b>${hiN}</b></div>` : ''}<div><span>أصناف كميتها صفر</span><b>${z}</b></div></div>
   ${AS.count > AS.items.length ? `<p class="note">المعروض ${AS.items.length} من ${AS.count} صنفًا.</p>` : ''}
   ${AS.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
 }
 function viewAsasStock() {
   const head = '<h2>المخزون</h2>';
-  if (!asasOk()) return head + '<p class="note">هذا القسم لحساب المالك فقط.</p>';
+  if (!asStockOk()) return head + '<p class="note">لا تملك صلاحية هذا القسم.</p>';
   if (AS.err) return head + `<p class="note">${esc(AS.err)}</p><button class="btn" data-as="reload">إعادة المحاولة</button>`;
   if (!AS.loaded) { asLoad(); return head + '<p class="sub">جارٍ جلب المخزون من أساس…</p>'; }
   return head + `<div id="as-top">${asTop()}</div>
   <div class="tool"><div class="grow"><input id="as-q" type="search" placeholder="ابحث برقم الصنف أو الاسم أو التصنيف" autocomplete="off" value="${esc(AS.q)}" aria-label="بحث في مخزون أساس"></div></div>
-  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['under', 'سعرها تحت التكلفة'], ['high', 'سعرها مرتفع عن التكلفة'], ['zero', 'كميتها صفر']].map(x => `<button type="button" data-as="f" data-v="${x[0]}" class="${AS.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['high', 'سعرها مرتفع عن التكلفة'], ['zero', 'كميتها صفر']].filter(x => asCostOk() || x[0] === 'all' || x[0] === 'zero').map(x => `<button type="button" data-as="f" data-v="${x[0]}" class="${AS.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="as-cnt"></p>
   <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>الاسم</th><th>التصنيف</th><th>الكمية</th><th>في الطريق</th><th>التكلفة</th><th>أدنى سعر</th><th>الجملة</th><th>البيع</th></tr></thead><tbody id="as-body"></tbody></table></div>
   <button class="btn" id="as-more" data-as="more" style="margin-top:10px;display:none"></button>`;
@@ -11267,7 +11269,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'ar-q') { AR.q = e.target.value; arFill(); } });
 /* تحديث تلقائي مؤقت للتجربة: كل 30 ثانية ما دامت إحدى صفحتي أساس مفتوحة والتبويب ظاهر. سيحلّ محلّه المراقب الدائم في الخادم (المهمة 77) */
 function asAuto() {
-  if (document.hidden || !asasOk()) return;
+  if (document.hidden || (!asasOk() && !((page === 'stock' || page === 'asas-stock') && asStockOk()))) return;
   if ((page === 'asas-stock' || page === 'stock') && AS.loaded && !AS.loading && Date.now() - (AS.upd || 0) >= 30000) asLoad(true);
   else if (page === 'asas-recv' && RC.loaded && !RC.loading && Date.now() - (RC.upd || 0) >= 30000) rcLoad(true);
   else if (page === 'asas-book' && BK.loaded && !BK.loading && Date.now() - (BK.upd || 0) >= 30000) bkLoad(true);
@@ -13210,7 +13212,7 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => { if (e.target.id === 'ca-q') { const s = caS(); clearTimeout(s.qt); const v = e.target.value; s.qt = setTimeout(() => { s.q = v; caLoad(true); }, 300); } });
 
 /* ---------- الصلاحيات: الحساب الرئيسي يمنح أو يسحب الأقسام عن بقية الحسابات (يتطلب perms.sql في Supabase) ---------- */
-const SECS = [['cmp', 'المقارنة'], ['history', 'العروض السابقة'], ['mine', 'عروضي'], ['quote', 'عرض سعر'], ['vault', 'الملفات'], ['stock', 'المخزون'], ['gov', 'الدوائر الحكومية'], ['acc', 'النظام المحاسبي']];
+const SECS = [['cmp', 'المقارنة'], ['history', 'العروض السابقة'], ['mine', 'عروضي'], ['quote', 'عرض سعر'], ['vault', 'الملفات'], ['stock', 'المخزون'], ['stockcost', 'المخزون: رؤية التكلفة'], ['gov', 'الدوائر الحكومية'], ['acc', 'النظام المحاسبي']];
 /* صلاحيات تُمنح صراحةً (مطفأة افتراضيًا) */
 const SECS_STRICT = [['orders', 'بوابة الطلبات']];
 const secsOn = () => SECS.concat(SECS_STRICT).filter(([k]) => k === 'orders' ? coFeat('portal') : coFeat(k));
