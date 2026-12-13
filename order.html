@@ -1300,7 +1300,10 @@ const toks = s => new Set(normAr(s).split(' ').filter(w => w.length > 1));
 const sideOf = s => { const n = normAr(s); return n.includes('يمين') ? 'يمين' : (n.includes('يسار') ? 'يسار' : ''); };
 function toNum(v) {
   if (typeof v === 'number') return v;
-  const s = String(v ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/[٬,\s]/g, '').replace(/[^\d.\-]/g, '');
+  let t = String(v ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/ر\.?\s?س|ريال|﷼|sar|sr|\$/gi, '');
+  /* السعر رقم فقط: نص فيه حروف أو شرطة مائلة (سنوات مثل 2019/2008 داخل الاسم) ليس سعرًا، فلا تُلصق أرقامه ببعضها */
+  if (/[^\d.,٬\s\-]/.test(t)) return NaN;
+  const s = t.replace(/[٬,\s]/g, '').replace(/[^\d.\-]/g, '');
   const n = parseFloat(s); return isNaN(n) ? NaN : n;
 }
 
