@@ -15115,6 +15115,8 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
     build(); h.hidden = false; h.scrollTop = 0; document.body.style.overflow = 'hidden'; }
   function hide() { const h = Q('#hub'); if (h) h.hidden = true; document.body.style.overflow = ''; }
   window.hubShow = show;
+  /* العودة من داخل البوابة: إلى مربعات الصفحة الرئيسية، وستارة تمنع ظهور صفحة المقارنة لحظة الانتقال */
+  document.addEventListener('click', ev => { const b = ev.target.closest('.portal-back'); if (!b) return; if (document.getElementById('hbcov')) return; const cv = document.createElement('div'); cv.id = 'hbcov'; cv.style.cssText = 'position:fixed;inset:0;z-index:59;background:var(--bg)'; document.body.appendChild(cv); setTimeout(() => { try { show(false); } catch (_) { } setTimeout(() => cv.remove(), 450); }, 60); });
   /* شريحة القسم الحالي: يهبط عليها المربع بعد الضغط، وتبقى أعلى يمين الصفحة وبالضغط عليها نعود إلى المربعات */
   let CHIP = { key: '', busy: false };
   const chipEl = () => { let c = Q('#nxchip'); if (!c) { c = document.createElement('button'); c.id = 'nxchip'; c.type = 'button'; c.hidden = true; c.setAttribute('aria-label', 'العودة إلى الأقسام');
