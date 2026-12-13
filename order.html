@@ -1402,7 +1402,9 @@ const CODECELL = /^(?:[A-Za-z]{2,5}\s)?[A-Za-z0-9][A-Za-z0-9\-_\/\.]{3,}(?:\s[A-
 function rowsFromCells(lines) {
   const out = [['رقم القطعة', 'الوصف', 'الماركة', 'السعر']];
   let hx = null, hsig = '', hasBrand = false;
-  for (const l of lines) { const h = l.find(c => PAT.price.test(normAr(c.t)) && !NUMCELL.test(c.t)); if (h) { hx = h.c; hsig = l.map(c => normAr(c.t)).filter(Boolean).sort().join('|'); hasBrand = l.some(c => PAT.brand.test(normAr(c.t))); break; } }
+  /* عنوان عمود السعر خلية قصيرة (السعر / Price)؛ وعنوان الصفحة «عرض سعر شهر ...» ليس عنوان عمود */
+  const isPH = t => { const n = normAr(t); return PAT.price.test(n) && !NUMCELL.test(t) && n.length <= 16 && !/^عرض|quotation|^شهر/.test(n); };
+  for (const l of lines) { const h = l.find(c => isPH(c.t)); if (h) { hx = h.c; hsig = l.map(c => normAr(c.t)).filter(Boolean).sort().join('|'); hasBrand = l.some(c => PAT.brand.test(normAr(c.t))); break; } }
   lines.forEach(line => {
     let cells = line.map(c => ({ t: c.t.trim(), c: c.c })).filter(c => c.t); if (cells.length < 2) return;
     let nums = cells.map((c, i) => [c, i]).filter(([c]) => NUMCELL.test(c.t));
