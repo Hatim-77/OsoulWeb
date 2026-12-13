@@ -561,6 +561,13 @@ input.cctab{width:190px;cursor:text;color:var(--ink);background:var(--panel)}
 .sup label{display:flex;align-items:center;gap:7px;font-size:13.5px;cursor:pointer}.sup input{width:auto}.sup.adm{opacity:1}
 
 
+/* لحظة الطباعة على الشاشة: ورقة العرض وحدها على أرضية بيضاء، بلا خلفية التطبيق ولا ظل ولا حواف */
+html:has(body.pq),body.pq{background:#fff!important;background-image:none!important}
+html:has(body.pq)::before,html:has(body.pq)::after,body.pq::before,body.pq::after{display:none!important}
+body.pq .side,body.pq .side-open,body.pq .toast,body.pq .mbar,body.pq .srail,body.pq .totop,body.pq #hub,body.pq #nxchip,body.pq #qwrap>:not(#qpaper){display:none!important}
+body.pq .shell{display:block!important;padding:0!important}body.pq .main{padding:0!important;margin:0!important;background:none!important;box-shadow:none!important}
+body.pq #qpaper{box-shadow:none!important;border:0!important;border-radius:0!important;max-width:none!important;margin:0 auto!important}
+@media screen{body.pq #qpaper{width:210mm!important}}
 @media print{
   .totop,.srail,#gov-f,#qpv-f{display:none!important}
   body.pq .qpaper{zoom:1!important;min-width:0!important;width:auto!important;transform:none!important;margin-bottom:0!important}
