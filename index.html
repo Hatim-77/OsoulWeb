@@ -11212,8 +11212,10 @@ async function qPdfFile() {
   const st = document.createElement('style'); st.textContent = qPrintRules().join('\n') + QPAGE_CSS; document.head.appendChild(st);
   const host = document.createElement('div'); host.id = 'qpdf-host'; host.className = 'qpaper'; host.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + qPageW() + 'mm;padding:0;background:none;box-shadow:none;max-width:none;--qw:' + qPageW() + 'mm'; host.innerHTML = qDataImgs(pages.join(''));
   document.body.appendChild(host); document.body.classList.add('pq');
+  /* غطاء بتصميم البرنامج أثناء التجهيز، حتى لا تظهر الورقة على الشاشة */
+  const cov = document.createElement('div'); cov.id = 'qpdf-cover'; cov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:var(--panel,#fff);color:var(--ink,#111);font:700 15px Cairo,Arial,sans-serif;direction:rtl'; cov.textContent = 'جارٍ تجهيز ملف PDF...'; document.body.appendChild(cov);
   try { await Promise.all([...host.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => { }) : 0)); await new Promise(r => setTimeout(r, 120)); const nodes = [...host.querySelectorAll('.qpage')]; if (!nodes.length) throw new Error('pages'); await appPdfPages(nodes, qDocTitle().replace(/[\\/:*?"<>|]/g, '-') + '.pdf'); }
-  finally { host.remove(); st.remove(); document.body.classList.remove('pq'); if (typeof qFit === 'function') qFit(); }
+  finally { host.remove(); st.remove(); cov.remove(); document.body.classList.remove('pq'); if (typeof qFit === 'function') qFit(); }
 }
 function byDocRows() { const all = byShown(), pick = all.filter(r => BY.sel[r.no]); return pick.length ? pick : all; }
 const byDateS = () => new Date().toLocaleDateString('en-GB');
