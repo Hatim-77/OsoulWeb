@@ -15524,6 +15524,14 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
   let wasP = false; setInterval(() => { if (!mine()) { wasP = false; return; } let inP = false; try { inP = typeof isPortal === 'function' && isPortal(page); } catch (_) { }
     if (inP && !wasP) { const h = Q('#hub'); if (Q('#tabs .portal-h') && !(Q('#hfx') && !Q('#hfx').hidden && false)) { show(true); } }
     if (inP !== wasP && (!inP || Q('#tabs .portal-h'))) wasP = inP; }, 350);
+  /* حارس الشاشة الفارغة: إن بقي الشريط خاليًا (توقف الرسم أثناء التشغيل) يُعاد رسم الصفحة تلقائيًا، وإن فشل ظهر سبب الخلل بدل شاشة فارغة */
+  let blk = 0; setInterval(() => { try {
+    const h = Q('#hub'); if (mine() && !CHIP.busy && h && !h.hidden && !document.hidden && !h.querySelector('.hb-t')) { if (++blk >= 3) { blk = 0; build(); } return; }
+    if (!mine() || CHIP.busy || (h && !h.hidden) || document.hidden || document.querySelector('dialog[open]')) { blk = 0; return; }
+    const t = Q('#tabs'); if (t && t.querySelector('button')) { blk = 0; return; }
+    if (++blk < 3) return; blk = 0;
+    try { render(); } catch (e) { const m = String((e && e.message) || e).slice(0, 160), hs = Q('#hist'); if (hs) { hs.hidden = false; hs.innerHTML = '<div class="drop"><h2>تعذّر عرض الصفحة</h2><p class="note" dir="ltr" style="text-align:center">' + esc(m) + '</p><button class="btn primary" onclick="location.reload()">إعادة التحميل</button></div>'; } }
+  } catch (_) { } }, 1500);
   let pq = false; document.addEventListener('click', ev => { pq = !!(ev.isTrusted && ev.target.closest && ev.target.closest('#portslot .portalb')); }, true);
   document.addEventListener('click', ev => { if (!pq || !mine()) return; pq = false; try { if (isPortal(page) && Q('#tabs .portal-h')) { show(true); wasP = true; } } catch (_) { } });
   let tries = 0; const boot = setInterval(() => { tries++; if (tries > 400) { clearInterval(boot); return; } if (!mine()) return;
