@@ -11250,7 +11250,7 @@ async function inpRead(file) {
     if (pdf && file.size > 5 * 1048576) return { off: 'ملف PDF كبير على القراءة، فأكمل البيانات يدويًا.' };
     const r = await cloud.http('/functions/v1/doc-vision', { method: 'POST', body: JSON.stringify(pdf ? { pdf: await inpB64(file) } : { image: await inpImgB64(file) }) });
     if (!r || typeof r !== 'object') return { off: 'لم يقرأ «بصير» الملف، فأكمل البيانات يدويًا.' };
-    return { item: INP_IT.some(x => x.k === r.item) ? r.item : '', date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '', party: String(r.party || '').slice(0, 120), amount: +r.amount > 0 ? +r.amount : '', note: String(r.note || '').slice(0, 200) };
+    return { item: INP_IT.some(x => x.k === r.item) ? r.item : '', date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '', party: String(r.party || '').slice(0, 120), amount: +r.amount > 0 ? +r.amount : '', note: String(r.note || '').slice(0, 200), dbg: r.debug ? String(r.debug.text || '').slice(0, 160) : '' };
   } catch (e) { return { off: e && e.status === 404 ? 'قراءة «بصير» للمستندات غير مفعّلة بعد، فأكمل البيانات يدويًا.' : e && e.status === 429 ? 'وصلت إلى الحد اليومي للقراءة، فأكمل البيانات يدويًا.' : 'تعذرت قراءة «بصير»، فأكمل البيانات يدويًا.' }; }
 }
 function inpTake(file, src) {
@@ -11267,7 +11267,8 @@ function inpTake(file, src) {
 }
 function inpForm() {
   const d = inpDlg(); if (!d.open) d.showModal(); const r = INP.read || {}, it = inpIt(r.item || 'rv');
-  const msg = r.off ? `<p class="note">${esc(r.off)}</p>` : `<p class="mut" style="display:flex;gap:8px;align-items:center">${typeof bsrIco === 'function' ? bsrIco('done') : ''}هذه قراءة «بصير». راجعها قبل «اعتمد».</p>`;
+  const none = !r.off && !r.item && !r.party && !r.amount;
+  const msg = r.off ? `<p class="note">${esc(r.off)}</p>` : none ? `<p class="note">لم يتعرف «بصير» على المستند. صوّره مستقيمًا من الأعلى وبلا خلفية، أو اختر البند وأكمل البيانات.${r.dbg ? `<small dir="auto" style="display:block;opacity:.6;margin-top:6px">${esc(r.dbg)}</small>` : ''}</p>` : `<p class="mut" style="display:flex;gap:8px;align-items:center">${typeof bsrIco === 'function' ? bsrIco('done') : ''}هذه قراءة «بصير». راجعها قبل «اعتمد».</p>`;
   const parties = [...new Set(INP.rows.map(x => x.party).filter(Boolean))].slice(0, 60);
   d.innerHTML = `<div class="h"><b>مراجعة المدخل</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" data-inp="save">اعتمد</button><button class="btn sm" type="button" data-inp="x">إلغاء</button></div></div>
   <div class="b" style="padding:14px 18px;display:grid;gap:10px">${msg}<p class="mut" dir="auto" style="margin:0">${INP.file ? esc(INP.file.name || 'صورة') : 'لم يُرفق ملف'}${INP.file ? '' : ' <button class="btn sm" type="button" data-inp="pick">إرفاق الملف</button>'}</p>
