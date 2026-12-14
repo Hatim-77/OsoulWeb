@@ -10268,12 +10268,12 @@ function qPaginate(html) {
       } pg.className = 'qpage fin'; if (qIOS()) pg.style.width = W + 'mm'; const n = document.createElement('div'); n.className = 'pn'; n.textContent = 'صفحة ' + (k + 1) + ' من ' + pages.length; pg.appendChild(n); return pg.outerHTML; });
   } finally { tmp.remove(); document.body.classList.remove('pq'); st.remove(); if (pv) pv.hidden = pvh; }
 }
-let qPrintOff = null, QPENDING = null;
+let qPrintOff = null, QPENDING = null, QTITLE = null; /* عنوان الصفحة قبل الطباعة: يُستعاد بعدها */
 function qPrintClose() {
   if (QPENDING) { const r = QPENDING; QPENDING = null; appDl(r.blob, r.name).catch(() => { }); }
   window.removeEventListener('afterprint', qPrintClose); if (qPrintOff) { qPrintOff(); qPrintOff = null; }
   const o = document.getElementById('povl'); if (o) o.remove(); const t = document.getElementById('povl-st'); if (t) t.remove();
-  document.body.classList.remove('pq', 'povl'); if (typeof qFit === 'function') qFit();
+  document.body.classList.remove('pq', 'povl'); if (QTITLE !== null) { document.title = QTITLE; QTITLE = null; } if (typeof qFit === 'function') qFit();
 }
 function qPrintHere(quiet, pend) {
   qPrintClose(); if (!quiet) toast('جارٍ تجهيز صفحات العرض...');
@@ -10284,6 +10284,8 @@ function qPrintHere(quiet, pend) {
     const o = document.createElement('div'); o.id = 'povl';
     o.innerHTML = '<div id="qpp" class="qpaper" style="--qw:' + qPageW() + 'mm">' + pages.join('') + '</div>';
     document.body.appendChild(o); document.body.classList.add('pq', 'povl'); QPENDING = pend || null;
+    /* اسم الملف عند «حفظ كـ PDF» يؤخذ من عنوان الصفحة: اسم العرض ورقمه */
+    if (QTITLE === null) QTITLE = document.title; try { document.title = qDocTitle(); } catch (e) { }
     /* الصفحات مخفية على الشاشة وتظهر في الطباعة فقط. وتُزال عند انتهاء الطباعة، أو عند أول لمسة بعد إغلاق نافذة الطباعة (الآيفون لا يُبلغ الصفحة بانتهائها) */
     const evs = ['pointerdown', 'touchstart', 'keydown'], fire = () => qPrintClose();
     const arm = setTimeout(() => evs.forEach(ev => document.addEventListener(ev, fire, true)), 1500);
@@ -11317,13 +11319,8 @@ async function inpOpenDoc(id) { return inbView(id); }
 /* فحص مؤقت (للمالك): يبحث في وصف واجهة أساس عن مسارات قراءة الحسابات والمستندات، لنعرف المسار الصحيح قبل أي تعديل. يُحذف بعد الاستخدام */
 async function inpProbe() {
   const d = inpDlg(); if (!d.open) d.showModal(); d.innerHTML = '<div class="h"><b>فحص شجرة الحسابات</b><button class="btn sm" type="button" data-inp="x">إغلاق</button></div><div class="b" style="padding:14px 18px">' + SKL(3) + '</div>';
-  const P = '/accounting/reports/chart-of-accounts-report', out = [];
-  const call = async b => { try { return await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify(b) }); } catch (e) { return { error: (e && e.message) || String(e) }; } };
-  const pg = await call({ action: 'ping' }), br = (((pg || {}).info || {}).branches || [])[0], bid = br ? String(br.id) : '';
-  out.push(['الفرع', br || pg]);
-  const tries = [{ branchId: bid }, { branchId: bid, accountDisplayOption: 1 }, { branchId: bid, accountDisplayOption: 2 }, { branchId: bid, accountDisplayOption: 1, showBalances: false, showAccountBranchDetails: false }, { accountDisplayOption: 1 }];
-  for (const q of tries) { const r = await call({ action: 'get', path: P, query: q, sample: 6 }); out.push(['get ' + JSON.stringify(q), r]); if (r && r.status === 200 && r.body && r.body.code !== '400') break; }
-  d.querySelector('.b').innerHTML = out.map(([t, r]) => `<p class="mut" style="margin:10px 0 4px"><b dir="ltr">${esc(t)}</b></p><pre dir="ltr" style="font:11.5px/1.5 monospace;white-space:pre-wrap;word-break:break-all;max-height:320px;overflow:auto;margin:0">${esc(JSON.stringify(r, null, 1).slice(0, 4500))}</pre>`).join('');
+  let r; try { r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'chart', sample: 6 }) }); } catch (e) { r = { error: (e && e.message) || String(e) }; }
+  d.querySelector('.b').innerHTML = `<pre dir="ltr" style="font:11.5px/1.5 monospace;white-space:pre-wrap;word-break:break-all;max-height:70vh;overflow:auto;margin:0">${esc(JSON.stringify(r, null, 1).slice(0, 6000))}</pre>`;
 }
 
 /* ===== قائمة الشراء: ترتيب الأصناف التي تنفد أو قاربت على النفاد، مع قراءة الذكاء ===== */
