@@ -11317,13 +11317,13 @@ async function inpOpenDoc(id) { return inbView(id); }
 /* فحص مؤقت (للمالك): يبحث في وصف واجهة أساس عن مسارات قراءة الحسابات والمستندات، لنعرف المسار الصحيح قبل أي تعديل. يُحذف بعد الاستخدام */
 async function inpProbe() {
   const d = inpDlg(); if (!d.open) d.showModal(); d.innerHTML = '<div class="h"><b>فحص شجرة الحسابات</b><button class="btn sm" type="button" data-inp="x">إغلاق</button></div><div class="b" style="padding:14px 18px">' + SKL(3) + '</div>';
-  const P = ['/accounting/reports/chart-of-accounts-report', '/accounting/reports/receipt-cards-report/data-for-view'], out = [];
+  const P = '/accounting/reports/chart-of-accounts-report', out = [];
   const call = async b => { try { return await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify(b) }); } catch (e) { return { error: (e && e.message) || String(e) }; } };
-  for (const p of P) {
-    out.push(['معاملات ' + p, await call({ action: 'params', path: p })]);
-    out.push(['قراءة ' + p, await call({ action: 'get', path: p, query: {}, sample: 4 })]);
-  }
-  d.querySelector('.b').innerHTML = out.map(([t, r]) => `<p class="mut" style="margin:10px 0 4px"><b dir="ltr">${esc(t)}</b></p><pre dir="ltr" style="font:11.5px/1.5 monospace;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;margin:0">${esc(JSON.stringify(r, null, 1).slice(0, 3500))}</pre>`).join('');
+  const pg = await call({ action: 'ping' }), br = (((pg || {}).info || {}).branches || [])[0], bid = br ? String(br.id) : '';
+  out.push(['الفرع', br || pg]);
+  const tries = [{ branchId: bid }, { branchId: bid, accountDisplayOption: 1 }, { branchId: bid, accountDisplayOption: 2 }, { branchId: bid, accountDisplayOption: 1, showBalances: false, showAccountBranchDetails: false }, { accountDisplayOption: 1 }];
+  for (const q of tries) { const r = await call({ action: 'get', path: P, query: q, sample: 6 }); out.push(['get ' + JSON.stringify(q), r]); if (r && r.status === 200 && r.body && r.body.code !== '400') break; }
+  d.querySelector('.b').innerHTML = out.map(([t, r]) => `<p class="mut" style="margin:10px 0 4px"><b dir="ltr">${esc(t)}</b></p><pre dir="ltr" style="font:11.5px/1.5 monospace;white-space:pre-wrap;word-break:break-all;max-height:320px;overflow:auto;margin:0">${esc(JSON.stringify(r, null, 1).slice(0, 4500))}</pre>`).join('');
 }
 
 /* ===== قائمة الشراء: ترتيب الأصناف التي تنفد أو قاربت على النفاد، مع قراءة الذكاء ===== */
