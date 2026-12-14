@@ -11316,13 +11316,14 @@ document.addEventListener('change', e => { const s = e.target; if (s && s.id ===
 async function inpOpenDoc(id) { return inbView(id); }
 /* فحص مؤقت (للمالك): يبحث في وصف واجهة أساس عن مسارات قراءة الحسابات والمستندات، لنعرف المسار الصحيح قبل أي تعديل. يُحذف بعد الاستخدام */
 async function inpProbe() {
-  const d = inpDlg(); if (!d.open) d.showModal(); d.innerHTML = '<div class="h"><b>مسارات أساس</b><button class="btn sm" type="button" data-inp="x">إغلاق</button></div><div class="b" style="padding:14px 18px">' + SKL(3) + '</div>';
-  const qs = ['account', 'chart', 'trial', 'ledger', 'services', 'receipt', 'voucher', 'expense', 'attach'], out = [];
-  for (const q of qs) {
-    try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'find', q, any: true, methods: true }) }); out.push([q, (r && r.hits) || []]); }
-    catch (e) { out.push([q, [{ path: 'خطأ: ' + ((e && e.message) || ''), methods: [] }]]); }
+  const d = inpDlg(); if (!d.open) d.showModal(); d.innerHTML = '<div class="h"><b>فحص شجرة الحسابات</b><button class="btn sm" type="button" data-inp="x">إغلاق</button></div><div class="b" style="padding:14px 18px">' + SKL(3) + '</div>';
+  const P = ['/accounting/reports/chart-of-accounts-report', '/accounting/reports/receipt-cards-report/data-for-view'], out = [];
+  const call = async b => { try { return await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify(b) }); } catch (e) { return { error: (e && e.message) || String(e) }; } };
+  for (const p of P) {
+    out.push(['معاملات ' + p, await call({ action: 'params', path: p })]);
+    out.push(['قراءة ' + p, await call({ action: 'get', path: p, query: {}, sample: 4 })]);
   }
-  d.querySelector('.b').innerHTML = out.map(([q, h]) => `<p class="mut" style="margin:10px 0 4px"><b>${esc(q)}</b> (${h.length})</p><div dir="ltr" style="font:12px/1.6 monospace;word-break:break-all">${h.slice(0, 25).map(x => esc((x.methods || []).join(',').toUpperCase() + ' ' + x.path)).join('<br>') || '—'}</div>`).join('');
+  d.querySelector('.b').innerHTML = out.map(([t, r]) => `<p class="mut" style="margin:10px 0 4px"><b dir="ltr">${esc(t)}</b></p><pre dir="ltr" style="font:11.5px/1.5 monospace;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;margin:0">${esc(JSON.stringify(r, null, 1).slice(0, 3500))}</pre>`).join('');
 }
 
 /* ===== قائمة الشراء: ترتيب الأصناف التي تنفد أو قاربت على النفاد، مع قراءة الذكاء ===== */
