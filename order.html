@@ -11199,13 +11199,13 @@ async function inbClick(e) {
   if (a === 'cancel') { const r = INB.rows.find(x => x.id === id); const reason = await rsnAsk('إلغاء طلب ' + (r ? r.supplier : ''), 'يُسحب الطلب من «في الطريق». اختر سبب الإلغاء.', RSN_INB, 'إلغاء الطلب'); if (!reason) return; try { await cloud.http('/rest/v1/inbound_orders?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'canceled', cancel_reason: reason }) }); toast('أُلغي الطلب'); await inbLoad(true); inbDraw(); } catch (er) { toast('تعذر الإلغاء: ' + ((er && er.message) || '')); } return; }
 }
 document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.inbQ != null && INB_DRAFT && INB_DRAFT[+t.dataset.inbQ]) INB_DRAFT[+t.dataset.inbQ].qty = Math.max(1, Math.round(+t.value || 1)); });
-/* ===== المدخلات: سندات القبض وفواتير الشحن وبوليصة الشحن والبنزين والنثريات. تصوير أو إرفاق أو إدخال يدوي، يقرأه «بصير» ويراجعه الموظف ثم «اعتمد» ===== */
+/* ===== المدخلات: سندات القبض وفواتير الشحن وبوليصة الشحن والبنزين والمشتريات الخدمية. تصوير أو إرفاق أو إدخال يدوي، يقرأه «بصير» ويراجعه الموظف ثم «اعتمد» ===== */
 const INP_IT = [
   { k: 'rv', t: 'سندات القبض', kind: 'receipt', party: 'اسم العميل', ph: 'من أساس أو اكتبه' },
   { k: 'sh', t: 'فواتير الشحن', kind: 'shipping_invoice', party: 'شركة الشحن', ph: 'اسم شركة الشحن' },
   { k: 'wb', t: 'بوليصة شحن', kind: 'shipping_waybill', party: 'شركة الشحن', ph: 'اسم شركة الشحن' },
   { k: 'fu', t: 'بنزين', kind: 'expense', party: 'المحطة', ph: 'اسم المحطة (اختياري)' },
-  { k: 'pe', t: 'نثريات', kind: 'expense', party: 'البيان', ph: 'مثال: ضيافة، مطبوعات' }
+  { k: 'pe', t: 'مشتريات خدمية', kind: 'expense', party: 'البيان', ph: 'مثال: ضيافة، مطبوعات، صيانة' }
 ];
 const INP = { rows: [], loaded: false, loading: false, err: '', f: 'all', busy: false, file: null, src: '', read: null };
 const inpIt = k => INP_IT.find(x => x.k === k) || INP_IT[0];
@@ -11232,7 +11232,7 @@ function viewInputs() {
     <button class="btn primary" type="button" data-inp="cam" style="padding:18px 12px;font-size:1.05em;display:flex;gap:8px;align-items:center;justify-content:center"><span style="width:22px;height:22px;display:inline-flex">${ic.cam}</span>تصوير <small style="opacity:.85;font-weight:400">الأساس والأهم</small></button>
     <button class="btn" type="button" data-inp="file" style="padding:18px 12px;display:flex;gap:8px;align-items:center;justify-content:center"><span style="width:20px;height:20px;display:inline-flex">${ic.file}</span>إرفاق ملف أو صورة</button>
   </div>
-  <div class="tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${INP.f === 'all' ? 'primary' : ''}" type="button" data-inp="f" data-k="all">الكل (${INP.rows.length})</button>${INP_IT.map(x => `<button class="btn sm ${INP.f === x.k ? 'primary' : ''}" type="button" data-inp="f" data-k="${x.k}">${x.t} (${cnt(x.k)})</button>`).join('')}</div>${list}`;
+  <div class="tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${INP.f === 'all' ? 'primary' : ''}" type="button" data-inp="f" data-k="all">الكل (${INP.rows.length})</button>${INP_IT.map(x => `<button class="btn sm ${INP.f === x.k ? 'primary' : ''}" type="button" data-inp="f" data-k="${x.k}">${x.t} (${cnt(x.k)})</button>`).join('')}</div>${list}<p style="margin-top:18px"><button class="btn sm" type="button" data-inp="probe">فحص مسارات الحسابات في أساس (مؤقت)</button></p>`;
 }
 function inpDlg() { let d = document.getElementById('inp-d'); if (!d) { d = document.createElement('dialog'); d.id = 'inp-d'; d.style.width = 'min(560px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', inpClick); d.addEventListener('cancel', e => { e.preventDefault(); inpClose(); }); } return d; }
 function inpClose() { clearInterval(INP.tm); if (INP.url) { URL.revokeObjectURL(INP.url); INP.url = ''; } const d = document.getElementById('inp-d'); if (d) { d.close(); d.remove(); } INP.file = null; INP.read = null; }
@@ -11310,9 +11310,21 @@ document.addEventListener('click', e => {
   if (a === 'cam') { camOpen(f => inpTake(f, 'camera'), () => { }); return; }
   if (a === 'file') { inpPick('file', inpTake); return; }
   if (a === 'view') { inpOpenDoc(t.dataset.doc); return; }
+  if (a === 'probe') { inpProbe(); return; }
 });
 document.addEventListener('change', e => { const s = e.target; if (s && s.id === 'inp-k') { const it = inpIt(s.value), l = document.getElementById('inp-pl'), p = document.getElementById('inp-p'); if (l) l.textContent = it.party; if (p) p.placeholder = it.ph; } });
 async function inpOpenDoc(id) { return inbView(id); }
+/* فحص مؤقت (للمالك): يبحث في وصف واجهة أساس عن مسارات قراءة الحسابات والمستندات، لنعرف المسار الصحيح قبل أي تعديل. يُحذف بعد الاستخدام */
+async function inpProbe() {
+  const d = inpDlg(); if (!d.open) d.showModal(); d.innerHTML = '<div class="h"><b>مسارات أساس</b><button class="btn sm" type="button" data-inp="x">إغلاق</button></div><div class="b" style="padding:14px 18px">' + SKL(3) + '</div>';
+  const qs = ['account', 'chart', 'trial', 'ledger', 'services', 'receipt', 'voucher', 'expense', 'attach'], out = [];
+  for (const q of qs) {
+    try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'find', q, any: true, methods: true }) }); out.push([q, (r && r.hits) || []]); }
+    catch (e) { out.push([q, [{ path: 'خطأ: ' + ((e && e.message) || ''), methods: [] }]]); }
+  }
+  d.querySelector('.b').innerHTML = out.map(([q, h]) => `<p class="mut" style="margin:10px 0 4px"><b>${esc(q)}</b> (${h.length})</p><div dir="ltr" style="font:12px/1.6 monospace;word-break:break-all">${h.slice(0, 25).map(x => esc((x.methods || []).join(',').toUpperCase() + ' ' + x.path)).join('<br>') || '—'}</div>`).join('');
+}
+
 /* ===== قائمة الشراء: ترتيب الأصناف التي تنفد أو قاربت على النفاد، مع قراءة الذكاء ===== */
 const BY = { sold: null, span: 90, loading: false, err: '', days: 90, cover: 30, target: 45, f: 'all', q: '', ai: {}, aiBusy: false, aiMsg: '', sel: {}, qty: {}, path: '', upd: null, trunc: false };
 const byN = v => { v = +v; return isFinite(v) ? v : 0; };
