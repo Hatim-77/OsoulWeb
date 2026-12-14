@@ -11319,8 +11319,14 @@ async function inpOpenDoc(id) { return inbView(id); }
 /* فحص مؤقت (للمالك): يبحث في وصف واجهة أساس عن مسارات قراءة الحسابات والمستندات، لنعرف المسار الصحيح قبل أي تعديل. يُحذف بعد الاستخدام */
 async function inpProbe() {
   const d = inpDlg(); if (!d.open) d.showModal(); d.innerHTML = '<div class="h"><b>فحص شجرة الحسابات</b><button class="btn sm" type="button" data-inp="x">إغلاق</button></div><div class="b" style="padding:14px 18px">' + SKL(3) + '</div>';
-  let r; try { r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'chart', sample: 6 }) }); } catch (e) { r = { error: (e && e.message) || String(e) }; }
-  d.querySelector('.b').innerHTML = `<pre dir="ltr" style="font:11.5px/1.5 monospace;white-space:pre-wrap;word-break:break-all;max-height:70vh;overflow:auto;margin:0">${esc(JSON.stringify(r, null, 1).slice(0, 6000))}</pre>`;
+  const rows = [];
+  for (const opt of [2, 3, 4, 5]) {
+    let r; try { r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'chart', opt, sample: 3 }) }); } catch (e) { r = { error: (e && e.message) || String(e) }; }
+    const ac = r && r.data && r.data.accountCards, n = ac && (ac._count != null ? ac._count : Array.isArray(ac) ? ac.length : null);
+    rows.push(`<p class="mut" style="margin:12px 0 4px"><b dir="ltr">opt=${opt}</b> · حجم ${r && r.jsonChars != null ? r.jsonChars : '؟'} حرفًا · حسابات المستوى الأول ${n != null ? n : '؟'}</p><pre dir="ltr" style="font:11px/1.45 monospace;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto;margin:0">${esc(JSON.stringify(r && r.error ? r : (ac ? ac : r), null, 1).slice(0, 2200))}</pre>`);
+    d.querySelector('.b').innerHTML = rows.join('') + SKL(1);
+  }
+  d.querySelector('.b').innerHTML = rows.join('');
 }
 
 /* ===== قائمة الشراء: ترتيب الأصناف التي تنفد أو قاربت على النفاد، مع قراءة الذكاء ===== */
