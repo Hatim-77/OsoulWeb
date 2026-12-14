@@ -11153,12 +11153,21 @@ async function inbDropDoc(id) {
   try { const r = await cloud.http('/rest/v1/documents?select=key&id=eq.' + id + '&limit=1'); const x = Array.isArray(r) ? r[0] : null; await cloud.http('/rest/v1/documents?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); if (x) await vFn({ action: 'delete', bucket: 'docs', key: x.key }); } catch (_) { }
 }
 async function inbView(id) {
-  const w = window.open('', '_blank'); /* يُفتح أثناء ضغطة المستخدم كي لا يحجبه المتصفح */
+  /* عرض المستند داخل البرنامج: صورة أو PDF في نافذة حوارية دون مغادرة الصفحة */
+  let d = document.getElementById('dv-d'); if (d) d.remove();
+  d = document.createElement('dialog'); d.id = 'dv-d'; d.style.width = 'min(900px,calc(100% - 16px))'; document.body.appendChild(d);
+  const close = () => { d.close(); d.remove(); };
+  d.addEventListener('cancel', e => { e.preventDefault(); close(); }); d.addEventListener('click', e => { if (e.target.closest('[data-dv=x]')) close(); });
+  d.innerHTML = '<div class="h"><b>المستند</b><button class="btn sm" type="button" data-dv="x">إغلاق</button></div><div class="b" style="padding:14px 18px">' + SKL(3) + '</div>'; d.showModal();
   try {
-    const r = await cloud.http('/rest/v1/documents?select=key,file_name&id=eq.' + id + '&limit=1'); const x = Array.isArray(r) ? r[0] : null; if (!x) throw new Error('none');
-    const g = await vFn({ action: 'sign-get', bucket: 'docs', key: x.key });
-    if (w) { w.opener = null; w.location.href = g.url; } else window.location.assign(g.url);
-  } catch (e) { if (w) w.close(); toast('تعذر فتح الفاتورة'); }
+    const r = await cloud.http('/rest/v1/documents?select=key,file_name,mime&id=eq.' + id + '&limit=1'); const x = Array.isArray(r) ? r[0] : null; if (!x) throw new Error('none');
+    const g = await vFn({ action: 'sign-get', bucket: 'docs', key: x.key }), nm = x.file_name || 'المستند', mt = String(x.mime || '').toLowerCase();
+    const body = /^image\//.test(mt) ? `<div style="text-align:center"><img src="${esc(g.url)}" alt="" style="max-width:100%;max-height:74vh;border-radius:10px" data-dv-img></div>` :
+      mt === 'application/pdf' || /\.pdf$/i.test(nm) ? `<iframe src="${esc(g.url)}" title="${esc(nm)}" style="width:100%;height:74vh;border:0;border-radius:10px;background:#fff"></iframe>` :
+      '<p class="note">هذا النوع من الملفات لا يُعرض داخل البرنامج.</p>';
+    d.innerHTML = `<div class="h"><b dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%">${esc(nm)}</b><button class="btn sm" type="button" data-dv="x">إغلاق</button></div><div class="b" style="padding:14px 18px">${body}</div>`;
+    const im = d.querySelector('[data-dv-img]'); if (im) im.onerror = () => { im.replaceWith(Object.assign(document.createElement('p'), { className: 'note', textContent: 'تعذر عرض الصورة.' })); };
+  } catch (e) { const b = d.querySelector('.b'); if (b) b.innerHTML = '<p class="note">تعذر فتح المستند.</p>'; }
 }
 async function inbSave() {
   if (inbBusy) return; const d = inbDlg(), s = (d.querySelector('#inb-s').value || '').trim();
@@ -11226,12 +11235,12 @@ function viewInputs() {
   <div class="tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${INP.f === 'all' ? 'primary' : ''}" type="button" data-inp="f" data-k="all">الكل (${INP.rows.length})</button>${INP_IT.map(x => `<button class="btn sm ${INP.f === x.k ? 'primary' : ''}" type="button" data-inp="f" data-k="${x.k}">${x.t} (${cnt(x.k)})</button>`).join('')}</div>${list}`;
 }
 function inpDlg() { let d = document.getElementById('inp-d'); if (!d) { d = document.createElement('dialog'); d.id = 'inp-d'; d.style.width = 'min(560px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', inpClick); d.addEventListener('cancel', e => { e.preventDefault(); inpClose(); }); } return d; }
-function inpClose() { const d = document.getElementById('inp-d'); if (d) { d.close(); d.remove(); } INP.file = null; INP.read = null; }
+function inpClose() { clearInterval(INP.tm); if (INP.url) { URL.revokeObjectURL(INP.url); INP.url = ''; } const d = document.getElementById('inp-d'); if (d) { d.close(); d.remove(); } INP.file = null; INP.read = null; }
 const inpB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
 async function inpImgB64(file) {
   const img = await new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; i.src = u; });
-  const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .82).split(',')[1];
+  const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .9).split(',')[1];
 }
 /* قراءة «بصير»: تحديد البند واستخراج التاريخ والطرف والمبلغ. عند عدم توفر الخدمة يكمل الموظف البيانات يدويًا */
 async function inpRead(file) {
@@ -11248,8 +11257,13 @@ function inpTake(file, src) {
   if (!file) return; if (file.size > 25 * 1048576) { toast('حجم الملف أكبر من 25 ميغابايت'); return; }
   INP.file = file; INP.src = src; INP.read = null;
   const d = inpDlg(); if (!d.open) d.showModal();
-  d.innerHTML = `<div class="h"><b>«بصير» يقرأ المدخل</b></div><div class="b" style="padding:14px 18px"><p class="mut" dir="auto">${esc(file.name || 'صورة')}</p><p class="mut" style="display:flex;gap:8px;align-items:center">${typeof bsrIco === 'function' ? bsrIco('read') : ''}جارٍ تحديد البند وقراءة البيانات…</p>${SKL(2)}</div>`;
-  inpRead(file).then(r => { if (INP.file !== file) return; INP.read = r; inpForm(); });
+  clearInterval(INP.tm); if (INP.url) URL.revokeObjectURL(INP.url); INP.url = /^image\//.test(file.type || '') ? URL.createObjectURL(file) : '';
+  const steps = ['يحدد نوع المستند…', 'يقرأ التاريخ…', 'يقرأ الطرف…', 'يقرأ المبلغ…', 'يراجع القراءة…'];
+  d.innerHTML = `<div class="h"><b>«بصير» يقرأ المدخل</b></div><div class="b" style="padding:18px;text-align:center"><style>#inp-sc{position:relative;display:inline-block;max-width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--bsr-line);box-shadow:0 0 0 4px var(--bsr-soft)}#inp-sc img{display:block;max-width:100%;max-height:34vh}#inp-sc i{position:absolute;left:0;right:0;height:3px;top:0;background:linear-gradient(90deg,transparent,var(--bsr-gold),transparent);box-shadow:0 0 14px 3px var(--bsr-gold);animation:inpScan 1.8s ease-in-out infinite alternate}@keyframes inpScan{to{top:calc(100% - 3px)}}@media (prefers-reduced-motion:reduce){#inp-sc i{animation:none;top:50%}}</style>
+    ${INP.url ? `<div id="inp-sc"><img src="${INP.url}" alt=""><i></i></div>` : `<div style="font-size:3.4em;line-height:1">${typeof bsrIco === 'function' ? bsrIco('read') : ''}</div>`}
+    <p style="margin:14px 0 2px;display:flex;gap:8px;align-items:center;justify-content:center;font-weight:700;color:var(--bsr)">${INP.url && typeof bsrIco === 'function' ? bsrIco('read') : ''}<span id="inp-st">${steps[0]}</span></p><p class="mut" dir="auto" style="margin:0">${esc(file.name || 'صورة')}</p></div>`;
+  let si = 0; INP.tm = setInterval(() => { const e = document.getElementById('inp-st'); if (!e) { clearInterval(INP.tm); return; } si = Math.min(si + 1, steps.length - 1); e.textContent = steps[si]; }, 1500);
+  inpRead(file).then(r => { clearInterval(INP.tm); if (INP.file !== file) return; INP.read = r; inpForm(); });
 }
 function inpForm() {
   const d = inpDlg(); if (!d.open) d.showModal(); const r = INP.read || {}, it = inpIt(r.item || 'rv');
