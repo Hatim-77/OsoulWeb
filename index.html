@@ -1059,6 +1059,28 @@ html.nx:has(#intro:not(.out)) body>*:not(#intro){visibility:hidden}
 html.nx #intro{will-change:opacity}html.nx #intro .il{will-change:transform;contain:layout paint}html.nx #intro .ilg svg{will-change:transform}html.nx #intro .i1,html.nx #intro .i3{will-change:transform,opacity}
 /* بطاقة الافتتاح: المحتوى يبدأ مع البطاقة نفسها بلا فراغ في أول لحظة */
 html.nx #intro .il{animation-duration:.45s}html.nx #intro .ilg svg{animation-delay:0s!important;animation-duration:.6s!important}html.nx #intro .ilg .dc{animation-delay:.02s!important;animation-duration:.8s!important}html.nx #intro .ilg .ds{animation-delay:.3s!important;animation-duration:.7s!important}html.nx #intro .i1{animation-delay:.08s!important;animation-duration:.5s!important}html.nx #intro .i3{animation-delay:.18s!important;animation-duration:.5s!important}
+/* القائمة الجانبية تتبع المظهر (فاتح/داكن) وأزرارها الثلاثة السفلية متساوية */
+html.nx[data-theme="light"] .side{--panel:#fff;--panel2:#f3efec;--line:#e2d9d5;--ink:#15171a;--ink2:#5d6068;--accent:#C2413A;background:#fff;color:#15171a}
+html.nx[data-theme="light"] .side .brand .logo{color:#15171a}
+html.nx[data-theme="light"] .tabs button:hover{background:#f3efec;color:#15171a}
+html.nx[data-theme="light"] .side .tabs .n{background:#eee7e3;color:#5d6068}
+html.nx[data-theme="light"] .side .tabs button.on .n{background:#fff;color:var(--accent-fill)}
+html.nx[data-theme="light"] .side button.portalb{box-shadow:3px 3px 0 rgba(0,0,0,.16)}
+html.nx[data-theme="light"] .side .tabs button:not(.on){color:#2a2d33}
+html.nx[data-theme="light"] .side .sidebot button.portalb,html.nx[data-theme="light"] .side .sidebot .accb,html.nx[data-theme="light"] .side .sidebot>button[data-gov]{box-shadow:3px 3px 0 rgba(0,0,0,.16)}
+html.nx[data-theme="light"] .tabs button[data-gov]{background:rgba(51,160,108,.12);color:#1f7a4d;border-color:rgba(51,160,108,.4)}
+@media (max-width:760px){
+  html.nx .side{padding:20px 16px 18px;gap:14px}
+  html.nx .side .tabs{gap:6px}
+  html.nx .side .tabs button{padding:12px 14px;border-radius:14px 14px 14px 4px}
+  html.nx .side .sidebot{gap:8px!important}
+  html.nx .side #portslot{width:100%;display:block}
+  html.nx .side #portslot:empty{display:none}
+  html.nx .side .sidebot button.portalb,html.nx .side .sidebot .accb,html.nx .side .sidebot .govb,html.nx .side .sidebot>button[data-gov]{width:100%!important;box-sizing:border-box;height:46px!important;min-height:46px;justify-content:center;font-size:14.5px;padding:0 14px;margin:0}
+  html.nx .side .sidebot button.portalb .ordn{margin-inline-start:0}
+}
+/* الجوال: بطاقة الافتتاح أصغر وتتسع للشاشة */
+@media (max-width:560px){html.nx #intro .il{padding:22px 20px 24px;gap:12px;max-width:calc(100% - 44px);border-radius:22px 22px 22px 6px;box-shadow:6px 6px 0 var(--accent-fill)}html.nx #intro .ilg svg{width:clamp(70px,22vw,92px)}html.nx #intro .i1{font-size:clamp(22px,7vw,28px);padding-inline-start:16px}html.nx #intro .i1::before{width:6px}html.nx #intro .i3{font-size:10px;letter-spacing:.22em}}
 /* الطباعة دائمًا على أبيض: لا تدرّج التطبيق الثابت خلف الصفحات، خصوصًا ما بعد آخر صفحة */
 @media print{html.nx body::before,html.nx #hub::before,html::before,html::after,body::before,body::after{display:none!important;content:none!important;background:none!important}html,html.nx,body,html.nx body{background:#fff!important;background-image:none!important}}
 @keyframes nxCard{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
@@ -1158,6 +1180,19 @@ html.nx .side .tabs>.portal-h:hover{background:rgba(192,154,80,.2)}
   html.nx .side button,html.nx .side a,html.nx .side input,html.nx .side .brand{-webkit-app-region:no-drag;app-region:no-drag}
 }
 html.nx .side .tabs[data-gset="0"]>.portal-h[data-gh="0"],html.nx .side .tabs[data-gset="1"]>.portal-h[data-gh="1"],html.nx .side .tabs[data-gset="2"]>.portal-h[data-gh="2"]{background:#D2A347;color:#1a1100!important}
+/* الجوال: قائمة أقسام البوابة والإحصاء مرتبة. زر الرجوع ثم المعاينة ثم مجموعات قابلة للطي بعناوين هادئة، واللون للقسم الحالي فقط */
+@media (max-width:760px){
+  html.nx .side .tabs .portal-back{order:-3!important;display:flex!important;align-items:center;gap:10px;min-height:46px!important;height:auto!important;padding:0 14px!important;margin:0 0 4px!important;background:transparent!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:none!important;border-radius:14px 14px 14px 4px;font-weight:700;font-size:14px!important}
+  html.nx .side .tabs>button[data-pvw]{order:-2!important;display:flex!important;align-items:center;gap:10px;min-height:46px!important;height:auto!important;padding:0 14px!important;margin:0 0 6px!important;background:transparent!important;color:#8E83D8!important;border:1.5px dashed rgba(142,131,216,.65)!important;box-shadow:none!important;border-radius:14px 14px 14px 4px;font-weight:700;font-size:14px}
+  html[data-theme="light"].nx .side .tabs>button[data-pvw]{color:#5B4AA3!important}
+  html.nx .side .tabs .portal-h,html.nx .side .tabs .portal-h:not(:first-of-type){display:flex!important;align-items:center;gap:10px;width:100%;min-height:46px!important;height:auto!important;margin:10px 0 2px!important;padding:0 14px!important;background:var(--panel2)!important;color:var(--ink2)!important;border-radius:12px 12px 12px 3px;font-size:14px;font-weight:800;cursor:pointer;border-inline-start:4px solid transparent;box-sizing:border-box}
+  html.nx .side .tabs .portal-h::before,html.nx .side .tabs .portal-h:not(:first-of-type)::before{content:"";flex:none;width:7px;height:7px;margin:0;background:#8d8683;transform:rotate(45deg);border-radius:1px}
+  html.nx .side .tabs .portal-h::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.6}
+  html.nx .side .tabs[data-gset="0"]>.portal-h[data-gh="0"],html.nx .side .tabs[data-gset="1"]>.portal-h[data-gh="1"],html.nx .side .tabs[data-gset="2"]>.portal-h[data-gh="2"]{background:var(--panel2)!important;color:var(--ink)!important;border-inline-start-color:var(--accent-fill)}
+  html.nx .side .tabs[data-gset="0"]>.portal-h[data-gh="0"]::before,html.nx .side .tabs[data-gset="0"]>.portal-h[data-gh="0"]:not(:first-of-type)::before,html.nx .side .tabs[data-gset="1"]>.portal-h[data-gh="1"]:not(:first-of-type)::before,html.nx .side .tabs[data-gset="2"]>.portal-h[data-gh="2"]:not(:first-of-type)::before,html.nx .side .tabs[data-gset="1"]>.portal-h[data-gh="1"]::before,html.nx .side .tabs[data-gset="2"]>.portal-h[data-gh="2"]::before{background:var(--accent-fill)}
+  html.nx .side .tabs[data-gset="0"]>.portal-h[data-gh="0"]::after,html.nx .side .tabs[data-gset="1"]>.portal-h[data-gh="1"]::after,html.nx .side .tabs[data-gset="2"]>.portal-h[data-gh="2"]::after{transform:rotate(225deg)}
+  html.nx .side .tabs>button[data-g]{min-height:48px!important;height:auto!important;padding:0 14px!important;margin:0!important;border-radius:12px 12px 12px 3px}
+}
 html.nx .side .tabs[data-gset="0"]>.portal-h[data-gh="0"]::before,html.nx .side .tabs[data-gset="1"]>.portal-h[data-gh="1"]::before,html.nx .side .tabs[data-gset="2"]>.portal-h[data-gh="2"]::before{background:#1a1100}
 html.nx .side:has(.tabs .portal-h) .tabs>[data-g]{order:8}
 html.nx .side:has(.tabs .portal-h) .tabs>.portal-h{order:6}
@@ -2431,8 +2466,8 @@ function qcoGet() { const q = CO.quote; if (q && Object.keys(q).length) return {
 /* ترتيب أصناف عرض السعر: الافتراضي أبجدي بالاسم، ثم يختار كل مستخدم ما يشاء فيُحفظ اختياره */
 const qSortItems = k => {
   const [f, d] = k.split('-'), dir = d === 'asc' ? 1 : -1, cmp = new Intl.Collator('ar', { numeric: true, sensitivity: 'base' }), pc = new Intl.Collator('en', { numeric: false, sensitivity: 'base' });
-  const nk = i => partKey(i.no), dk = i => normAr(String(i.desc || ''));
-  Q.items.sort((x, y) => f === 'name' ? dir * cmp.compare(dk(x), dk(y)) || pc.compare(nk(x), nk(y)) : f === 'alpha' ? (!nk(x) !== !nk(y) ? (nk(x) ? -1 : 1) : (dir * ((/^\d/.test(nk(x)) ? 0 : 1) - (/^\d/.test(nk(y)) ? 0 : 1) || pc.compare(nk(x), nk(y))) || cmp.compare(dk(x), dk(y))))
+  const nk = i => String(i.no || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), dk = i => normAr(String(i.desc || '')); /* رقم القطعة يُرتَّب كما يظهر من أول حرف فيه، دون حذف حرف البداية */
+  Q.items.sort((x, y) => f === 'name' ? dir * cmp.compare(dk(x), dk(y)) || pc.compare(nk(x), nk(y)) : f === 'alpha' ? (!nk(x) !== !nk(y) ? (nk(x) ? -1 : 1) : (dir * ((/^\d/.test(nk(x)) ? 1 : 0) - (/^\d/.test(nk(y)) ? 1 : 0) || pc.compare(nk(x), nk(y))) || cmp.compare(dk(x), dk(y))))
     : dir * ((+(f === 'qty' ? x.qty : x.price) || 0) - (+(f === 'qty' ? y.qty : y.price) || 0)) || pc.compare(nk(x), nk(y)));
   Q.sortKey = k;
 };
@@ -11020,14 +11055,14 @@ function asRows() {
   const q = AS.q.trim().toLowerCase(); let n = 0, html = '';
   for (const i of AS.items) {
     const bad = asBad(i), lt = bad.filter(x => x[0] === 'lt');
-    if (AS.f === 'under' && !lt.length) continue; if (AS.f === 'high' && !bad.some(x => x[0] === 'hi')) continue; if (AS.f === 'zero' && !(i.qty === 0)) continue;
+    if (AS.f === 'under' && !lt.length) continue; if (AS.f === 'high' && !bad.some(x => x[0] === 'hi')) continue; if (AS.f === 'zero' && !(+i.qty <= 0)) continue;
     if (q && !((i.itemNo || '') + ' ' + (i.itemName || '') + ' ' + (i.categoryName || '')).toLowerCase().includes(q)) continue;
     n++; if (n > AS.lim) continue;
     const pr = v => (+v > 0 ? stkNf(v) : '<span class="mut">—</span>'), w = [];
     if (lt.length) w.push(`<span class="asb bad">تحت التكلفة: ${lt.map(x => x[1]).join('، ')}</span>`);
     const eq = bad.filter(x => x[0] === 'eq'); if (eq.length) w.push(`<span class="asb eq">يساوي التكلفة: ${eq.map(x => x[1]).join('، ')}</span>`);
     const hi = bad.filter(x => x[0] === 'hi'); if (hi.length) w.push(`<span class="asb hi">أعلى من التكلفة بأكثر من 50%: ${hi.map(x => x[1]).join('، ')}</span>`);
-    html += `<tr><td>${esc(i.itemNo)}</td><td>${esc(i.itemName)}${w.length ? '<div>' + w.join(' ') + '</div>' : ''}</td><td>${esc(i.categoryName || '')}</td><td class="${i.qty === 0 ? 'stk0' : ''}">${i.qty == null ? '<span class="mut">—</span>' : stkNf(i.qty)}</td><td>${asN(INB.loaded ? ((+i.inTransit || 0) + inbQty(i.itemNo)) : i.inTransit)}</td><td>${pr(i.costPrice)}</td><td>${pr(i.lowestPrice)}</td><td>${pr(i.wholesalePrice)}</td><td>${pr(i.sellingPrice)}</td></tr>`;
+    html += `<tr><td>${esc(i.itemNo)}</td><td>${esc(i.itemName)}${w.length ? '<div>' + w.join(' ') + '</div>' : ''}</td><td>${esc(i.categoryName || '')}</td><td class="${+i.qty <= 0 ? 'stk0' : ''}">${i.qty == null ? '<span class="mut">—</span>' : stkNf(i.qty)}</td><td>${asN(INB.loaded ? ((+i.inTransit || 0) + inbQty(i.itemNo)) : i.inTransit)}</td><td>${pr(i.costPrice)}</td><td>${pr(i.lowestPrice)}</td><td>${pr(i.wholesalePrice)}</td><td>${pr(i.sellingPrice)}</td></tr>`;
   }
   return { html, n, more: n > AS.lim };
 }
@@ -11052,7 +11087,7 @@ function viewAsasStock() {
   if (!AS.loaded) { asLoad(); return head + '<p class="sub">جارٍ جلب المخزون من أساس…</p>'; }
   return head + `<div id="as-top">${asTop()}</div>
   <div class="tool"><div class="grow"><input id="as-q" type="search" placeholder="ابحث برقم الصنف أو الاسم أو التصنيف" autocomplete="off" value="${esc(AS.q)}" aria-label="بحث في مخزون أساس"></div><button class="btn" type="button" data-as="inb">بضاعة في الطريق</button></div>
-  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['high', 'سعرها مرتفع عن التكلفة'], ['zero', 'كميتها صفر']].filter(x => asCostOk() || x[0] === 'all' || x[0] === 'zero').map(x => `<button type="button" data-as="f" data-v="${x[0]}" class="${AS.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['high', 'سعرها مرتفع عن التكلفة'], ['zero', 'كميتها صفر أو أقل']].filter(x => asCostOk() || x[0] === 'all' || x[0] === 'zero').map(x => `<button type="button" data-as="f" data-v="${x[0]}" class="${AS.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="as-cnt"></p>
   <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>الاسم</th><th>التصنيف</th><th>الكمية</th><th>في الطريق</th><th>التكلفة</th><th>أدنى سعر</th><th>الجملة</th><th>البيع</th></tr></thead><tbody id="as-body"></tbody></table></div>
   <button class="btn" id="as-more" data-as="more" style="margin-top:10px;display:none"></button>`;
@@ -11227,7 +11262,7 @@ function viewInputs() {
   const cnt = k => INP.rows.filter(r => inpOf(r) === k).length;
   const rows = INP.rows.filter(r => INP.f === 'all' || inpOf(r) === INP.f);
   const list = INP.err ? `<p class="note">${esc(INP.err)}</p>` : !INP.loaded ? SKL(3) : !rows.length ? '<p class="note">لا توجد مدخلات في هذا البند بعد.</p>' :
-    `<div class="tw"><table class="cu-t"><thead><tr><th>البند</th><th>التاريخ</th><th>الطرف</th><th>المبلغ</th><th>الملف</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(inpIt(inpOf(r)).t)}</td><td>${esc(r.doc_date || inbDate(r.created_at))}</td><td>${esc(r.party || '—')}${(r.data && r.data.note) ? `<div class="mut">${esc(r.data.note)}</div>` : ''}</td><td dir="ltr" style="text-align:right">${r.amount == null ? '—' : inpMoney(r.amount)}</td><td><button class="btn sm" type="button" data-inp="view" data-doc="${r.id}">عرض</button></td></tr>`).join('')}</tbody></table></div>`;
+    `<div class="tw" style="max-height:none;overflow:visible"><table class="cu-t"><thead><tr><th>البند</th><th>التاريخ</th><th>الطرف</th><th>المبلغ</th><th>الملف</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(inpIt(inpOf(r)).t)}</td><td>${esc(r.doc_date || inbDate(r.created_at))}</td><td>${esc(r.party || '—')}${(r.data && r.data.note) ? `<div class="mut">${esc(r.data.note)}</div>` : ''}</td><td dir="ltr" style="text-align:right">${r.amount == null ? '—' : inpMoney(r.amount)}</td><td><button class="btn sm" type="button" data-inp="view" data-doc="${r.id}">عرض</button></td></tr>`).join('')}</tbody></table></div>`;
   const ic = { cam: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-.01"/></svg>', file: '<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 21h14"/></svg>' };
   return head + `<p class="sub">أضف المدخل بالتصوير أو بإرفاق ملف أو صورة، ويحدد «بصير» البند ويقرأ بياناته، وتراجعها ثم تضغط «اعتمد». لا يُكتب شيء في أساس.</p>
   <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:10px 0 16px">
@@ -11250,9 +11285,11 @@ async function inpRead(file) {
     const nm = (file.name || '').toLowerCase(), pdf = file.type === 'application/pdf' || /\.pdf$/.test(nm);
     if (!pdf && !/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic)$/.test(nm)) return { off: 'الملف ليس صورة أو PDF، فأكمل البيانات يدويًا.' };
     if (pdf && file.size > 5 * 1048576) return { off: 'ملف PDF كبير على القراءة، فأكمل البيانات يدويًا.' };
-    const r = await cloud.http('/functions/v1/doc-vision', { method: 'POST', body: JSON.stringify(pdf ? { pdf: await inpB64(file) } : { image: await inpImgB64(file) }) });
+    await Promise.race([accLoad(), new Promise(z => setTimeout(z, 6000))]);
+    const accs = (ACC.rows || []).filter(a => a[3] === 1 && a[4] === 2).map(a => [a[0], a[1], a[2] != null ? accName(a[2]) : '']).slice(0, 400);
+    const r = await cloud.http('/functions/v1/doc-vision', { method: 'POST', body: JSON.stringify(Object.assign(pdf ? { pdf: await inpB64(file) } : { image: await inpImgB64(file) }, accs.length ? { accounts: accs } : {})) });
     if (!r || typeof r !== 'object') return { off: 'لم يقرأ «بصير» الملف، فأكمل البيانات يدويًا.' };
-    return { item: INP_IT.some(x => x.k === r.item) ? r.item : '', date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '', party: String(r.party || '').slice(0, 120), amount: +r.amount > 0 ? +r.amount : '', note: String(r.note || '').slice(0, 200), dbg: r.debug ? String(r.debug.text || '').slice(0, 160) : '' };
+    return { item: INP_IT.some(x => x.k === r.item) ? r.item : '', date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '', party: String(r.party || '').slice(0, 120), amount: +r.amount > 0 ? +r.amount : '', note: String(r.note || '').slice(0, 200), acct: (() => { const a = (ACC.rows || []).find(x => x[0] === +r.acct && x[3] === 1); return a ? accLabel(a) : ''; })(), ai: !!r.acct, dbg: r.debug ? String(r.debug.text || '').slice(0, 160) : '' };
   } catch (e) { return { off: e && e.status === 404 ? 'قراءة «بصير» للمستندات غير مفعّلة بعد، فأكمل البيانات يدويًا.' : e && e.status === 429 ? 'وصلت إلى الحد اليومي للقراءة، فأكمل البيانات يدويًا.' : 'تعذرت قراءة «بصير»، فأكمل البيانات يدويًا.' }; }
 }
 function inpTake(file, src) {
@@ -11278,7 +11315,7 @@ function inpForm() {
   <label class="mut" for="inp-d2">التاريخ</label><input id="inp-d2" type="date" value="${esc(r.date || new Date().toISOString().slice(0, 10))}" style="width:100%">
   <label class="mut" for="inp-p" id="inp-pl">${esc(it.party)}</label><input id="inp-p" list="inp-pls" placeholder="${esc(it.ph)}" value="${esc(r.party || '')}" autocomplete="off" style="width:100%"><datalist id="inp-pls">${parties.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
   <label class="mut" for="inp-a">المبلغ</label><input id="inp-a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amount || ''}" placeholder="0.00" style="width:100%">
-  <div id="inp-ac-w" data-v="${esc(r.acct || '')}"></div>
+  <div id="inp-ac-w" data-v="${esc(r.acct || '')}" data-ai="${r.acct && r.ai ? 1 : ''}"></div>
   <label class="mut" for="inp-n">ملاحظة (اختياري)</label><input id="inp-n" value="${esc(r.note || '')}" maxlength="200" style="width:100%"></div>`;
   accLoad().then(inpAccDraw); inpAccDraw();
 }
@@ -11307,6 +11344,7 @@ function inpClick(e) {
   const t = e.target.closest('[data-inp]'); if (!t) return; const a = t.dataset.inp;
   if (a === 'x') return inpClose();
   if (a === 'save') return inpSave();
+  if (a === 'acc-pick') return accOpen();
   if (a === 'acc-retry') { accLoad(true).then(inpAccDraw); inpAccDraw(); return; }
   if (a === 'pick') return inpPick('manual', f => { INP.file = f; inpKeep(); });
 }
@@ -11348,6 +11386,21 @@ function accFind(txt) {
   const n0 = t.split(/\s|-/)[0], hit = rows.filter(a => a[1].includes(t));
   return rows.find(a => accLabel(a) === t) || rows.find(a => n0 !== '' && String(a[0]) === n0) || rows.find(a => a[1] === t) || (hit.length === 1 ? hit[0] : null);
 }
+/* منتقي الحساب بهوية التطبيق: نافذة فيها بحث وقائمة مجمّعة تحت الأب (بدل قائمة المتصفح) */
+function accDlg() { let d = document.getElementById('acc-d'); if (!d) { d = document.createElement('dialog'); d.id = 'acc-d'; d.style.width = 'min(560px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('cancel', e => { e.preventDefault(); accClose(); }); d.addEventListener('click', e => { const t = e.target.closest('[data-acc]'); if (!t) return; if (t.dataset.acc === 'x') return accClose(); if (t.dataset.acc === 'pick') { const a = (ACC.rows || []).find(x => x[0] === +t.dataset.no); accClose(); if (a) { const i = document.getElementById('inp-ac'); if (i) { i.value = accLabel(a); inpAccDraw(); } } } }); d.addEventListener('input', e => { if (e.target.id === 'acc-q') accList(e.target.value); }); } return d; }
+function accClose() { const d = document.getElementById('acc-d'); if (d) { d.close(); d.remove(); } }
+function accList(q) {
+  const el = document.getElementById('acc-l'); if (!el) return; const t = (q || '').trim();
+  const nz = x => String(x || '').replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(), ws = nz(t).split(/\s+/).filter(Boolean);
+  const leaves = (ACC.rows || []).filter(a => a[3] === 1 && (!ws.length || ws.every(w => (a[0] + ' ' + nz(a[1]) + ' ' + (a[2] != null ? nz(accName(a[2])) : '')).includes(w))));
+  const sug = accSuggest(((document.getElementById('inp-k') || {}).value) || '', ((document.getElementById('inp-p') || {}).value) || '');
+  const groups = new Map(); leaves.forEach(a => { const g = a[2] != null ? accName(a[2]) : 'أخرى'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); });
+  el.innerHTML = leaves.length ? [...groups].map(([g, l]) => `<div class="mut" style="margin:12px 0 4px;font-weight:700">${esc(g)}</div>${l.map(a => `<button class="btn" type="button" data-acc="pick" data-no="${a[0]}" style="display:flex;width:100%;justify-content:space-between;gap:10px;margin-bottom:6px;text-align:start"><span>${esc(a[1])}</span><span class="mut">${a[0]}${a[0] === sug ? ' · مقترح' : ''}</span></button>`).join('')}`).join('') : '<p class="mut">لا توجد حسابات مطابقة</p>';
+}
+function accOpen() {
+  if (!ACC.rows) return; const d = accDlg(); d.innerHTML = `<div class="h"><b>اختيار الحساب</b><button class="btn sm" type="button" data-acc="x">إغلاق</button></div><div class="b" style="padding:14px 18px"><input id="acc-q" type="search" placeholder="ابحث بالرقم أو الاسم" autocomplete="off" style="width:100%;margin-bottom:6px"><div id="acc-l" style="max-height:55vh;overflow:auto"></div></div>`;
+  d.showModal(); accList(''); const q = document.getElementById('acc-q'); if (q) q.focus();
+}
 function inpAccNeeded(k) { return k !== 'rv'; }
 function inpAccDraw() {
   const w = document.getElementById('inp-ac-w'); if (!w) return; const d = inpDlg(), k = (d.querySelector('#inp-k') || {}).value || '';
@@ -11356,7 +11409,7 @@ function inpAccDraw() {
   if (!ACC.rows) { w.innerHTML = `<label class="mut">الحساب في أساس</label><p class="mut" style="margin:0">${ACC.err ? esc(ACC.err) + ' <button class="btn sm" type="button" data-inp="acc-retry">إعادة المحاولة</button>' : 'جارٍ تحميل شجرة الحسابات…'}</p>`; return; }
   const leaves = ACC.rows.filter(a => a[3] === 1), sug = accSuggest(k, (d.querySelector('#inp-p') || {}).value || ''), sa = sug != null ? leaves.find(a => a[0] === sug) : null;
   const val = cur || (sa ? accLabel(sa) : '');
-  w.innerHTML = `<label class="mut" for="inp-ac">الحساب في أساس</label><input id="inp-ac" list="inp-acs" value="${esc(val)}" placeholder="ابحث بالرقم أو الاسم" autocomplete="off" style="width:100%"><datalist id="inp-acs">${leaves.map(a => `<option value="${esc(accLabel(a))}">`).join('')}</datalist>${sa && !cur ? '<small class="mut">مقترح من آخر إدخال مشابه</small>' : ''}`;
+  w.innerHTML = `<label class="mut" for="inp-acb">الحساب في أساس</label><input id="inp-ac" type="hidden" value="${esc(val)}"><button id="inp-acb" class="btn" type="button" data-inp="acc-pick" style="width:100%;display:flex;justify-content:space-between;gap:10px;text-align:start"><span>${val ? esc(val) : 'اختر الحساب'}</span><span class="mut">▾</span></button>${val && val === w.dataset.v && w.dataset.ai ? '<small class="mut">اقتراح «بصير». راجعه أو غيّره.</small>' : sa && !cur ? '<small class="mut">مقترح من آخر إدخال مشابه</small>' : ''}`;
 }
 
 /* ===== قائمة الشراء: ترتيب الأصناف التي تنفد أو قاربت على النفاد، مع قراءة الذكاء ===== */
@@ -13886,7 +13939,8 @@ const SECS_STRICT = [['orders', 'بوابة الطلبات']];
 const secsOn = () => SECS.concat(SECS_STRICT).filter(([k]) => k === 'orders' ? coFeat('portal') : coFeat(k));
 const ME_KEY = 'usool.me';
 /* حسابات لا تظهر في واجهة التطبيق (حساب المالك الشخصي) */
-let ME = (() => { try { return JSON.parse(lsGet(ME_KEY) || 'null') || { role: 'user', perms: {} }; } catch (e) { return { role: 'user', perms: {} }; } })();
+/* صلاحيات الحساب المخزّنة تخص صاحبها فقط: لا يرث حسابٌ صلاحيات حساب آخر دخل من نفس الجهاز، فيظهر زر البوابة وأقسامه من أول لحظة */
+let ME = (() => { try { let u = ''; try { u = JSON.parse(atob(cloud.sess.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { } const o = JSON.parse(lsGet(ME_KEY) || 'null'); if (o && o.uid && o.uid === u) { delete o.uid; return o; } } catch (e) { } return { role: 'user', perms: {} }; })();
 const allowed = k => (k === 'stock' || k === 'vault' || k === 'gov' || k === 'acc' ? coFeat(k) : k === 'orders' ? coFeat('portal') : true) && (!ME.perms || ME.perms[k] !== false); /* الحساب الرئيسي يرى كل شيء ما لم يقيّده المالك صراحةً */
 const pageKey = p => (p === 'nissan' || p === 'toyota' || p === 'all') ? 'cmp' : p;
 const uidOf = () => { try { return JSON.parse(atob(cloud.sess.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch (e) { return ''; } };
@@ -13909,7 +13963,7 @@ async function meLoad(force) {
   meBusy = true; coLoad();
   try { const id = uidOf(); meFor = id; meAt = Date.now(); const r = id ? await cloud.http('/rest/v1/app_users?select=role,perms,owner_id&user_id=eq.' + id) : null; const row = r && r[0];
     const nm = row ? { role: row.role || 'user', perms: row.perms || {}, owner: row.owner_id || '' } : { role: 'user', perms: {} };
-    if (JSON.stringify(nm) !== JSON.stringify(ME)) { ME = nm; lsSet(ME_KEY, JSON.stringify(ME)); if (guardPage() || true) render(); } else { applyPerms(); if (!isPortal(page) && !!portalOk() !== !!document.querySelector('#portslot .portalb')) render(); }
+    if (JSON.stringify(nm) !== JSON.stringify(ME)) { ME = nm; lsSet(ME_KEY, JSON.stringify(Object.assign({ uid: id }, ME))); if (guardPage() || true) render(); } else { try { const k = JSON.parse(lsGet(ME_KEY) || 'null'); if (!k || k.uid !== id) lsSet(ME_KEY, JSON.stringify(Object.assign({ uid: id }, ME))); } catch (e) { } applyPerms(); if (!isPortal(page) && !!portalOk() !== !!document.querySelector('#portslot .portalb')) render(); }
   } catch (e) { applyPerms(); meAt = 0; clearTimeout(meRetry); meRetry = setTimeout(() => meLoad(true), 4000); /* فشل الطلب: لا نبقى على صلاحيات قديمة، نعيد المحاولة بعد ثوانٍ */ }
   meBusy = false;
 }
@@ -14070,7 +14124,7 @@ document.addEventListener('click', e => { if (e.target.closest('#helpb')) helpOp
   const load = async () => { const b = d.querySelector('.b'); b.innerHTML = SKL(3);
     try { let rows; try { rows = await cloud.http('/rest/v1/app_users?select=user_id,email,name,role,perms,phone,owner_id&order=created_at.asc'); } catch (e0) { rows = await cloud.http('/rest/v1/app_users?select=user_id,email,name,role,perms,owner_id&order=created_at.asc'); } const me = uidOf();
       if (ME.role !== 'admin') { b.innerHTML = '<p class="note">إدارة الحسابات والصلاحيات للحساب الرئيسي فقط. يمكنك من الأسفل تغيير كلمة المرور.</p>'; return; }
-      const owner = HIDE_ACC.includes(String((cloud.sess && cloud.sess.email) || '').toLowerCase()), mine = (rows || []).find(u => u.user_id === me), tn = owner ? 'ca56c1c5-855d-4ed1-9f91-6f2a71ea3a45' /* الحساب الرئيسي لأصول القطع: يرى مالك النظام حسابه وموظفيه فقط دون عملاء بوصلة */ : (mine ? (mine.owner_id || mine.user_id) : null), vis = (rows || []).filter(u => !HIDE_ACC.includes(String(u.email || '').toLowerCase()) && (!tn || (u.owner_id || u.user_id) === tn)), mains = vis.filter(u => u.role === 'admin'), others = vis.filter(u => u.role !== 'admin');
+      const owner = HIDE_ACC.includes(String((cloud.sess && cloud.sess.email) || '').toLowerCase()), mine = (rows || []).find(u => u.user_id === me), tn = owner ? 'ca56c1c5-855d-4ed1-9f91-6f2a71ea3a45' /* الحساب الرئيسي لأصول القطع: يرى مالك النظام حسابه وموظفيه فقط دون عملاء بوصلة */ : (mine ? (mine.owner_id || mine.user_id) : null), vis = (rows || []).filter(u => !HIDE_ACC.includes(String(u.email || '').toLowerCase()) && (!tn || (u.owner_id || u.user_id) === tn || (owner && (u.owner_id || u.user_id) === me))), mains = vis.filter(u => u.role === 'admin'), others = vis.filter(u => u.role !== 'admin');
       if (lastCred) { const cu = others.find(u => u.email === lastCred.email); if (cu) empOpen.add(cu.user_id); }
       let ci = {}; try { const r = await cloud.http('/rest/v1/rpc/company_info_get', { method: 'POST', body: '{}' }); ci = (Array.isArray(r) ? r[0] : r) || {}; } catch (_) { }
       b.innerHTML = coInfoCard(ci) + addForm + '<p class="note" style="margin-top:0">الحساب الرئيسي يتحكم في صلاحيات بقية الحسابات: فعّل الأقسام المسموح بها لكل حساب، وألغِ التفعيل لسحب الصلاحية. يسري التغيير عند فتح الحساب الآخر للتطبيق من جديد.</p>'
