@@ -11234,7 +11234,7 @@ function viewInputs() {
     <button class="btn primary" type="button" data-inp="cam" style="padding:18px 12px;font-size:1.05em;display:flex;gap:8px;align-items:center;justify-content:center"><span style="width:22px;height:22px;display:inline-flex">${ic.cam}</span>تصوير <small style="opacity:.85;font-weight:400">الأساس والأهم</small></button>
     <button class="btn" type="button" data-inp="file" style="padding:18px 12px;display:flex;gap:8px;align-items:center;justify-content:center"><span style="width:20px;height:20px;display:inline-flex">${ic.file}</span>إرفاق ملف أو صورة</button>
   </div>
-  <div class="tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${INP.f === 'all' ? 'primary' : ''}" type="button" data-inp="f" data-k="all">الكل (${INP.rows.length})</button>${INP_IT.map(x => `<button class="btn sm ${INP.f === x.k ? 'primary' : ''}" type="button" data-inp="f" data-k="${x.k}">${x.t} (${cnt(x.k)})</button>`).join('')}</div>${list}<p style="margin-top:18px"><button class="btn sm" type="button" data-inp="probe">فحص مسارات الحسابات في أساس (مؤقت)</button></p>`;
+  <div class="tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${INP.f === 'all' ? 'primary' : ''}" type="button" data-inp="f" data-k="all">الكل (${INP.rows.length})</button>${INP_IT.map(x => `<button class="btn sm ${INP.f === x.k ? 'primary' : ''}" type="button" data-inp="f" data-k="${x.k}">${x.t} (${cnt(x.k)})</button>`).join('')}</div>${list}`;
 }
 function inpDlg() { let d = document.getElementById('inp-d'); if (!d) { d = document.createElement('dialog'); d.id = 'inp-d'; d.style.width = 'min(560px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', inpClick); d.addEventListener('cancel', e => { e.preventDefault(); inpClose(); }); } return d; }
 function inpClose() { clearInterval(INP.tm); if (INP.url) { URL.revokeObjectURL(INP.url); INP.url = ''; } const d = document.getElementById('inp-d'); if (d) { d.close(); d.remove(); } INP.file = null; INP.read = null; }
@@ -11278,7 +11278,9 @@ function inpForm() {
   <label class="mut" for="inp-d2">التاريخ</label><input id="inp-d2" type="date" value="${esc(r.date || new Date().toISOString().slice(0, 10))}" style="width:100%">
   <label class="mut" for="inp-p" id="inp-pl">${esc(it.party)}</label><input id="inp-p" list="inp-pls" placeholder="${esc(it.ph)}" value="${esc(r.party || '')}" autocomplete="off" style="width:100%"><datalist id="inp-pls">${parties.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
   <label class="mut" for="inp-a">المبلغ</label><input id="inp-a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amount || ''}" placeholder="0.00" style="width:100%">
+  <div id="inp-ac-w" data-v="${esc(r.acct || '')}"></div>
   <label class="mut" for="inp-n">ملاحظة (اختياري)</label><input id="inp-n" value="${esc(r.note || '')}" maxlength="200" style="width:100%"></div>`;
+  accLoad().then(inpAccDraw); inpAccDraw();
 }
 function inpPick(src, then) {
   let f = document.getElementById('inp-f'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'inp-f'; f.accept = 'image/*,.pdf,.xlsx,.csv'; f.hidden = true; document.body.appendChild(f); }
@@ -11291,10 +11293,12 @@ async function inpSave() {
   if (!(amt > 0)) { toast('اكتب المبلغ'); d.querySelector('#inp-a').focus(); return; }
   if (!dt) { toast('اختر التاريخ'); return; }
   if ((k === 'rv' || k === 'sh' || k === 'wb') && !party) { toast('اكتب ' + it.party); d.querySelector('#inp-p').focus(); return; }
+  let ac = null;
+  if (inpAccNeeded(k)) { ac = accFind(v('#inp-ac')); if (!ac) { toast(ACC.rows ? 'اختر الحساب من القائمة' : 'شجرة الحسابات لم تُحمَّل بعد'); const i = d.querySelector('#inp-ac'); if (i) i.focus(); return; } }
   if (!INP.file) { toast('أرفق صورة المدخل أو ملفه أولًا'); return; }
   INP.busy = true; toast('جارٍ الحفظ…');
   try {
-    await inbUpDoc(INP.file, await caOwner(), party, it.kind, { doc_date: dt, amount: amt, data: { item: k, note, src: INP.src, read: !!(INP.read && !INP.read.off) } });
+    await inbUpDoc(INP.file, await caOwner(), party, it.kind, { doc_date: dt, amount: amt, data: { item: k, note, acct: ac ? { no: ac[0], name: ac[1] } : undefined, src: INP.src, read: !!(INP.read && !INP.read.off) } });
     toast('سُجّل المدخل في «' + it.t + '»'); inpClose(); await inpLoad(true);
   } catch (e) { toast('تعذر الحفظ: ' + ((e && e.message) || '')); }
   INP.busy = false;
@@ -11303,30 +11307,56 @@ function inpClick(e) {
   const t = e.target.closest('[data-inp]'); if (!t) return; const a = t.dataset.inp;
   if (a === 'x') return inpClose();
   if (a === 'save') return inpSave();
+  if (a === 'acc-retry') { accLoad(true).then(inpAccDraw); inpAccDraw(); return; }
   if (a === 'pick') return inpPick('manual', f => { INP.file = f; inpKeep(); });
 }
-function inpKeep() { const d = inpDlg(), g = id => (d.querySelector(id) || {}).value || ''; INP.read = Object.assign({}, INP.read || {}, { item: g('#inp-k'), date: g('#inp-d2'), party: g('#inp-p'), amount: g('#inp-a'), note: g('#inp-n') }); inpForm(); }
+function inpKeep() { const d = inpDlg(), g = id => (d.querySelector(id) || {}).value || ''; INP.read = Object.assign({}, INP.read || {}, { item: g('#inp-k'), date: g('#inp-d2'), party: g('#inp-p'), amount: g('#inp-a'), note: g('#inp-n'), acct: g('#inp-ac') }); inpForm(); }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-inp]'); if (!t || t.closest('#inp-d')) return; const a = t.dataset.inp;
   if (a === 'f') { INP.f = t.dataset.k; inpRedraw(); return; }
   if (a === 'cam') { camOpen(f => inpTake(f, 'camera'), () => { }); return; }
   if (a === 'file') { inpPick('file', inpTake); return; }
   if (a === 'view') { inpOpenDoc(t.dataset.doc); return; }
-  if (a === 'probe') { inpProbe(); return; }
 });
-document.addEventListener('change', e => { const s = e.target; if (s && s.id === 'inp-k') { const it = inpIt(s.value), l = document.getElementById('inp-pl'), p = document.getElementById('inp-p'); if (l) l.textContent = it.party; if (p) p.placeholder = it.ph; } });
+document.addEventListener('change', e => { const s = e.target; if (s && s.id === 'inp-k') { const it = inpIt(s.value), l = document.getElementById('inp-pl'), p = document.getElementById('inp-p'); if (l) l.textContent = it.party; if (p) p.placeholder = it.ph; const w = document.getElementById('inp-ac-w'); if (w) { w.dataset.v = ''; const i = document.getElementById('inp-ac'); if (i) i.value = ''; inpAccDraw(); } } });
 async function inpOpenDoc(id) { return inbView(id); }
-/* فحص مؤقت (للمالك): يبحث في وصف واجهة أساس عن مسارات قراءة الحسابات والمستندات، لنعرف المسار الصحيح قبل أي تعديل. يُحذف بعد الاستخدام */
-async function inpProbe() {
-  const d = inpDlg(); if (!d.open) d.showModal(); d.innerHTML = '<div class="h"><b>فحص شجرة الحسابات</b><button class="btn sm" type="button" data-inp="x">إغلاق</button></div><div class="b" style="padding:14px 18px">' + SKL(3) + '</div>';
-  const rows = [];
-  for (const opt of [2, 3, 4, 5]) {
-    let r; try { r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'chart', opt, sample: 3 }) }); } catch (e) { r = { error: (e && e.message) || String(e) }; }
-    const ac = r && r.data && r.data.accountCards, n = ac && (ac._count != null ? ac._count : Array.isArray(ac) ? ac.length : null);
-    rows.push(`<p class="mut" style="margin:12px 0 4px"><b dir="ltr">opt=${opt}</b> · حجم ${r && r.jsonChars != null ? r.jsonChars : '؟'} حرفًا · حسابات المستوى الأول ${n != null ? n : '؟'}</p><pre dir="ltr" style="font:11px/1.45 monospace;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto;margin:0">${esc(JSON.stringify(r && r.error ? r : (ac ? ac : r), null, 1).slice(0, 2200))}</pre>`);
-    d.querySelector('.b').innerHTML = rows.join('') + SKL(1);
-  }
-  d.querySelector('.b').innerHTML = rows.join('');
+
+/* شجرة حسابات الشركة من أساس (قراءة فقط): تُحمَّل مرة وتُحفظ نسخة صغيرة في الجهاز 7 أيام. الصف: [الرقم، الاسم، رقم الأب، 1=حساب فعلي، النوع، الطبيعة] */
+const ACC = { rows: null, loading: null, err: '' };
+const ACC_KEY = 'asas_chart_v1';
+function accCached() { try { const o = JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); if (o && Array.isArray(o.rows) && o.rows.length && Date.now() - o.t < 7 * 864e5) return o.rows; } catch (e) { } return null; }
+function accLoad(force) {
+  if (ACC.rows && !force) return Promise.resolve(ACC.rows);
+  if (!force) { const c = accCached(); if (c) { ACC.rows = c; return Promise.resolve(c); } }
+  if (ACC.loading) return ACC.loading;
+  ACC.err = '';
+  ACC.loading = cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'chart', opt: 4, flat: true }) }).then(r => {
+    const rows = r && Array.isArray(r.rows) ? r.rows : null; if (!rows || !rows.length) throw new Error((r && r.error) || 'لم تصل شجرة الحسابات');
+    ACC.rows = rows; try { localStorage.setItem(ACC_KEY, JSON.stringify({ t: Date.now(), rows })); } catch (e) { } return rows;
+  }).catch(e => { ACC.err = (e && e.message) || 'تعذر تحميل شجرة الحسابات'; return null; }).finally(() => { ACC.loading = null; if (document.getElementById('inp-ac-w')) inpAccDraw(); });
+  return ACC.loading;
+}
+const accName = no => { const a = (ACC.rows || []).find(x => x[0] === no); return a ? a[1] : ''; };
+const accLabel = a => { const p = a[2] != null ? accName(a[2]) : ''; return a[0] + ' - ' + a[1] + (p ? ' (' + p + ')' : ''); };
+/* اقتراح الحساب: آخر مدخل بنفس الطرف، ثم آخر مدخل بنفس البند */
+function accSuggest(item, party) {
+  const rs = INP.rows.filter(r => r.data && r.data.acct && r.data.acct.no && inpOf(r) === item);
+  const p = party && rs.find(r => (r.party || '') === party); const x = p || rs[0]; return x ? x.data.acct.no : null;
+}
+function accFind(txt) {
+  const rows = (ACC.rows || []).filter(a => a[3] === 1), t = (txt || '').trim(); if (!t) return null;
+  const n0 = t.split(/\s|-/)[0], hit = rows.filter(a => a[1].includes(t));
+  return rows.find(a => accLabel(a) === t) || rows.find(a => n0 !== '' && String(a[0]) === n0) || rows.find(a => a[1] === t) || (hit.length === 1 ? hit[0] : null);
+}
+function inpAccNeeded(k) { return k !== 'rv'; }
+function inpAccDraw() {
+  const w = document.getElementById('inp-ac-w'); if (!w) return; const d = inpDlg(), k = (d.querySelector('#inp-k') || {}).value || '';
+  if (!inpAccNeeded(k)) { w.hidden = true; return; } w.hidden = false;
+  const cur = (d.querySelector('#inp-ac') || {}).value || w.dataset.v || '';
+  if (!ACC.rows) { w.innerHTML = `<label class="mut">الحساب في أساس</label><p class="mut" style="margin:0">${ACC.err ? esc(ACC.err) + ' <button class="btn sm" type="button" data-inp="acc-retry">إعادة المحاولة</button>' : 'جارٍ تحميل شجرة الحسابات…'}</p>`; return; }
+  const leaves = ACC.rows.filter(a => a[3] === 1), sug = accSuggest(k, (d.querySelector('#inp-p') || {}).value || ''), sa = sug != null ? leaves.find(a => a[0] === sug) : null;
+  const val = cur || (sa ? accLabel(sa) : '');
+  w.innerHTML = `<label class="mut" for="inp-ac">الحساب في أساس</label><input id="inp-ac" list="inp-acs" value="${esc(val)}" placeholder="ابحث بالرقم أو الاسم" autocomplete="off" style="width:100%"><datalist id="inp-acs">${leaves.map(a => `<option value="${esc(accLabel(a))}">`).join('')}</datalist>${sa && !cur ? '<small class="mut">مقترح من آخر إدخال مشابه</small>' : ''}`;
 }
 
 /* ===== قائمة الشراء: ترتيب الأصناف التي تنفد أو قاربت على النفاد، مع قراءة الذكاء ===== */
