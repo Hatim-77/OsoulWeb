@@ -25,6 +25,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" onerror="var x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';document.head.appendChild(x)"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" onerror="var x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(x)"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>/* مسار عامل pdf.js يُضبط مرة واحدة هنا */try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) { }</script>
 <style>
 /* تخطيط: عمود واحد، منطقة رفع ثم جدول مقارنة عريض بعمود أول ثابت. الوضع الداكن فقط بقرار من المستخدم */
 :root{
@@ -1244,7 +1245,7 @@ html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.2.1</bdi></div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.2.2</bdi></div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -1296,7 +1297,7 @@ const oemRaw = memoS(v => {
 });
 const codeKey = s => oemRaw(s) || normNo(s);
 const headOf = d => (normAr(d).split(/\s+/)[0] || '').replace(/^ال/, '');
-const CAT_MAP = { 'مقصات': 'مقص', 'فلترهواء': 'فلتر', 'فحمه': 'فحمات', 'قماش': 'فحمات', 'قماشه': 'فحمات', 'قماشات': 'فحمات', 'اقمشه': 'فحمات', 'اقمشات': 'فحمات', 'جلدهعكس': 'جلده', 'تماتيك': 'اتماتيك', 'رومان': 'رمان', 'روماني': 'رمان', 'رومانه': 'رمان', 'رومانات': 'رمان', 'رماني': 'رمان', 'رمانه': 'رمان', 'رمانات': 'رمان', 'باكم': 'باكم', 'باكمات': 'باكم', 'باكما': 'باكم', 'مساعدات': 'مساعد', 'لي': 'ليه', 'ليات': 'ليه', 'ليي': 'ليه', 'مكينات': 'مجموعه', 'لديتر': 'رديتر', 'لديترات': 'رديتر', 'خراطيش': 'خرطوش', 'خرطوشه': 'خرطوش', 'رديترات': 'رديتر', 'رديترات': 'رديتر', 'راديتر': 'رديتر', 'رادياتير': 'رديتر', 'ردياتير': 'رديتر', 'رادياتر': 'رديتر' };
+const CAT_MAP = { 'مقصات': 'مقص', 'فلترهواء': 'فلتر', 'فحمه': 'فحمات', 'قماش': 'فحمات', 'قماشه': 'فحمات', 'قماشات': 'فحمات', 'اقمشه': 'فحمات', 'اقمشات': 'فحمات', 'جلدهعكس': 'جلده', 'تماتيك': 'اتماتيك', 'رومان': 'رمان', 'روماني': 'رمان', 'رومانه': 'رمان', 'رومانات': 'رمان', 'رماني': 'رمان', 'رمانه': 'رمان', 'رمانات': 'رمان', 'باكم': 'باكم', 'باكمات': 'باكم', 'باكما': 'باكم', 'مساعدات': 'مساعد', 'لي': 'ليه', 'ليات': 'ليه', 'ليي': 'ليه', 'مكينات': 'مجموعه', 'لديتر': 'رديتر', 'لديترات': 'رديتر', 'خراطيش': 'خرطوش', 'خرطوشه': 'خرطوش', 'رديترات': 'رديتر', 'راديتر': 'رديتر', 'رادياتير': 'رديتر', 'ردياتير': 'رديتر', 'رادياتر': 'رديتر' };
 const CAT_NAME = { 'مجموعه': 'مجموعة قزاز', 'باكم': 'الباكمات', 'رمان': 'الرمانات', 'مقص': 'المقصات', 'مساعد': 'المساعدات', 'عكس': 'العكوس', 'علبه': 'علب الفريون', 'علبه كلتش': 'علب الكلتش', 'علبه دركسون': 'علب الدركسون', 'فرامل': 'الفرامل', 'كلتش': 'الكلتش', 'فلنجه': 'الفلنجات', 'كرسي': 'الكراسي', 'طرمبه': 'الطرمبات', 'هوب': 'الهوبات', 'ذراع': 'الأذرع', 'دينمو': 'الدينمو', 'فحمات': 'الأقمشة', 'جلبه': 'الجلب', 'سلف': 'السلف', 'فلتر': 'الفلاتر', 'مسمار': 'المسامير', 'حساس': 'الحساسات', 'شريحه': 'الشرائح', 'كويل': 'الكويلات', 'جلده': 'الجلد', 'رديتر': 'الرديترات', 'خرطوش': 'الخراطيش', 'ليه': 'الليات', 'مكينه': 'المكينة', 'شداد': 'الشدادات', 'بكره': 'البكرات', 'صحن': 'الصحون', 'كمبروسر': 'الكمبروسرات', 'سلندر': 'السلندرات', 'دسك': 'الدسكات', 'سير': 'السيور', 'مروحه': 'المراوح', 'اتماتيك': 'الاتماتيك', 'شيال': 'الشيالات' };
 const EN_CAT = { arm: 'مقص', arms: 'مقص', shock: 'مساعد', absorber: 'مساعد', strut: 'مساعد', filter: 'فلتر', pump: 'طرمبه', pad: 'فحمات', pads: 'فحمات', disc: 'دسك', rotor: 'دسك', belt: 'سير', radiator: 'رديتر', starter: 'سلف', alternator: 'دينمو', coil: 'كويل', sensor: 'حساس', fan: 'مروحه', compressor: 'كمبروسر', tensioner: 'شداد', pulley: 'بكره', bush: 'جلبه', bushing: 'جلبه', cylinder: 'سلندر', clutch: 'دسك', screw: 'مسمار', bolt: 'مسمار', gasket: 'جلده', seal: 'جلده' };
 const ORIG_W = /^(ساكا|ساكه|sacaa|saka|ياباني|يابانى|ياباني|يابان|ماليزي|ماليزيا|تايواني|تايوان|صيني|صين|كوري|كوريا|تايلندي|اصلي|اصليه|تجاري|تجاريه|وكاله|اورجنال|اورجينال|جنيون|نوعيه|درجه|اولي|ثاني|ترو|حديث|جديد|اصل|اقتصادي|ممتاز|وارد|اوروبي|المانيا|المانى|الماني|امريكي|هندي|ترکي|تركي)$/;
@@ -1527,7 +1528,7 @@ function rowsNoPrice(lines) {
 }
 async function pdfToRows(buf) {
   if (typeof pdfjsLib === 'undefined') throw new Error('nopdf');
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  
   const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise, lines = []; let head = [], meta = [];
   try { const m = await doc.getMetadata(); meta = [m.info && m.info.Title, m.info && m.info.Author, m.info && m.info.Subject]; } catch (e) { }
   for (let p = 1; p <= Math.min(doc.numPages, 200); p++) {
@@ -2017,10 +2018,7 @@ async function aiRead(file) {
     let body;
     if (isPdf) { if (file.size > 4.4e6) throw { status: 413 }; body = { pdf: await cpB64(file) }; }
     else {
-      const img = await new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; i.src = u; });
-      const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      body = { image: c.toDataURL('image/jpeg', .85).split(',')[1] };
+      body = { image: await imgJpegB64(file, 1800) };
     }
     const ac = new AbortController(), tk = setTimeout(() => ac.abort(), 170000); let r; try { r = await cloud.http('/functions/v1/offers-ai', { method: 'POST', body: JSON.stringify(body), signal: ac.signal }); } finally { clearTimeout(tk); }
     const its = r && Array.isArray(r.items) ? r.items : [];
@@ -10345,9 +10343,13 @@ const QPAGE_CSS = '.qpage{width:210mm;box-sizing:border-box;padding:12mm 12mm 14
 /* على الآيفون تُضيف الطباعة هوامش من عندها وتصغّر الصفحة، فنجعل ارتفاع الصفحة أقصر حتى لا يتجاوز ورقة واحدة فتخرج صفحات فارغة */
 const qIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const qPageH = () => qIOS() ? 230 : 296, qPageW = () => qIOS() ? 180 : 210; /* على الآيفون: عرض أقل من المساحة المطبوعة فلا يصغّر الصفحة، وهوامش داخلية صغيرة */
+/* ورقة أنماط الطباعة المؤقتة (قواعد الطباعة الحالية مع حجم الصفحة)، تُضاف إلى الصفحة ويعيدها ليزيلها المستدعي بعد الطباعة */
+function qPrintStyle() { const st = document.createElement('style'); st.textContent = qPrintRules().join('\n') + QPAGE_CSS; document.head.appendChild(st); return st; }
+/* طباعة بعد مهلة قصيرة (تتيح اكتمال الرسم)، وعند تعذّرها تظهر رسالة ويُنفَّذ الإغلاق */
+const printSoon = (ms, msg, fail) => setTimeout(() => { try { window.print(); } catch (e) { toast(msg); fail(); } }, ms);
 function qPrintRules() { const pr = []; for (const sh of document.styleSheets) { try { for (const r of sh.cssRules) if (r.type === 4 && /print/.test(r.media.mediaText)) for (const x of r.cssRules) if (x.type === 1 && !/^body\.pq \.qpaper$/.test(x.selectorText) && !/povl|qpp/.test(x.selectorText)) pr.push(x.cssText); } catch (e) { } } return pr; }
 function qPaginate(html) {
-  const st = document.createElement('style'); st.textContent = qPrintRules().join('\n') + QPAGE_CSS; document.head.appendChild(st);
+  const st = qPrintStyle();
   const pv = document.getElementById('qpaper'), pvh = pv ? pv.hidden : false; if (pv) pv.hidden = true;
   document.body.classList.add('pq');
   const tmp = document.createElement('div'); tmp.className = 'qpaper'; tmp.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + qPageW() + 'mm;padding:0;background:none;box-shadow:none;max-width:none'; document.body.appendChild(tmp);
@@ -10401,7 +10403,7 @@ function qPrintHere(quiet, pend) {
     const arm = setTimeout(() => evs.forEach(ev => document.addEventListener(ev, fire, true)), 1500);
     qPrintOff = () => { clearTimeout(arm); evs.forEach(ev => document.removeEventListener(ev, fire, true)); };
     window.addEventListener('afterprint', qPrintClose);
-    setTimeout(() => { try { window.print(); } catch (e) { toast('تعذرت الطباعة من هنا'); qPrintClose(); } }, 250);
+    printSoon(250, 'تعذرت الطباعة من هنا', () => qPrintClose());
   }, 60);
 }
 function qPrintBoot() {
@@ -10477,7 +10479,7 @@ function qPdfPrint(quiet, pend) {
   const title = document.title; document.title = qDocTitle(); document.body.classList.add('pq');
   const done = () => { document.body.classList.remove('pq'); if (wasH) pp.hidden = true; qFit(); document.title = title; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
-  setTimeout(() => { try { window.print(); } catch (e) { toast('تعذرت الطباعة هنا. افتح الموقع من رابط GitHub.'); done(); } }, 150);
+  printSoon(150, 'تعذرت الطباعة هنا. افتح الموقع من رابط GitHub.', () => done());
 }
 document.addEventListener('input', e => {
   const t = e.target;
@@ -10555,7 +10557,7 @@ function savePdf(sel) {
   const title = document.title; document.title = 'مقارنة الأسعار' + (sel && sel.size === 1 ? ' - ' + dlName([...sel][0]) : '') + ' - ' + new Date().toLocaleDateString('en-CA');
   const done = () => { printing = false; document.title = title; if (none) { ui.open = had; } if (sel) ui.flat = wasFlat; if (none || sel) refreshResults(); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
-  setTimeout(() => { try { window.print(); } catch (e) { toast('تعذرت الطباعة هنا. افتح الموقع من رابط GitHub.'); done(); } }, 150);
+  printSoon(150, 'تعذرت الطباعة هنا. افتح الموقع من رابط GitHub.', () => done());
 }
 /* ألوان Excel: تحويل لون الشركة (hex أو hsl) إلى RRGGBB، وتفتيحه، واختيار لون النص المناسب */
 const xlHex = col => {
@@ -10822,9 +10824,11 @@ async function retCount() {
 }
 /* نغمة الطلب الجديد: أربع نغمات صاعدة بجرس مميز (ميلودي «مي - صول# - سي - مي») تختلف عن أي تنبيه معتاد */
 /* نغمة المرتجعات: نغمتان هابطتان هادئتان، تختلف عن نغمة الطلبات الصاعدة */
+/* سياق الصوت المشترك لكل النغمات (يُنشأ مرة واحدة ويُستأنف إن كان موقوفًا) */
+function sndCtx() { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; const c = ordBeep.c || (ordBeep.c = new C()); if (c.state === 'suspended') c.resume(); return c; }
 function retBeep() {
   try {
-    const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = ordBeep.c || (ordBeep.c = new C()); if (c.state === 'suspended') c.resume();
+    const c = sndCtx(); if (!c) return;
     const out = c.createGain(); out.gain.value = .45; out.connect(c.destination); const t0 = c.currentTime + .02;
     [[783.99, 0, .45], [587.33, .2, .9]].forEach(([f, t, d]) => {
       [[1, .55], [2, .18]].forEach(([m, v]) => { const o = c.createOscillator(), g = c.createGain(), a = t0 + t; o.type = 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(v, a + .01); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g); g.connect(out); o.start(a); o.stop(a + d + .05); });
@@ -10833,7 +10837,7 @@ function retBeep() {
 }
 function ordBeep() {
   try {
-    const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = ordBeep.c || (ordBeep.c = new C()); if (c.state === 'suspended') c.resume();
+    const c = sndCtx(); if (!c) return;
     const out = c.createGain(); out.gain.value = .5; out.connect(c.destination); const t0 = c.currentTime + .02;
     [[659.25, 0, .5], [830.61, .13, .5], [987.77, .26, .55], [1318.51, .40, 1.1]].forEach(([f, t, d]) => {
       [[1, .55], [2, .22], [3.01, .08]].forEach(([m, v]) => { const o = c.createOscillator(), g = c.createGain(), a = t0 + t; o.type = 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(v, a + .008); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g); g.connect(out); o.start(a); o.stop(a + d + .05); });
@@ -11131,27 +11135,51 @@ async function asLoad(silent) {
 const asAv = i => (i && i.qty != null ? (+i.qty || 0) - (+i.booked || 0) : null);
 const asN = v => (v == null ? '<span class="mut">—</span>' : (+v === 0 ? '<span class="mut">0</span>' : '<b>' + stkNf(v) + '</b>'));
 function asRows() {
-  const q = AS.q.trim().toLowerCase(); let n = 0, html = '';
+  const q = AS.q.trim().toLowerCase(); let n = 0, html = ''; const shown = [];
   for (const i of AS.items) {
     const bad = asBad(i), lt = bad.filter(x => x[0] === 'lt');
     if (AS.f === 'under' && !lt.length) continue; if (AS.f === 'high' && !bad.some(x => x[0] === 'hi')) continue; if (AS.f === 'zero' && !(asAv(i) <= 0)) continue;
     if (q && !((i.itemNo || '') + ' ' + (i.itemName || '') + ' ' + (i.categoryName || '')).toLowerCase().includes(q)) continue;
-    n++; if (n > AS.lim) continue;
+    n++; if (n > AS.lim) continue; shown.push(i);
     const pr = v => (+v > 0 ? stkNf(v) : '<span class="mut">—</span>'), w = [];
     if (lt.length) w.push(`<span class="asb bad">تحت التكلفة: ${lt.map(x => x[1]).join('، ')}</span>`);
     const eq = bad.filter(x => x[0] === 'eq'); if (eq.length) w.push(`<span class="asb eq">يساوي التكلفة: ${eq.map(x => x[1]).join('، ')}</span>`);
     const hi = bad.filter(x => x[0] === 'hi'); if (hi.length) w.push(`<span class="asb hi">أعلى من التكلفة بأكثر من 50%: ${hi.map(x => x[1]).join('، ')}</span>`);
     html += `<tr><td>${esc(i.itemNo)}</td><td>${esc(i.itemName)}${w.length ? '<div>' + w.join(' ') + '</div>' : ''}</td><td>${esc(i.categoryName || '')}</td><td>${i.qty == null ? '<span class="mut">—</span>' : stkNf(i.qty)}</td><td>${+i.booked > 0 ? '<b class="asbk">' + stkNf(i.booked) + '</b>' : '<span class="mut">0</span>'}</td><td class="${asAv(i) <= 0 ? 'stk0' : ''}">${asAv(i) == null ? '<span class="mut">—</span>' : '<b>' + stkNf(asAv(i)) + '</b>'}</td><td>${asN(INB.loaded ? ((+i.inTransit || 0) + inbQty(i.itemNo)) : i.inTransit)}</td><td>${pr(i.costPrice)}</td><td>${pr(i.lowestPrice)}</td><td>${pr(i.wholesalePrice)}</td><td>${pr(i.sellingPrice)}</td></tr>`;
   }
-  return { html, n, more: n > AS.lim };
+  return { html, n, more: n > AS.lim, shown };
 }
 function asFill() {
-  const t = document.getElementById('as-body'); if (!t) return; const r = asRows();
+  const t = document.getElementById('as-body'); if (!t) return; const r = asRows(); AS.shown = r.shown;
   t.innerHTML = r.html || '<tr><td colspan="11" class="mut">لا توجد أصناف مطابقة.</td></tr>';
   const m = document.getElementById('as-more'); if (m) { m.style.display = r.more ? '' : 'none'; m.textContent = 'عرض المزيد (' + Math.max(0, r.n - AS.lim) + ')'; }
   const c = document.getElementById('as-cnt'); if (c) c.textContent = r.n + ' صنف';
 }
 const asTm = ts => { try { return new Date(ts).toLocaleTimeString('en-GB'); } catch (e) { return ''; } };
+/* تحديث سريع لأرصدة أصناف محدّدة من أساس (الكمية والمحجوز وقيد التحويل فقط) دون سحب المخزون كله؛ يحتاج رقم الصنف (itemId) الذي يأتي مع السحب الكامل */
+async function asLive(list) {
+  const ids = [], by = new Map();
+  for (const i of list) if (i && i.itemId) { ids.push(i.itemId); by.set(String(i.itemNo), i); }
+  if (!ids.length) return false;
+  let ch = false;
+  for (let k = 0; k < ids.length; k += 60) {
+    const r = await dgCall('asas-read', { action: 'stockItems', itemIds: ids.slice(k, k + 60) });
+    (Array.isArray(r && r.items) ? r.items : []).forEach(x => { const i = by.get(String(x.itemNo)); if (i && (i.qty !== x.qty || i.booked !== x.booked || i.inTransit !== x.inTransit)) { i.qty = x.qty; i.booked = x.booked; i.inTransit = x.inTransit; ch = true; } });
+  }
+  AS.live = Date.now(); if (ch) stkSyncFromAs();
+  return ch;
+}
+/* كل 5 ثوانٍ تُحدَّث أرصدة الأصناف الظاهرة على الشاشة فقط في صفحة المخزون (حتى 60 صنفًا) */
+async function asLiveTick() {
+  if (document.hidden || AS.liveBusy || AS.loading || !AS.loaded || (page !== 'asas-stock' && page !== 'stock') || !asStockOk() || document.querySelector('dialog[open]')) return;
+  const body = document.getElementById('as-body'); if (!body || !AS.shown) return;
+  const nos = new Set([...body.querySelectorAll('tr')].filter(tr => { const r = tr.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).map(tr => tr.firstElementChild && tr.firstElementChild.textContent.trim()));
+  const list = AS.shown.filter(i => nos.has(String(i.itemNo))).slice(0, 60); if (!list.length) return;
+  AS.liveBusy = true;
+  try { const ch = await asLive(list); AS.liveErr = ''; if (ch && (page === 'asas-stock' || page === 'stock')) asFill(); } catch (e) { AS.liveErr = (e && e.message) || 'خطأ'; /* يبقى السحب الكامل الدوري */ }
+  AS.liveBusy = false;
+}
+setInterval(asLiveTick, 5000);
 /* أداة مؤقتة للمالك: تبحث في مسارات تقارير أساس (قراءة فقط) وتعرض معاملات المسار المختار، لمعرفة هل يدعم أساس جلب الحركات منذ آخر قراءة */
 function asFindDlg() {
   let d = document.getElementById('af-d'); if (d) d.remove();
@@ -11193,7 +11221,7 @@ function asFindDlg() {
 }
 function asTop() {
   const tq = AS.items.reduce((s, i) => s + (+i.qty || 0), 0), tc = AS.items.reduce((s, i) => s + (+i.qty || 0) * (+i.costPrice || 0), 0), lt = AS.items.filter(i => asBad(i).some(x => x[0] === 'lt')).length, z = AS.items.filter(i => asAv(i) != null && asAv(i) <= 0).length, bk = AS.items.reduce((s, i) => s + (+i.booked || 0), 0), hiN = AS.items.filter(i => asBad(i).some(x => x[0] === 'hi')).length;
-  return `<p class="sub">قراءة فقط من أساس (حساب التجربة). آخر تحديث: ${asTm(AS.upd)} · يتحدّث تلقائيًا كل 60 ثانية والصفحة مفتوحة. <button class="btn sm" data-as="reload">تحديث من أساس</button>${asasOk() ? ' <button class="btn sm" data-as="find">فحص مسارات أساس (مؤقت)</button>' : ''}</p>${AS.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(AS.autoErr)}</p>` : ''}
+  return `<p class="sub">قراءة فقط من أساس (حساب التجربة). آخر تحديث: ${asTm(AS.upd)} · الأصناف الظاهرة تُحدَّث كل 5 ثوانٍ، وكامل المخزون كل 60 ثانية، ويمكنك التحديث فورًا بالزر. <button class="btn sm" data-as="reload">تحديث من أساس</button>${asasOk() ? ' <button class="btn sm" data-as="find">فحص مسارات أساس (مؤقت)</button>' : ''}</p>${AS.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(AS.autoErr)}</p>` : ''}${AS.liveErr ? `<p class="note">تعذّر التحديث السريع للأصناف الظاهرة (يستمر التحديث الكامل): ${esc(AS.liveErr)}</p>` : ''}
   <div class="stk-sum"><div><span>عدد الأصناف</span><b>${AS.items.length}</b></div><div><span>إجمالي الكمية الفعلية</span><b>${stkNf(tq)}</b></div><div><span>إجمالي المحجوز</span><b>${stkNf(bk)}</b></div>${asCostOk() ? `<div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div><div><span>أصناف سعرها أعلى من التكلفة بأكثر من 50%</span><b>${hiN}</b></div>` : ''}<div><span>أصناف المتوفر منها صفر أو أقل</span><b>${z}</b></div></div>
   ${AS.count > AS.items.length ? `<p class="note">المعروض ${AS.items.length} من ${AS.count} صنفًا.</p>` : ''}
   ${AS.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
@@ -11392,11 +11420,13 @@ function viewInputs() {
 function inpDlg() { let d = document.getElementById('inp-d'); if (!d) { d = document.createElement('dialog'); d.id = 'inp-d'; d.style.width = 'min(560px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', inpClick); d.addEventListener('cancel', e => { e.preventDefault(); inpClose(); }); } return d; }
 function inpClose() { clearInterval(INP.tm); if (INP.url) { URL.revokeObjectURL(INP.url); INP.url = ''; } const d = document.getElementById('inp-d'); if (d) { d.close(); d.remove(); } INP.file = null; INP.read = null; }
 const inpB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
-async function inpImgB64(file) {
+/* يصغّر الصورة إلى أقصى بُعد معيّن ويعيدها JPEG بصيغة base64؛ مشترك بين كل قراءات الصور (الإدخال، والمقارنة، وأرقام القطع) */
+async function imgJpegB64(file, max, q) {
   const img = await new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; i.src = u; });
-  const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85).split(',')[1];
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q || .85).split(',')[1];
 }
+const inpImgB64 = file => imgJpegB64(file, 2000);
 /* قراءة «بصير»: تحديد البند واستخراج التاريخ والطرف والمبلغ. عند عدم توفر الخدمة يكمل الموظف البيانات يدويًا */
 async function inpRead(file) {
   try {
@@ -11775,7 +11805,7 @@ async function byPdf() {
 }
 async function qPdfFile() {
   const pages = qPaginate(qPaper()); if (!pages.length) throw new Error('pages');
-  const st = document.createElement('style'); st.textContent = qPrintRules().join('\n') + QPAGE_CSS; document.head.appendChild(st);
+  const st = qPrintStyle();
   const host = document.createElement('div'); host.id = 'qpdf-host'; host.className = 'qpaper'; host.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + qPageW() + 'mm;padding:0;background:none;box-shadow:none;max-width:none;--qw:' + qPageW() + 'mm'; host.innerHTML = qDataImgs(pages.join(''));
   document.body.appendChild(host); document.body.classList.add('pq');
   /* غطاء بتصميم البرنامج أثناء التجهيز، حتى لا تظهر الورقة على الشاشة */
@@ -11811,7 +11841,7 @@ function byDocPrint() {
   document.head.appendChild(st); document.body.classList.add('byp');
   const done = () => { document.body.classList.remove('byp'); st.remove(); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
-  setTimeout(() => { try { window.print(); } catch (e) { toast('تعذرت الطباعة هنا.'); done(); } }, 150);
+  printSoon(150, 'تعذرت الطباعة هنا.', () => done());
 }
 function byXlsx() {
   if (!window.XLSX) { toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت.'); return; }
@@ -12316,8 +12346,10 @@ async function asDocView(type, id, no) {
     draw(null, '');
     if (!it.length) return;
     try {
-      const sr = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', itemNos: Object.keys(need), limit: 200 }) });
-      const stk = {}; (Array.isArray(sr && sr.items) ? sr.items : []).forEach(x => { stk[x.itemNo] = asAv(x); });
+      /* كميات أصناف المستند تُقرأ مباشرة من أساس لهذه الأصناف فقط (سريع)؛ وإن لم يكن المخزون محمّلًا أو تعذّر ذلك تُقرأ بالطريقة الكاملة */
+      const stk = {}; let got = false;
+      if (AS.loaded) { const w = new Set(Object.keys(need).map(String)), L = AS.items.filter(x => w.has(String(x.itemNo))); if (L.length && L.every(x => x.itemId)) { try { await asLive(L); L.forEach(x => { stk[x.itemNo] = asAv(x); }); got = true; } catch (_) { } } }
+      if (!got) { const sr = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', itemNos: Object.keys(need), limit: 200 }) }); (Array.isArray(sr && sr.items) ? sr.items : []).forEach(x => { stk[x.itemNo] = asAv(x); }); }
       if (document.getElementById('or-d') && document.getElementById('or-d').open) draw(stk, '');
     } catch (e2) { if (document.getElementById('or-d') && document.getElementById('or-d').open) draw(null, (e2 && e2.message) || ''); }
   } catch (e) { orDlg('تفاصيل المستند', `<p class="note">${esc((e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : (e && e.message) || ''))}</p>`); }
@@ -12433,7 +12465,7 @@ async function vView(it, url) {
       const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1), native = navigator.pdfViewerEnabled === true && !ios && !/Android/i.test(navigator.userAgent);
       if (!native && window.pdfjsLib) {
         try {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          
           const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await b.arrayBuffer()), disableFontFace: true, useSystemFonts: false }).promise; if (my !== vTok) return;
           box.classList.add('pg'); box.innerHTML = '';
           const W = Math.max(280, box.clientWidth - 16), dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
@@ -13401,7 +13433,7 @@ const chSoundOn = () => { try { return localStorage.getItem('osoul-mute') !== '1
 function msgBeep() {
   if (!chSoundOn()) return;
   try {
-    const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = ordBeep.c || (ordBeep.c = new C()); if (c.state === 'suspended') c.resume();
+    const c = sndCtx(); if (!c) return;
     const out = c.createGain(); out.gain.value = .3; out.connect(c.destination); const t0 = c.currentTime + .02;
     [[659.25, 0, .22], [880, .14, .4]].forEach(([f, t, d]) => { const o = c.createOscillator(), g = c.createGain(), a = t0 + t; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(.6, a + .01); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g); g.connect(out); o.start(a); o.stop(a + d + .05); });
   } catch (_) { }
@@ -15388,10 +15420,7 @@ function cpSettingsView() {
 }
 /* ---------- قراءة أرقام القطع من صورة (الدالة parts-vision على Supabase) ---------- */
 async function visRead(file) {
-  const img = await new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; i.src = u; });
-  const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  const r = await cloud.http('/functions/v1/parts-vision', { method: 'POST', body: JSON.stringify({ image: c.toDataURL('image/jpeg', .82).split(',')[1] }) });
+  const r = await cloud.http('/functions/v1/parts-vision', { method: 'POST', body: JSON.stringify({ image: await imgJpegB64(file, 1280, .82) }) });
   visRead.dbg = r && r.debug || null;
   return (r && Array.isArray(r.items) ? r.items : []).filter(x => x && x.part);
 }
