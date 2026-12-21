@@ -957,14 +957,20 @@ svg.bsr{width:1.3em;height:1.3em;flex:none;overflow:visible;vertical-align:-.3em
 .bsr .gl{fill:#fff;fill-opacity:.85}
 .bsr .rg{fill:none;stroke:var(--bsr-gold);stroke-width:1.5;stroke-opacity:.35}
 .bsr[data-s="idle"] .bd{animation:bsrBreath 6s ease-in-out infinite}
-.bsr[data-s="read"] .bdg{animation:bsrScan 2s ease-in-out infinite;filter:drop-shadow(0 0 3px var(--bsr-gold))}
+.bsr .bfr{fill:none;stroke:var(--bsr2);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform-box:fill-box;transform-origin:center}
+.bsr[data-s="read"] .bfr{animation:bsrLock 1.7s cubic-bezier(.2,.8,.2,1) infinite}
+.bsr[data-s="read"] .bdg{animation:bsrFocus 1.7s ease-in-out infinite}
+.bsr[data-s="done"] .bfr{animation:bsrLockOut .9s ease-out 1}
 .bsr[data-s="read"] .rg{animation:bsrRing 1.3s ease-out infinite}
 .bsr[data-s="done"] .bdg{animation:bsrPop .8s cubic-bezier(.3,1.7,.5,1) 1}
 .bsr[data-s="done"] .rg{animation:bsrRing .9s ease-out 1}
 .bsr[data-s="hello"] .bw{stroke-dasharray:100;stroke-dashoffset:100;animation:bsrDraw .7s ease-out forwards}
 .bsr[data-s="hello"] .bdg{animation:bsrDrop .6s .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes bsrBreath{0%,100%{transform:scale(1)}45%{transform:scale(1.12)}90%{transform:scale(1)}93.5%{transform:scale(1.12,.12)}97%{transform:scale(1)}}
-@keyframes bsrScan{0%,100%{transform:translate(0,0)}25%{transform:translate(-13px,-1.5px)}75%{transform:translate(13px,-1.5px)}}
+@keyframes bsrLock{0%{transform:scale(1.4);opacity:0}35%{transform:scale(1);opacity:1}85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes bsrLockOut{0%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes bsrFocus{0%,100%{transform:scale(1)}40%{transform:scale(1.22)}}
+@media (prefers-reduced-motion:reduce){.bsr,.bsr *{animation:none!important}.bsr[data-s="read"] .bfr{opacity:1}}
 @keyframes bsrRing{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.7);opacity:0}}
 @keyframes bsrPop{0%{transform:scale(.3)}100%{transform:scale(1)}}
 @keyframes bsrDraw{to{stroke-dashoffset:0}}
@@ -1245,7 +1251,7 @@ html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.2.3</bdi></div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.2.4</bdi></div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -2019,7 +2025,7 @@ function guessCompany(rows, extra, head) {
 let aiBusy = false;
 async function aiRead(file) {
   const isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name || '');
-  if (aiBusy) return; aiBusy = true;
+  if (aiBusy) return; aiBusy = true; aiBtn(true);
   try {
     toast('بصير يقرأ الملف، قد يستغرق دقيقة...');
     let body;
@@ -2037,8 +2043,9 @@ async function aiRead(file) {
   } catch (e) {
     const st = e && e.status, code = e && e.data && e.data.code;
     toast(st === 429 ? 'تعذرت القراءة الآن. حاول لاحقًا.' : st === 404 ? 'خدمة بصير غير مفعّلة بعد.' : st === 413 ? 'الملف كبير جدًا، جرّب صورة أصغر.' : st === 403 ? 'هذه الخدمة للموظفين فقط.' : code === 'credits' ? 'تعذرت القراءة: رصيد OpenRouter غير كافٍ.' : 'تعذرت قراءة الملف. حاول مرة أخرى بصورة أوضح.');
-  } finally { aiBusy = false; }
+  } finally { aiBusy = false; aiBtn(false); }
 }
+const aiBtn = on => { const b = document.getElementById('aibtn'); if (b) b.innerHTML = bsrIco(on ? 'read' : 'idle') + (on ? 'بصير يقرأ…' : 'قراءة بصير'); };
 async function addFiles(list, mine) { for (const f of list) await addFile(f, mine); }
 
 /* ---------- فتح عرض شركة وحدها ---------- */
@@ -11247,7 +11254,7 @@ function viewAsasStock() {
 }
 /* أيقونة «بصير»: الباء بنقطتها الذهبية. الحالة s = idle | read | done | hello */
 function bsrDefs() { if (document.getElementById('bsr-defs') || !document.body) return; const d = document.createElement('div'); d.id = 'bsr-defs'; d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; d.innerHTML = '<svg width="0" height="0"><defs><linearGradient id="bsrG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--bsr)"/><stop offset="1" style="stop-color:var(--bsr2)"/></linearGradient><radialGradient id="bsrD" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" style="stop-color:var(--bsr-gold)"/><stop offset="1" stop-color="#c47d12"/></radialGradient></defs></svg>'; document.body.appendChild(d); }
-function bsrIco(s, cls) { bsrDefs(); return '<svg class="bsr' + (cls ? ' ' + cls : '') + '" data-s="' + (s || 'idle') + '" viewBox="0 0 64 64" aria-hidden="true"><path class="bw" pathLength="100" d="M9 15v17c0 8 5.5 12 13 12h20c7.5 0 13-4 13-12"/><g class="bdg"><circle class="rg" cx="32" cy="53" r="8.2"/><circle class="bd" cx="32" cy="53" r="5"/><circle class="gl" cx="33.7" cy="51.2" r="1.4"/></g></svg>'; }
+function bsrIco(s, cls) { bsrDefs(); return '<svg class="bsr' + (cls ? ' ' + cls : '') + '" data-s="' + (s || 'idle') + '" viewBox="0 0 64 64" aria-hidden="true"><path class="bw" pathLength="100" d="M9 15v17c0 8 5.5 12 13 12h20c7.5 0 13-4 13-12"/><path class="bfr" d="M5 15V5h10M49 5h10v10M59 49v10H49M15 59H5V49"/><g class="bdg"><circle class="rg" cx="32" cy="53" r="8.2"/><circle class="bd" cx="32" cy="53" r="5"/><circle class="gl" cx="33.7" cy="51.2" r="1.4"/></g></svg>'; }
 /* ===== بضاعة في الطريق: طلبات الشراء من الموردين، تُرفع بملف إكسل أو صورة أو PDF مع اسم المورد ===== */
 const INB = { rows: [], sum: {}, loaded: false, busy: false, err: '' };
 const inbKey = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -15949,7 +15956,7 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
       }
     } catch (_) { }
   }
-  function show(portal) { if (window.__bwTourOn) return; PM = !!portal; let h = Q('#hub'); if (!h) { h = document.createElement('div'); h.id = 'hub'; h.hidden = true; document.body.appendChild(h);
+  function show(portal) { if (window.__bwTourOn) return; if (!mine()) return; nxSync(); PM = !!portal; let h = Q('#hub'); if (!h) { h = document.createElement('div'); h.id = 'hub'; h.hidden = true; document.body.appendChild(h);
       h.addEventListener('click', ev => { const t = ev.target.closest('[data-hi]'); if (t) { go(h._bs[+t.dataset.hi], t); return; } const hp = ev.target.closest('[data-hp]'); if (hp) { const o = Q('#' + hp.dataset.hp); if (o) { o.click(); setTimeout(() => { const hb = Q('#hub'); if (hb && !hb.hidden && hp.dataset.hp === 'thm-b') { const y = hb.scrollTop; build(); hb.scrollTop = y; } }, 120); } return; } if (ev.target.closest('[data-hb="close"]')) hide(); else if (ev.target.closest('[data-hb="home"]')) { const b = Q('#tabs .portal-back'); if (b) b.click(); else show(false); /* تبقى المربعات ظاهرة أثناء الانتقال فلا تلمع صفحة المقارنة */ } }); }
     build(); h.hidden = false; h.scrollTop = 0; document.body.style.overflow = 'hidden'; }
   function hide() { const h = Q('#hub'); if (h) h.hidden = true; document.body.style.overflow = ''; }
@@ -16023,6 +16030,7 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
   }
   /* ---- التشغيل: تظهر الرئيسية عند فتح التطبيق، وبالضغط على الشعار في أي وقت ---- */
   document.addEventListener('click', ev => { if (!mine()) return; if (ev.target.closest('.side .brand')) { let p = false; try { p = typeof isPortal === 'function' && isPortal(page) && !!Q('#tabs .portal-h'); } catch (_) { } show(p); } });
+  setInterval(() => { const h1 = Q('#hub'); if (h1 && !h1.hidden && !document.documentElement.classList.contains('nx')) { h1.hidden = true; document.body.style.overflow = ''; } }, 300);
   setInterval(() => { const h0 = Q('#hub'); if ((!h0 || h0.hidden) && document.body.style.overflow === 'hidden' && !document.querySelector('.ov.on,dialog[open],[data-lock]')) document.body.style.overflow = ''; }, 500);
   setInterval(() => { const h = Q('#hub'); if (h && !h.hidden && sig() !== cur) { const y = h.scrollTop; build(); h.scrollTop = y; } }, 800);
   /* الدخول إلى بوابة الطلب (من الرئيسية أو الشريط الجانبي) يفتح مربعات البوابة */
@@ -16303,7 +16311,7 @@ window.bwTour={start,end,HELP,probe:k=>TOURS[k].steps.map(x=>[x.sel,!!q(x.sel)])
 </script>
 <style id="patch-css">
 /* تعديلات الواجهة المضافة: تُجمع هنا في مكان واحد بالترتيب نفسه، ولا تُكرَّر في أي موضع آخر */
-#appver{white-space:nowrap;font-size:11px;line-height:1.3}#appver bdi{unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#appver{white-space:nowrap;font-size:11px;line-height:1.3}#hub{display:none}#hub:not([hidden]){display:flex}html:not(.nx) #hub{display:none!important}html:root .sidefoot{flex-wrap:wrap}html:root .sidefoot .appver{order:2;flex:1 0 100%;margin:4px 0 0;padding:0 12px;text-align:center}#appver bdi{unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 #inp-d,#inp-d *{box-sizing:border-box}#inp-d{overflow-x:hidden;max-width:calc(100vw - 16px)}#inp-d .b{display:grid;grid-template-columns:minmax(0,1fr);overflow-x:hidden}#inp-d input,#inp-d select,#inp-d .btn{min-width:0;max-width:100%;font-size:16px}#inp-d input[type=date]{display:block;width:100%;min-height:42px;-webkit-appearance:none;appearance:none;text-align:start}#inp-d p{overflow-wrap:anywhere}#inp-d,#acc-d,#inp-dup{touch-action:pan-y}
 html.nx #hub{overflow-x:hidden;max-width:100vw}@media (max-width:560px){html.nx #hub .hb-top{flex-wrap:wrap;row-gap:12px}html.nx #hub .hb-top .hb-bt{width:100%;justify-content:flex-start;flex-wrap:nowrap}html.nx #hub .hb-top .hb-x{white-space:nowrap}}body{overflow-x:clip}
 #acc-d,#acc-d *{box-sizing:border-box}#acc-d{overflow-x:hidden;max-width:calc(100vw - 16px)}#acc-d .b{max-width:100%}#acc-l{overflow-x:hidden!important;touch-action:pan-y}#acc-d .btn,#inp-acb{white-space:normal;min-width:0;max-width:100%;text-align:start;overflow-wrap:anywhere}#acc-d .btn>span:first-child,#inp-acb>span:first-child{min-width:0;flex:1 1 auto}#acc-d .btn>.mut,#inp-acb>.mut{flex:0 0 auto;white-space:nowrap;unicode-bidi:isolate}#inp-ac-w{max-width:100%;overflow:hidden}
@@ -16326,12 +16334,13 @@ html:root .kseg button{background:none;border:0;border-radius:0;padding:8px 2px;
 html:root .kseg button.on{background:none;color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
 .kseg .n{margin-inline-start:6px;opacity:1;font-variant-numeric:tabular-nums}
 html:root .files{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-items:stretch;gap:12px;margin:12px 0 14px}
-html:root .file{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:16px;box-shadow:none;transform:none}
+html:root .file{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:color-mix(in srgb,var(--c) 22%,var(--panel))!important;border:1.5px solid color-mix(in srgb,var(--c) 55%,var(--line))!important;border-radius:16px;box-shadow:none;transform:none}
+html:root .file.off{background:var(--panel)!important;border:1px solid var(--line)!important}
 html:root .file:hover{transform:none;box-shadow:none}
 html:root .file .fh{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-html:root .file .fh input.nm{flex:1 1 calc(100% - 128px);min-width:0;margin-inline-end:80px;padding:4px 10px}
-.file .fm{position:absolute;top:16px;inset-inline-end:14px;padding:0;white-space:nowrap}
-.file .fm .chip.lo{display:none}
+html:root .file .fh input.nm{flex:1 1 calc(100% - 46px);min-width:0;margin:0;padding:4px 10px}
+html:root .file .fm{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0;white-space:normal}
+html:root .file .fm .chip.lo{display:none}
 .file details{flex-basis:100%}
 .file .btn.sm{background:transparent;border-color:transparent;color:var(--ink2);padding:4px 10px}
 .file .btn.sm.op{border-color:var(--line);color:var(--ink)}
