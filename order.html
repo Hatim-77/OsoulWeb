@@ -966,6 +966,8 @@ svg.bsr{width:1.3em;height:1.3em;flex:none;overflow:visible;vertical-align:-.3em
 .bsr[data-s="hello"] .bdg{animation:bsrDrop .6s .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes bsrBreath{0%,100%{transform:scale(1)}45%{transform:scale(1.12)}90%{transform:scale(1)}93.5%{transform:scale(1.12,.12)}97%{transform:scale(1)}}
 @keyframes bsrLockOut{0%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.bsr[data-s="think"] .bd{animation:bsrThink 1.5s ease-in-out infinite}.bsr[data-s="think"] .rg{animation:bsrRing 1.5s ease-out infinite}
+@keyframes bsrThink{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.18)}}
 @keyframes bsrOrbit{from{transform:rotate(0) translateY(10px)}to{transform:rotate(360deg) translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.bsr,.bsr *{animation:none!important}}
 @keyframes bsrRing{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.7);opacity:0}}
@@ -1248,7 +1250,7 @@ html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.6.1</bdi></div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.6.2</bdi></div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -12011,13 +12013,13 @@ function rcWa(id) {
 }
 function rcRecFill() { const t = document.getElementById('rc-rec'), tp = document.getElementById('rcpt-top'); if (tp) tp.innerHTML = rcptTop(); if (t) t.innerHTML = page === 'asas-fin' ? rcTakeHtml('fol') : rcTakeHtml() + rcRecHtml(); rcAuto(); }
 /* ذاكرة تحليل التحصيل: أسطر السندات لا تتغير فلا تُجلب مرتين، وتحليل العميل يُعاد فقط إذا تغيّر رصيده أو آخر سند له. تُحفظ في السحابة (acx) وتُقرأ مرة واحدة عند أول فتح */
-const RCM = { pay: {}, beh: {}, names: {}, bas: {}, terms: {}, dig: {}, ready: false, p: null };
+const RCM = { pay: {}, beh: {}, names: {}, bas: {}, terms: {}, dig: {}, ans: {}, asq: {}, ready: false, p: null };
 const rcCache = () => RCM;
 function rcCachePut(sec, id, val) { RCM[sec][id] = val; acx.put('rc:' + sec + ':' + id, val); }
 function rcCacheInit() {
   if (!RCM.p) RCM.p = (async () => {
     try { ['asas_take_v1', 'asas_chart_v2', 'asas_chart'].forEach(k => localStorage.removeItem(k)); } catch (_) { }
-    try { for (const x of await acx.list('rc:')) { const m = /^rc:(pay|beh|names|bas|terms|dig):(.*)$/.exec(x.k); if (m) RCM[m[1]][m[2]] = x.v; } acx.old(); } catch (_) { }
+    try { for (const x of await acx.list('rc:')) { const m = /^rc:(pay|beh|names|bas|terms|dig|ans|asq):(.*)$/.exec(x.k); if (m) RCM[m[1]][m[2]] = x.v; } acx.old(); } catch (_) { }
     RCM.ready = true;
   })();
   return RCM.p;
@@ -12142,17 +12144,21 @@ function stmList() {
   return `<p class="mut" style="margin:8px 2px">${cap}</p><div class="tw"><table class="cu-t"><thead><tr><th>الرقم</th><th>العميل</th><th>الجوال</th><th>الرصيد</th><th></th></tr></thead><tbody>${list.map(c => `<tr class="${String(c.id) === STM.id ? 'on' : ''}"><td>${esc(String(c.no == null ? '' : c.no))}</td><td>${esc(c.name || '')}${rcOver(c) ? '<div><span class="asb bad">تجاوز حد الائتمان</span></div>' : ''}</td><td>${esc(c.mobile || '')}</td><td class="${c.balance > 0 ? 'stk0' : ''}"><b>${stkNf(c.balance)}</b></td><td><button type="button" class="stm-go" data-stm="pick" data-id="${esc(String(c.id))}">عرض الكشف</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 function stmView() {
-  if (!STM.id) return '<p class="mut" style="margin:18px 2px">اختر عميلًا من القائمة لعرض كشف حسابه.</p>';
+  if (!STM.id) return '';
   const c = RC.rows.find(x => String(x.id) === STM.id); if (!c) return '';
-  const h = `<div class="stm-h"><h3>${esc(c.name || '')}</h3>${c.balance > 0 ? `<button type="button" class="btn sm" data-rc="wa" data-id="${esc(String(c.id))}">رسالة تحصيل بواتساب</button>` : ''}<button type="button" class="btn sm" data-stm="pick" data-id="${esc(String(c.id))}"${STM.busy ? ' disabled' : ''}>تحديث الكشف</button></div>`;
+  const h = `<div class="stm-h"><h3>${esc(c.name || '')}</h3>${c.balance > 0 ? `<button type="button" class="btn sm" data-rc="wa" data-id="${esc(String(c.id))}" title="رسالة تحصيل عبر واتساب" aria-label="رسالة تحصيل عبر واتساب"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-4px"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></button>` : ''}<button type="button" class="btn sm" data-stm="pick" data-id="${esc(String(c.id))}"${STM.busy ? ' disabled' : ''}>تحديث الكشف</button></div>`;
   if (STM.busy) return h + '<p class="sub">جارٍ جلب كشف الحساب من أساس…</p>';
   return h + (STM.res && STM.res.err ? `<p class="note">${esc(STM.res.err)}</p>` : (STM.res && STM.res.html) || '');
+}
+function stmDlg() {
+  let d = document.getElementById('stm-d');
+  if (!d) { d = document.createElement('dialog'); d.id = 'stm-d'; d.style.width = 'min(980px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-stmx]')) d.close(); }); }
+  d.innerHTML = '<div class="h"><b>كشف الحساب</b><button type="button" class="btn sm" data-stmx="1">إغلاق</button></div><div class="b" style="padding:12px 18px"><div id="stm-view"></div></div>'; if (!d.open) d.showModal(); return d;
 }
 const stmDraw = () => { const v = document.getElementById('stm-view'); if (v) v.innerHTML = stmView(); const l = document.getElementById('stm-list'); if (l) l.innerHTML = stmList(); };
 async function stmPick(id) {
   const c = RC.rows.find(x => String(x.id) === String(id)); if (!c || STM.busy) return;
-  STM.id = String(id); STM.busy = true; STM.res = null; stmDraw();
-  const v = document.getElementById('stm-view'); if (v && v.scrollIntoView) v.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  STM.id = String(id); STM.busy = true; STM.res = null; stmDlg(); stmDraw();
   try { STM.res = await stmBuild(c); } catch (e) { STM.res = { err: e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب كشف الحساب من أساس: ' + ((e && e.message) || '') }; }
   STM.busy = false; stmDraw();
 }
@@ -12161,7 +12167,7 @@ function viewAsasStmt() {
   if (!asasPg('asas-stmt')) return head + '<p class="note">هذا القسم لحساب المالك فقط.</p>';
   if (RC.err) return head + `<p class="note">${esc(RC.err)}</p><button class="btn" data-rc="reload">إعادة المحاولة</button>`;
   if (!RC.loaded) { rcLoad(); return head + '<p class="sub">جارٍ جلب العملاء من أساس…</p>'; }
-  return head + `<p class="sub">قراءة فقط من أساس (حساب التجربة)، حتى تاريخ ${esc(RC.asOf)}. الكشف لا يُعرض إلا إذا طابق رصيده رصيد العميل في الذمم.</p><div class="tool"><div class="grow"><input id="stm-q" type="search" placeholder="ابحث برقم العميل أو اسمه أو جواله" autocomplete="off" value="${esc(STM.q)}" aria-label="بحث عن عميل"></div></div><div id="stm-list">${stmList()}</div><div id="stm-view">${stmView()}</div>`;
+  return head + `<p class="sub">قراءة فقط من أساس (حساب التجربة)، حتى تاريخ ${esc(RC.asOf)}. الكشف لا يُعرض إلا إذا طابق رصيده رصيد العميل في الذمم.</p><div class="tool"><div class="grow"><input id="stm-q" type="search" placeholder="ابحث برقم العميل أو اسمه أو جواله" autocomplete="off" value="${esc(STM.q)}" aria-label="بحث عن عميل"></div></div><div id="stm-list">${stmList()}</div>`;
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-stm="pick"]'); if (t) stmPick(t.dataset.id); });
 document.addEventListener('input', e => { if (e.target.id === 'stm-q') { STM.q = e.target.value; const l = document.getElementById('stm-list'); if (l) l.innerHTML = stmList(); } });
@@ -12308,15 +12314,15 @@ function bsrDlg(html, w) {
   d.style.width = 'min(' + (w || 640) + 'px,calc(100% - 24px))'; d.innerHTML = html; if (!d.open) d.showModal(); return d;
 }
 const bsrHead = (t, sub, st) => `<div class="bsr-h">${bsrIco(st || 'idle')}<div class="tx"><b>بصير</b><span>${esc(t)}${sub ? ' · ' + esc(sub) : ''}</span></div><button type="button" class="btn sm" data-bsrx="1">إغلاق</button></div>`;
-const rcBsrBar = () => asasBas() ? `<div class="bsr-bar"><button class="btn bsr-btn" type="button" data-rc="bsrdig">${bsrIco(RC.dig.busy ? 'read' : 'idle')}ملخّص الأسبوع</button><button class="btn bsr-btn" type="button" data-rc="bsrchat">${bsrIco('hello')}اسأل بصير</button></div>` : '';
+const rcBsrBar = () => asasBas() ? `<div class="bsr-bar"><button class="btn bsr-btn" type="button" data-rc="bsrdig">${bsrIco(RC.dig.busy ? 'think' : 'idle')}ملخّص الأسبوع</button><button class="btn bsr-btn" type="button" data-rc="bsrchat">${bsrIco('hello')}اسأل بصير</button></div>` : '';
 const rcDigFill = () => { const d = document.getElementById('bsr-d'); if (d && d.open && d.dataset.k === 'dig') d.innerHTML = rcDigDlg(); };
 function rcDigDlg() {
   const D = RC.dig, nm = id => { const c = RC.rows.find(x => String(x.id) === String(id)); return c; };
   let body;
   if (D.res) body = `<div class="by-bz"><div class="tx"><span style="opacity:1;font-size:15px;line-height:2">${esc(D.res.summary)}</span></div></div><p class="sub" style="margin:14px 2px 6px"><b>أولويات هذا الأسبوع</b></p>${D.res.priorities.map((p, i) => { const c = p.id ? nm(p.id) : null; return `<div class="bsr-pr"><span class="n">${i + 1}</span><div class="tx">${c ? `<b>${esc(c.name || '')}</b> <span class="mut">· ${stkNf(c.balance)} ${esc(basirCtx().currency || '')}</span>` : ''}<div>${esc(p.text)}</div></div>${c && c.mobile ? `<button type="button" class="btn sm" data-rc="wa" data-id="${esc(String(c.id))}">واتساب</button>` : ''}</div>`; }).join('')}<p class="mut" style="margin:12px 2px 0;font-size:12px">يُعدّ تلقائيًا مرة في الأسبوع من أرقام أساس حتى ${esc(RC.asOf || '')}. الأرقام يحسبها التطبيق وبصير يصيغ ويرتّب فقط.</p>`;
   else if (D.err) body = `<p class="note">${esc(D.err)}</p>`;
-  else body = `<div class="bsr-wait">${bsrIco('read')}<span>${RC.age.done && RC.take.beh.done ? 'بصير يعدّ الملخص…' : 'ينتظر اكتمال تحليل الذمم…'}</span></div>`;
-  return bsrHead('ملخّص الأسبوع', '', D.busy ? 'read' : D.res ? 'done' : 'idle') + `<div class="b bsr-b">${body}</div>`;
+  else body = `<div class="bsr-wait">${bsrIco('think')}<span>${RC.age.done && RC.take.beh.done ? 'بصير يعدّ الملخص…' : 'ينتظر اكتمال تحليل الذمم…'}</span></div>`;
+  return bsrHead('ملخّص الأسبوع', '', D.busy ? 'think' : D.res ? 'done' : 'idle') + `<div class="b bsr-b">${body}</div>`;
 }
 function rcDigOpen() { const d = bsrDlg(rcDigDlg(), 620); d.dataset.k = 'dig'; rcDigLoad(); }
 /* محادثة حرة مع بصير: تُرسَل معها لقطة الوقائع الحالية، والمحادثة في الذاكرة فقط (لا حفظ على الجهاز) */
@@ -12324,18 +12330,66 @@ RC.chat = { msgs: [], busy: false, err: '', draft: '' };
 const RC_CHAT_Q = ['من أهم عميل أتصل به اليوم ولماذا؟', 'كم أتوقع أن أحصّل خلال 30 يومًا؟', 'من العملاء الذين ساء سلوكهم في السداد؟'];
 function rcChatLog() {
   const C = RC.chat;
-  const ms = C.msgs.map(m => m.role === 'user' ? `<div class="bsr-m u">${esc(m.text)}</div>` : `<div class="bsr-m a">${bsrIco('idle')}<div class="tx">${esc(m.text)}${(m.ids || []).map(id => { const c = RC.rows.find(x => String(x.id) === String(id)); return c ? `<div class="bsr-c"><b>${esc(c.name || '')}</b> <span class="mut">${stkNf(c.balance)}</span>${c.mobile ? ` <button type="button" class="btn sm" data-rc="wa" data-id="${esc(String(id))}">واتساب</button>` : ''}</div>` : ''; }).join('')}</div></div>`).join('');
-  const hi = C.msgs.length ? '' : `<div class="bsr-m a">${bsrIco('hello')}<div class="tx">أهلًا، أنا بصير. اسألني عن العملاء والتحصيل وأجيبك من أرقام أساس الظاهرة هنا، ولا أخمّن.<div class="bsr-q">${RC_CHAT_Q.map(q => `<button type="button" class="btn sm" data-rc="bsrq" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div></div>`;
-  return hi + ms + (C.busy ? `<div class="bsr-m a">${bsrIco('read')}<div class="tx mut">بصير يكتب…</div></div>` : '') + (C.err ? `<p class="note">${esc(C.err)}</p>` : '');
+  const ms = C.msgs.map(m => m.live && !m.text ? '' : m.role === 'user' ? `<div class="bsr-m u">${esc(m.text)}</div>` : `<div class="bsr-m a">${bsrIco('idle')}<div class="tx">${esc(m.text)}${(m.ids || []).map(id => { const c = RC.rows.find(x => String(x.id) === String(id)); return c ? `<div class="bsr-c"><b>${esc(c.name || '')}</b> <span class="mut">${stkNf(c.balance)}</span>${c.mobile ? ` <button type="button" class="btn sm" data-rc="wa" data-id="${esc(String(id))}">واتساب</button>` : ''}</div>` : ''; }).join('')}</div></div>`).join('');
+  const hi = C.msgs.length ? '' : `<div class="bsr-m a">${bsrIco('hello')}<div class="tx">أهلًا، أنا بصير. اسألني عن العملاء والتحصيل وأجيبك من أرقام أساس الظاهرة هنا، ولا أخمّن.<div class="bsr-q">${rcChatTop().map(q => `<button type="button" class="btn sm" data-rc="bsrq" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div></div>`;
+  return hi + ms + (C.busy && !(C.msgs.length && C.msgs[C.msgs.length - 1].live && C.msgs[C.msgs.length - 1].text) ? `<div class="bsr-m a">${bsrIco('think')}<div class="tx mut">بصير يكتب…</div></div>` : '') + (C.err ? `<p class="note">${esc(C.err)}</p>` : '');
 }
-function rcChatDlg() { return bsrHead('محادثة', '', RC.chat.busy ? 'read' : 'idle') + `<div class="b bsr-b"><div id="bsr-log">${rcChatLog()}</div></div><div class="bsr-in"><input id="rc-chat-q" type="text" maxlength="300" placeholder="اكتب سؤالك لبصير" autocomplete="off" value="${esc(RC.chat.draft)}" aria-label="سؤال لبصير"><button type="button" class="btn primary" data-rc="chat">أرسل</button></div>`; }
-function rcChatOpen() { const d = bsrDlg(rcChatDlg(), 620); d.dataset.k = 'chat'; const l = document.getElementById('bsr-log'); if (l) l.scrollTop = l.scrollHeight; const i = document.getElementById('rc-chat-q'); if (i) i.focus(); }
-const rcChatFill = () => { const d = document.getElementById('bsr-d'); if (!d || !d.open || d.dataset.k !== 'chat') return; const l = document.getElementById('bsr-log'); if (l) { l.innerHTML = rcChatLog(); l.scrollTop = l.scrollHeight; } const h = d.querySelector('.bsr-h svg.bsr'); if (h) h.outerHTML = bsrIco(RC.chat.busy ? 'read' : 'idle'); };
+function rcChatDlg() { return bsrHead('محادثة', '', RC.chat.busy ? 'think' : 'idle') + `<div class="b bsr-b"><div id="bsr-log">${rcChatLog()}</div></div><div class="bsr-in"><input id="rc-chat-q" type="text" maxlength="300" placeholder="اكتب سؤالك لبصير" autocomplete="off" value="${esc(RC.chat.draft)}" aria-label="سؤال لبصير"><button type="button" class="btn primary" data-rc="chat">أرسل</button></div>`; }
+function rcChatOpen() { const d = bsrDlg(rcChatDlg(), 620); d.dataset.k = 'chat'; bsrDown(); const i = document.getElementById('rc-chat-q'); if (i) i.focus(); }
+const bsrDown = () => { const b = document.querySelector('#bsr-d .bsr-b'); if (b) b.scrollTop = b.scrollHeight; };
+const rcChatFill = () => { const d = document.getElementById('bsr-d'); if (!d || !d.open || d.dataset.k !== 'chat') return; const l = document.getElementById('bsr-log'); if (l) { l.innerHTML = rcChatLog(); bsrDown(); } const h = d.querySelector('.bsr-h svg.bsr'); if (h) h.outerHTML = bsrIco(RC.chat.busy ? 'think' : 'idle'); };
+/* بث الجواب: يصل نص بصير كلمة بكلمة؛ وإن تعذّر البث عدنا للطلب العادي */
+async function rcBasStream(body, onT) {
+  await cloud.fresh(); if (!cloud.sess) throw new Error('auth');
+  const ac = new AbortController(), tk = setTimeout(() => ac.abort(), 60000);
+  try {
+    const r = await fetch(CLOUD.url + '/functions/v1/basir', { method: 'POST', headers: { apikey: CLOUD.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + cloud.sess.access_token }, body: JSON.stringify({ ...body, company: basirCtx(), stream: true }), signal: ac.signal });
+    if (!r.ok) { let j = null; try { j = await r.json(); } catch (_) { } const e = new Error((j && (j.error || j.message)) || ('http ' + r.status)); e.status = r.status; e.code = j && j.code; throw e; }
+    if (!r.body || !r.body.getReader) { const e = new Error('nostream'); e.nostream = true; throw e; }
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', full = '';
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const ln = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!ln.startsWith('data:')) continue;
+        let j = null; try { j = JSON.parse(ln.slice(5)); } catch (_) { continue; }
+        if (j.err) throw new Error('تعذر إكمال الجواب'); if (j.t) { full += j.t; onT(full); }
+      }
+    }
+    return full;
+  } finally { clearTimeout(tk); }
+}
+const rcHash = t => { let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const rcNormAr = t => String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[؟?!.,،]/g, ' ').replace(/\s+/g, ' ').trim();
+const rcAnsSplit = full => { const p = String(full).split(/\n?\s*IDS:/); return { text: p[0].trim(), ids: (p[1] || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 8) }; };
+/* أجوبة فورية للأرقام البسيطة: يحسبها التطبيق نفسه بلا استدعاء النموذج */
+function rcInstant(q) {
+  const n = rcNormAr(q), f = rcFacts(), cur = basirCtx().currency || '', m = v => stkNf(v) + ' ' + cur;
+  if (/(اجمالي|مجموع|كم).*(مديوني|الذمم|الديون|المستحق)/.test(n)) return { text: `إجمالي المديونية ${m(f.totals.balance)} على ${f.totals.customersOwing} من العملاء.`, ids: [] };
+  if (/(كم|عدد).*(متجاوز|تجاوز).*(حد|ائتمان)/.test(n)) { const o = f.customers.filter(c => c.overLimit); return { text: `عدد العملاء المتجاوزين لحد الائتمان: ${f.totals.overLimit}.` + (o.length ? ' أبرزهم:' : ''), ids: o.slice(0, 5).map(c => c.id) }; }
+  if (/(حصل|تحصيل|سدد|قبض).*(الاسبوع)/.test(n)) return { text: `المحصَّل خلال آخر 7 أيام ${m(f.week.collected)} في ${f.week.receipts} سند.`, ids: [] };
+  if (/(توقع|متوقع).*(\b7\b|سبعه|اسبوع)/.test(n)) return { text: `المتوقع تحصيله خلال 7 أيام ${m(f.forecast.next7)}. تقدير من عادة كل عميل وليس وعدًا.`, ids: [] };
+  if (/(توقع|متوقع).*(30|ثلاثين|شهر)/.test(n)) return { text: `المتوقع تحصيله خلال 30 يومًا ${m(f.forecast.next30)}، وهناك ${m(f.forecast.beyondHabit)} تجاوز عادة أصحابه فلا يصح توقعه. تقدير وليس وعدًا.`, ids: [] };
+  return null;
+}
+const rcChatTop = () => { const a = Object.values(RCM.asq || {}).filter(x => x && x.q && x.n >= 2).sort((x, y) => y.n - x.n || y.t - x.t).slice(0, 3).map(x => x.q); return a.length ? a.concat(RC_CHAT_Q).slice(0, 3) : RC_CHAT_Q; };
+let rcChatRaf = 0;
 async function rcChatSend() {
   const C = RC.chat, q = (C.draft || '').trim(); if (C.busy || !q || !asasBas() || !RC.age.done) return;
-  const hist = C.msgs.slice(-8).map(m => ({ role: m.role, text: m.text })); C.msgs.push({ role: 'user', text: q }); C.draft = ''; C.busy = true; C.err = ''; rcChatFill();
-  try { const r = await rcBasPost({ mode: 'ask', question: q, history: hist, facts: rcFacts() }); C.msgs.push({ role: 'assistant', text: (r && r.answer) || 'لم يصل جواب.', ids: (r && r.ids) || [] }); }
-  catch (e) { C.err = rcBasErr(e); }
+  const hist = C.msgs.slice(-8).map(m => ({ role: m.role, text: m.text })), nq = rcNormAr(q);
+  C.msgs.push({ role: 'user', text: q }); C.draft = ''; C.err = ''; const inp = document.getElementById('rc-chat-q'); if (inp) { inp.value = ''; inp.focus(); }
+  const qk = rcHash(nq), cur = RCM.asq[qk]; rcCachePut('asq', qk, { q: (cur && cur.q) || q, n: ((cur && cur.n) || 0) + 1, t: Date.now() });
+  const ins = rcInstant(q); if (ins) { C.msgs.push({ role: 'assistant', text: ins.text, ids: ins.ids }); rcChatFill(); return; }
+  const facts = rcFacts(), fk = rcHash(JSON.stringify([facts.totals, facts.week, facts.forecast, facts.plan.map(x => x.id + ':' + x.balance)]) + '|' + hist.slice(-2).map(h => h.text).join('|') + '|' + nq);
+  const hit = RCM.ans[fk]; if (hit && Date.now() - hit.t < 12 * 864e5) { C.msgs.push({ role: 'assistant', text: hit.text, ids: hit.ids || [] }); rcChatFill(); return; }
+  C.busy = true; const msg = { role: 'assistant', text: '', ids: [], live: true }; C.msgs.push(msg); rcChatFill();
+  const paint = () => { if (!rcChatRaf) rcChatRaf = requestAnimationFrame(() => { rcChatRaf = 0; rcChatFill(); }); };
+  try {
+    let full = '';
+    try { full = await rcBasStream({ mode: 'ask', question: q, history: hist, facts }, t => { msg.text = t.replace(/\n?\s*IDS:[\s\S]*$/, '').replace(/\n?\s*I(D(S)?)?$/, '').trimEnd(); paint(); }); }
+    catch (e) { if (msg.text || !(e && (e.nostream || e.name === 'TypeError'))) throw e; const r = await rcBasPost({ mode: 'ask', question: q, history: hist, facts }); full = ((r && r.answer) || '') + ((r && r.ids && r.ids.length) ? '\nIDS: ' + r.ids.join(',') : ''); }
+    const a = rcAnsSplit(full); msg.text = a.text || 'تعذّر تكوين جواب من الأرقام المتاحة.'; msg.ids = a.ids; msg.live = false;
+    if (a.text) rcCachePut('ans', fk, { text: a.text, ids: a.ids, t: Date.now() });
+  } catch (e) { C.msgs = C.msgs.filter(x => x !== msg); C.err = rcBasErr(e); }
   C.busy = false; rcChatFill();
 }
 function rcPlanHtml() {
@@ -16882,7 +16936,7 @@ window.bwTour={start,end,HELP,probe:k=>TOURS[k].steps.map(x=>[x.sel,!!q(x.sel)])
 })();
 </script>
 <style id="patch-css">
-.bsr-bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.bsr-dlg{border:1px solid var(--bsr-line);border-radius:16px;padding:0;background:var(--panel);color:var(--ink)}.bsr-dlg::backdrop{background:rgba(0,0,0,.55)}.bsr-h{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bsr-soft);border-bottom:1px solid var(--bsr-line)}.bsr-h svg.bsr{width:34px;height:34px}.bsr-h .tx{flex:1;min-width:0}.bsr-h .tx b{display:block;font-size:16px}.bsr-h .tx span{font-size:12.5px;opacity:.75}.bsr-b{padding:14px 16px;max-height:min(62vh,560px);overflow:auto}.bsr-pr{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:12px}.bsr-pr .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bsr-soft);border:1px solid var(--bsr-line);display:grid;place-items:center;font-weight:600}.bsr-pr .tx{flex:1;min-width:0;line-height:1.8}.bsr-wait{display:flex;align-items:center;gap:12px;padding:18px 4px}.bsr-wait svg.bsr{width:32px;height:32px}.bsr-m{display:flex;gap:10px;margin:10px 0;line-height:1.9}.bsr-m svg.bsr{width:28px;height:28px;flex:none}.bsr-m.a .tx{flex:1;min-width:0;white-space:pre-wrap}.bsr-m.u{justify-content:flex-start;align-self:flex-start;background:var(--bsr-soft);border:1px solid var(--bsr-line);border-radius:12px;padding:8px 12px;white-space:pre-wrap;width:fit-content;max-width:85%;margin-inline-start:auto}.bsr-c{margin-top:6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px}.bsr-q{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;white-space:normal}.bsr-in{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}.bsr-in input{flex:1;min-width:0}
+.bsr-bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.bsr-dlg .btn{border-color:var(--bsr-line);background:var(--bsr-soft);color:var(--ink)}.bsr-dlg .btn:hover{background:var(--bsr-line)}.bsr-dlg .btn.primary{background:var(--bsr);border-color:var(--bsr);color:#fff;font-weight:600}.bsr-dlg .btn.primary:hover{background:var(--bsr2);border-color:var(--bsr2);color:#1a1440}.bsr-dlg input{border:1px solid var(--bsr-line);background:transparent;outline:none}.bsr-dlg input:focus,.bsr-dlg input:focus-visible{border-color:var(--bsr);box-shadow:0 0 0 2px var(--bsr-soft);outline:none}.bsr-dlg .bsr-c,.bsr-dlg .bsr-pr{border-color:var(--bsr-line);background:var(--bsr-soft)}.bsr-dlg .note{border-color:var(--bsr-line)}.bsr-dlg a{color:var(--bsr2)}.bsr-bar .btn.bsr-btn{background:var(--bsr);border-color:var(--bsr);color:#fff;font-weight:600}.bsr-bar .btn.bsr-btn:hover{background:var(--bsr2);border-color:var(--bsr2);color:#1a1440}.bsr-bar .btn.bsr-btn:focus-visible{outline:2px solid var(--bsr2);outline-offset:2px}.bsr-dlg{border:1px solid var(--bsr-line);border-radius:16px;padding:0;background:var(--panel);color:var(--ink)}.bsr-dlg::backdrop{background:rgba(0,0,0,.55)}.bsr-h{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bsr-soft);border-bottom:1px solid var(--bsr-line)}.bsr-h svg.bsr{width:34px;height:34px}.bsr-h .tx{flex:1;min-width:0}.bsr-h .tx b{display:block;font-size:16px}.bsr-h .tx span{font-size:12.5px;opacity:.75}.bsr-b{padding:14px 16px;max-height:min(62vh,560px);overflow:auto}.bsr-pr{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:12px}.bsr-pr .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bsr-soft);border:1px solid var(--bsr-line);display:grid;place-items:center;font-weight:600}.bsr-pr .tx{flex:1;min-width:0;line-height:1.8}.bsr-wait{display:flex;align-items:center;gap:12px;padding:18px 4px}.bsr-wait svg.bsr{width:32px;height:32px}.bsr-m{display:flex;gap:10px;margin:10px 0;line-height:1.9}.bsr-m svg.bsr{width:28px;height:28px;flex:none}.bsr-m.a .tx{flex:1;min-width:0;white-space:pre-wrap}.bsr-m.u{justify-content:flex-start;align-self:flex-start;background:var(--bsr-soft);border:1px solid var(--bsr-line);border-radius:12px;padding:8px 12px;white-space:pre-wrap;width:fit-content;max-width:85%;margin-inline-start:auto}.bsr-c{margin-top:6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px}.bsr-q{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;white-space:normal}.bsr-in{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}.bsr-in input{flex:1;min-width:0}
 .stm-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 8px}.stm-h h3{margin:0 8px 0 0;font-size:18px}
 .stm-rd{margin:10px 0 4px;padding:0;list-style:none;display:grid;gap:6px}.stm-rd li{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 #stm-list tr.on td{background:var(--panel2)}
