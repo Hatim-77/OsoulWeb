@@ -958,19 +958,16 @@ svg.bsr{width:1.3em;height:1.3em;flex:none;overflow:visible;vertical-align:-.3em
 .bsr .rg{fill:none;stroke:var(--bsr-gold);stroke-width:1.5;stroke-opacity:.35}
 .bsr[data-s="idle"] .bd{animation:bsrBreath 6s ease-in-out infinite}
 .bsr .bfr{fill:none;stroke:var(--bsr2);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform-box:fill-box;transform-origin:center}
-.bsr[data-s="read"] .bfr{animation:bsrLock 1.7s cubic-bezier(.2,.8,.2,1) infinite}
-.bsr[data-s="read"] .bdg{animation:bsrFocus 1.7s ease-in-out infinite}
+.bsr[data-s="read"] .bdg{transform-box:view-box;transform-origin:32px 32px;animation:bsrOrbit 2.4s linear infinite}
 .bsr[data-s="done"] .bfr{animation:bsrLockOut .9s ease-out 1}
-.bsr[data-s="read"] .rg{animation:bsrRing 1.3s ease-out infinite}
 .bsr[data-s="done"] .bdg{animation:bsrPop .8s cubic-bezier(.3,1.7,.5,1) 1}
 .bsr[data-s="done"] .rg{animation:bsrRing .9s ease-out 1}
 .bsr[data-s="hello"] .bw{stroke-dasharray:100;stroke-dashoffset:100;animation:bsrDraw .7s ease-out forwards}
 .bsr[data-s="hello"] .bdg{animation:bsrDrop .6s .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes bsrBreath{0%,100%{transform:scale(1)}45%{transform:scale(1.12)}90%{transform:scale(1)}93.5%{transform:scale(1.12,.12)}97%{transform:scale(1)}}
-@keyframes bsrLock{0%{transform:scale(1.4);opacity:0}35%{transform:scale(1);opacity:1}85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
 @keyframes bsrLockOut{0%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:0}}
-@keyframes bsrFocus{0%,100%{transform:scale(1)}40%{transform:scale(1.22)}}
-@media (prefers-reduced-motion:reduce){.bsr,.bsr *{animation:none!important}.bsr[data-s="read"] .bfr{opacity:1}}
+@keyframes bsrOrbit{from{transform:rotate(0) translateY(10px)}to{transform:rotate(360deg) translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.bsr,.bsr *{animation:none!important}}
 @keyframes bsrRing{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.7);opacity:0}}
 @keyframes bsrPop{0%{transform:scale(.3)}100%{transform:scale(1)}}
 @keyframes bsrDraw{to{stroke-dashoffset:0}}
@@ -1251,7 +1248,7 @@ html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.5.8</bdi></div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.5.9</bdi></div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -1928,7 +1925,7 @@ function render() {
     ? `<div class="drop" id="drop"><h2>ارفع ملفات عروض ${KIND_AR[page]}</h2><p>مقارنة أسعار الشركات الموردة صنفًا بصنف، من ملفات PDF أو Excel أو CSV.</p><button class="btn primary" id="pick">اختيار الملفات</button> <button class="btn bsr-btn" id="aibtn" title="بصير يقرأ صورة أو PDF ممسوحاً ضوئياً">${bsrIco('idle')}قراءة بصير</button> <button class="btn link" id="pastebtn">أو الصق نصاً</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button>${ui.paste ? pasteBox() : ''}<p class="note">الصور وملفات PDF الممسوحة ضوئيًا تُقرأ في «بصير» فقط.</p></div>`
     : `<div class="drop mini" id="drop"><p>أضف ملفاً آخر لإضافة شركة لمقارنة ${KIND_AR[page]}.</p><div><button class="btn primary" id="pick">إضافة ملفات</button> <button class="btn bsr-btn" id="aibtn" title="بصير يقرأ صورة أو PDF ممسوحاً ضوئياً">${bsrIco('idle')}قراءة بصير</button> <button class="btn link" id="pastebtn">لصق نص</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button> </div>${ui.paste ? `<div style="flex-basis:100%">${pasteBox()}</div>` : ''}</div>`;
   $('#app').innerHTML = !isCmp(page) ? '' : `<div class="ph"><div><h1>مقارنة ${KIND_AR[page]}</h1><p>${cmpSub(files.length)}</p></div></div><div class="krow"><div class="kseg" role="tablist">${['nissan', 'toyota', 'all'].map(k => `<button data-page="${k}" role="tab" aria-selected="${page === k}" class="${page === k ? 'on' : ''}">${k === 'all' ? 'الكل' : KIND_AR[k]}<span class="n">${(k === 'nissan' ? filesN : k === 'toyota' ? filesT : filesA).length}</span></button>`).join('')}</div><div class="act"><button type="button" class="btn ccb" data-cc="open">مقارنة خاصة</button><button type="button" class="btn ccb primary" id="clear">${files.length ? 'حفظ المقارنة' : 'إنشاء مقارنة'}</button></div></div>` + (typeof obCard === 'function' ? obCard() : '') + dz + viewFiles() + `<div id="res">${viewResults()}</div>`;
-  { const ps = document.getElementById('portslot'); if (ps) ps.innerHTML = !isPortal(page) ? (portalOk() ? `<button data-page="${superOk() ? 'customers' : (PG_ORDER.find(pgOk) || 'orders')}" class="portalb"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>بوابة الطلب الإلكتروني${portBadgeHtml()}</button>` : '') + (asasAny() ? `<button data-page="${ASAS_PAGES.find(asasPg)}" class="portalb asasb"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>أساس</button>` : '') : ''; }
+  { const ps = document.getElementById('portslot'); if (ps) ps.innerHTML = !isPortal(page) ? (portalOk() ? `<button data-page="${superOk() ? 'customers' : (PG_ORDER.find(pgOk) || 'orders')}" class="portalb"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>بوابة الطلب الإلكتروني${portBadgeHtml()}</button>` : '') + (asasAny() ? `<button data-page="${ASAS_PAGES.find(asasPg)}" class="portalb asasb"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>مركز العمليات</button>` : '') : ''; }
   $('#tabs').innerHTML = isPortal(page) ? portalTabs() : `<button data-page="${lastCmp}" class="${isCmp(page) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>المقارنة<span class="n">${filesN.length + filesT.length}</span></button><button data-page="history" class="${page === 'history' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>المقارنات السابقة<span class="n">${cmpLive().length}</span></button><button data-page="mine" class="${page === 'mine' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>عروضي<span class="n">${saved.filter(f => f.mine).length}</span></button><button data-page="quote" class="${page === 'quote' || (asasExec() && qvOn(page)) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>${asasExec() ? 'عروض الأسعار والحجوزات' : 'عرض سعر'}</button><button data-page="vault" class="${page === 'vault' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>الملفات</button><button data-page="stock" class="${page === 'stock' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>المخزون</button><button data-gov="1" type="button"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg>الدوائر الحكومية</button>`;
   nxGov();
   if (typeof applyPerms === 'function') applyPerms();
@@ -11150,7 +11147,7 @@ const asasPg = p => asasOk() || (ASAS_QV.includes(p) ? asasPm('a_exec') : !!ASAS
 const asasAny = () => Object.keys(ASAS_PG).some(asasPg);
 /* الاعتماد والتنفيذ (عروض الأسعار والحجوزات) وبطاقة العميل والبحث وبصير: المالك دائمًا، والموظف بصلاحيته؛ والخادم يتحقق مرة ثانية */
 const asasExec = () => asasOk() || asasPm('a_exec'), asasLook = () => asasExec() || asasPm('a_lookup'), asasBas = () => asasOk() || asasPm('a_basir');
-function asasTabs() { return asasAny() ? `<div class="portal-h">الإحصاء — أساس (تجريبي)</div>${asasPg('asas-stock') ? `<button data-page="asas-stock" class="${page === 'asas-stock' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>المخزون</button>` : ''}${asasPg('asas-buy') ? `<button data-page="asas-buy" class="${page === 'asas-buy' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 6h15l-2 9H8zM6 6L5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg>قائمة الشراء</button>` : ''}${asasPg('asas-recv') ? `<button data-page="asas-recv" class="${page === 'asas-recv' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7"/></svg>ذمم العملاء</button>` : ''}${asasPg('asas-rcpt') ? `<button data-page="asas-rcpt" class="${page === 'asas-rcpt' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/></svg>سندات القبض</button>` : ''}${asasPg('inputs') ? `<button data-page="inputs" class="${page === 'inputs' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3v10M8 9.5l4 4 4-4M3.5 14.5h4.2l1.2 2.5h6.2l1.2-2.5h4.2V20h-17z"/></svg>المدخلات</button>` : ''}` : ''; }
+function asasTabs() { return asasAny() ? `<div class="portal-h">مركز العمليات (تجريبي)</div>${asasPg('asas-stock') ? `<button data-page="asas-stock" class="${page === 'asas-stock' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>المخزون</button>` : ''}${asasPg('asas-buy') ? `<button data-page="asas-buy" class="${page === 'asas-buy' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M6 6h15l-2 9H8zM6 6L5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg>قائمة الشراء</button>` : ''}${asasPg('asas-recv') ? `<button data-page="asas-recv" class="${page === 'asas-recv' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7"/></svg>ذمم العملاء</button>` : ''}${asasPg('asas-rcpt') ? `<button data-page="asas-rcpt" class="${page === 'asas-rcpt' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/></svg>سندات القبض</button>` : ''}${asasPg('inputs') ? `<button data-page="inputs" class="${page === 'inputs' ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 3v10M8 9.5l4 4 4-4M3.5 14.5h4.2l1.2 2.5h6.2l1.2-2.5h4.2V20h-17z"/></svg>المدخلات</button>` : ''}` : ''; }
 /* حدّ التنبيه على السعر المرتفع: أعلى من التكلفة بأكثر من 50% (سيصير قابلًا للضبط من الإعدادات) */
 const AS_HI = 1.5;
 function asBad(i) { const c = +i.costPrice || 0, out = []; if (c > 0) { [['البيع', i.sellingPrice], ['الجملة', i.wholesalePrice], ['أدنى سعر', i.lowestPrice]].forEach(([n, v]) => { v = +v || 0; if (v > 0 && v < c) out.push(['lt', n]); else if (v > 0 && v === c) out.push(['eq', n]); else if (v > c * AS_HI) out.push(['hi', n]); }); } return out; }
@@ -12281,13 +12278,13 @@ function rcRows() {
     if (RC.f === 'due' && !(c.balance > 0)) continue; if (RC.f === 'over' && !rcOver(c)) continue; if (RC.f === 'cr' && !(c.balance < 0)) continue;
     if (q && !((c.no || '') + ' ' + (c.name || '') + ' ' + (c.mobile || '')).toLowerCase().includes(q)) continue;
     n++;
-    html += `<tr class="${rcOver(c) ? 'as-lt' : ''}"><td>${esc(String(c.no == null ? '' : c.no))}</td><td>${esc(c.name || '')} <button type="button" class="btn sm" data-rc="stm" data-cid="${esc(String(c.id))}">الكشف</button>${rcOver(c) ? '<div><span class="asb bad">تجاوز حد الائتمان</span></div>' : ''}</td><td>${esc(c.mobile || '')}</td><td>${c.limit ? stkNf(c.limit) : '<span class="mut">—</span>'}</td><td>${stkNf(c.debit)}</td><td>${stkNf(c.credit)}</td><td class="${c.balance < 0 ? '' : c.balance > 0 ? 'stk0' : ''}"><b>${stkNf(c.balance)}</b></td>${RC.age.done ? rcAgeCells(c) : ''}</tr>`;
+    html += `<tr class="${rcOver(c) ? 'as-lt' : ''}"><td>${esc(String(c.no == null ? '' : c.no))}</td><td>${esc(c.name || '')}${rcOver(c) ? '<div><span class="asb bad">تجاوز حد الائتمان</span></div>' : ''}</td><td>${esc(c.mobile || '')}</td><td>${c.limit ? stkNf(c.limit) : '<span class="mut">—</span>'}</td><td>${stkNf(c.debit)}</td><td>${stkNf(c.credit)}</td><td class="${c.balance < 0 ? '' : c.balance > 0 ? 'stk0' : ''}"><b>${stkNf(c.balance)}</b></td>${RC.age.done ? rcAgeCells(c) : ''}<td><button type="button" class="rc-st" data-rc="stm" data-cid="${esc(String(c.id))}">الكشف</button></td></tr>`;
   }
   return { html, n };
 }
 function rcFill() {
   const t = document.getElementById('rc-body'); if (!t) return; const r = rcRows();
-  t.innerHTML = r.html || '<tr><td colspan="${RC.age.done ? 13 : 7}" class="mut">لا يوجد عملاء مطابقون.</td></tr>';
+  t.innerHTML = r.html || `<tr><td colspan="${RC.age.done ? 14 : 8}" class="mut">لا يوجد عملاء مطابقون.</td></tr>`;
   const c = document.getElementById('rc-cnt'); if (c) c.textContent = r.n + ' عميل';
 }
 function rcTop() {
@@ -12319,7 +12316,7 @@ function viewAsasRecv() {
   <div class="tool"><div class="grow"><input id="rc-q" type="search" placeholder="ابحث برقم العميل أو اسمه أو جواله" autocomplete="off" value="${esc(RC.q)}" aria-label="بحث في ذمم العملاء"></div></div>
   <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['due', 'عليهم رصيد'], ['over', 'تجاوزوا الحد'], ['cr', 'أرصدة دائنة'], ['all', 'الكل']].map(x => `<button type="button" data-rc="f" data-v="${x[0]}" class="${RC.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="rc-cnt"></p>
-  <div class="tw"><table class="cu-t"><thead><tr><th>الرقم</th><th>العميل</th><th>الجوال</th><th>حد الائتمان</th><th>مدين</th><th>دائن</th><th>الرصيد</th>${RC.age.done ? RC_B.map(x => `<th>${x}</th>`).join('') : ''}</tr></thead><tbody id="rc-body"></tbody></table></div>`;
+  <div class="tw"><table class="cu-t"><thead><tr><th>الرقم</th><th>العميل</th><th>الجوال</th><th>حد الائتمان</th><th>مدين</th><th>دائن</th><th>الرصيد</th>${RC.age.done ? RC_B.map(x => `<th>${x}</th>`).join('') : ''}<th></th></tr></thead><tbody id="rc-body"></tbody></table></div>`;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-rc]'); if (!t) return; const a = t.dataset.rc;
@@ -16316,8 +16313,8 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
     const h = Q('#hub'); if (!h) return; const bs = live(); cur = sig();
     const logo = Q('.side .brand'); 
     h.innerHTML = '<div class="hb-top"><div class="lg">' + (logo ? logo.innerHTML : '') + '</div><div class="hb-bt">' + (PM ? '<button type="button" class="hb-x" data-hb="home">العودة إلى الرئيسية</button>' : '') + [['thm-b', 'الوضع'], ['dlb', 'التنزيلات'], ['gear', 'الإعدادات'], ['helpb', 'المساعدة']].map(([id, t]) => { const o = Q('#' + id); if (!o || o.hidden) return ''; const ic = o.querySelector('svg'); return '<button type="button" class="hb-ib" data-hp="' + id + '" title="' + t + '" aria-label="' + t + '">' + (ic ? ic.outerHTML : t) + '</button>'; }).join('') + '</div></div>'
-      + (PM ? '<div class="hb-h"><h1>بوابة <b>الطلب الإلكتروني</b></h1><p>اختر ما تريد متابعته.</p></div>' : '<div class="hb-h"><h1>أهلًا بك في <b>أصول</b></h1><p>اختر القسم الذي تريد العمل فيه.</p></div>') + '<div class="hb-g' + (PM ? ' pm' : '') + '">'
-      + bs.map((b, i) => { const n = (b.querySelector('.n') || {}).textContent, ic = b.querySelector('svg'); const alt = false, pvw = b.matches('[data-pvw]'), asx = !PM && b.matches('.asasb'), por = (PM || (b.matches('.portalb') && !asx)) && !pvw, acc = b.matches('.accb'), gov = b.matches('[data-gov]');
+      + (PM ? (isAsasP(page) ? '<div class="hb-h"><h1>مركز <b>العمليات</b></h1><p>اختر ما تريد متابعته.</p></div>' : '<div class="hb-h"><h1>بوابة <b>الطلب الإلكتروني</b></h1><p>اختر ما تريد متابعته.</p></div>') : '<div class="hb-h"><h1>أهلًا بك في <b>أصول</b></h1><p>اختر القسم الذي تريد العمل فيه.</p></div>') + '<div class="hb-g' + (PM ? ' pm' : '') + '">'
+      + bs.map((b, i) => { const n = (b.querySelector('.n') || {}).textContent, ic = b.querySelector('svg'); const alt = false, pvw = b.matches('[data-pvw]'), asx = b.matches('.asasb') || ASAS_PAGES.includes(b.dataset.page), por = !asx && (PM || b.matches('.portalb')) && !pvw, acc = b.matches('.accb'), gov = b.matches('[data-gov]');
         return '<button type="button" class="hb-t' + (alt ? ' alt' : '') + (acc ? ' acc' : '') + (asx ? ' asx' : '') + (gov ? ' gov' : '') + (pvw ? ' pvw' : '') + (por ? ' por' : '') + '" style="--d:' + (120 + i * 55) + 'ms" data-hi="' + i + '"><span class="hb-i">' + (ic ? ic.outerHTML : '') + '</span><span class="hb-n">' + esc(labelOf(b)) + '</span>' + (n !== undefined && n !== '' ? '<span class="hb-c"><i>' + esc(n) + '</i>عنصر</span>' : '') + '</button>'; }).join('') + '</div>';
     h._bs = bs;
     if (PM) { const pv = h.querySelector('.hb-t.pvw'); if (pv && pv.parentNode) pv.parentNode.appendChild(pv); } /* المعاينة بطاقة عادية في آخر الشبكة */
@@ -16638,14 +16635,14 @@ const HELP=[
  {g:'بوابة الطلبات',q:'كيف أتابع المبيعات في لوحة المتابعة؟',tour:'dash',portal:true},
  {g:'بوابة الطلبات',q:'كيف أقرأ الإحصاءات؟',tour:'pstats',portal:true},
  {g:'بوابة الطلبات',q:'كيف أعاين واجهة العميل؟',tour:'preview',portal:true},
- {g:'الإحصاء — أساس',q:'كيف أقرأ المخزون من أساس؟',tour:'asstock',asas:true},
- {g:'الإحصاء — أساس',q:'كيف أبني قائمة الشراء؟',tour:'asbuy',asas:true},
- {g:'الإحصاء — أساس',q:'كيف أتابع ذمم العملاء؟',tour:'asrecv',asas:true},
- {g:'الإحصاء — أساس',q:'كيف أتابع سندات القبض والتحصيل؟',tour:'asrcpt',asas:true},
- {g:'الإحصاء — أساس',q:'كيف أراجع حجز البضاعة وألغيه؟',tour:'asbook',asas:true},
- {g:'الإحصاء — أساس',q:'كيف أراجع عروض الأسعار وألغيها؟',tour:'asoffer',asas:true},
- {g:'الإحصاء — أساس',q:'أين أجد ما أُلغي؟',tour:'asarch',asas:true},
- {g:'الإحصاء — أساس',q:'كيف أُدخل سندًا أو فاتورة بالتصوير؟',tour:'inputs',asas:true}
+ {g:'مركز العمليات',q:'كيف أقرأ المخزون من أساس؟',tour:'asstock',asas:true},
+ {g:'مركز العمليات',q:'كيف أبني قائمة الشراء؟',tour:'asbuy',asas:true},
+ {g:'مركز العمليات',q:'كيف أتابع ذمم العملاء؟',tour:'asrecv',asas:true},
+ {g:'مركز العمليات',q:'كيف أتابع سندات القبض والتحصيل؟',tour:'asrcpt',asas:true},
+ {g:'مركز العمليات',q:'كيف أراجع حجز البضاعة وألغيه؟',tour:'asbook',asas:true},
+ {g:'مركز العمليات',q:'كيف أراجع عروض الأسعار وألغيها؟',tour:'asoffer',asas:true},
+ {g:'مركز العمليات',q:'أين أجد ما أُلغي؟',tour:'asarch',asas:true},
+ {g:'مركز العمليات',q:'كيف أُدخل سندًا أو فاتورة بالتصوير؟',tour:'inputs',asas:true}
 ];
 const ok=o=>(!o.feat||typeof coFeat!=='function'||coFeat(o.feat))&&(!o.portal||(typeof portalOk==='function'&&portalOk()&&typeof superOk==='function'&&superOk()))&&(!o.admin||(typeof superOk==='function'&&superOk()))&&(!o.asas||(typeof asasOk==='function'&&asasOk()));
 const css=`#bwt-r{position:fixed;z-index:99998;border-radius:14px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.6),0 0 0 3px var(--accent-fill,#d6382f),0 0 26px 6px color-mix(in srgb,var(--accent-fill,#d6382f) 55%,transparent);transition:all .45s cubic-bezier(.4,0,.2,1)}
@@ -16696,6 +16693,21 @@ window.bwTour={start,end,HELP,probe:k=>TOURS[k].steps.map(x=>[x.sel,!!q(x.sel)])
 })();
 </script>
 <style id="patch-css">
+/* ترتيب الأزرار العلوية: الأساسية (البوابة ومركز العمليات) مملوءة، ثم فاصل، ثم «النظام المحاسبي» و«الدوائر» بحدّ هادئ */
+@media (min-width:901px){
+html.nx .side .sidebot #portslot{padding-inline-end:14px;margin-inline-end:4px!important;border-inline-end:1px solid rgba(255,255,255,.16)}
+html.nx[data-theme="light"] .side .sidebot #portslot{border-inline-end-color:rgba(0,0,0,.18)}
+html.nx .side .sidebot>.accb,html.nx .side .sidebot>[data-gov]{height:36px;padding:0 14px;font-size:13px;font-weight:700;background:transparent!important;box-shadow:none!important;border-radius:10px}
+html.nx .side .sidebot>.accb{color:#6db3ff!important;border:1.5px solid rgba(77,163,255,.5)!important}
+html.nx .side .sidebot>[data-gov]{color:#8CC4A5!important;border:1.5px solid rgba(95,170,130,.55)!important}
+html.nx .side .sidebot>.accb:hover{background:rgba(77,163,255,.12)!important}
+html.nx .side .sidebot>[data-gov]:hover{background:rgba(95,170,130,.16)!important}
+html.nx[data-theme="light"] .side .sidebot>.accb{color:#1d5fb4!important}
+html.nx[data-theme="light"] .side .sidebot>[data-gov]{color:#1f7a4d!important}
+}
+html.nx .side button.portalb.asasb,html.nx[data-theme="light"] .side button.portalb.asasb{background:#2F9FA8;color:#fff}html.nx .side button.portalb.asasb:hover,html.nx[data-theme="light"] .side button.portalb.asasb:hover{background:#43B5BE;color:#fff}.side button.portalb.asasb,html[data-theme="light"] .side button.portalb.asasb{background:#e3f4f5;color:#14686f;border-color:#a9d9dd}
+
+#rc-body .rc-st{background:none;border:0;padding:4px 8px;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;border-radius:8px}#rc-body .rc-st:hover,#rc-body .rc-st:focus-visible{background:var(--soft,rgba(255,255,255,.06));text-decoration:underline}
 @media (min-width:721px){#rc-body td{white-space:nowrap;padding-block:8px;vertical-align:middle}#rc-body td:nth-child(2){white-space:normal;min-width:150px}}
 .asb.ok{background:rgba(48,164,108,.16);color:#30a46c}
 .rc-basw{display:flex;align-items:flex-start;gap:12px}.rc-basw .asb{flex:none;margin:0}.rc-bast{flex:1;min-width:0}
