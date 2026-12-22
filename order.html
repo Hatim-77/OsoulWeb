@@ -974,7 +974,7 @@ svg.bsr{width:1.3em;height:1.3em;flex:none;overflow:visible;vertical-align:-.3em
 @keyframes bsrPop{0%{transform:scale(.3)}100%{transform:scale(1)}}
 @keyframes bsrDraw{to{stroke-dashoffset:0}}
 @keyframes bsrDrop{0%{transform:translateY(-20px);opacity:0}100%{transform:none;opacity:1}}
-.bsr-btn{border-color:var(--bsr-line)}.bsr-btn:hover{background:var(--bsr-soft)}.bsr-btn svg.bsr{width:18px;height:18px;margin-inline-end:6px;vertical-align:-4px}
+.bsr-btn{border-color:var(--bsr-line)}.bsr-btn:hover{background:var(--bsr-soft)}.bsr-btn svg.bsr{width:18px;height:18px;margin-inline-end:6px;vertical-align:-4px}.bsr-btn svg.bsr,.bsr-btn svg.bsr *{animation:none!important;transition:none!important}.btn.bsr-btn{background:var(--bsr-soft)!important;border:1px solid var(--bsr-line)!important;color:var(--ink)!important}.btn.bsr-btn:hover{background:var(--bsr-line)!important;border-color:var(--bsr)!important}
 .bsr-th svg.bsr{width:15px;height:15px;margin-inline-end:4px;vertical-align:-3px}
 @media (prefers-reduced-motion:reduce){.bsr *{animation:none!important}}
 .by-bz{display:flex;align-items:center;gap:14px;margin:10px 0;padding:12px 16px;border-radius:14px;border:1px solid var(--bsr-line);background:var(--bsr-soft)}.by-bz svg.bsr{width:38px;height:38px;vertical-align:baseline}.by-bz .tx{flex:1;min-width:0}.by-bz .tx b{display:block}.by-bz .tx span{display:block;font-size:13px;opacity:.8;margin:2px 0 6px}.by-bz .bar{height:6px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden}.by-bz .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bsr),var(--bsr2),var(--bsr));background-size:200% 100%;animation:byShine 1.2s linear infinite;transition:width .35s ease}.by-bz .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}tr.by-in{animation:byIn 1.6s ease-out}.by-ask svg{width:16px;height:16px;vertical-align:-3px;margin-inline-end:6px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@keyframes byPupil{0%,100%{transform:scale(1)}50%{transform:scale(.55)}}@keyframes byBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}@keyframes byShine{to{background-position:-200% 0}}@keyframes byIn{0%{background:rgba(122,107,255,.3);opacity:.2;transform:translateY(-4px)}40%{opacity:1;transform:none}100%{background:transparent}}@media (prefers-reduced-motion:reduce){.by-bz .eye,.by-bz .eye circle,.by-bz .bar i,tr.by-in{animation:none}}
@@ -1250,7 +1250,7 @@ html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.6.3</bdi></div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.6.4</bdi></div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -11667,7 +11667,7 @@ function viewAsasBuy() {
   <div class="stk-sum"><div><span>أصناف منتهية لها مبيعات</span><b class="${n('e') ? 'stk0' : ''}">${n('e')}</b></div><div><span>أصناف حرجة (تكفي 7 أيام فأقل)</span><b>${n('c')}</b></div><div><span>أصناف قاربت على النفاد</span><b>${n('w')}</b></div></div>
   ${grp('days', 'مدة قياس البيع', [[30, '30 يومًا'], [90, '90 يومًا'], [180, '180 يومًا']])}${grp('cover', 'قارب على النفاد إذا كفى', [[14, '14 يومًا'], [30, '30 يومًا'], [45, '45 يومًا']])}${grp('target', 'الكمية تغطي', [[30, '30 يومًا'], [45, '45 يومًا'], [60, '60 يومًا']])}${grp('f', 'الحالة', [['all', 'الكل'], ['e', 'منتهٍ'], ['c', 'حرج'], ['w', 'قارب على النفاد']].concat(BY.ext ? [['x', 'للمراقبة']] : []))}
   <div class="tool"><div class="grow"><input id="by-q" type="search" placeholder="ابحث برقم الصنف أو الاسم" autocomplete="off" value="${esc(BY.q)}" aria-label="بحث في قائمة الشراء"></div>
-  <button class="btn bsr-btn" type="button" data-by="ai" ${BY.aiBusy ? 'disabled' : ''}>${BY.aiBusy ? bsrIco('read') + 'بصير يقرأ…' : bsrIco('idle') + 'اسأل بصير'}</button> <button class="btn" type="button" data-by="export">عرض القائمة وتصديرها</button></div>
+  <button class="btn bsr-btn" type="button" data-by="ai" ${BY.aiBusy ? 'disabled' : ''}>${BY.aiBusy ? bsrIco('read') + 'بصير يقرأ…' : bsrIco('idle') + 'رأي بصير'}</button> <button class="btn" type="button" data-by="export">عرض القائمة وتصديرها</button></div>
   <div id="by-bz">${byBzHtml()}</div>
   <p class="mut" style="margin:8px 2px" id="by-cnt"></p>
   <div class="tw"><table class="cu-t"><thead><tr><th><input type="checkbox" data-byk="all" aria-label="تحديد الكل"></th><th>رقم الصنف</th><th>الاسم</th><th>الكمية</th><th>المباع</th><th>يكفي</th><th>الحالة</th><th>الكمية المطلوبة</th><th class="bsr-th">${bsrIco('idle')}رأي بصير</th></tr></thead><tbody id="by-body"></tbody></table></div>`;
@@ -11783,7 +11783,7 @@ async function pdfLibs() {
   if (!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) throw new Error('lib');
 }
 /* عنصر طويل (جدول) يُقطّع إلى صفحات A4 عند حدود الصفوف حتى لا يُشطر صفّ */
-async function appPdfEl(el, name) {
+async function appPdfEl(el, name, defer) {
   await pdfLibs(); const sc = 2, cv = await html2canvas(el, { scale: sc, backgroundColor: '#ffffff', useCORS: true, logging: false, onclone: d => pdfCloneClean(d, true) });
   const W = cv.width, H = cv.height, ph = Math.floor(W * 297 / 210), top = el.getBoundingClientRect().top, cuts = [...el.querySelectorAll('tr')].map(r => Math.round((r.getBoundingClientRect().bottom - top) * sc)).sort((a, b) => a - b);
   const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true }); let y = 0, first = true;
@@ -11792,7 +11792,7 @@ async function appPdfEl(el, name) {
     const pc = document.createElement('canvas'); pc.width = W; pc.height = end - y; const cx = pc.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, pc.width, pc.height); cx.drawImage(cv, 0, y, W, end - y, 0, 0, W, end - y);
     if (!first) pdf.addPage(); first = false; pdf.addImage(pc.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, (end - y) * 210 / W); y = end;
   }
-  await appDl(pdf.output('blob'), name);
+  const blob = pdf.output('blob'); if (defer) return { blob, name, cv }; await appDl(blob, name);
 }
 /* صفحات جاهزة (كل عنصر صفحة A4) */
 /* نسخة الصفحة التي يلتقطها html2canvas: خلفية بيضاء بلا تدرّج التطبيق ولا إزاحة، فلا يظهر إطار ملوّن حول ورقة العرض */
@@ -11950,7 +11950,7 @@ async function rcAgeLoad(silent) {
     RC.age.done = true;
   } catch (e) { RC.age.err = 'تعذر جلب أعمار الديون من أساس: ' + ((e && e.message) || ''); }
   RC.age.busy = false;
-  if (page === 'asas-recv') { $('#hist').innerHTML = viewAsasRecv(); rcFill(); } else if (rcPg()) rcptRedraw();
+  if (page === 'asas-recv') { $('#hist').innerHTML = viewAsasRecv(); rcFill(); } else if (page === 'asas-stmt') stmDraw(); else if (rcPg()) rcptRedraw();
 }
 async function rcLoad(silent) {
   if (RC.loading) return; RC.loading = true; if (!silent) RC.err = '';
@@ -11983,19 +11983,23 @@ function rcSilent(thr) {
 }
 function rcBasRows() {
   const bh = RC.take.beh.map || {};
-  const rows = (RC.age.done && RC.take.beh.done ? rcPlan() : rcSilent(RC.take.thr)).slice(0, 15).map(({ c, a, d }) => { const m = bh[c.id], tr = m ? rcTrend(m.spans) : null;
+  const full = RC.age.done && RC.take.beh.done;
+  const rows = (full ? rcPlan() : rcSilent(RC.take.thr)).slice(0, 15).map(({ c, a, d }) => { const m = bh[c.id], tr = m ? rcTrend(m.spans) : null;
     return { id: String(c.id), name: c.name || '', balance: c.balance, silentDays: d, avgDays: m && m.avg != null ? m.avg : null, trend: tr ? (tr.c === 'asb bad' ? 'worse' : tr.c === 'asb ok' ? 'better' : 'steady') : null, lastPaid: a && a.lastAmt ? a.lastAmt : null }; });
-  return { rows, sig: RC.take.thr + '#' + rows.map(r => [r.id, r.balance, r.silentDays, r.avgDays, r.trend].join('|')).join(';') };
+  /* البصمة تتغير بتغيّر فعلي فقط: لا تدخل فيها شريحة العرض (30/45/60/90) ولا مرور الأيام اليومي (تُقرَّب الأيام إلى شرائح 30) */
+  return { rows, sig: (full ? '' : RC.take.thr) + '#' + rows.map(r => [r.id, Math.round(r.balance), r.silentDays == null ? '' : Math.floor(r.silentDays / 30), r.avgDays, r.trend].join('|')).join(';') };
 }
 async function rcBasLoad() {
   if (!asasBas()) return; /* «بصير»: المالك أو صاحب صلاحية «أساس: بصير» */
   const B = RC.bas; if (B.busy) return; const { rows, sig } = rcBasRows(); B.sig = sig; if (!rows.length) return;
+  if (!RCM.ready) { await rcCacheInit(); } const ck = rcHash(sig), hit = RCM.bas[ck]; /* نفس المعطيات سبق أن قرأها بصير: لا استدعاء جديد */
+  if (hit && hit.map && Date.now() - (hit.t || 0) < 7 * 864e5) { B.map = hit.map; if (rcPg()) rcRecFill(); return; }
   B.busy = true; B.err = ''; const fill = () => { if (rcPg()) rcRecFill(); }; fill();
   const call = async (mode, rs) => cloud.http('/functions/v1/basir', { method: 'POST', body: JSON.stringify({ mode, company: basirCtx(), rows: rs }) });
   try {
     const a = await call('advise', rows), map = {};
     for (const x of (a && a.items) || []) map[x.id] = { rank: x.rank, action: x.action, reason: x.reason };
-    B.map = map; fill();
+    B.map = map; rcCachePut('bas', ck, { map, t: Date.now() }); fill();
   } catch (e) { B.err = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : e && e.code === 'credits' ? 'رصيد خدمة بصير غير كافٍ.' : 'تعذرت استشارة بصير: ' + ((e && e.message) || ''); }
   B.busy = false; fill();
 }
@@ -12037,13 +12041,12 @@ const waBtn = id => `<button type="button" class="btn sm" data-rc="wa" data-id="
 /* نافذة واتساب: نص الرسالة قابل للتعديل، وصورة كشف الحساب تُجهَّز تلقائيًا وتُنسخ عند فتح المحادثة (فيلصقها الموظف بـ Ctrl+V)، وعلى الجوال تُرسَل بمشاركة الجهاز */
 const WAS = { id: '', n: '', text: '', img: true, blob: null, busy: false, err: '' };
 const waCan = () => !!(navigator.clipboard && window.ClipboardItem);
-const waShare = () => { try { return !!(navigator.canShare && WAS.blob && navigator.canShare({ files: [new File([WAS.blob], 'k.png', { type: 'image/png' })] })); } catch (e) { return false; } };
 function waDlgHtml() {
-  const wait = WAS.img && WAS.busy, st = WAS.err ? `<p class="note">${esc(WAS.err)}</p>` : wait ? '<p class="sub">جارٍ تجهيز صورة الكشف…</p>' : WAS.img && WAS.blob ? `<p class="note" style="color:var(--ok,#4cc38a)">صورة الكشف جاهزة. ${waShare() ? 'اضغط «مشاركة من الجهاز» لإرسالها مع الرسالة.' : 'تُنسخ عند فتح المحادثة؛ ألصقها بـ Ctrl+V ثم أرسل.'}</p>` : '';
+  const wait = WAS.img && WAS.busy, pst = WAS.img && WAS.blob && !WAS.err ? `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-right:3px solid #C8102E;border-radius:8px;line-height:1.9"><b>بعد فتح المحادثة:</b><br>1. اضغط داخل خانة كتابة الرسالة.<br>2. اضغط <kbd style="border:1px solid var(--line);border-radius:5px;padding:1px 7px">Ctrl</kbd> + <kbd style="border:1px solid var(--line);border-radius:5px;padding:1px 7px">V</kbd> للصق صورة الكشف (على الجوال: اضغط مطوّلًا ثم «لصق»).<br>3. اضغط إرسال.</div>` : '', st = WAS.err ? `<p class="note">${esc(WAS.err)}</p>` : wait ? '<p class="sub">جارٍ تجهيز صورة الكشف…</p>' : WAS.img && WAS.blob ? `<p class="note" style="color:var(--ok,#4cc38a)">صورة الكشف جاهزة، وتُنسخ تلقائيًا عند فتح المحادثة.</p>` : '';
   return `<div class="h"><b>${WA_ICO} رسالة تحصيل</b><button type="button" class="btn sm" data-rcdx="1">إغلاق</button></div><div class="b" style="padding:12px 18px">
   <label class="fld" style="display:block"><span>نص الرسالة</span><textarea id="wa-t" class="inp" rows="8" style="width:100%">${esc(WAS.text)}</textarea></label>
   <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" data-wa="img" ${WAS.img ? 'checked' : ''}> إرفاق كشف الحساب كصورة</label>${st}
-  <div class="row" style="gap:8px;margin-top:8px">${WAS.img && waShare() ? '<button type="button" class="btn pri" data-wa="share">مشاركة من الجهاز</button>' : ''}<button type="button" class="btn ${WAS.img && waShare() ? '' : 'pri'}" data-wa="go" ${wait ? 'disabled' : ''}>فتح المحادثة</button></div></div>`;
+  ${pst}<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn pri" data-wa="go" ${wait ? 'disabled' : ''}>فتح المحادثة</button></div></div>`;
 }
 async function waPrep(c) {
   try {
@@ -12054,13 +12057,12 @@ async function waPrep(c) {
   } catch (e) { if (WAS.id === String(c.id)) { WAS.err = 'تعذر تجهيز صورة الكشف: ' + ((e && e.message) || ''); WAS.img = false; } }
   if (WAS.id === String(c.id)) { WAS.busy = false; const d = document.getElementById('rcd-d'); if (d && d.open && d.querySelector('#wa-t')) { WAS.text = d.querySelector('#wa-t').value; rcRecDlg(waDlgHtml()); } }
 }
-function waGo(share) {
+function waGo() {
   const url = 'https://wa.me/' + WAS.n + '?text=' + encodeURIComponent(WAS.text);
-  if (share && WAS.blob) { navigator.share({ files: [new File([WAS.blob], 'كشف-حساب.png', { type: 'image/png' })], text: WAS.text }).catch(() => { }); return; }
-  if (WAS.img && WAS.blob && waCan()) { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': WAS.blob })]).then(() => toast('نُسخ الكشف. ألصقه في المحادثة بـ Ctrl+V.'), () => toast('تعذر نسخ الكشف تلقائيًا.')); } catch (e) { } }
+  if (WAS.img && WAS.blob && waCan()) { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': WAS.blob })]).then(() => toast('نُسخ الكشف. اضغط Ctrl+V في خانة الكتابة لإلصاقه ثم أرسل.'), () => toast('تعذر نسخ الكشف تلقائيًا.')); } catch (e) { } }
   window.open(url, '_blank', 'noopener');
 }
-document.addEventListener('click', e => { const t = e.target.closest('[data-wa]'); if (t && (t.dataset.wa === 'go' || t.dataset.wa === 'share')) { const x = document.getElementById('wa-t'); if (x) WAS.text = x.value; waGo(t.dataset.wa === 'share'); } });
+document.addEventListener('click', e => { const t = e.target.closest('[data-wa]'); if (t && t.dataset.wa === 'go') { const x = document.getElementById('wa-t'); if (x) WAS.text = x.value; waGo(); } });
 document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-wa="img"]')) { const x = document.getElementById('wa-t'); if (x) WAS.text = x.value; WAS.img = e.target.checked; rcRecDlg(waDlgHtml()); } });
 function rcWa(id) {
   const c = RC.rows.find(x => String(x.id) === String(id)); if (!c) return; const n = rcWaNum(c.mobile), x = basirCtx();
@@ -12158,23 +12160,30 @@ function rcStmtCalc(rows, today) {
   return { openInv, avg: spans.length ? Math.round(spans.reduce((a, b) => a + b, 0) / spans.length) : null, n: spans.length, last, spans };
 }
 /* قسم «كشف الحساب» (التقارير المالية): يختار الموظف عميلًا فيُجلب كشفه من أساس (قراءة فقط) ثم يُعرض بقراءة سريعة تُحسب هنا من أرقام الكشف نفسه ولا تُخمَّن */
-const STM = { id: '', busy: false, res: null, q: '', pdf: false };
+const STM = { id: '', busy: false, res: null, q: '', pdf: false, out: null };
 /* كشف الحساب بصيغة PDF بهوية الشركة: يُبنى ورقة A4 بيضاء من أرقام الكشف نفسها ثم يُحفظ في «التنزيلات» (لا تنزيل مباشر للمتصفح) */
 function stmSheet(c, d, short) {
   let logo = ''; try { logo = coIsDef(CO) ? (QD.own || '') : (CO.logo || ''); } catch (e) { }
   let C = { addr: '', rows: [] }; try { C = qcoGet(); } catch (e) { }
-  const cur = basirCtx().currency || '', m = v => stkNf(v), cell = 'padding:7px 9px;border:1px solid #d9dce1;text-align:center;font-size:12.5px', th = 'padding:8px 9px;border:1px solid #15181C;background:#15181C;color:#fff;font-size:12.5px;font-weight:700';
-  let run = 0; const mv = d.rows.map((x, i) => { run += (+x.debit || 0) - (+x.credit || 0); const op = !x.date && !x.doc && !x.no; return `<tr style="background:${i % 2 ? '#f2f3f5' : '#fff'}"><td style="${cell}">${esc(x.date || '—')}</td><td style="${cell};text-align:right">${op ? 'رصيد سابق' : esc(x.doc || '')}</td><td style="${cell}">${esc(String(x.no == null ? '' : x.no))}</td><td style="${cell}">${x.debit ? m(x.debit) : '—'}</td><td style="${cell}">${x.credit ? m(x.credit) : '—'}</td><td style="${cell};font-weight:700">${m(run)}</td></tr>`; }).join('');
-  const oi = d.openInv.map((v, i) => `<tr style="background:${i % 2 ? '#f2f3f5' : '#fff'}"><td style="${cell}">${esc(v.date || '—')}</td><td style="${cell}">${esc(String(v.no || v.name || ''))}</td><td style="${cell}">${m(v.amt)}</td><td style="${cell}">${m(v.amt - v.left)}</td><td style="${cell};font-weight:700">${m(v.left)}</td><td style="${cell}">${v.age == null ? '—' : v.age + ' يومًا'}</td></tr>`).join('') || `<tr><td colspan="6" style="${cell}">لا توجد فواتير مفتوحة.</td></tr>`;
-  const box = (l, v) => `<div style="flex:1;border:1px solid #d9dce1;border-radius:8px;padding:9px 12px;text-align:center"><div style="font-size:11.5px;color:#5b6270">${l}</div><div style="font-size:17px;font-weight:700;margin-top:3px">${v}</div></div>`;
-  const host = document.createElement('div'); host.dir = 'rtl'; host.style.cssText = 'position:absolute;left:-99999px;top:0;width:794px;background:#fff;color:#15181C;padding:36px 40px;box-sizing:border-box;font-family:Cairo,Arial,sans-serif';
-  host.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #15181C;padding-bottom:12px"><div><div style="font-size:19px;font-weight:700">${esc(byCoName())}</div><div style="font-size:12.5px;color:#5b6270;margin-top:3px">${esc(C.addr || '')}</div></div>${logo ? `<img src="${esc(logo)}" alt="" style="max-height:62px;max-width:220px">` : ''}</div>
-  <div style="text-align:center;font-size:22px;font-weight:700;margin:18px 0 4px">كشف حساب عميل</div><div style="text-align:center;font-size:12.5px;color:#5b6270;margin-bottom:14px">حتى تاريخ ${esc(d.today)}</div>
-  <div style="display:flex;gap:10px;margin-bottom:12px;font-size:14px"><div style="flex:2;border:1px solid #d9dce1;border-radius:8px;padding:9px 12px"><b>${esc(c.name || '')}</b><div style="font-size:12px;color:#5b6270;margin-top:3px">${c.no != null ? 'رقم العميل: ' + esc(String(c.no)) : ''}${c.mobile ? ' &nbsp;•&nbsp; ' + esc(c.mobile) : ''}</div></div>${box('الرصيد المستحق (' + esc(cur) + ')', m(c.balance))}${box('متأخر أكثر من 30 يومًا', m(d.od))}</div>
-  <div style="font-weight:700;margin:14px 0 6px">الفواتير المفتوحة (${d.openInv.length}) · الإجمالي ${m(d.tl)}</div><table style="width:100%;border-collapse:collapse"><thead><tr><th style="${th}">التاريخ</th><th style="${th}">الفاتورة</th><th style="${th}">المبلغ</th><th style="${th}">المسدَّد</th><th style="${th}">الباقي</th><th style="${th}">العمر</th></tr></thead><tbody>${oi}</tbody></table>
-  ${short ? '' : `<div style="font-weight:700;margin:18px 0 6px">حركات الحساب (${d.rows.length})</div><table style="width:100%;border-collapse:collapse"><thead><tr><th style="${th}">التاريخ</th><th style="${th}">المستند</th><th style="${th}">الرقم</th><th style="${th}">مدين</th><th style="${th}">دائن</th><th style="${th}">الرصيد</th></tr></thead><tbody>${mv}</tbody></table>`}
-  <div style="margin-top:18px;border-top:1px solid #d9dce1;padding-top:8px;font-size:11.5px;color:#5b6270;text-align:center">${(C.rows || []).map(([i, l, v]) => esc(l) + ': ' + esc(v)).join(' &nbsp;•&nbsp; ')}</div>`;
+  const W = short ? 520 : 794, fs = short ? 15 : 12.5, cur = basirCtx().currency || '', m = v => stkNf(v), RED = '#C8102E', cell = 'padding:7px 9px;border:1px solid #d9dce1;text-align:center;font-size:' + fs + 'px;background:transparent!important;color:#15181C!important;position:static!important;box-shadow:none!important;min-width:0!important;max-width:none!important', th = 'padding:8px 9px;border:1px solid #15181C;border-bottom:3px solid '+RED+';background:#15181C!important;color:#fff!important;position:static!important;font-size:' + (short ? 14 : 12.5) + 'px;font-weight:700';
+  let run = 0; const mv = d.rows.map((x, i) => { run += (+x.debit || 0) - (+x.credit || 0); const op = !x.date && !x.doc && !x.no; return `<tr style="background:${i % 2 ? '#f2f3f5' : '#fff'}"><td style="${cell}" dir="ltr">${esc(x.date || '—')}</td><td style="${cell};text-align:right">${op ? 'رصيد سابق' : esc(x.doc || '')}</td><td style="${cell}">${esc(String(x.no == null ? '' : x.no))}</td><td style="${cell}">${x.debit ? m(x.debit) : '—'}</td><td style="${cell}">${x.credit ? m(x.credit) : '—'}</td><td style="${cell};font-weight:700">${m(run)}</td></tr>`; }).join('');
+  const ois = short ? d.openInv.slice(0, 8) : d.openInv, zb = i => `<tr style="background:${i % 2 ? '#f2f3f5' : '#fff'}">`;
+  const oi = ois.map((v, i) => zb(i) + `<td style="${cell}" dir="ltr">${esc(v.date || '—')}</td><td style="${cell}">${esc(String(v.no || v.name || ''))}</td>${short ? '' : `<td style="${cell}">${m(v.amt)}</td><td style="${cell}">${m(v.amt - v.left)}</td>`}<td style="${cell};font-weight:700;color:${RED}!important">${m(v.left)}</td><td style="${cell}">${v.age == null ? '—' : v.age + ' يومًا'}</td></tr>`).join('') || `<tr><td colspan="${short ? 4 : 6}" style="${cell}">لا توجد فواتير مفتوحة.</td></tr>`;
+  const oiMore = short && d.openInv.length > ois.length ? `<tr><td colspan="4" style="${cell}">و${d.openInv.length - ois.length} فواتير أخرى في الكشف الكامل</td></tr>` : '';
+  const box = (l, v, red) => `<div style="flex:1;border:1px solid #d9dce1;border-top:3px solid ${RED};border-radius:8px;padding:9px 12px;text-align:center"><div style="font-size:${short ? 13 : 11.5}px;color:#5b6270">${l}</div><div style="font-size:${short ? 21 : 17}px;font-weight:700;margin-top:3px;${red ? 'color:' + RED : ''}">${v}</div></div>`;
+  const host = document.createElement('div'); host.dir = 'rtl'; host.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + W + 'px;background:#fff;color:#15181C;padding:' + (short ? '22px' : '36px 40px') + ';box-sizing:border-box;font-family:Cairo,Arial,sans-serif';
+  host.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #15181C;box-shadow:0 4px 0 -1px #C8102E;padding-bottom:12px"><div><div style="font-size:19px;font-weight:700">${esc(byCoName())}</div><div style="font-size:12.5px;color:#5b6270;margin-top:3px">${esc(C.addr || '')}</div></div>${logo ? `<img src="${esc(logo)}" alt="" style="max-height:62px;max-width:220px">` : ''}</div>
+  <div style="text-align:center;font-size:22px;font-weight:700;margin:20px 0 4px">كشف حساب عميل</div><div style="width:56px;height:3px;background:${RED};margin:0 auto 8px"></div><div style="text-align:center;font-size:12.5px;color:#5b6270;margin-bottom:14px">حتى تاريخ ${esc(d.today)}</div>
+  <div style="display:flex;gap:10px;margin-bottom:12px;font-size:${short ? 17 : 14}px;flex-wrap:wrap"><div style="flex:${short ? '1 1 100%' : '2'};border:1px solid #d9dce1;border-radius:8px;padding:9px 12px"><b>${esc(c.name || '')}</b><div style="font-size:${short ? 13.5 : 12}px;color:#5b6270;margin-top:3px">${c.no != null ? 'رقم العميل: ' + esc(String(c.no)) : ''}${c.mobile ? ' &nbsp;•&nbsp; ' + esc(c.mobile) : ''}</div></div>${box('الرصيد المستحق (' + esc(cur) + ')', m(c.balance), c.balance > 0)}${box('متأخر أكثر من 30 يومًا', m(d.od), d.od > 0)}</div>
+  <div style="font-weight:700;font-size:${short ? 16 : 14}px;margin:14px 0 6px;border-right:4px solid ${RED};padding-right:8px">الفواتير المفتوحة (${d.openInv.length}) · الإجمالي ${m(d.tl)}</div><table style="width:100%;border-collapse:collapse"><thead><tr><th style="${th}">التاريخ</th><th style="${th}">الفاتورة</th>${short ? '' : `<th style="${th}">المبلغ</th><th style="${th}">المسدَّد</th>`}<th style="${th}">الباقي</th><th style="${th}">العمر</th></tr></thead><tbody>${oi}${oiMore}</tbody></table>
+  ${short ? '' : `<div style="font-weight:700;margin:18px 0 6px;border-right:4px solid ${RED};padding-right:8px">حركات الحساب (${d.rows.length})</div><table style="width:100%;border-collapse:collapse"><thead><tr><th style="${th}">التاريخ</th><th style="${th}">المستند</th><th style="${th}">الرقم</th><th style="${th}">مدين</th><th style="${th}">دائن</th><th style="${th}">الرصيد</th></tr></thead><tbody>${mv}</tbody></table>`}
+  ${short ? '' : `<div style="margin-top:18px;border-top:2px solid ${RED};padding-top:8px;font-size:11.5px;color:#5b6270;text-align:center">${(C.rows || []).map(([i, l, v]) => esc(l) + ': ' + esc(v)).join(' &nbsp;•&nbsp; ')}</div>`}`;
   return host;
+}
+/* معاينة صورة الطباعة قبل الحفظ: الزر يحفظ الملف على الجهاز مباشرة ويضيف نسخة إلى «التنزيلات» تلقائيًا */
+function stmPrev() {
+  const o = STM.out; if (!o) return;
+  rcRecDlg(`<div class="h"><b>معاينة كشف الحساب</b><button type="button" class="btn sm" data-rcdx="1">إغلاق</button></div><div class="b" style="padding:12px 18px"><div class="row" style="gap:8px;margin-bottom:10px"><button type="button" class="btn pri" data-stm="save">حفظ على الجهاز</button></div><div style="background:#fff;border-radius:10px;overflow:hidden"><img src="${o.img}" alt="معاينة كشف الحساب" style="display:block;width:100%;height:auto"></div></div>`);
 }
 async function stmPdf() {
   const c = RC.rows.find(x => String(x.id) === STM.id), d = STM.res && STM.res.doc; if (!c || !d || STM.pdf) return;
@@ -12183,8 +12192,7 @@ async function stmPdf() {
   document.body.appendChild(host);
   try {
     await Promise.all([...host.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => { }) : 0));
-    await appPdfEl(host, 'كشف-حساب-' + String(c.name || c.no || '').replace(/[\\/:*?"<>|\s]+/g, '-') + '-' + d.today + '.pdf');
-    toast('حُفظ كشف الحساب في «التنزيلات».');
+    const r = await appPdfEl(host, 'كشف-حساب-' + String(c.name || c.no || '').replace(/[\\/:*?"<>|\s]+/g, '-') + '-' + d.today + '.pdf', true); STM.out = { blob: r.blob, name: r.name, img: r.cv.toDataURL('image/jpeg', 0.85) }; stmPrev();
   } catch (e) { toast('تعذر تجهيز ملف PDF. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.'); }
   host.remove(); STM.pdf = false; stmDraw();
 }
@@ -12227,7 +12235,7 @@ function stmList() {
   const list = (q ? all.filter(c => ((c.no || '') + ' ' + (c.name || '') + ' ' + (c.mobile || '')).toLowerCase().includes(q)) : all.filter(c => c.balance > 0)).slice(0, q ? 30 : 12);
   const cap = q ? `نتائج البحث (${list.length})` : 'أعلى الأرصدة على العملاء';
   if (!list.length) return `<p class="mut" style="margin:8px 2px">${q ? 'لا يوجد عميل مطابق.' : 'لا توجد أرصدة على العملاء.'}</p>`;
-  return `<p class="mut" style="margin:8px 2px">${cap}</p><div class="tw"><table class="cu-t rc-sticky"><thead><tr><th>الرقم</th><th>العميل</th><th>الجوال</th><th>الرصيد</th><th></th></tr></thead><tbody>${list.map(c => `<tr class="${String(c.id) === STM.id ? 'on' : ''}"><td>${esc(String(c.no == null ? '' : c.no))}</td><td>${esc(c.name || '')}${rcOver(c) ? '<div><span class="asb bad">تجاوز حد الائتمان</span></div>' : ''}</td><td>${esc(c.mobile || '')}</td><td class="${c.balance > 0 ? 'stk0' : ''}"><b>${stkNf(c.balance)}</b></td><td><button type="button" class="stm-go" data-stm="pick" data-id="${esc(String(c.id))}">عرض الكشف</button></td></tr>`).join('')}</tbody></table></div>`;
+  return `<p class="mut" style="margin:8px 2px">${cap}</p><div class="tw"><table class="cu-t rc-sticky"><thead><tr><th>الرقم</th><th>العميل</th><th>الجوال</th><th>الرصيد</th><th>آخر دفعة</th><th></th><th></th></tr></thead><tbody>${list.map(c => { const a = RC.age.map[c.id]; return `<tr class="${String(c.id) === STM.id ? 'on' : ''}"><td>${esc(String(c.no == null ? '' : c.no))}</td><td>${esc(c.name || '')}${rcOver(c) ? '<div><span class="asb bad">تجاوز حد الائتمان</span></div>' : ''}</td><td>${esc(c.mobile || '')}</td><td class="${c.balance > 0 ? 'stk0' : ''}"><b>${stkNf(c.balance)}</b></td><td>${a && a.lastDate ? `<span dir="ltr">${esc(String(a.lastDate).slice(0, 10))}</span>${a.days != null ? '<br><span class="mut">قبل ' + a.days + ' يومًا</span>' : ''}` : `<span class="mut">${RC.age.done ? 'لا سند قبض' : '…'}</span>`}</td><td>${c.mobile && c.balance > 0 ? waBtn(c.id) : ''}</td><td><button type="button" class="stm-go" data-stm="pick" data-id="${esc(String(c.id))}">عرض الكشف</button></td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function stmView() {
   if (!STM.id) return '';
@@ -12254,9 +12262,10 @@ function viewAsasStmt() {
   if (!asasPg('asas-stmt')) return head + '<p class="note">هذا القسم لحساب المالك فقط.</p>';
   if (RC.err) return head + `<p class="note">${esc(RC.err)}</p><button class="btn" data-rc="reload">إعادة المحاولة</button>`;
   if (!RC.loaded) { rcLoad(); return head + '<p class="sub">جارٍ جلب العملاء من أساس…</p>'; }
+  if (!RC.age.done && !RC.age.busy && !RC.age.err) rcAgeLoad();
   return head + `<p class="sub">قراءة فقط من أساس (حساب التجربة)، حتى تاريخ ${esc(RC.asOf)}. الكشف لا يُعرض إلا إذا طابق رصيده رصيد العميل في الذمم.</p><div class="tool"><div class="grow"><input id="stm-q" type="search" placeholder="ابحث برقم العميل أو اسمه أو جواله" autocomplete="off" value="${esc(STM.q)}" aria-label="بحث عن عميل"></div></div><div id="stm-list">${stmList()}</div>`;
 }
-document.addEventListener('click', e => { const t = e.target.closest('[data-stm="pick"]'); if (t) stmPick(t.dataset.id); if (e.target.closest('[data-stm="pdf"]')) stmPdf(); });
+document.addEventListener('click', e => { const t = e.target.closest('[data-stm="pick"]'); if (t) stmPick(t.dataset.id); if (e.target.closest('[data-stm="pdf"]')) stmPdf(); if (e.target.closest('[data-stm="save"]') && STM.out) { dlSaveDevice(STM.out); appDl(STM.out.blob, STM.out.name); } });
 document.addEventListener('input', e => { if (e.target.id === 'stm-q') { STM.q = e.target.value; const l = document.getElementById('stm-list'); if (l) l.innerHTML = stmList(); } });
 /* تحليل التحصيل فوق سندات القبض: (1) التحصيل بالأرقام وطرق الدفع، (2) العملاء الصامتون (عليهم رصيد ولا سند منذ مدة)، (3) سلوك السداد لكل عميل. الأرقام تُحسب هنا من بيانات أساس المقروءة ولا تُخمَّن */
 const rcAvg = a => a.reduce((x, y) => x + y, 0) / a.length;
@@ -12618,7 +12627,7 @@ function rcFill() {
 }
 function rcTop() {
   const due = RC.rows.filter(c => c.balance > 0), tot = due.reduce((s, c) => s + c.balance, 0), ov = RC.rows.filter(rcOver).length, cr = RC.rows.filter(c => c.balance < 0).length;
-  return `<p class="sub">قراءة فقط من أساس (حساب التجربة)، حتى تاريخ ${esc(RC.asOf)}. آخر تحديث: ${asTm(RC.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-rc="reload">تحديث من أساس</button> <button class="btn sm" data-rc="age"${RC.age.busy ? ' disabled' : ''}>${RC.age.busy ? 'جارٍ حساب الأعمار… ' + RC.age.n + ' من ' + RC.age.tot : 'أعمار الديون'}</button></p>${RC.age.err ? `<p class="note">${esc(RC.age.err)}</p>` : ''}${RC.age.done ? '<p class="note">الأعمار من تقرير «أعمار ذمم العملاء» في أساس نفسه، وشرائحه 30 يومًا.</p>' : ''}${RC.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(RC.autoErr)}</p>` : ''}
+  return `<p class="sub">قراءة فقط من أساس (حساب التجربة)، حتى تاريخ ${esc(RC.asOf)}. آخر تحديث: ${asTm(RC.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-rc="reload">تحديث من أساس</button> ${RC.age.busy ? '<span class="mut">جارٍ حساب أعمار الديون… ' + RC.age.n + ' من ' + RC.age.tot + '</span>' : ''}</p>${RC.age.err ? `<p class="note">${esc(RC.age.err)}</p>` : ''}${RC.age.done ? '<p class="note">الأعمار من تقرير «أعمار ذمم العملاء» في أساس نفسه، وشرائحه 30 يومًا.</p>' : ''}${RC.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(RC.autoErr)}</p>` : ''}
   <div class="stk-sum"><div><span>عدد العملاء</span><b>${RC.rows.length}</b></div><div><span>إجمالي الذمم (على العملاء)</span><b>${stkNf(tot)}</b></div><div><span>عملاء عليهم رصيد</span><b>${due.length}</b></div><div><span>تجاوزوا حد الائتمان</span><b class="${ov ? 'stk0' : ''}">${ov}</b></div><div><span>أرصدة دائنة (لهم)</span><b>${cr}</b></div></div>
   ${RC.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
 }
@@ -12642,6 +12651,7 @@ function viewAsasRecv() {
   if (!asasPg('asas-recv')) return head + '<p class="note">هذا القسم لحساب المالك فقط.</p>';
   if (RC.err) return head + `<p class="note">${esc(RC.err)}</p><button class="btn" data-rc="reload">إعادة المحاولة</button>`;
   if (!RC.loaded) { rcLoad(); return head + '<p class="sub">جارٍ جلب أرصدة العملاء من أساس…</p>'; }
+  if (!RC.age.done && !RC.age.busy && !RC.age.err) rcAgeLoad();
   return head + `<div id="rc-top">${rcTop()}</div>
   <div class="tool"><div class="grow"><input id="rc-q" type="search" placeholder="ابحث برقم العميل أو اسمه أو جواله" autocomplete="off" value="${esc(RC.q)}" aria-label="بحث في ذمم العملاء"></div></div>
   <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['due', 'عليهم رصيد'], ['over', 'تجاوزوا الحد'], ['cr', 'أرصدة دائنة'], ['all', 'الكل']].map(x => `<button type="button" data-rc="f" data-v="${x[0]}" class="${RC.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
@@ -12651,7 +12661,6 @@ function viewAsasRecv() {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-rc]'); if (!t) return; const a = t.dataset.rc;
   if (a === 'reload') { RC.loaded = false; RC.err = ''; RC.age = { busy: false, done: false, map: {}, err: '', n: 0, tot: 0 }; RC.rec = { busy: false, done: false, rows: [], err: '', keys: '' }; RC.take.beh = { busy: false, done: false, map: {}, err: '', n: 0, tot: 0, skip: 0 }; RC.take.pay = { busy: false, done: false, map: {}, err: '', n: 0, tot: 0 }; if (page === 'asas-recv') $('#hist').innerHTML = viewAsasRecv(); else if (rcPg()) $('#hist').innerHTML = rcView(); else if (page === 'asas-stmt') $('#hist').innerHTML = viewAsasStmt(); }
-  else if (a === 'age') rcAgeLoad();
   else if (a === 'rec') rcRecLoad();
   else if (a === 'recd') rcRecDetail(t.dataset.id, t.dataset.no);
   else if (a === 'rcref') { if (rcPg() && !rcptBusy()) { RC.take.pay.sig = RC.take.beh.sig = RC.bas.sig = undefined; rcLoad(true); rcRecLoad(true); rcAgeLoad(true); rcptRedraw(); } }
@@ -16898,7 +16907,7 @@ const TOURS={
   {sel:'#as-body',t:'جدول الأصناف: الكمية والتكلفة وأدنى سعر وسعر الجملة والبيع. القراءة فقط، ولا يُغيَّر شيء في أساس من هنا.'}]},
  asbuy:{asas:true,title:'قائمة الشراء',go:GO('asas-buy'),steps:[
   {sel:'#by-q',t:'ابحث برقم الصنف أو اسمه.'},
-  {sel:'[data-by="ai"]',t:'«اسأل بصير»: يقرأ المبيعات والكميات من أساس ويقترح ما يُشترى الآن وما يُراقب.'},
+  {sel:'[data-by="ai"]',t:'«رأي بصير»: يقرأ المبيعات والكميات من أساس ويقترح ما يُشترى الآن وما يُراقب.'},
   {sel:'[data-by="export"]',t:'«عرض القائمة وتصديرها»: يجمع الأصناف التي حددتها بكمياتها، ويُنزَّل الملف من «التنزيلات».'},
   {sel:'#by-body',t:'حدّد الأصناف بالمربع، واكتب الكمية المطلوبة لكل صنف. العمود «يكفي» يبيّن كم يومًا تكفيك الكمية الحالية.'}]},
  asrecv:{asas:true,title:'ذمم العملاء',go:GO('asas-recv'),steps:[
@@ -17037,7 +17046,7 @@ window.bwTour={start,end,HELP,probe:k=>TOURS[k].steps.map(x=>[x.sel,!!q(x.sel)])
 .rc-d{margin:6px 0 0;color:var(--ink2);font-size:13.5px;line-height:1.8;max-width:80ch}
 
 /* تثبيت عمودي «الرقم» و«العميل» أثناء التمرير الأفقي (حاسوب) */
-@media (min-width:761px){.rc-sticky th:nth-child(-n+2),.rc-sticky td:nth-child(-n+2){position:sticky;background:var(--panel)}.rc-sticky th:nth-child(1),.rc-sticky td:nth-child(1){right:0;min-width:64px;max-width:64px}.rc-sticky th:nth-child(2),.rc-sticky td:nth-child(2){right:64px;min-width:170px;box-shadow:-6px 0 8px -6px rgba(0,0,0,.45)}.rc-sticky th:nth-child(-n+2){background:var(--panel2);z-index:5}.rc-sticky td:nth-child(-n+2){z-index:2}}
+@media (min-width:761px){.rc-sticky th:nth-child(-n+2),.rc-sticky td:nth-child(-n+2){position:sticky;background:var(--panel)}.rc-sticky th:nth-child(1),.rc-sticky td:nth-child(1){right:0;min-width:64px;max-width:64px}.rc-sticky th:nth-child(2),.rc-sticky td:nth-child(2){right:64px;min-width:170px;box-shadow:-1px 0 0 0 var(--line2,rgba(120,120,120,.45))}.rc-sticky th:nth-child(-n+2){background:var(--panel2);z-index:5}.rc-sticky td:nth-child(-n+2){z-index:2}}
 
 /* شريط تمرير أفقي ظاهر لجدول العملاء على الحاسوب (الشريط العام مخفي) */
 @media (min-width:761px){.tw:has(.cu-t){scrollbar-width:thin!important;scrollbar-color:var(--ink3,#7a7f87) transparent;-ms-overflow-style:auto!important}.tw:has(.cu-t)::-webkit-scrollbar{display:block!important;width:10px!important;height:10px!important}.tw:has(.cu-t)::-webkit-scrollbar-thumb{background:var(--ink3,#7a7f87);border-radius:8px;border:2px solid transparent;background-clip:content-box}.tw:has(.cu-t)::-webkit-scrollbar-track{background:transparent}}
