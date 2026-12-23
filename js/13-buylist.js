@@ -81,7 +81,7 @@ function byFill() {
 }
 const byAiCnt = () => { const c = { buy: 0, watch: 0, skip: 0 }; Object.values(BY.ai).forEach(x => { if (c[x.tag] != null) c[x.tag]++; }); return c; };
 function byBzHtml() {
-  if (BY.aiBusy) { const p = BY.prog || { done: 0, total: 0 }, pc = p.total ? Math.round(p.done / p.total * 100) : 0; return `<div class="by-bz run" role="status" aria-live="polite">${bsrIco('read')}<div class="tx"><b>بصير يقرأ قائمتك…</b><span>${p.done ? 'يقرأ الأصناف: ' + p.done + ' من ' + p.total : 'يجمع أرقام المبيعات والكميات من أساس'}</span><div class="bar"><i style="width:${Math.max(pc, 6)}%"></i></div></div></div>`; }
+  if (BY.aiBusy) { const p = BY.prog || { done: 0, total: 0 }; return `<div class="by-bz run" role="status" aria-live="polite">${bsrIco('read')}<div class="tx"><b>بصير يقرأ قائمتك…</b><span>${p.done ? 'يقرأ الأصناف: ' + p.done + ' من ' + p.total : 'يجمع أرقام المبيعات والكميات من أساس'}</span></div></div>`; }
   if (BY.aiMsg) { const c = byAiCnt(), ok = Object.keys(BY.ai).length > 0; return `<div class="by-bz done" role="status">${bsrIco(ok ? 'done' : 'idle')}<div class="tx"><b>${ok ? 'هذه قراءة بصير' : 'بصير'}</b><span>${esc(BY.aiMsg)}</span>${ok ? `<div class="chips"><span class="byb buy">اشترِ الآن: ${c.buy}</span><span class="byb watch">راقب: ${c.watch}</span></div>` : ''}</div></div>`; }
   return '';
 }
