@@ -60,7 +60,11 @@
   function hide() { const h = Q('#hub'); if (h) h.hidden = true; document.body.style.overflow = ''; }
   window.hubShow = show;
   /* العودة من داخل البوابة: تظهر مربعات الصفحة الرئيسية فورًا، ثم يُرسم الانتقال خلفها فلا تبقى شاشة فارغة ولا تجمّد */
-  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.portal-back'); if (!b || window.__pbGo) return; ev.stopImmediatePropagation(); ev.preventDefault(); try { show(false); } catch (_) { } requestAnimationFrame(() => setTimeout(() => { window.__pbGo = true; try { b.click(); } finally { window.__pbGo = false; } }, 30)); }, true);
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.portal-back'); if (!b || window.__pbGo) return; ev.stopImmediatePropagation(); ev.preventDefault();
+    /* الرئيسية تظهر فورًا، لكن مربعاتها تُرسم من أزرار القسم الذي ما زلنا فيه فتبدو خاطئة: تُخفى الشبكة حتى ينتهي الانتقال ثم تُعاد رسمها من أزرار الرئيسية الصحيحة فور وصولها */
+    try { show(false); const g = Q('#hub .hb-g'); if (g) g.style.visibility = 'hidden'; } catch (_) { }
+    const fix = () => { const h = Q('#hub'); if (!h || h.hidden) return; if (sig() !== cur) { const y = h.scrollTop; build(); h.scrollTop = y; } };
+    requestAnimationFrame(() => setTimeout(() => { window.__pbGo = true; try { b.click(); } finally { window.__pbGo = false; } fix(); setTimeout(fix, 120); setTimeout(fix, 400); setTimeout(() => { const g = Q('#hub .hb-g'); if (g) g.style.visibility = ''; }, 700); }, 30)); }, true);
   /* شريحة القسم الحالي: يهبط عليها المربع بعد الضغط، وتبقى أعلى يمين الصفحة وبالضغط عليها نعود إلى المربعات */
   let CHIP = { key: '', busy: false };
   const chipEl = () => { let c = Q('#nxchip'); if (!c) { c = document.createElement('button'); c.id = 'nxchip'; c.type = 'button'; c.hidden = true; c.setAttribute('aria-label', 'العودة إلى الأقسام');
