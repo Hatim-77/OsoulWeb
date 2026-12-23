@@ -11,10 +11,20 @@ async function byLoad() {
     await inbLoad(true);
     const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'sales', days: BY.days }) });
     if (!r || !r.ok) { BY.sold = null; BY.err = 'تعذر تحديد تقرير مبيعات الأصناف في أساس.' + (r && r.tried && r.tried.length ? ' جُرّب: ' + r.tried.map(x => x.path.split('/').slice(-2, -1)[0] + (x.error ? ' (' + String(x.error).slice(0, 60) + ')' : x.rows === 0 ? ' (فارغ)' : ' (حقول غير مفهومة)')).join('، ') : ''); }
-    else { BY.sold = new Map((r.sold || []).map(x => [String(x.itemNo), x])); BY.span = r.days || BY.days; BY.path = r.path || ''; BY.trunc = !!r.truncated; BY.upd = Date.now(); BY.ai = {}; }
+    else { BY.sold = new Map((r.sold || []).map(x => [String(x.itemNo), x])); BY.span = r.days || BY.days; BY.path = r.path || ''; BY.trunc = !!r.truncated; BY.upd = Date.now(); BY.ai = {}; await byCacheLoad(); }
   } catch (e) { BY.sold = null; BY.err = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب المبيعات من أساس: ' + ((e && e.message) || ''); }
   BY.loading = false; byRedraw();
 }
+/* قراءة بصير محفوظة في السحابة (analysis_cache): تُستعاد عند فتح القائمة، ولا يُرسل إلى بصير إلا الصنف الذي تغيّرت أرقامه */
+const bySig = r => [Math.round((r.qty + r.inb) * 100) / 100, r.sold, BY.span, r.sug].join('|');
+async function byCacheLoad() {
+  let l = []; try { l = await acx.list('buy:'); } catch (_) { }
+  BY.cache = new Map(l.filter(x => x && x.v).map(x => [String(x.k).slice(4), x.v]));
+  const prev = BY.ext; BY.ext = true; const all = byRows(); BY.ext = prev; let n = 0, mon = false;
+  all.forEach(r => { const c = BY.cache.get(r.no); if (c && c.s === bySig(r)) { BY.ai[r.no] = { no: r.no, tag: c.t, reason: c.r, qty: c.q, s: c.s }; n++; if (r.st === 'x') mon = true; } });
+  if (n) { if (mon) BY.ext = true; BY.aiMsg = n === byRows().length ? 'هذه قراءة بصير المحفوظة، ولم تتغير أرقام الأصناف منذ آخر قراءة.' : 'قراءة بصير محفوظة لـ ' + n + ' صنفًا. اضغط «رأي بصير» ليقرأ الأصناف الجديدة أو المتغيرة فقط.'; }
+}
+const byCachePut = arr => arr.length ? cloud.http('/rest/v1/analysis_cache?on_conflict=user_id,k', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(arr.map(x => ({ k: 'buy:' + x.no, v: { s: x.s, t: x.tag, r: x.reason, q: x.qty }, updated_at: new Date().toISOString() }))) }).catch(() => { }) : null;
 function byRows() {
   const out = []; if (!BY.sold) return out; const q = BY.q.trim().toLowerCase();
   for (const i of AS.items) {
@@ -62,18 +72,20 @@ function byBzHtml() {
 }
 function byBz() { const e = document.getElementById('by-bz'); if (e) e.innerHTML = byBzHtml(); }
 async function byAi() {
-  if (BY.aiBusy) return; BY.ext = true; const rows = byRows(); if (!rows.length) { BY.ext = false; return; }
-  BY.aiBusy = true; BY.aiMsg = ''; BY.ai = {}; BY.prog = { done: 0, total: rows.length }; byRedraw();
-  const CH = 40; let fail = '';
+  if (BY.aiBusy) return; BY.ext = true; const all = byRows(); if (!all.length) { BY.ext = false; return; }
+  const rows = all.filter(r => !(BY.ai[r.no] && BY.ai[r.no].s === bySig(r)));
+  if (!rows.length) { BY.aiMsg = 'لا تغيّر في أرقام الأصناف منذ آخر قراءة، فلم يُرسل شيء إلى بصير.'; byRedraw(); return; }
+  rows.forEach(r => { delete BY.ai[r.no]; });
+  BY.aiBusy = true; BY.aiMsg = ''; BY.fresh = new Set(); BY.prog = { done: 0, total: rows.length }; byRedraw();
+  const CH = 40; let fail = '', got = 0;
   for (let i = 0; i < rows.length; i += CH) {
     const part = rows.slice(i, i + CH);
     try {
       const r = await cloud.http('/functions/v1/basir', { method: 'POST', body: JSON.stringify({ mode: 'buy', company: basirCtx(), rows: part.map(x => ({ no: x.no, name: x.name, qty: x.qty + (x.inb || 0), sold: x.sold, days: BY.span, rate: x.rate, cover: isFinite(x.cover) ? x.cover : null, suggested: x.sug })) }) });
-      const it = (r && r.items) || []; it.forEach(x => { if (x.tag !== 'buy') x.tag = 'watch'; BY.ai[x.no] = x; }); BY.fresh = new Set(it.map(x => x.no));
+      const it = (r && r.items) || [], sg = new Map(part.map(x => [x.no, bySig(x)])); it.forEach(x => { if (x.tag !== 'buy') x.tag = 'watch'; x.s = sg.get(x.no); BY.ai[x.no] = x; (BY.fresh = BY.fresh || new Set()).add(x.no); got++; }); byCachePut(it.filter(x => x.s));
     } catch (e) { fail = e && e.status === 429 ? 'الخدمة مشغولة، أعد المحاولة بعد قليل.' : e && e.status === 403 ? 'هذه الميزة لحساب المالك فقط.' : e && e.status === 404 ? 'دالة بصير غير منشورة بالإصدار المطلوب في Supabase.' : 'تعذرت القراءة الآن.'; break; }
     BY.prog.done = Math.min(rows.length, i + CH); byBz(); byFill();
   }
-  const n = Object.keys(BY.ai).length;
-  BY.aiMsg = fail ? (n ? 'قرأ بصير ' + n + ' صنفًا من ' + rows.length + ' ثم توقف: ' + fail : fail) : 'قرأ بصير كل الأصناف (' + n + '). القرار لك، والكمية قابلة للتعديل.';
+  BY.aiMsg = fail ? (got ? 'قرأ بصير ' + got + ' صنفًا من ' + rows.length + ' ثم توقف: ' + fail : fail) : 'قرأ بصير ' + (got === all.length ? 'كل الأصناف (' + got + ')' : got + ' صنفًا جديدًا أو متغيّرًا، وبقيت قراءة الباقي كما هي') + '. القرار لك، والكمية قابلة للتعديل.';
   BY.aiBusy = false; byRedraw();
 }

@@ -52,6 +52,8 @@ async function qPdfFile() {
 function byDocRows() { const all = byShown(), pick = all.filter(r => BY.sel[r.no]); return pick.length ? pick : all; }
 const byDateS = () => new Date().toLocaleDateString('en-GB');
 function byCoName() { try { return coIsDef(CO) ? 'شركة أصول القطع  -  OSOUL PARTS CO.' : (CO.pub || ''); } catch (e) { return 'شركة أصول القطع'; } }
+/* ذيل القائمة: العنوان وبيانات التواصل في سطرين متوازنين فقط */
+function byFoot(C) { const t = [C.addr ? esc(C.addr) : ''].concat((C.rows || []).map(([i, l, v]) => esc(l) + ': ' + esc(v))).filter(Boolean), k = Math.ceil(t.length / 2), j = x => x.join(' &nbsp;•&nbsp; '); return t.length > 1 ? '<span>' + j(t.slice(0, k)) + '</span><br><span>' + j(t.slice(k)) + '</span>' : j(t); }
 function byDocHtml(rows) {
   let logo = ''; try { logo = coIsDef(CO) ? (QD.own || '') : (CO.logo || ''); } catch (e) { }
   let C = { addr: '', rows: [] }; try { C = qcoGet(); } catch (e) { }
@@ -60,7 +62,7 @@ function byDocHtml(rows) {
   return `<div class="bys"><div class="hd"><div><b style="font-size:15px">${esc(byCoName())}</b></div>${logo ? `<img src="${esc(logo)}" alt="">` : ''}</div>
   <h3>قائمة الشراء المقترحة</h3><div class="mt">التاريخ: ${byDateS()} &nbsp;•&nbsp; عدد الأصناف: ${rows.length} &nbsp;•&nbsp; سرعة البيع محسوبة من آخر ${BY.span} يومًا</div>
   <table><colgroup>${(ai ? [12, 24, 7, 7, 8, 11, 10, 21] : [14, 38, 9, 9, 10, 12, 8]).map(w => `<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${th.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => { const a = BY.ai[r.no]; return `<tr><td>${esc(r.no)}</td><td style="text-align:right">${esc(r.name)}</td><td>${stkNf(r.qty)}${r.inb ? ' (+' + stkNf(r.inb) + ' في الطريق)' : ''}</td><td>${stkNf(r.sold)}</td><td>${byCov(r)}</td><td><span class="byb ${r.st}">${BY_ST[r.st]}</span></td><td><b>${byQ(r)}</b></td>${ai ? `<td style="text-align:right">${a ? `<span class="byb ${a.tag}">${BY_AI[a.tag]}</span> <span class="rs">${esc(a.reason)}</span>` : ''}</td>` : ''}</tr>`; }).join('')}</tbody></table>
-  <div class="ft">${C.addr ? esc(C.addr) + '<br>' : ''}${(C.rows || []).map(([i, l, v]) => esc(l) + ': ' + esc(v)).join(' &nbsp;•&nbsp; ')}</div></div>`;
+  <div class="ft">${byFoot(C)}</div></div>`;
 }
 function byDoc() {
   const rows = byDocRows(); if (!rows.length) { toast('لا توجد أصناف للعرض.'); return; }

@@ -119,6 +119,8 @@
     h.animate([{ transform: 'scale(1)', filter: 'none' }, { transform: 'scale(.97)', filter: 'none' }], { duration: 560, easing: 'ease-in', fill: 'forwards' });
     ex.onfinish = () => {
       hide(); open(); h.getAnimations().forEach(a => a.cancel());
+      /* عند الدخول إلى بوابة تُعرض مربعاتها فورًا تحت الطبقة، فلا تلمع صفحة القسم الافتتاحي (المخزون) لحظة قبل أن يلتقطها فاحص الدخول الدوري */
+      try { if (typeof isPortal === 'function' && isPortal(page) && Q('#tabs .portal-h')) { show(true); wasP = true; } } catch (_) { }
       /* الطبقة ما زالت تغطي الشاشة: نرتّب مجموعات شريط الأقسام الآن، فلا يقفز الشريط بعد انكشاف الصفحة */
       try { groupSync(true); let gn = 0; const gv = setInterval(() => { try { groupSync(true); } catch (_) { } if (++gn > 14) clearInterval(gv); }, 60); } catch (_) { }
       const root = document.documentElement; root.classList.add('nxin');
