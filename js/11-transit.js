@@ -29,9 +29,9 @@ function inbDraw() {
     const its = r.inbound_items || [], tot = its.reduce((s, i) => s + (+i.qty || 0), 0);
     return `<div class="card" style="margin:0 0 10px;padding:12px 14px" data-inb-o="${r.id}"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(r.supplier)}</b><span class="mut">${inbDate(r.created_at)} · ${its.length} صنف · ${stkNf(tot)} قطعة</span></div>
     <details style="margin:8px 0"><summary class="mut" style="cursor:pointer">عرض الأصناف</summary><table class="cu-t" style="margin-top:6px"><thead><tr><th>رقم الصنف</th><th>الاسم</th><th>الكمية</th></tr></thead><tbody>${its.map(i => `<tr><td dir="ltr">${esc(i.item_no)}</td><td>${esc(i.item_name || inbName(i.item_no))}</td><td>${stkNf(i.qty)}</td></tr>`).join('')}</tbody></table></details>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-inb="recv" data-id="${r.id}">تم الاستلام</button>${r.doc_id ? `<button class="btn sm" type="button" data-inb="view" data-doc="${r.doc_id}">عرض الفاتورة</button>` : '<span class="mut" style="align-self:center">بلا فاتورة: تُطلب عند الاستلام</span>'}<button class="btn sm" type="button" data-inb="cancel" data-id="${r.id}">إلغاء الطلب</button></div></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-inb="recv" data-id="${r.id}">تم الاستلام</button>${r.doc_id ? `<button class="btn sm" type="button" data-inb="view" data-doc="${r.doc_id}">عرض الفاتورة</button>` : ''}<button class="btn sm" type="button" data-inb="cancel" data-id="${r.id}">إلغاء الطلب</button></div></div>`;
   }).join('');
-  d.innerHTML = `<div class="h"><b>بضاعة في الطريق</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" data-inb="up">رفع طلب شراء</button><button class="btn sm" type="button" data-inb="x">إغلاق</button></div></div><div class="b" style="padding:14px 18px">${list}</div>`;
+  d.innerHTML = `<div class="h"><b>بضاعة في الطريق</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" data-inb="up">رفع طلب شراء</button><button class="btn sm" type="button" data-inb="man">إدخال يدوي</button><button class="btn sm" type="button" data-inb="x">إغلاق</button></div></div><div class="b" style="padding:14px 18px">${list}</div>`;
 }
 function inbPick() {
   let f = document.getElementById('inb-f'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'inb-f'; f.accept = 'image/*,.pdf,.xlsx,.csv,.txt'; f.hidden = true; document.body.appendChild(f); }
@@ -51,11 +51,20 @@ function inbReview(items) {
   const sup = [...new Set(INB.rows.map(r => r.supplier))];
   d.innerHTML = `<div class="h"><b>مراجعة طلب الشراء</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" data-inb="save">اعتمد وسجّل</button><button class="btn sm" type="button" data-inb="back">رجوع</button></div></div>
   <div class="b" style="padding:14px 18px"><label class="mut" for="inb-s">اسم المورد</label><input id="inb-s" list="inb-sl" placeholder="اكتب اسم المورد" autocomplete="off" style="width:100%;margin:4px 0 12px"><datalist id="inb-sl">${sup.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
-  <label class="mut">فاتورة الشراء (اختياري الآن، وإلزامي عند تأكيد الاستلام)</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px"><span id="inb-fn" dir="auto">${INB_FILE ? esc(INB_FILE.name) : 'لم تُرفق بعد'}</span><button class="btn sm" type="button" data-inb="inv">${INB_FILE ? 'تغيير الملف' : 'إرفاق الفاتورة'}</button>${INB_SRC && INB_FILE !== INB_SRC ? '<button class="btn sm" type="button" data-inb="same">الفاتورة هي الملف المقروء</button>' : ''}</div>
-  <p class="mut" style="margin:0 0 6px">${items.length} صنف. صحّح الكمية أو احذف ما لا تريده قبل الاعتماد.</p>
+  <label class="mut">فاتورة الشراء (اختيارية)</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px"><span id="inb-fn" dir="auto">${INB_FILE ? esc(INB_FILE.name) : 'لم تُرفق بعد'}</span><button class="btn sm" type="button" data-inb="inv">${INB_FILE ? 'تغيير الملف' : 'إرفاق الفاتورة'}</button>${INB_SRC && INB_FILE !== INB_SRC ? '<button class="btn sm" type="button" data-inb="same">الفاتورة هي الملف المقروء</button>' : ''}</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px"><input id="inb-mn" dir="ltr" placeholder="رقم الصنف" autocomplete="off" style="flex:1;min-width:140px" aria-label="رقم الصنف"><input id="inb-mq" type="number" min="1" step="1" value="1" style="width:90px" aria-label="الكمية"><button class="btn sm" type="button" data-inb="add">إضافة صنف</button></div>
+  <p class="mut" style="margin:0 0 6px">${items.length ? items.length + ' صنف. صحّح الكمية أو احذف ما لا تريده قبل الاعتماد.' : 'لا أصناف بعد. أضف صنفًا واحدًا على الأقل، فلا يُسجَّل طلب فارغ.'}</p>
   <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>الاسم في أساس</th><th>الكمية</th><th></th></tr></thead><tbody>${items.map((it, i) => { const nm = inbName(it.no); return `<tr data-i="${i}"><td dir="ltr">${esc(it.no)}</td><td>${nm ? esc(nm) : '<span class="mut">غير موجود في أساس</span>'}</td><td><input type="number" min="1" step="1" value="${it.qty}" data-inb-q="${i}" style="width:90px" aria-label="الكمية"></td><td><button class="btn sm" type="button" data-inb="del" data-i="${i}" aria-label="حذف الصنف">حذف</button></td></tr>`; }).join('')}</tbody></table></div></div>`;
 }
 let inbBusy = false;
+/* إضافة صنف يدويًا إلى مسودة الطلب مع إبقاء اسم المورد المكتوب */
+function inbAdd() {
+  const n = document.getElementById('inb-mn'), q = document.getElementById('inb-mq'), no = ((n && n.value) || '').trim();
+  if (!no) { toast('اكتب رقم الصنف'); if (n) n.focus(); return; }
+  const s = (document.getElementById('inb-s') || {}).value || '', ex = (INB_DRAFT || []).find(x => x.no.toUpperCase() === no.toUpperCase()), qty = Math.max(1, Math.round(+(q && q.value) || 1));
+  if (ex) ex.qty += qty; else (INB_DRAFT = INB_DRAFT || []).push({ no, qty });
+  inbReview(INB_DRAFT); const el = document.getElementById('inb-s'); if (el) el.value = s; const nn = document.getElementById('inb-mn'); if (nn) nn.focus();
+}
 const inbSha = async f => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))).map(x => x.toString(16).padStart(2, '0')).join('');
 function inbPickInv() {
   let f = document.getElementById('inb-if'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'inb-if'; f.accept = 'image/*,.pdf,.xlsx,.xls,.csv'; f.hidden = true; document.body.appendChild(f); }
@@ -73,21 +82,6 @@ async function inbUpDoc(file, owner, supplier, kind, extra) {
   const row = await cloud.http('/rest/v1/documents', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(Object.assign({ owner_id: owner, kind: kind || 'purchase_invoice', store: 'r2', key, file_name: (file.name || 'صورة').slice(0, 200), mime: ct, size: file.size, sha256: sha, party: supplier.slice(0, 120) }, extra || {})) });
   const id = Array.isArray(row) ? row[0] && row[0].id : row && row.id; if (!id) { try { await vFn({ action: 'delete', bucket: 'docs', key }); } catch (_) { } throw new Error('تعذر تسجيل الفاتورة'); }
   return id;
-}
-/* تأكيد الاستلام لطلب بلا فاتورة: لا يُغلق الطلب إلا بعد إرفاق الفاتورة */
-function inbRecvInv(r) {
-  let f = document.getElementById('inb-rf'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'inb-rf'; f.accept = 'image/*,.pdf,.xlsx,.xls,.csv'; f.hidden = true; document.body.appendChild(f); }
-  toast('أرفق فاتورة الشراء لتأكيد الاستلام');
-  f.value = ''; f.onchange = async () => {
-    const x = f.files && f.files[0]; if (!x) return; if (x.size > 25 * 1048576) { toast('حجم الملف أكبر من 25 ميغابايت'); return; }
-    if (inbBusy) return; inbBusy = true; let docId = null; toast('جارٍ رفع الفاتورة…');
-    try {
-      docId = await inbUpDoc(x, await caOwner(), r.supplier || '');
-      await cloud.http('/rest/v1/inbound_orders?id=eq.' + r.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'received', received_at: new Date().toISOString(), doc_id: docId }) });
-      toast('سُجّل الاستلام وحُفظت الفاتورة'); await inbLoad(true); inbDraw();
-    } catch (e) { if (docId) await inbDropDoc(docId); toast('تعذر تأكيد الاستلام: ' + ((e && e.message) || '')); }
-    inbBusy = false;
-  }; f.click();
 }
 /* فشل تسجيل الطلب بعد رفع الفاتورة: نحذفها كي لا تُحسب مكررة عند إعادة المحاولة */
 async function inbDropDoc(id) {
@@ -130,13 +124,15 @@ async function inbClick(e) {
   const t = e.target.closest('[data-inb]'); if (!t) return; const a = t.dataset.inb, id = t.dataset.id;
   if (a === 'x') return inbClose();
   if (a === 'up') return inbPick();
+  if (a === 'man') { INB_DRAFT = []; INB_FILE = null; INB_SRC = null; return inbReview([]); }
+  if (a === 'add') return inbAdd();
   if (a === 'back') { INB_DRAFT = null; INB_FILE = null; INB_SRC = null; return inbDraw(); }
   if (a === 'inv') return inbPickInv();
   if (a === 'same') { INB_FILE = INB_SRC; const s = (document.getElementById('inb-s') || {}).value || ''; inbReview(INB_DRAFT || []); const el = document.getElementById('inb-s'); if (el) el.value = s; return; }
   if (a === 'view') return inbView(t.dataset.doc);
   if (a === 'del') { const i = +t.dataset.i; const s = (document.getElementById('inb-s') || {}).value || ''; INB_DRAFT.splice(i, 1); inbReview(INB_DRAFT); const el = document.getElementById('inb-s'); if (el) el.value = s; return; }
   if (a === 'save') return inbSave();
-  if (a === 'recv') { const r0 = INB.rows.find(x => x.id === id); if (r0 && !r0.doc_id) return inbRecvInv(r0); try { await cloud.http('/rest/v1/inbound_orders?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) }); toast('سُجّل الاستلام. ستظهر الكمية في المخزون من أساس بعد إدخالها هناك'); await inbLoad(true); inbDraw(); } catch (er) { toast('تعذر التسجيل: ' + ((er && er.message) || '')); } return; }
+  if (a === 'recv') { try { await cloud.http('/rest/v1/inbound_orders?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) }); toast('سُجّل الاستلام. ستظهر الكمية في المخزون من أساس بعد إدخالها هناك'); await inbLoad(true); inbDraw(); } catch (er) { toast('تعذر التسجيل: ' + ((er && er.message) || '')); } return; }
   if (a === 'cancel') { const r = INB.rows.find(x => x.id === id); const reason = await rsnAsk('إلغاء طلب ' + (r ? r.supplier : ''), 'يُسحب الطلب من «في الطريق». اختر سبب الإلغاء.', RSN_INB, 'إلغاء الطلب'); if (!reason) return; try { await cloud.http('/rest/v1/inbound_orders?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'canceled', cancel_reason: reason }) }); toast('أُلغي الطلب'); await inbLoad(true); inbDraw(); } catch (er) { toast('تعذر الإلغاء: ' + ((er && er.message) || '')); } return; }
 }
 document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.inbQ != null && INB_DRAFT && INB_DRAFT[+t.dataset.inbQ]) INB_DRAFT[+t.dataset.inbQ].qty = Math.max(1, Math.round(+t.value || 1)); });
