@@ -1,0 +1,391 @@
+'use strict';
+/* ===== عميل عرض السعر: يُختار من عملاء أساس في صفحة عرض السعر ويُستعمل في الطباعة وفي «اعتمد» ===== */
+let _qct = 0;
+document.addEventListener('input', e => {
+  const t = e.target.closest && e.target.closest('[data-qcs]'); if (!t) return;
+  Q.cust = t.value; Q.custId = ''; Q.custNo = ''; qSave(); qRefreshSoon();
+  const pk = document.getElementById('qc-pk'), sg = document.getElementById('qc-sug'); if (pk) pk.textContent = '';
+  clearTimeout(_qct); const v = t.value.trim();
+  if (!v || !asasLook()) { if (sg) sg.innerHTML = ''; return; }
+  if (sg) sg.innerHTML = '<p class="note" style="margin:0">جارٍ البحث في أساس…</p>';
+  _qct = setTimeout(async () => {
+    try {
+      const r = await dgCall('asas-read', { action: 'customers', q: v }); if (t.value.trim() !== v) return;
+      const l = r.customers || []; window._qcl = l;
+      if (sg) sg.innerHTML = l.length ? `<div class="rt-sugs" role="listbox" aria-label="العملاء">${l.slice(0, 12).map((c, k) => `<button type="button" class="rt-sug" role="option" data-qcpick="${k}">${esc(c.name)}${c.no ? ' · ' + esc(c.no) : ''}</button>`).join('')}</div>` : '<p class="note" style="margin:0">لا يوجد عميل في أساس بهذا الاسم.</p>';
+    } catch (err) { if (sg) sg.innerHTML = `<p class="note">${dgErr(err)}</p>`; }
+  }, 350);
+});
+document.addEventListener('click', e => {
+  const cb = e.target.closest && e.target.closest('[data-qcash]'); if (cb) { Q.cash = cb.dataset.qcash === '1'; cb.parentNode.querySelectorAll('[data-qcash]').forEach(x => { const on = (x.dataset.qcash === '1') === Q.cash; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); qSave(); qRefresh(); return; }
+  const b = e.target.closest && e.target.closest('[data-qcpick]'); if (!b) return;
+  const c = (window._qcl || [])[+b.dataset.qcpick]; if (!c) return;
+  Q.cust = c.name; Q.custId = c.id; Q.custNo = c.no || ''; Q.cphone = ''; Q.caddr = ''; Q.cvat = ''; qSave();
+  const i = document.getElementById('qc-s'), sg = document.getElementById('qc-sug'), pk = document.getElementById('qc-pk');
+  if (i) i.value = c.name; if (sg) sg.innerHTML = ''; if (pk) pk.textContent = 'العميل المختار من أساس، رقمه: ' + (c.no || c.id);
+  qRefresh();
+  qcDetails(c);
+});
+/* تفاصيل العميل (الهاتف والعنوان والرقم الضريبي) من بطاقته في أساس، قراءة فقط */
+async function qcDetails(c) {
+  const pk = document.getElementById('qc-pk'), mine = x => Q.custId === x.id;
+  try {
+    const r = await dgCall('asas-read', { action: 'customer', id: c.id }); if (!mine(c)) return;
+    const f = r.fields || {}, ks = Object.keys(f), pick = re => ks.filter(k => re.test(k) && !/fax/i.test(k)).map(k => String(f[k]).trim()).filter(Boolean);
+    Q.cphone = pick(/phone|mobile|tel/i)[0] || ''; Q.caddr = [...new Set(ks.filter(k => /address|street|city|region|neighborhood|district|country$/i.test(k) && !/code|fax/i.test(k)).map(k => String(f[k]).trim()).filter(Boolean))].join('، '); Q.cvat = pick(/vat|tax|\btin\b/i)[0] || '';
+    qSave(); qRefresh();
+    if (pk) pk.textContent = 'العميل المختار من أساس، رقمه: ' + (c.no || c.id) + (ks.length ? ' · الهاتف: ' + (Q.cphone || '—') + ' · الرقم الضريبي: ' + (Q.cvat || '—') + (Q.cvat && Q.caddr ? '' : ' · الحقول المُرجعة: ' + ks.concat(r.other || []).join('، ')) : (r.tried && r.tried.some(t => t.status === 200) ? ' · لا توجد في أساس تفاصيل مسجلة لهذا العميل (هاتف أو عنوان أو رقم ضريبي)' : ' · لم تُجلب تفاصيل البطاقة' + (r.tried && r.tried.length ? ' (' + r.tried.map(t => t.path + ' [' + t.status + ']').join(' ; ') + ')' : '')));
+  } catch (e) { if (pk) pk.textContent += ' · تعذّر جلب تفاصيل البطاقة: ' + dgErr(e); }
+}
+/* ===== مساعدات استدعاء دوال أساس وقراءة ردودها ===== */
+const dgCall = (fn, body) => cloud.http('/functions/v1/' + fn, { method: 'POST', body: JSON.stringify(body) });
+const dgUw = v => (v && typeof v === 'object' && Array.isArray(v._first)) ? v._first : v;
+function dgVal(v, k, d = 0) { v = dgUw(v); if (v && typeof v === 'object' && d < 7) { if (k in v && v[k] != null && typeof v[k] !== 'object') return v[k]; for (const x of Object.values(v)) { const r = dgVal(x, k, d + 1); if (r !== undefined) return r; } } }
+const dgErr = e => esc((e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : (e && e.message) || 'تعذّر التنفيذ'));
+function dgItemsOf(v, d = 0) { v = dgUw(v); if (Array.isArray(v)) return v.length && v[0] && typeof v[0] === 'object' && 'itemId' in v[0] ? v : []; if (v && typeof v === 'object' && d < 7) for (const x of Object.values(v)) { const r = dgItemsOf(x, d + 1); if (r.length) return r; } return []; }
+const AR = { err: '', rows: [], loaded: false, loading: false, q: '', f: 'all' };
+async function arLoad() {
+  if (AR.loading) return; AR.loading = true; AR.err = '';
+  try { const r = await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'archive-list' }) }); AR.rows = Array.isArray(r && r.rows) ? r.rows : []; AR.loaded = true; }
+  catch (e) { AR.err = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب الأرشيف: ' + ((e && e.message) || ''); }
+  AR.loading = false; if (page !== 'asas-arch') return; $('#hist').innerHTML = viewAsasArch(); arFill();
+}
+const arSt = { deleted: ['محذوف من أساس', '#e6f4ea', '#1e6b34'], delete_failed: ['لم يُحذف من أساس', '#fde8e8', '#a32020'], pending: ['جارٍ', '#fdf1e0', '#8a5a0a'] };
+function arRows() {
+  const q = AR.q.trim().toLowerCase(); let n = 0, html = '';
+  for (const r of AR.rows) {
+    if (AR.f !== 'all' && r.doc_type !== AR.f) continue;
+    if (q && !((r.doc_no || '') + ' ' + (r.customer || '') + ' ' + (r.reason || '') + ' ' + (r.by_email || '')).toLowerCase().includes(q)) continue;
+    n++; const st = arSt[r.state] || ['?', '#eee', '#444'];
+    html += `<tr><td>${r.doc_type === 'booking' ? 'حجز' : 'عرض سعر'}</td><td>${esc(r.doc_no || '')}</td><td>${esc(r.customer || '')}</td><td>${r.total == null ? '<span class="mut">—</span>' : stkNf(r.total)}</td><td>${esc(r.reason || '')}</td><td>${esc((r.by_email || '').split('@')[0])}</td><td>${esc(bkDt(r.created_at))}</td><td><span class="asb" style="background:${st[1]};color:${st[2]}">${st[0]}</span>${r.error ? `<div class="no">${esc(r.error)}</div>` : ''}</td><td><button class="btn sm" data-ar="view" data-id="${r.id}">التفاصيل</button></td></tr>`;
+  }
+  return { html, n };
+}
+function arFill() {
+  const t = document.getElementById('ar-body'); if (!t) return; const r = arRows();
+  t.innerHTML = r.html || '<tr><td colspan="9" class="mut">لا توجد سجلات مطابقة.</td></tr>';
+  const c = document.getElementById('ar-cnt'); if (c) c.textContent = r.n + ' سجل';
+}
+function arTop() {
+  const ok = AR.rows.filter(r => r.state === 'deleted'), by = {}; ok.forEach(r => { by[r.reason] = (by[r.reason] || 0) + 1; });
+  const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = top.length ? top[0][1] : 1, val = ok.reduce((s, r) => s + (+r.total || 0), 0);
+  return `<div class="stk-sum"><div><span>المستندات الملغاة</span><b>${ok.length}</b></div><div><span>حجوزات</span><b>${ok.filter(r => r.doc_type === 'booking').length}</b></div><div><span>عروض أسعار</span><b>${ok.filter(r => r.doc_type === 'offer').length}</b></div><div><span>قيمتها (شاملة الضريبة)</span><b>${stkNf(val)}</b></div><div><span>لم تُحذف من أساس</span><b class="${AR.rows.some(r => r.state === 'delete_failed') ? 'stk0' : ''}">${AR.rows.filter(r => r.state === 'delete_failed').length}</b></div></div>
+  ${top.length ? `<h3 style="margin:14px 0 6px">أكثر أسباب الإلغاء</h3><div>${top.map(([k, v]) => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="min-width:190px">${esc(k)}</span><i style="display:block;height:10px;border-radius:5px;background:var(--accent-fill);width:${Math.max(6, Math.round(v / mx * 220))}px"></i><b>${v}</b></div>`).join('')}</div>` : ''}`;
+}
+function viewAsasArch() {
+  const head = (asasExec() ? qvSw('asas-arch') : '') + '<h2>أرشيف الإلغاء <span class="asb eq">تجريبي</span></h2>';
+  if (!asasExec()) return head + '<p class="note">لا تملك صلاحية هذا القسم.</p>';
+  if (AR.err) return head + `<p class="note">${esc(AR.err)}</p><button class="btn" data-ar="reload">إعادة المحاولة</button>`;
+  if (!AR.loaded) { arLoad(); return head + '<p class="sub">جارٍ جلب الأرشيف…</p>'; }
+  return head + `<p class="sub">كل حجز أو عرض سعر يُلغى من التطبيق يُحفظ هنا بنسخة كاملة وسبب، ثم يُحذف من أساس. <button class="btn sm" data-ar="reload">تحديث</button></p>${arTop()}
+  <div class="tool"><div class="grow"><input id="ar-q" type="search" placeholder="ابحث برقم المستند أو العميل أو السبب" autocomplete="off" value="${esc(AR.q)}" aria-label="بحث في الأرشيف"></div></div>
+  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['booking', 'حجوزات'], ['offer', 'عروض أسعار']].map(x => `<button type="button" data-ar="f" data-v="${x[0]}" class="${AR.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <p class="mut" style="margin:8px 2px" id="ar-cnt"></p>
+  <div class="tw"><table class="cu-t"><thead><tr><th>النوع</th><th>الرقم</th><th>العميل</th><th>الإجمالي</th><th>السبب</th><th>ألغاه</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody id="ar-body"></tbody></table></div>`;
+}
+const DOC_COLS = [['itemNo', 'رقم الصنف'], ['itemName', 'الاسم'], ['warehouseName', 'المستودع'], ['unitName', 'الوحدة'], ['quantity', 'الكمية'], ['price', 'السعر'], ['discount', 'الخصم'], ['taxValue', 'الضريبة']];
+async function asDocView(type, id, no) {
+  const nm = type === 'booking' ? 'حجز رقم ' : 'عرض سعر رقم ';
+  orDlg(nm + esc(String(no || '')), '<p class="sub">جارٍ التحميل من أساس…</p>');
+  try {
+    const r = await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'preview', type, id: String(id) }) });
+    const h = r.header || {}, it = Array.isArray(r.items) ? r.items : [];
+    const row = (type === 'booking' ? BK.rows : OF.rows).find(x => String(x.id) === String(id)) || {};
+    const cust = (h.customer && h.customer.name) || h.customerName || row.customer || '—';
+    const nn = v => (v == null ? 0 : +v || 0), tax = it.reduce((q, x) => q + nn(x.taxValue), 0);
+    const tot = h.amountTotal != null ? nn(h.amountTotal) : it.reduce((q, x) => q + nn(x.price) * nn(x.quantity) - nn(x.discount), 0) + tax, pre = tot - tax;
+    const dtot = `<div class="stk-sum" style="margin-top:12px"><div><span>الإجمالي قبل الضريبة</span><b>${stkNf(pre)}</b></div><div><span>إجمالي الضريبة</span><b>${stkNf(tax)}</b></div><div><span>الإجمالي مع الضريبة</span><b>${stkNf(tot)}</b></div></div>`;
+    let cols = DOC_COLS.filter(c => it.some(x => x && x[c[0]] != null));
+    if (!cols.length && it.length) cols = Object.keys(it[0]).filter(k => it[0][k] === null || typeof it[0][k] !== 'object').slice(0, 8).map(k => [k, k]);
+    const cell = v => v == null ? '<span class="mut">—</span>' : esc(typeof v === 'number' ? stkNf(v) : String(v));
+    /* مقارنة كمية كل صنف بالمتوفر في المخزون (كمية المستودع في أساس)؛ الصنف المكرر يُجمع */
+    const need = {}; it.forEach(x => { if (x && x.itemNo != null) need[x.itemNo] = (need[x.itemNo] || 0) + nn(x.quantity); });
+    const draw = (stk, stkErr) => {
+      const neg = it.filter(x => x && stk && stk[x.itemNo] != null && need[x.itemNo] > nn(stk[x.itemNo]));
+      const negNos = new Set(neg.map(x => x.itemNo));
+      const sumLine = stkErr ? `<p class="note">تعذّر قراءة المخزون للمقارنة: ${esc(stkErr)}</p>` : !stk ? '<p class="sub">جارٍ مقارنة الكميات بالمخزون…</p>' : negNos.size ? `<p class="note" style="border-color:#7c5cff"><b>${negNos.size}</b> من الأصناف سيُباع بالسالب (الكمية المطلوبة أكبر من المتوفر في المخزون).</p>` : '<p class="sub">كل الأصناف كمياتها متوفرة في المخزون.</p>';
+      const nameCell = x => esc(String(x.itemName == null ? '' : x.itemName)) + (negNos.has(x.itemNo) ? `<div><span class="asb hi">بالسالب: المتوفر ${stkNf(nn(stk[x.itemNo]))} والمطلوب ${stkNf(need[x.itemNo])}</span></div>` : '');
+      orDlg(nm + esc(String(h.no != null ? h.no : no || '')),
+        `<p class="sub">العميل: <b>${esc(cust)}</b> · التاريخ: <b>${esc(bkDt(h.dateTime))}</b> · عدد الأصناف: <b>${r.itemsCount == null ? it.length : r.itemsCount}</b>${h.note ? '<br>ملاحظة: ' + esc(h.note) : ''}<br><span class="mut">قراءة فقط من أساس.</span></p>
+        ${it.length ? sumLine : ''}
+        ${it.length ? `<div class="tw"><table class="cu-t"><thead><tr>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${it.map(x => `<tr>${cols.map(c => `<td>${c[0] === 'itemName' ? nameCell(x) : cell(x[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${dtot}` : '<p class="note">لا أصناف في هذا المستند.</p>'}`);
+    };
+    draw(null, '');
+    if (!it.length) return;
+    try {
+      /* كميات أصناف المستند تُقرأ مباشرة من أساس لهذه الأصناف فقط (سريع)؛ وإن لم يكن المخزون محمّلًا أو تعذّر ذلك تُقرأ بالطريقة الكاملة */
+      const stk = {}; let got = false;
+      if (AS.loaded) { const w = new Set(Object.keys(need).map(String)), L = AS.items.filter(x => w.has(String(x.itemNo))); if (L.length && L.every(x => x.itemId)) { try { await asLive(L); L.forEach(x => { stk[x.itemNo] = asAv(x); }); got = true; } catch (_) { } } }
+      if (!got) { const sr = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', itemNos: Object.keys(need), limit: 200 }) }); (Array.isArray(sr && sr.items) ? sr.items : []).forEach(x => { stk[x.itemNo] = asAv(x); }); }
+      if (document.getElementById('or-d') && document.getElementById('or-d').open) draw(stk, '');
+    } catch (e2) { if (document.getElementById('or-d') && document.getElementById('or-d').open) draw(null, (e2 && e2.message) || ''); }
+  } catch (e) { orDlg('تفاصيل المستند', `<p class="note">${esc((e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : (e && e.message) || ''))}</p>`); }
+}
+async function arView(id) {
+  orDlg('تفاصيل المستند الملغى', '<p class="sub">جارٍ التحميل…</p>');
+  try {
+    const r = (await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'archive-get', id: +id }) })).row || {}, it = Array.isArray(r.items) ? r.items : [];
+    const keys = it.length ? DOC_COLS.filter(c => c[0] in it[0]).map(c => c[0]) : [], kl = Object.fromEntries(DOC_COLS);
+    orDlg((r.doc_type === 'booking' ? 'حجز رقم ' : 'عرض سعر رقم ') + esc(r.doc_no || ''), `<p class="sub">العميل: <b>${esc(r.customer || '—')}</b> · الإجمالي: <b>${r.total == null ? '—' : stkNf(r.total)}</b> · السبب: <b>${esc(r.reason || '')}</b><br>ألغاه ${esc(r.by_email || '')} في ${esc(bkDt(r.created_at))}</p>
+      ${it.length ? `<div class="tw"><table class="cu-t"><thead><tr>${keys.map(k => `<th>${esc(kl[k] || k)}</th>`).join('')}</tr></thead><tbody>${it.map(x => `<tr>${keys.map(k => `<td>${x[k] == null ? '<span class="mut">—</span>' : esc(String(x[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="note">لا أصناف محفوظة.</p>'}`);
+  } catch (e) { orDlg('تفاصيل المستند الملغى', `<p class="note">${esc((e && e.message) || '')}</p>`); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-ar]'); if (!t) return; const a = t.dataset.ar;
+  if (a === 'reload') { AR.loaded = false; AR.err = ''; if (page === 'asas-arch') $('#hist').innerHTML = viewAsasArch(); }
+  else if (a === 'f') { AR.f = t.dataset.v; document.querySelectorAll('[data-ar="f"]').forEach(x => x.classList.toggle('on', x === t)); arFill(); }
+  else if (a === 'view') arView(t.dataset.id);
+});
+document.addEventListener('input', e => { if (e.target.id === 'ar-q') { AR.q = e.target.value; arFill(); } });
+/* تحديث تلقائي مؤقت للتجربة: كل 30 ثانية (المخزون الكبير كل 60 ثانية) ما دامت إحدى صفحتي أساس مفتوحة والتبويب ظاهر. سيحلّ محلّه المراقب الدائم في الخادم (المهمة 77) */
+function asAuto() {
+  if (document.hidden || (!asasOk() && !asasPg(page) && !((page === 'stock' || page === 'asas-stock') && asStockOk()))) return;
+  if ((page === 'asas-stock' || page === 'stock') && AS.loaded && !AS.loading && Date.now() - (AS.upd || 0) >= 60000) asLoad(true);
+  else if (page === 'asas-recv' && RC.loaded && !RC.loading && Date.now() - (RC.upd || 0) >= 30000) rcLoad(true);
+  else if (rcPg() && RC.loaded && !RC.loading && Date.now() - (RC.upd || 0) >= 60000) { rcLoad(true); if (RC.rec.done) rcRecLoad(true); if (RC.age.done) rcAgeLoad(true); }
+  else if (page === 'asas-book' && BK.loaded && !BK.loading && Date.now() - (BK.upd || 0) >= 30000) bkLoad(true);
+  else if (page === 'asas-offer' && OF.loaded && !OF.loading && Date.now() - (OF.upd || 0) >= 30000) ofLoad(true);
+}
+setInterval(asAuto, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) asAuto(); });
+
+function viewVault() {
+  const head = '<h2>الملفات</h2>';
+  if (!cloud.on) return head + '<p class="note">المزامنة السحابية غير مفعّلة، وقسم الملفات يحتاجها لحفظ الملفات.</p>';
+  if (!cloud.sess) return head + '<p class="sub">ملفاتك وصورك محفوظة وتصلك من أي جهاز.</p><button class="btn primary" id="acct-in">تسجيل الدخول</button>';
+  return head + `<div class="tool"><div class="grow"><input id="v-q" type="search" placeholder="ابحث باسم ملف أو مجلد" aria-label="بحث في الملفات" value="${esc(V.q)}"></div>
+    <button class="btn primary" data-vact="pick">رفع ملفات</button><button type="button" class="vdots tb" data-vact="menu" data-k="g" aria-label="خيارات الملفات" title="خيارات">${ICO.dots}</button><input type="file" id="v-in" multiple hidden></div>
+  <nav class="vcrumb" id="v-crumb" aria-label="مسار المجلد"></nav><p class="vtip">اضغط على الملف لفتحه داخل التطبيق، ومن زر ⋮ تجد: إعادة التسمية والنقل والحذف.</p><div id="v-grid"></div>`;
+}
+function vCrumb() {
+  const c = $('#v-crumb'); if (!c) return;
+  const parts = V.path ? V.path.split('/') : [];
+  c.innerHTML = (parts.length ? `<button type="button" class="vback" data-vact="up" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>رجوع</span></button>` : '') + `<button type="button" class="vcr${parts.length ? '' : ' on'}" data-vact="nav" data-p="">الملفات</button>` + parts.map((n, k) => { const p = parts.slice(0, k + 1).join('/'); return `<span class="sep">›</span><button type="button" class="vcr${k === parts.length - 1 ? ' on' : ''}" data-vact="nav" data-p="${esc(p)}" data-f="${esc(p)}">${esc(n)}</button>`; }).join('');
+}
+function vGrid() {
+  const g = $('#v-grid'); if (!g) return; vCrumb();
+  if (V.loading && !V.loaded) { g.innerHTML = SKL(); return; }
+  if (V.err) { g.innerHTML = `<p class="note" style="color:var(--bad)">${esc(V.err)}</p><button class="btn" data-vact="retry">إعادة المحاولة</button>`; return; }
+  const q = normAr(V.q || '');
+  const dirs = q ? vAllFolders().filter(f => qHas(vLeaf(f), q)) : vKids(V.path);
+  const files = V.items.filter(i => q ? qHas(i.name, q) : vFold(i) === V.path);
+  if (!dirs.length && !files.length) { g.innerHTML = `<p class="note">${q ? 'لا توجد نتائج مطابقة.' : V.path ? 'هذا المجلد فارغ. ارفع ملفات إليه أو أنشئ مجلدًا بداخله من زر ⋮ أعلى الصفحة.' : 'قسم الملفات فارغ. اضغط «رفع ملفات» لإضافة أول ملف.'}</p>`; return; }
+  g.innerHTML = '<div class="vgrid">' + dirs.map(f => {
+    const n = vCount(f), sub = vKids(f).length;
+    return `<div class="vc vfc" data-fp="${esc(f)}" data-f="${esc(f)}"><button type="button" class="vt fd" data-vact="openf" aria-label="فتح المجلد">${ICO.fold}</button><div class="vr"><b class="vn2" title="${esc(f)}">${esc(vLeaf(f))}</b><button type="button" class="vdots" data-vact="menu" data-k="d" aria-label="خيارات المجلد">${ICO.dots}</button></div><div class="vm">${n} ملف${sub ? ' · ' + sub + ' مجلد' : ''}${q && vPar(f) ? ' · في ' + esc(vPar(f)) : ''}</div></div>`;
+  }).join('') + files.map(i => {
+    const u = V.urls[i.id], img = vIsImg(i) && u ? `<img src="${esc(u.u)}" alt="" loading="lazy">` : `<span class="vx">${esc((String(i.name).split('.').pop() || '').slice(0, 4).toUpperCase())}</span>`;
+    return `<div class="vc" data-id="${i.id}" draggable="true"><button type="button" class="vt" data-vact="open" aria-label="فتح الملف">${img}</button><div class="vr"><b class="vn2" title="${esc(i.name)}">${esc(i.name)}</b><button type="button" class="vdots" data-vact="menu" data-k="f" aria-label="خيارات الملف">${ICO.dots}</button></div><div class="vm">${vSize(+i.size || 0)} · ${fmtWhen(Date.parse(i.created_at))}${q ? ' · ' + esc(vFold(i)) : ''}</div></div>`;
+  }).join('') + '</div>';
+  const miss = files.filter(i => vIsImg(i) && !V.urls[i.id]); if (miss.length) vSign(miss).then(() => { if (page === 'vault') vGridSoft(); });
+}
+let vSoft = 0; const vGridSoft = () => { clearTimeout(vSoft); vSoft = setTimeout(vGrid, 50); };
+/* تصغير الصور الكبيرة قبل الرفع */
+async function vShrink(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 700 * 1024) return file;
+  try {
+    const bmp = await createImageBitmap(file), k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)); if (b && b.size < file.size) return new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch (e) { }
+  return file;
+}
+async function vUpload(list) {
+  const uid = vUid(); if (!uid) { toast('سجّل الدخول أولًا'); return; }
+  let ok = 0; V.up += list.length; vBusy();
+  for (const f0 of list) {
+    try {
+      if (f0.size > VAULT.max * 4) throw new Error('too large');
+      const f = await vShrink(f0); if (f.size > VAULT.max) throw new Error('too large');
+      const ext = (f.name.match(/\.([A-Za-z0-9]{1,8})$/) || [])[0] || '', path = uid + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + ext.toLowerCase();
+      let store = 'r2', sha = null, r2err = null;
+      try {
+        const ct = f.type || 'application/octet-stream', sg = await vFn({ action: 'sign-put', bucket: VAULT.bucket, key: path, contentType: ct });
+        const pr = await fetch(sg.url, { method: 'PUT', headers: { 'Content-Type': sg.contentType || ct }, body: f }); if (!pr.ok) throw new Error('r2 ' + pr.status);
+        try { sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))).map(x => x.toString(16).padStart(2, '0')).join(''); } catch (_) { }
+      } catch (e0) { store = 'supabase'; sha = null; r2err = String((e0 && e0.message) || e0 || 'unknown').slice(0, 200); await cloud.http('/storage/v1/object/' + VAULT.bucket + '/' + path, { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'false' }, body: f }); }
+      const row = await cloud.http('/rest/v1/vault_files', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: f.name, folder: V.path || (/^image\//.test(f.type) ? 'صور' : 'عام'), size: f.size, mime: f.type || '', path, store, sha256: sha, r2_error: r2err }) });
+      if (row && row[0]) { V.items.unshift(row[0]); ok++; }
+    } catch (e) { toast('تعذر رفع «' + f0.name + '»: ' + vErr(e)); }
+    V.up--; vBusy();
+  }
+  V.loaded = true; V.err = ''; await vSign(V.items.filter(i => vIsImg(i) && !V.urls[i.id])); vGrid(); vUsage();
+  if (ok) toast(ok === 1 ? 'تم رفع الملف' : 'تم رفع ' + ok + ' ملفات');
+}
+function vBusy() { const b = document.querySelector('[data-vact=pick]'); if (b) { b.disabled = V.up > 0; b.textContent = V.up > 0 ? 'جارٍ الرفع (' + V.up + ')...' : 'رفع ملفات'; } }
+/* معاينة الملف داخل التطبيق (صورة أو PDF) على كل الأجهزة */
+let vObj = '', vTok = 0;
+const vPrev = it => vIsImg(it) || /pdf/i.test(it.mime || '') || /\.pdf$/i.test(it.name);
+async function vView(it, url) {
+  let d = document.getElementById('v-view');
+  if (!d) { d = document.createElement('dialog'); d.id = 'v-view'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.addEventListener('close', () => { vTok++; if (vObj) { URL.revokeObjectURL(vObj); vObj = ''; } d.innerHTML = ''; }); }
+  const my = ++vTok, isPdf = /pdf/i.test(it.mime || '') || /\.pdf$/i.test(it.name), img = vIsImg(it);
+  d.innerHTML = `<div class="h"><button type="button" class="vback" data-vx="x" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>رجوع</span></button><b>${esc(it.name)}</b><span class="vhb">${isPdf ? '<a class="btn sm" data-vx="ext" target="_blank" rel="noopener">فتح في الجهاز</a>' : ''}<button type="button" class="btn sm" data-vx="dl">تنزيل</button></span></div><div class="b" id="v-vb"><p class="note">جارٍ التحميل...</p></div>`;
+  d.querySelector('[data-vx=x]').onclick = () => d.close(); d.querySelector('[data-vx=dl]').onclick = () => vDownload(it);
+  if (!d.open) d.showModal();
+  try {
+    const r = await fetch(url); if (!r.ok) throw new Error('http ' + r.status);
+    let b = await r.blob(); if (my !== vTok) return; if (isPdf) b = new Blob([b], { type: 'application/pdf' });
+    vObj = URL.createObjectURL(b); const box = d.querySelector('#v-vb'), ex = d.querySelector('[data-vx=ext]'); if (ex) ex.href = vObj;
+    if (img) { box.innerHTML = `<img src="${vObj}" alt="" class="vimg">`; return; }
+    if (isPdf) {
+      /* عرض صفحات الـ PDF بمكتبة pdf.js ليعمل على أندرويد وآيفون وسطح المكتب */
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1), native = navigator.pdfViewerEnabled === true && !ios && !/Android/i.test(navigator.userAgent);
+      if (!native && window.pdfjsLib) {
+        try {
+          
+          const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await b.arrayBuffer()), disableFontFace: true, useSystemFonts: false }).promise; if (my !== vTok) return;
+          box.classList.add('pg'); box.innerHTML = '';
+          const W = Math.max(280, box.clientWidth - 16), dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+          for (let n = 1; n <= doc.numPages; n++) {
+            const pg = await doc.getPage(n); if (my !== vTok) return;
+            const v0 = pg.getViewport({ scale: 1 }), sc = W / v0.width, v = pg.getViewport({ scale: sc * dpr }), c = document.createElement('canvas');
+            c.width = v.width; c.height = v.height; c.style.width = Math.round(v.width / dpr) + 'px'; c.style.height = Math.round(v.height / dpr) + 'px'; c.className = 'vpg'; box.appendChild(c);
+            await pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise;
+          }
+          return;
+        } catch (e) { if (my !== vTok) return; box.classList.remove('pg'); }
+      }
+      box.innerHTML = `<iframe src="${vObj}" class="vpdf" title="${esc(it.name)}"></iframe>`; return;
+    }
+    d.close(); toast('لا تتوفر معاينة لهذا النوع، استخدم «تنزيل»');
+  } catch (e) { if (my === vTok) { d.close(); toast('تعذر فتح الملف'); } }
+}
+async function vDownload(it) {
+  let href = '';
+  if (it.store === 'r2') { try { const r = await vFn({ action: 'sign-get', bucket: VAULT.bucket, key: it.path, download: it.name }); href = (r && r.url) || ''; } catch (e) { } if (!href) { await vSbSign([it]); const u0 = V.urls[it.id]; if (u0) href = u0.u + (u0.u.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(it.name); } }
+  else { await vSign([it]); const u = V.urls[it.id]; if (u) href = u.u + (u.u.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(it.name); }
+  if (!href) { toast('تعذر تنزيل الملف'); return; }
+  const l = document.createElement('a'); l.href = href; l.rel = 'noopener'; document.body.appendChild(l); l.click(); l.remove();
+}
+async function vOpen(it) { if (!vPrev(it)) { vDownload(it); return; } await vSign([it]); const u = V.urls[it.id]; if (!u) { toast('تعذر فتح الملف'); return; } vView(it, u.u); }
+/* نافذة صغيرة للأسئلة والتأكيد واختيار المجلد */
+function vDlg(html) {
+  let d = document.getElementById('v-dlg');
+  if (!d) { d = document.createElement('dialog'); d.id = 'v-dlg'; document.body.appendChild(d); }
+  d.innerHTML = html; if (!d.open) d.showModal(); return d;
+}
+const vAsk = (title, value, okTxt) => new Promise(res => {
+  const d = vDlg(`<form method="dialog" class="vq"><b>${esc(title)}</b><input id="v-dv" maxlength="60" value="${esc(value || '')}" autocomplete="off"><div class="r"><button type="button" class="btn" data-no="1">إلغاء</button><button class="btn primary" value="ok">${esc(okTxt || 'حفظ')}</button></div></form>`);
+  const inp = d.querySelector('#v-dv'); let done = false; const fin = v => { if (done) return; done = true; d.close(); res(v); };
+  d.querySelector('[data-no]').onclick = () => fin(null); d.onclose = () => fin(null); d.querySelector('form').onsubmit = e => { e.preventDefault(); fin(inp.value.trim()); };
+  setTimeout(() => { inp.focus(); inp.select(); }, 30);
+});
+const vConfirm = (title, msg, okTxt) => new Promise(res => {
+  const d = vDlg(`<div class="vq"><b>${esc(title)}</b><p>${esc(msg)}</p><div class="r"><button type="button" class="btn" data-no="1">إلغاء</button><button type="button" class="btn primary danger" data-ok="1">${esc(okTxt || 'تأكيد')}</button></div></div>`);
+  let done = false; const fin = v => { if (done) return; done = true; d.close(); res(v); };
+  d.querySelector('[data-no]').onclick = () => fin(false); d.querySelector('[data-ok]').onclick = () => fin(true); d.onclose = () => fin(false);
+});
+const vPick = (title, exclude, allowRoot) => new Promise(res => {
+  const all = vAllFolders().filter(f => !exclude || !vUnder(f, exclude)), depth = f => f.split('/').length - 1;
+  const d = vDlg(`<div class="vq"><b>${esc(title)}</b><div class="vpick">${allowRoot ? '<button type="button" class="vpi" data-pp="">الملفات (المستوى الرئيسي)</button>' : ''}${all.map(f => `<button type="button" class="vpi" data-pp="${esc(f)}" style="padding-inline-start:${12 + depth(f) * 18}px">${ICO.fold}${esc(vLeaf(f))}</button>`).join('')}</div><div class="r"><button type="button" class="btn" data-no="1">إلغاء</button></div></div>`);
+  let done = false; const fin = v => { if (done) return; done = true; d.close(); res(v); };
+  d.querySelector('[data-no]').onclick = () => fin(null); d.onclose = () => fin(null); d.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => fin(b.dataset.pp));
+});
+const vName = n => { n = (n || '').trim(); if (!n) return ''; if (/[\/\\]/.test(n)) { toast('اسم المجلد لا يحتوي على /'); return ''; } return n.slice(0, 40); };
+/* نقل ملف إلى مجلد */
+async function vMove(id, folder) {
+  const it = V.items.find(x => x.id === id); if (!it || !folder || vFold(it) === folder) return;
+  try { await cloud.http('/rest/v1/vault_files?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ folder }) }); it.folder = folder; vGrid(); toast('نُقل الملف إلى «' + vLeaf(folder) + '»'); }
+  catch (e) { toast('تعذر النقل: ' + vErr(e)); }
+}
+/* إعادة تسمية مجلد أو نقله (يغيّر مسار كل ما بداخله) */
+async function vFolderMove(oldp, newp) {
+  if (!newp || oldp === newp) return; if (vUnder(newp, oldp)) { toast('لا يمكن نقل المجلد إلى داخل نفسه'); return; }
+  try {
+    const dist = [...new Set(V.items.map(vFold).filter(f => vUnder(f, oldp)))];
+    for (const f of dist) await cloud.http('/rest/v1/vault_files?folder=eq.' + encodeURIComponent(f), { method: 'PATCH', body: JSON.stringify({ folder: newp + f.slice(oldp.length) }) });
+    V.items.forEach(i => { const f = vFold(i); if (vUnder(f, oldp)) i.folder = newp + f.slice(oldp.length); });
+    const ex = [...V.extra].map(p => vUnder(p, oldp) ? newp + p.slice(oldp.length) : p); V.extra = new Set(ex); V.extra.add(newp); V.hide.delete(newp);
+    if (['صور', 'كتالوجات', 'فواتير'].includes(oldp)) V.hide.add(oldp);
+    if (V.path && vUnder(V.path, oldp)) V.path = newp + V.path.slice(oldp.length);
+    vSaveF(); vGrid(); toast('تم');
+  } catch (e) { toast('تعذر التنفيذ: ' + vErr(e)); }
+}
+async function vFolderDel(p) {
+  const n = V.items.filter(i => vUnder(vFold(i), p)).length, dest = vPar(p) || 'عام';
+  if (p === 'عام') { toast('مجلد «عام» أساسي ولا يُحذف'); return; }
+  if (!await vConfirm('حذف المجلد «' + vLeaf(p) + '»؟', n ? 'ستُنقل ' + n + ' ملفات بداخله (مع المجلدات الفرعية) إلى «' + vLeaf(dest) + '» ولن يُحذف أي ملف.' : 'المجلد فارغ وسيُحذف.', 'حذف المجلد')) return;
+  try {
+    if (n) {
+      const dist = [...new Set(V.items.map(vFold).filter(f => vUnder(f, p)))];
+      for (const f of dist) await cloud.http('/rest/v1/vault_files?folder=eq.' + encodeURIComponent(f), { method: 'PATCH', body: JSON.stringify({ folder: dest }) });
+      V.items.forEach(i => { if (vUnder(vFold(i), p)) i.folder = dest; });
+    }
+    V.extra = new Set([...V.extra].filter(x => !vUnder(x, p))); if (['صور', 'كتالوجات', 'فواتير'].includes(p)) V.hide.add(p);
+    if (V.path && vUnder(V.path, p)) V.path = vPar(p); vSaveF(); vGrid(); vUsage(); toast('حُذف المجلد');
+  } catch (e) { toast('تعذر حذف المجلد: ' + vErr(e)); }
+}
+async function vNewFolder(parent) {
+  const n = vName(await vAsk('مجلد جديد' + (parent ? ' داخل «' + vLeaf(parent) + '»' : ''), '', 'إنشاء')); if (!n) return;
+  const p = parent ? parent + '/' + n : n; if (vAllFolders().includes(p)) { toast('يوجد مجلد بهذا الاسم'); return; }
+  V.extra.add(p); V.hide.delete(p); vSaveF(); V.path = p; V.q = ''; const qi = $('#v-q'); if (qi) qi.value = ''; vGrid(); toast('أُنشئ المجلد «' + n + '»');
+}
+/* قائمة الخيارات ⋮ */
+function vMenuClose() { const m = document.getElementById('v-menu'); if (m) m.remove(); }
+function vMenu(btn) {
+  vMenuClose(); const k = btn.dataset.k, card = btn.closest('.vc'), m = document.createElement('div'); m.id = 'v-menu'; m.setAttribute('role', 'menu');
+  let rows = [];
+  if (k === 'g') rows = [['newf', 'مجلد جديد' + (V.path ? ' هنا' : '')], ['refresh', 'تحديث القائمة']];
+  else if (k === 'd') rows = [['openf', 'فتح'], ['newsub', 'مجلد جديد بداخله'], ['renf', 'إعادة التسمية'], ['movf', 'نقل إلى...'], ['delf', 'حذف المجلد', 1]];
+  else rows = [['open', vPrev((V.items.find(x => x.id === card.dataset.id)) || {}) ? 'فتح' : 'تنزيل'], ['dl', 'تنزيل'], ['ren', 'إعادة التسمية'], ['mov', 'نقل إلى...'], ['del', 'حذف', 1]].filter((r, i, a) => !(r[0] === 'dl' && a[0][1] === 'تنزيل'));
+  m.innerHTML = rows.map(r => `<button type="button" role="menuitem" data-vm="${r[0]}"${r[2] ? ' class="bad"' : ''}>${esc(r[1])}</button>`).join('');
+  m._ctx = { card, k }; document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  let x = r.left; if (x + w > innerWidth - 8) x = innerWidth - w - 8; if (x < 8) x = 8;
+  let y = r.bottom + 4; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 4);
+  m.style.left = x + 'px'; m.style.top = y + 'px';
+}
+document.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.vc[data-id]'); if (c) { e.dataTransfer.setData('text/plain', c.dataset.id); e.dataTransfer.effectAllowed = 'move'; } });
+const vDrop = e => e.target.closest && e.target.closest('[data-f]');
+document.addEventListener('dragover', e => { const f = vDrop(e); if (f && f.dataset.f && V.items.length) { e.preventDefault(); f.classList.add('drop'); } });
+document.addEventListener('dragleave', e => { const f = vDrop(e); if (f) f.classList.remove('drop'); });
+document.addEventListener('drop', e => { const f = vDrop(e); if (!f || !f.dataset.f) return; const id = e.dataTransfer.getData('text/plain'); if (!id || !V.items.some(x => x.id === id)) return; e.preventDefault(); f.classList.remove('drop'); vMove(id, f.dataset.f); });
+document.addEventListener('click', async e => {
+  const mi = e.target.closest('#v-menu [data-vm]');
+  if (mi) {
+    const m = mi.closest('#v-menu'), c = m._ctx, card = c.card, a = mi.dataset.vm; vMenuClose();
+    const it = card && card.dataset.id ? V.items.find(x => x.id === card.dataset.id) : null, fp = card && card.dataset.fp;
+    if (a === 'newf') vNewFolder(V.path); else if (a === 'refresh') { V.loaded = false; vLoad(true); }
+    else if (a === 'openf') { V.path = fp; V.q = ''; const qi = $('#v-q'); if (qi) qi.value = ''; vGrid(); }
+    else if (a === 'newsub') vNewFolder(fp);
+    else if (a === 'renf') { const n = vName(await vAsk('إعادة تسمية المجلد', vLeaf(fp))); if (!n || n === vLeaf(fp)) return; const np = (vPar(fp) ? vPar(fp) + '/' : '') + n; if (vAllFolders().includes(np)) { toast('يوجد مجلد بهذا الاسم'); return; } vFolderMove(fp, np); }
+    else if (a === 'movf') { const to = await vPick('نقل المجلد «' + vLeaf(fp) + '» إلى', fp, true); if (to == null || to === vPar(fp)) return; const np = (to ? to + '/' : '') + vLeaf(fp); if (vAllFolders().includes(np)) { toast('يوجد مجلد بهذا الاسم في الوجهة'); return; } vFolderMove(fp, np); }
+    else if (a === 'delf') vFolderDel(fp);
+    else if (a === 'open' && it) vOpen(it); else if (a === 'dl' && it) vDownload(it);
+    else if (a === 'ren' && it) { const n = await vAsk('إعادة تسمية الملف', it.name); if (!n || n === it.name) return; try { await cloud.http('/rest/v1/vault_files?id=eq.' + encodeURIComponent(it.id), { method: 'PATCH', body: JSON.stringify({ name: n }) }); it.name = n; vGrid(); toast('تم تغيير الاسم'); } catch (e2) { toast('تعذر تغيير الاسم: ' + vErr(e2)); } }
+    else if (a === 'mov' && it) { const to = await vPick('نقل الملف إلى', '', false); if (to) vMove(it.id, to); }
+    else if (a === 'del' && it) {
+      if (!await vConfirm('حذف الملف؟', '«' + it.name + '» سيُحذف نهائيًا.', 'حذف')) return;
+      try {
+        if (it.store === 'r2') { await vFn({ action: 'delete', bucket: VAULT.bucket, key: it.path }); try { await cloud.http('/storage/v1/object/' + VAULT.bucket, { method: 'DELETE', body: JSON.stringify({ prefixes: [it.path] }) }); } catch (_) { } }
+        else await cloud.http('/storage/v1/object/' + VAULT.bucket, { method: 'DELETE', body: JSON.stringify({ prefixes: [it.path] }) });
+        await cloud.http('/rest/v1/vault_files?id=eq.' + encodeURIComponent(it.id), { method: 'DELETE' });
+        V.items = V.items.filter(x => x.id !== it.id); delete V.urls[it.id]; vGrid(); vUsage(); toast('حُذف الملف');
+      } catch (e2) { toast('تعذر الحذف: ' + vErr(e2)); }
+    }
+    return;
+  }
+  const t = e.target.closest('[data-vact]');
+  if (!e.target.closest('#v-menu') && !(t && t.dataset.vact === 'menu')) vMenuClose();
+  if (!t) return; const a = t.dataset.vact, card = t.closest('.vc'), it = card && card.dataset.id && V.items.find(x => x.id === card.dataset.id);
+  if (a === 'pick') $('#v-in').click();
+  else if (a === 'retry') { V.loaded = false; vLoad(true); }
+  else if (a === 'nav') { V.path = t.dataset.p; vGrid(); }
+  else if (a === 'up') { V.path = vPar(V.path); vGrid(); }
+  else if (a === 'openf') { V.path = card.dataset.fp; V.q = ''; const qi = $('#v-q'); if (qi) qi.value = ''; vGrid(); }
+  else if (a === 'menu') { e.stopPropagation(); const open = document.getElementById('v-menu'); if (open && open._btn === t) { vMenuClose(); return; } vMenu(t); const mm = document.getElementById('v-menu'); if (mm) mm._btn = t; }
+  else if (a === 'open' && it) vOpen(it);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') vMenuClose(); });
+window.addEventListener('scroll', vMenuClose, { passive: true }); window.addEventListener('resize', vMenuClose);
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'v-in') { const l = [...t.files]; t.value = ''; if (l.length) vUpload(l); } });
+document.addEventListener('input', e => { if (e.target.id === 'v-q') { V.q = e.target.value; vGrid(); } });
+/* لا يُنقل التركيز إلى أول زر في النافذة عند فتحها بالفأرة أو اللمس، فلا يظهر إطار التركيز الأحمر */
+{ let kb = false; addEventListener('keydown', () => { kb = true; }, true); addEventListener('pointerdown', () => { kb = false; }, true);
+  const o = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function () { o.apply(this, arguments); if (!kb) { const a = document.activeElement; if (a && this.contains(a) && /^(BUTTON|A)$/.test(a.tagName)) a.blur(); } }; }
+/* تعطيل التكبير بالقرص ليبدو كتطبيق (آيفون) */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
+window.addEventListener('hashchange', () => { const p = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'stock', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns', 'chats', 'pstats', 'asas-stock', 'asas-recv', 'asas-rcpt', 'asas-fin', 'asas-stmt', 'asas-book', 'asas-offer', 'asas-arch', 'asas-buy', 'inputs'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; if (p !== page) { page = p; render(); } });
+render();
+cloud.run();

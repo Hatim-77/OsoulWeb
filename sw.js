@@ -1,5 +1,5 @@
 /* خدمة التخزين المؤقت لتطبيق أصول القطع: تعمل بدون إنترنت بعد أول فتح */
-const V = 'usool-v366', CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3'];
+const V = 'usool-v367', CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3'];
 const LIBS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 /* التثبيت: تُحفظ الصفحتان وملفاتهما (css وjs) كما تذكرها الصفحة نفسها، فلا قائمة تُحدَّث يدويًا؛ وتعذّر ملف واحد لا يُفشل التثبيت */
 self.addEventListener('install', e => {
@@ -7,7 +7,7 @@ self.addEventListener('install', e => {
     const c = await caches.open(V), add = u => c.add(u).catch(() => { });
     await Promise.all(CORE.map(add));
     for (const pg of ['./index.html', './order.html']) {
-      try { const t = await (await fetch(pg, { cache: 'no-cache' })).text(); await Promise.all([...t.matchAll(/(?:src|href)="((?!https?:)[^"]+\.(?:css|js))"/g)].map(m => add('./' + m[1]))); await add(pg); } catch (_) { }
+      try { const t = await (await fetch(pg, { cache: 'no-cache' })).text(); await Promise.all([...t.matchAll(/(?:src|href)="((?:css|js)\/[^"]+)"/g)].map(m => add('./' + m[1]))); await add(pg); } catch (_) { }
     }
     await self.skipWaiting();
   })());

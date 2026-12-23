@@ -1,0 +1,36 @@
+/* ===== عناصر الإدخال بهوية التطبيق: التاريخ، القوائم المنسدلة، الألوان، اقتراحات الكتابة (بدل عناصر المتصفح) ===== */
+select:not([data-native]):not([multiple]){pointer-events:none}
+input.nx-dt{cursor:pointer;direction:ltr;text-align:center;padding-inline-end:34px;background-repeat:no-repeat;background-position:left 10px center;background-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+input[type=color]{pointer-events:auto;cursor:pointer}
+dialog.nxp{width:min(360px,calc(100vw - 24px));max-width:calc(100vw - 24px);padding:0;overflow:hidden;box-sizing:border-box}
+dialog.nxp *{box-sizing:border-box}
+dialog.nxp::backdrop{background:rgba(5,8,10,.55)}
+.nxp .nxh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 8px}
+.nxp .nxh b{font-size:16px;min-width:0;overflow-wrap:anywhere}
+.nxp .nxb{padding:6px 16px 14px}
+.nxp .nxf{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:10px 16px 16px;border-top:1px dashed var(--line)}
+.nxp .nxa{width:40px;height:40px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.nxp .nxt{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-weight:800;font-size:16px;cursor:pointer;padding:8px}
+.nxp .nxw,.nxp .nxd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;direction:rtl}
+.nxp .nxw span{text-align:center;font-size:11px;color:var(--ink3,#7a818a);padding:6px 0}
+.nxp .nxd button,.nxp .nxm button{height:40px;border-radius:12px;border:1px solid transparent;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;padding:0}
+.nxp .nxd button:disabled{opacity:.3;cursor:default}
+.nxp .nxd button.td,.nxp .nxm button.td{border-color:var(--line)}
+.nxp .nxd button.on,.nxp .nxm button.on{background:var(--accent-fill,#d6382f);color:#fff;font-weight:800}
+.nxp .nxm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.nxp .nxm button{height:46px}
+.nxp .nxc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.nxp .nxc button{aspect-ratio:1;border-radius:12px;border:2px solid transparent;cursor:pointer;padding:0}
+.nxp .nxc button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel)}
+.nxp .nxx{display:flex;gap:10px;align-items:center}
+.nxp .nxx i{flex:0 0 44px;height:44px;border-radius:12px;border:1px solid var(--line)}
+.nxp .nxx input{direction:ltr;text-align:center;text-transform:uppercase}
+.nx-sg{display:flex;flex-direction:column;gap:4px;margin:4px 0 10px;max-height:190px;overflow-y:auto;overscroll-behavior:contain}
+.nx-sg button{text-align:start;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+/* خانات الاختيار وأزرار البحث والأرقام: بهوية التطبيق بدل شكل المتصفح */
+input[type=checkbox]:not(.sw input){-webkit-appearance:none;appearance:none;width:20px;height:20px;flex:0 0 20px;margin:0;border:1.5px solid var(--line);border-radius:6px;background:var(--panel2);cursor:pointer;position:relative;vertical-align:middle;transition:background .15s,border-color .15s}
+input[type=checkbox]:not(.sw input):checked{background:var(--accent-fill,#d6382f);border-color:var(--accent-fill,#d6382f)}
+input[type=checkbox]:not(.sw input):checked::after{content:"";position:absolute;inset-inline-start:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+input[type=checkbox]:not(.sw input):disabled{opacity:.45;cursor:default}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
