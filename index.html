@@ -26,7 +26,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" onerror="var x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(x)"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>/* مسار عامل pdf.js يُضبط مرة واحدة هنا */try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) { }</script>
-<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="main.css">
 </head>
 <body>
 <div id="intro" role="img" aria-label="شركة أصول القطع"><div class="ibg" aria-hidden="true"><i class="ib ib1"></i><i class="ib ib2"></i><i class="ig"></i><i class="ip" style="left:44%;--w:3px;--d:10s;--t:3.9s"></i><i class="ip" style="left:12%;--w:2px;--d:9s;--t:3.5s"></i><i class="ip" style="left:67%;--w:3px;--d:7s;--t:0.5s"></i><i class="ip" style="left:56%;--w:2px;--d:8s;--t:0.5s"></i><i class="ip" style="left:57%;--w:2px;--d:13s;--t:3.4s"></i><i class="ip" style="left:31%;--w:2px;--d:11s;--t:3.5s"></i><i class="ip" style="left:9%;--w:3px;--d:7s;--t:3.3s"></i><i class="ip" style="left:20%;--w:3px;--d:10s;--t:0.9s"></i><i class="ip" style="left:18%;--w:3px;--d:11s;--t:4.9s"></i><i class="ip" style="left:26%;--w:2px;--d:11s;--t:3.4s"></i><i class="ip" style="left:27%;--w:3px;--d:7s;--t:3.3s"></i><i class="ip" style="left:11%;--w:2px;--d:11s;--t:1.2s"></i><i class="ip" style="left:90%;--w:4px;--d:13s;--t:1.9s"></i><i class="ip" style="left:77%;--w:4px;--d:9s;--t:1.8s"></i><i class="ip" style="left:26%;--w:3px;--d:7s;--t:3.4s"></i><i class="ip" style="left:70%;--w:4px;--d:9s;--t:4.4s"></i></div><div class="il"><div class="ilg"><svg viewBox="0 0 160 160" aria-hidden="true"><g transform="translate(80 80) scale(1.1) translate(-80 -80)"><circle class="dc" pathLength="1" cx="60" cy="80" r="24" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" style="stroke:var(--bg,#0e0f10)" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path class="ds" pathLength="1" d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#d63a33" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><div><div class="i1">شركة أصول القطع</div><div class="i2"></div><div class="i3">OSOUL PARTS CO.</div></div></div></div>
@@ -37,7 +37,7 @@
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.7.7</bdi></div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار <bdi dir="ltr" id="appver-n">7.7.8</bdi></div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -55,41 +55,41 @@
 <input id="file-quote" type="file" multiple accept=".pdf,.xlsx,.xls,.xlsm,.csv,.tsv,.txt" style="display:none">
 <input id="file-mine" type="file" multiple accept=".pdf,.xlsx,.xls,.xlsm,.csv,.tsv,.txt" style="display:none">
 
-<script src="js/01-read.js"></script>
-<script src="js/02-compare.js"></script>
-<script src="js/03-cloud.js"></script>
-<script src="js/04-events.js"></script>
-<script src="js/05-quote.js"></script>
-<script src="js/06-parts-data.js"></script>
-<script src="js/07-quote-print.js"></script>
-<script src="js/08-vault.js"></script>
-<script src="js/09-stock.js"></script>
-<script src="js/10-asas-stock.js"></script>
-<script src="js/11-transit.js"></script>
-<script src="js/12-inputs.js"></script>
-<script src="js/13-buylist.js"></script>
-<script src="js/14-downloads.js"></script>
-<script src="js/15-pdf.js"></script>
-<script src="js/16-asas-finance.js"></script>
-<script src="js/17-asas-orders.js"></script>
-<script src="js/18-asas-misc.js"></script>
-<script src="js/20-compare-special.js"></script>
-<script src="js/21-compare-special2.js"></script>
-<script src="js/22-ui-misc.js"></script>
-<script src="js/23-customers-orders.js"></script>
-<script src="js/24-order-chat-stats.js"></script>
-<script src="js/25-comm.js"></script>
-<script src="js/26-catalog.js"></script>
-<script src="js/27-admin.js"></script>
-<script src="js/28-portal.js"></script>
-<script src="js/29-portal2.js"></script>
-<script src="js/30-menu.js"></script>
-<link rel="stylesheet" href="css/extra.css">
-<script src="js/31-home-nav.js"></script>
-<script src="js/32-tour.js"></script>
-<link id="patch-css" rel="stylesheet" href="css/patch.css">
-<script id="patch-js" src="js/patch.js"></script>
-<link id="nxui-css" rel="stylesheet" href="css/nxui.css">
-<script id="nxui-js" src="js/nxui.js"></script>
+<script src="01-read.js"></script>
+<script src="02-compare.js"></script>
+<script src="03-cloud.js"></script>
+<script src="04-events.js"></script>
+<script src="05-quote.js"></script>
+<script src="06-parts-data.js"></script>
+<script src="07-quote-print.js"></script>
+<script src="08-vault.js"></script>
+<script src="09-stock.js"></script>
+<script src="10-asas-stock.js"></script>
+<script src="11-transit.js"></script>
+<script src="12-inputs.js"></script>
+<script src="13-buylist.js"></script>
+<script src="14-downloads.js"></script>
+<script src="15-pdf.js"></script>
+<script src="16-asas-finance.js"></script>
+<script src="17-asas-orders.js"></script>
+<script src="18-asas-misc.js"></script>
+<script src="20-compare-special.js"></script>
+<script src="21-compare-special2.js"></script>
+<script src="22-ui-misc.js"></script>
+<script src="23-customers-orders.js"></script>
+<script src="24-order-chat-stats.js"></script>
+<script src="25-comm.js"></script>
+<script src="26-catalog.js"></script>
+<script src="27-admin.js"></script>
+<script src="28-portal.js"></script>
+<script src="29-portal2.js"></script>
+<script src="30-menu.js"></script>
+<link rel="stylesheet" href="extra.css">
+<script src="31-home-nav.js"></script>
+<script src="32-tour.js"></script>
+<link id="patch-css" rel="stylesheet" href="patch.css">
+<script id="patch-js" src="patch.js"></script>
+<link id="nxui-css" rel="stylesheet" href="nxui.css">
+<script id="nxui-js" src="nxui.js"></script>
 </body>
 </html>
