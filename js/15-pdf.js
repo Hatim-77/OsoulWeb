@@ -121,7 +121,7 @@ function byXlsx() {
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-by]'); if (!t) return; const a = t.dataset.by, v = t.dataset.v;
-  if (a === 'reload') { BY.sold = null; BY.err = ''; byRedraw(); }
+  if (a === 'reload') { BY.sold = null; BY.err = ''; BY.force = true; byRedraw(); }
   else if (a === 'days') { BY.days = +v; BY.sold = null; byRedraw(); }
   else if (a === 'cover' || a === 'target') { BY[a] = +v; byRedraw(); }
   else if (a === 'f') { BY.f = v; byRedraw(); }

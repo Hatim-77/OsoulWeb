@@ -3,15 +3,30 @@
 const BY = { sold: null, span: 90, loading: false, err: '', days: 90, cover: 30, target: 45, f: 'all', q: '', ai: {}, aiBusy: false, aiMsg: '', sel: {}, qty: {}, path: '', upd: null, trunc: false };
 const byN = v => { v = +v; return isFinite(v) ? v : 0; };
 function byRedraw() { if (page !== 'asas-buy') return; const h = $('#hist'); if (h) { h.innerHTML = viewAsasBuy(); byFill(); } }
+/* مبيعات الأصناف: تُحفظ في السحابة (analysis_cache) فتظهر القائمة فورًا من آخر حساب، ثم تُحدَّث بصمت في الخلفية إن مضى على الحفظ أكثر من 10 دقائق. جلب المخزون ومبيعات أساس والوارد يجري معًا لا بالتتابع */
+const BY_FRESH = 10 * 60e3;
+const bySalesApply = (r, at) => { BY.sold = new Map((r.sold || []).map(x => [String(x.itemNo), x])); BY.span = r.days || BY.days; BY.path = r.path || ''; BY.trunc = !!r.truncated; BY.upd = at; };
+const bySalesPut = (key, r, at) => cloud.http('/rest/v1/analysis_cache?on_conflict=user_id,k', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ k: key, v: { at, days: r.days || BY.days, path: r.path || '', trunc: !!r.truncated, sold: (r.sold || []).map(x => [String(x.itemNo), byN(x.qty)]) }, updated_at: new Date().toISOString() }]) }).catch(() => { });
+const bySalesErr = r => 'تعذر تحديد تقرير مبيعات الأصناف في أساس.' + (r && r.tried && r.tried.length ? ' جُرّب: ' + r.tried.map(x => x.path.split('/').slice(-2, -1)[0] + (x.error ? ' (' + String(x.error).slice(0, 60) + ')' : x.rows === 0 ? ' (فارغ)' : ' (حقول غير مفهومة)')).join('، ') : '');
 async function byLoad() {
-  if (BY.loading) return; BY.loading = true; BY.err = '';
+  if (BY.loading) return; BY.loading = true; BY.err = ''; const force = BY.force, key = 'buysales:' + BY.days; BY.force = false;
   try {
-    if (!AS.loaded) { if (AS.loading) await asWait(); if (!AS.loaded) await asLoad(true); }
+    const cg = force ? Promise.resolve(null) : acx.get(key).catch(() => null);
+    const stockP = (async () => { if (!AS.loaded) { if (AS.loading) await asWait(); if (!AS.loaded) await asLoad(true); } })(), inbP = inbLoad(true);
+    const cached = await cg, hit = cached && Array.isArray(cached.sold) && cached.at;
+    const fetchSales = () => cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'sales', days: BY.days }) });
+    const salesP = !hit || Date.now() - cached.at > BY_FRESH ? fetchSales() : null; salesP && salesP.catch(() => { });
+    await Promise.all([stockP, inbP]);
     if (!AS.loaded) throw new Error('تعذر تحميل المخزون من أساس.');
-    await inbLoad(true);
-    const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'sales', days: BY.days }) });
-    if (!r || !r.ok) { BY.sold = null; BY.err = 'تعذر تحديد تقرير مبيعات الأصناف في أساس.' + (r && r.tried && r.tried.length ? ' جُرّب: ' + r.tried.map(x => x.path.split('/').slice(-2, -1)[0] + (x.error ? ' (' + String(x.error).slice(0, 60) + ')' : x.rows === 0 ? ' (فارغ)' : ' (حقول غير مفهومة)')).join('، ') : ''); }
-    else { BY.sold = new Map((r.sold || []).map(x => [String(x.itemNo), x])); BY.span = r.days || BY.days; BY.path = r.path || ''; BY.trunc = !!r.truncated; BY.upd = Date.now(); BY.ai = {}; await byCacheLoad(); }
+    if (hit) {
+      bySalesApply({ sold: cached.sold.map(x => ({ itemNo: x[0], qty: x[1] })), days: cached.days, path: cached.path, truncated: cached.trunc }, cached.at); BY.ai = {}; await byCacheLoad();
+      BY.loading = false; byRedraw();
+      if (salesP) { try { const r = await salesP; if (r && r.ok) { const at = Date.now(); bySalesApply(r, at); BY.ai = {}; await byCacheLoad(); bySalesPut(key, r, at); byRedraw(); } } catch (_) { /* تبقى النسخة المحفوظة */ } }
+      return;
+    }
+    const r = await salesP;
+    if (!r || !r.ok) { BY.sold = null; BY.err = bySalesErr(r); }
+    else { const at = Date.now(); bySalesApply(r, at); BY.ai = {}; await byCacheLoad(); bySalesPut(key, r, at); }
   } catch (e) { BY.sold = null; BY.err = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب المبيعات من أساس: ' + ((e && e.message) || ''); }
   BY.loading = false; byRedraw();
 }
