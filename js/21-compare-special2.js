@@ -108,7 +108,7 @@
     const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, 'المقارنة');
     try { xlsxToDl(wb, ('مقارنة-خاصة-' + KIND_AR[kind] + '-' + cur().name).replace(/[\\/:*?"<>|]/g, '-') + '.xlsx'); } catch (e) { toast('تعذر إنشاء الملف.'); }
   };
-  const barHtml = () => `<button type="button" class="btn" data-cc="offers">إضافة من العروض</button><button type="button" class="btn" data-cc="file">رفع ملف</button>${L().length ? '<button type="button" class="btn" data-cc="xl">تنزيل Excel</button><button type="button" class="btn primary" data-cc="save">حفظ المقارنة</button>' : ''}<button type="button" class="btn link" data-cc="ren">إعادة تسمية</button><button type="button" class="btn link" data-cc="dell">${armD ? 'اضغط مرة أخرى للتأكيد' : 'حذف المقارنة'}</button>${L().length ? `<button type="button" class="btn link" data-cc="clear">${armed ? 'اضغط مرة أخرى للتأكيد' : 'مسح الأصناف'}</button><span class="cnt" style="margin-inline-start:auto"><b>${L().length}</b> صنف</span>` : ''}`;
+  const barHtml = () => `<button type="button" class="btn" data-cc="offers">إضافة من العروض</button><button type="button" class="btn" data-cc="file">رفع ملف</button><button type="button" class="btn" data-cc="vis" id="cc-visb">${typeof bsrIco === 'function' ? bsrIco('read') : ''}قراءة بصير</button>${L().length ? '<button type="button" class="btn" data-cc="xl">تنزيل Excel</button><button type="button" class="btn primary" data-cc="save">حفظ المقارنة</button>' : ''}<button type="button" class="btn link" data-cc="ren">إعادة تسمية</button><button type="button" class="btn link" data-cc="dell">${armD ? 'اضغط مرة أخرى للتأكيد' : 'حذف المقارنة'}</button>${L().length ? `<button type="button" class="btn link" data-cc="clear">${armed ? 'اضغط مرة أخرى للتأكيد' : 'مسح الأصناف'}</button><span class="cnt" style="margin-inline-start:auto"><b>${L().length}</b> صنف</span>` : ''}`;
   const body = () => {
     if (view === 'offers') {
       const offs = saved.filter(f => !f.mine && (kind === 'all' || (kind === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota'))).sort((a, b) => (b.date || 0) - (a.date || 0));
@@ -118,7 +118,7 @@
     return `<div id="cc-tabs">${tabsHtml()}</div><p class="note" style="margin:0 0 8px">أصناف تختارها بنفسك، وتُقارن أسعارها عند شركات ${KIND_AR[kind]} الفعّالة في المقارنة.</p>
     <input type="search" id="cc-q" placeholder="اكتب أول رقمين من رقم الصنف أو اسمه" autocomplete="off"><div class="ccsug" id="cc-sug"></div>
     <div class="ccbar" id="cc-bar">${barHtml()}</div>
-    <input type="file" id="cc-file" hidden multiple accept=".pdf,.xlsx,.xls,.xlsm,.csv,.txt"><div id="cc-res">${table()}</div>`;
+    <input type="file" id="cc-file" hidden multiple accept=".pdf,.xlsx,.xls,.xlsm,.csv,.txt"><input type="file" id="cc-vis" hidden accept="image/*,.pdf"><div id="cc-res">${table()}</div>`;
   };
   const draw = () => { d.innerHTML = `<div class="h"><b>مقارنة خاصة</b><div class="cck" role="tablist" aria-label="نوع الأصناف">${['nissan', 'toyota', 'all'].map(k => `<button type="button" role="tab" aria-selected="${k === kind}" class="${k === kind ? 'on' : ''}" data-cc="kind" data-k="${k}">${k === 'all' ? 'الكل' : KIND_AR[k]}<small>${CC[k].lists.reduce((n, l) => n + l.items.length, 0)}</small></button>`).join('')}</div><button type="button" class="btn sm" data-cc="close">إغلاق</button></div><div class="b">${body()}</div>`; };
   const redrawRes = () => { const r = $('#cc-res'); if (r) r.innerHTML = table(); const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); const tb = $('#cc-tabs'); if (tb && !renaming) tb.innerHTML = tabsHtml(); d.querySelectorAll('.cck button').forEach(x => { const sm = x.querySelector('small'); if (sm) sm.textContent = CC[x.dataset.k].lists.reduce((n, l) => n + l.items.length, 0); }); };
@@ -140,6 +140,17 @@
     d.addEventListener('change', async e => {
       const t = e.target;
       if (t.dataset && t.dataset.ccs !== undefined) { const i = +t.dataset.ccs; if (t.checked) pickSel.add(i); else pickSel.delete(i); const b = $('#cc-addsel'); if (b) b.textContent = `إضافة المحدد (${pickSel.size})`; }
+      else if (t.id === 'cc-vis') {
+        /* «قراءة بصير»: تصوير ورقة أصناف أو اختيار صورة/PDF، فيستخرج بصير أرقام القطع وأسماءها وتُضاف إلى القائمة لتراجعها وتحذف ما لا تريده */
+        const f = t.files && t.files[0]; t.value = ''; if (!f) return; if (f.size > 25 * 1048576) { toast('حجم الملف أكبر من 25 ميغابايت'); return; }
+        const vb = $('#cc-visb'); if (vb) { vb.disabled = true; vb.dataset.t = vb.innerHTML; vb.textContent = 'بصير يقرأ…'; } toast('«بصير» يقرأ الملف، قد يستغرق دقيقة');
+        try {
+          const lines = await cpFileLines(f), items = lines.slice(0, 300).map(l => ({ no: String(l.part || '').trim(), desc: String(l.hint || '').trim() })).filter(x => x.no);
+          if (!items.length) { toast('لم يجد «بصير» أرقام قطع في الملف. صوّره مستقيمًا وواضحًا.'); }
+          else { const res = addItems(items, kindOfItems(items) === 'toyota' ? 'toyota' : 'nissan'); redrawRes(); toast(res.n ? 'قرأ «بصير» ' + items.length + ' من الأصناف، وأُضيف منها ' + res.n + (res.full ? ' (بلغت القائمة حدها ' + MAXN + ')' : '') + '. راجعها واحذف ما لا تريد' : res.full ? 'بلغت القائمة حدها' : 'الأصناف المقروءة موجودة في القائمة'); }
+        } catch (er) { toast(er && er.xls ? 'صيغة xls القديمة غير مدعومة. استخدم xlsx أو PDF أو صورة.' : typeof visErr === 'function' ? visErr(er) : 'تعذرت القراءة'); }
+        const vb2 = $('#cc-visb'); if (vb2) { vb2.disabled = false; if (vb2.dataset.t) vb2.innerHTML = vb2.dataset.t; }
+      }
       else if (t.id === 'cc-file') {
         const fs = [...t.files]; t.value = ''; let n = 0, full = false, bad = false;
         for (const f of fs) {
@@ -167,6 +178,7 @@
       else if (a === 'dell') { if (!armD) { armD = true; clearTimeout(armDT); armDT = setTimeout(() => { armD = false; const b = $('#cc-bar'); if (d.open && view === 'main' && b) b.innerHTML = barHtml(); }, 3000); const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); } else { armD = false; const st = S(); ccSnap(cur()); st.lists = st.lists.filter(l => l.id !== st.cur); if (!st.lists.length) st.lists.push({ id: uid(), name: 'مقارنة 1', items: [] }); st.cur = st.lists[0].id; ccSave(); draw(); toast('حُذفت المقارنة'); } }
       else if (a === 'xl') exportXl();
       else if (a === 'file') $('#cc-file').click();
+      else if (a === 'vis') $('#cc-vis').click();
       else if (a === 'offers') { view = 'offers'; draw(); }
       else if (a === 'back') { view = 'main'; draw(); }
       else if (a === 'offer') { pickF = saved.find(x => x.id === t.dataset.id) || null; if (!pickF) return; pickIts = itemsOf(pickF); pickSel = new Set(); view = 'items'; draw(); }
