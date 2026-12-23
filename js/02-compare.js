@@ -337,7 +337,7 @@ function viewResults() {
   const tiles = files.length > 1 ? momentHtml(adv, wins) + `<div class="tiles strip">
     <div class="tile"><div class="l">أصناف موجودة عند أكثر من شركة</div><div class="v">${cmp.length}</div><div class="s">من ${all.length} صنف في كل الملفات</div></div>
     <div class="tile"><div class="l">الأرخص في أكثر الأصناف</div><div class="v" style="font-size:20px">${tf ? `<span class="bn" style="--c:${colorOf(tf)}"><span class="dot"></span>${esc(tf.name)}</span>` : '—'}</div><div class="s">${top ? top[1] + ' صنف' : ''}</div></div>
-    <div class="tile"><div class="l">متوسط الفرق بين أرخص وأغلى سعر</div><div class="v">${avg.toFixed(0)}%</div><div class="s">نسبة الزيادة عن الأرخص</div></div></div>` + adviceHtml(cmp, adv) : '';
+    <div class="tile"><div class="l">متوسط الفرق بين أرخص وأغلى سعر</div><div class="v">${avg.toFixed(0)}%</div><div class="s">نسبة الزيادة عن الأرخص</div></div></div>` + adviceHtml(cmp, adv) + pwAdviceHtml(cmp) : '';
   const head = files.map(f => `<th class="co" style="--c:${colorOf(f)}"><span class="dot"></span>${esc(fileHead(f))}</th>`).join('');
   /* الأصفر لمنشأ غير الياباني (ماليزي، تايواني، صيني...)؛ الياباني وساكا والأصلي كما هي */
   const ogDiff = (g, c) => !!c.og && !/ياباني|ساكا|اصلي/.test(c.og);
@@ -345,11 +345,11 @@ function viewResults() {
     const cells = files.map(f => {
       const c = g.cells[f.id]; if (!c) return '<td class="p"><span class="mut">—</span></td>';
       const best = c.price === g.min && g.count > 1;
-      return `<td class="p has ${best ? 'best' : ''}" data-src="${f.id}:${c.i}" style="--c:${colorOf(f)}"><b>${nf.format(c.price)}</b>${best ? '<span class="mk sq" title="الأرخص" aria-label="الأرخص"></span>' : ''}${!best && g.count > 1 && c.price === g.max ? '<span class="mk tri" title="الأغلى" aria-label="الأغلى"></span>' : ''}${!best && g.count > 1 ? `<span class="u">+${((c.price - g.min) / g.min * 100).toFixed(0)}%</span>` : ''}<div class="b">${esc(c.brand || '')}</div>${c.no ? `<div class="b pn" title="رقم الصنف في هذا العرض">${esc(c.no)}</div>` : ''}${c.og ? `<div class="og${ogDiff(g, c) ? ' w' : ''}">${esc(c.og)}</div>` : ''}</td>`;
+      return `<td class="p has ${best ? 'best' : ''}" data-src="${f.id}:${c.i}" style="--c:${colorOf(f)}"><b>${nf.format(c.price)}</b>${pwMark(g, f.id, c)}${best ? '<span class="mk sq" title="الأرخص" aria-label="الأرخص"></span>' : ''}${!best && g.count > 1 && c.price === g.max ? '<span class="mk tri" title="الأغلى" aria-label="الأغلى"></span>' : ''}${!best && g.count > 1 ? `<span class="u">+${((c.price - g.min) / g.min * 100).toFixed(0)}%</span>` : ''}<div class="b">${esc(c.brand || '')}</div>${c.no ? `<div class="b pn" title="رقم الصنف في هذا العرض">${esc(c.no)}</div>` : ''}${c.og ? `<div class="og${ogDiff(g, c) ? ' w' : ''}">${esc(c.og)}</div>` : ''}</td>`;
     }).join('');
     const cls = g.pct >= 30 ? 'hi' : (g.pct >= 10 ? 'mid' : 'lo');
     const names = g.best.map(id => files.find(f => f.id === id)).filter(Boolean).map(f => `<span class="bn" style="--c:${colorOf(f)}"><span class="dot"></span>${esc(f.name)}</span>`).join('');
-    return `<tr><td><div title="${esc(g.desc)}"><span class="sn">${ix + 1}</span>${esc(g.desc)}</div>${g.no ? `<div class="no"${g.nos && g.nos.size > 1 ? ` title="${esc([...g.nos].join(' | '))}"` : ''}>${esc(g.no)}</div>` : ''}${stkBadge(g.no)}</td>${cells}${files.length > 1 ? `<td class="diff">${g.count > 1 ? `<b>${nf.format(g.diff)}</b> <span class="chip ${cls}">${g.pct.toFixed(0)}%</span>` : '<span class="mut">—</span>'}</td><td>${g.count > 1 ? names : '<span class="mut">—</span>'}</td>` : ''}</tr>`;
+    return `<tr><td><div title="${esc(g.desc)}"><span class="sn">${ix + 1}</span>${esc(g.desc)}</div>${g.no ? `<div class="no"${g.nos && g.nos.size > 1 ? ` title="${esc([...g.nos].join(' | '))}"` : ''}>${esc(g.no)}</div>` : ''}${stkBadge(g.no)}${pwAlt(g)}</td>${cells}${files.length > 1 ? `<td class="diff">${g.count > 1 ? `<b>${nf.format(g.diff)}</b> <span class="chip ${cls}">${g.pct.toFixed(0)}%</span>` : '<span class="mut">—</span>'}</td><td>${g.count > 1 ? names : '<span class="mut">—</span>'}</td>` : ''}</tr>`;
   };
   const thead = `<thead><tr><th>الصنف</th>${head}${files.length > 1 ? '<th>الفرق</th><th>الأرخص عند</th>' : ''}</tr></thead>`;
   /* تجميع الأصناف في أقسام: قسم لكل نوع، مغلق افتراضياً */
