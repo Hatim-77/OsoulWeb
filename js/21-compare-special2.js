@@ -17,7 +17,7 @@
     const l = { id: uid(), name: String(c.lname || 'مقارنة').slice(0, 40), items: (c.items || []).map(x => ({ ...x, id: uid() })) }; st.lists.push(l); st.cur = l.id; ccSave();
     if (!d) mk(); kind = k; view = 'main'; armed = armD = renaming = false; draw(); if (!d.open) d.showModal();
   };
-  let d = null, kind = 'nissan', view = 'main', pickF = null, pickIts = [], pickSel = new Set(), sugRes = [], armed = false, armT = 0, armD = false, armDT = 0, renaming = false;
+  let d = null, sugAct = 0, kind = 'nissan', view = 'main', pickF = null, pickIts = [], pickSel = new Set(), sugRes = [], armed = false, armT = 0, armD = false, armDT = 0, renaming = false;
   const HW = /^(ال)?(رقم( القطع[هة]| الصنف)?|وصف|صنف|اصناف|بيان|اسم( الصنف)?|part ?(no\.?|number)|description|item|no\.?)$/i;
   const S = () => CC[kind], cur = () => S().lists.find(l => l.id === S().cur) || S().lists[0], L = () => cur().items;
   /* كل حساب يعتمد على نوع المقارنة (طول مفتاح الرقم وملفات الشركات): نضبطها مؤقتًا ثم نعيدها */
@@ -114,7 +114,7 @@
       const offs = saved.filter(f => !f.mine && (kind === 'all' || (kind === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota'))).sort((a, b) => (b.date || 0) - (a.date || 0));
       return `<button type="button" class="btn sm" data-cc="back">رجوع</button><div style="margin-top:10px">${offs.length ? offs.map(f => `<div class="hprow"><div><div class="h-n">${esc(f.name)}</div><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div></div><button type="button" class="btn sm primary" data-cc="offer" data-id="${f.id}">اختيار الأصناف</button></div>`).join('') : '<p class="note">لا توجد عروض في مقارنة ' + KIND_AR[kind] + '.</p>'}</div>`;
     }
-    if (view === 'items') return `<div class="ccbar" style="margin-top:0"><button type="button" class="btn sm" data-cc="offers">رجوع</button><b>${esc(pickF ? pickF.name : '')}</b></div><input type="search" id="cc-pq" placeholder="ابحث في أصناف هذا العرض" autocomplete="off"><div class="ccbar"><button type="button" class="btn sm" data-cc="selall">تحديد الظاهر</button><button type="button" class="btn sm primary" data-cc="addsel" id="cc-addsel">إضافة المحدد (${pickSel.size})</button></div><div class="ccp" id="cc-pl">${pickHtml()}</div>`;
+    if (view === 'items') return `<div class="ccbar" style="margin-top:0"><button type="button" class="btn sm" data-cc="offers">رجوع</button><b>${esc(pickF ? pickF.name : '')}</b></div><input type="search" id="cc-pq" placeholder="ابحث في أصناف هذا العرض" autocomplete="off"><div class="ccbar"><button type="button" class="btn sm" data-cc="selall">تحديد الكل</button><button type="button" class="btn sm" data-cc="selnone">إلغاء الكل</button><button type="button" class="btn sm primary" data-cc="addsel" id="cc-addsel">إضافة المحدد (${pickSel.size})</button></div><div class="ccp" id="cc-pl">${pickHtml()}</div>`;
     return `<div id="cc-tabs">${tabsHtml()}</div><p class="note" style="margin:0 0 8px">أصناف تختارها بنفسك، وتُقارن أسعارها عند شركات ${KIND_AR[kind]} الفعّالة في المقارنة.</p>
     <input type="search" id="cc-q" placeholder="اكتب أول رقمين من رقم الصنف أو اسمه" autocomplete="off"><div class="ccsug" id="cc-sug"></div>
     <div class="ccbar" id="cc-bar">${barHtml()}</div>
@@ -126,10 +126,16 @@
     d = document.createElement('dialog'); d.id = 'cc-d'; document.body.appendChild(d);
     d.addEventListener('input', e => {
       const t = e.target;
-      if (t.id === 'cc-q') { sugRes = dbFind(t.value); const sg = $('#cc-sug'); sg.innerHTML = sugRes.map((x, i) => `<button type="button" class="ccs" data-cc="add" data-i="${i}"><span class="n">${esc(x.no)}</span><span class="d">${esc(x.desc)}</span>${x.price > 0 ? `<b>${nf.format(x.price)}</b>` : ''}</button>`).join(''); }
+      if (t.id === 'cc-q') { sugRes = dbFind(t.value); const sg = $('#cc-sug'); sugAct = 0; sg.innerHTML = sugRes.map((x, i) => `<button type="button" class="ccs${i ? '' : ' act'}" data-cc="add" data-i="${i}"><span class="n">${esc(x.no)}</span><span class="d">${esc(x.desc)}</span>${x.price > 0 ? `<b>${nf.format(x.price)}</b>` : ''}</button>`).join(''); }
       else if (t.id === 'cc-pq') { $('#cc-pl').innerHTML = pickHtml(); }
     });
-    d.addEventListener('keydown', e => { if (e.target.id === 'cc-rn' && e.key === 'Enter') { e.preventDefault(); commitRn(); } });
+    d.addEventListener('keydown', e => {
+      /* مربع البحث: الأسهم تنقل بين الاقتراحات وEnter يضيف المحدد (الأول افتراضيًا) */
+      if (e.target.id === 'cc-q' && sugRes.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter')) {
+        e.preventDefault(); const bs = [...d.querySelectorAll('#cc-sug .ccs')];
+        if (e.key === 'Enter') { const b = bs[sugAct] || bs[0]; if (b) b.click(); return; }
+        sugAct = (sugAct + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('act', i === sugAct)); if (bs[sugAct]) bs[sugAct].scrollIntoView({ block: 'nearest' }); return;
+      } if (e.target.id === 'cc-rn' && e.key === 'Enter') { e.preventDefault(); commitRn(); } });
     d.addEventListener('focusout', e => { if (e.target.id === 'cc-rn') commitRn(); });
     d.addEventListener('change', async e => {
       const t = e.target;
@@ -164,7 +170,8 @@
       else if (a === 'offers') { view = 'offers'; draw(); }
       else if (a === 'back') { view = 'main'; draw(); }
       else if (a === 'offer') { pickF = saved.find(x => x.id === t.dataset.id) || null; if (!pickF) return; pickIts = itemsOf(pickF); pickSel = new Set(); view = 'items'; draw(); }
-      else if (a === 'selall') { pickItems().forEach(i => pickSel.add(i)); $('#cc-pl').innerHTML = pickHtml(); const b = $('#cc-addsel'); if (b) b.textContent = `إضافة المحدد (${pickSel.size})`; }
+      else if (a === 'selnone') { pickSel.clear(); $('#cc-pl').innerHTML = pickHtml(); const b = $('#cc-addsel'); if (b) b.textContent = `إضافة المحدد (${pickSel.size})`; }
+      else if (a === 'selall') { pickIts.forEach((_, i) => pickSel.add(i)); $('#cc-pl').innerHTML = pickHtml(); const b = $('#cc-addsel'); if (b) b.textContent = `إضافة المحدد (${pickSel.size})`; }
       else if (a === 'addsel') { if (!pickSel.size) { toast('حدّد أصنافًا أولًا'); return; } const r = addItems([...pickSel].sort((x, y) => x - y).map(i => pickIts[i]), pickF && pickF.kind); view = 'main'; draw(); toast(r.n ? 'أُضيف ' + r.n + ' صنف' + (r.full ? ' (بلغت القائمة حدها ' + MAXN + ' صنف)' : '') : 'الأصناف المحددة موجودة في القائمة'); }
     });
   };
