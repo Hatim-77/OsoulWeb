@@ -68,9 +68,9 @@ async function byAi() {
   for (let i = 0; i < rows.length; i += CH) {
     const part = rows.slice(i, i + CH);
     try {
-      const r = await cloud.http('/functions/v1/buy-ai', { method: 'POST', body: JSON.stringify({ rows: part.map(x => ({ no: x.no, name: x.name, qty: x.qty + (x.inb || 0), sold: x.sold, days: BY.span, rate: x.rate, cover: isFinite(x.cover) ? x.cover : null, suggested: x.sug })) }) });
+      const r = await cloud.http('/functions/v1/basir', { method: 'POST', body: JSON.stringify({ mode: 'buy', company: basirCtx(), rows: part.map(x => ({ no: x.no, name: x.name, qty: x.qty + (x.inb || 0), sold: x.sold, days: BY.span, rate: x.rate, cover: isFinite(x.cover) ? x.cover : null, suggested: x.sug })) }) });
       const it = (r && r.items) || []; it.forEach(x => { if (x.tag !== 'buy') x.tag = 'watch'; BY.ai[x.no] = x; }); BY.fresh = new Set(it.map(x => x.no));
-    } catch (e) { fail = e && e.status === 429 ? 'الخدمة مشغولة، أعد المحاولة بعد قليل.' : e && e.status === 403 ? 'هذه الميزة لحساب المالك فقط.' : e && e.status === 404 ? 'دالة buy-ai غير منشورة في Supabase بعد.' : 'تعذرت القراءة الآن.'; break; }
+    } catch (e) { fail = e && e.status === 429 ? 'الخدمة مشغولة، أعد المحاولة بعد قليل.' : e && e.status === 403 ? 'هذه الميزة لحساب المالك فقط.' : e && e.status === 404 ? 'دالة بصير غير منشورة بالإصدار المطلوب في Supabase.' : 'تعذرت القراءة الآن.'; break; }
     BY.prog.done = Math.min(rows.length, i + CH); byBz(); byFill();
   }
   const n = Object.keys(BY.ai).length;
