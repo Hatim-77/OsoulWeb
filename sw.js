@@ -1,5 +1,5 @@
 /* خدمة التخزين المؤقت لتطبيق أصول القطع: تعمل بدون إنترنت بعد أول فتح */
-const V = 'usool-v378', CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3'];
+const V = 'usool-v380', CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png?v=3', './icon-512.png?v=3'];
 const LIBS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 /* التثبيت: تُحفظ الصفحتان وملفاتهما (css وjs) كما تذكرها الصفحة نفسها، فلا قائمة تُحدَّث يدويًا؛ وتعذّر ملف واحد لا يُفشل التثبيت */
 self.addEventListener('install', e => {
