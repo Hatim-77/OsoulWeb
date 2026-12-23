@@ -13,6 +13,9 @@
     const upd = () => {
       if (!drag) tg = pickT(); const rg = tg ? rngOf(tg) : 0, off = !tg || rg < (typeof min === 'function' ? min() : min) || !!document.querySelector('dialog[open]') || !!document.getElementById('cp-ov');
       if (!off && fit) { const b = tg.getBoundingClientRect(), t0 = Math.max(b.top, 8) + 6, b0 = Math.min(b.bottom, innerHeight - (innerWidth <= 760 ? 125 : 20)) - 6; if (b0 - t0 < 60) { r.hidden = true; return; } r.style.top = t0 + 'px'; r.style.bottom = 'auto'; r.style.height = (b0 - t0) + 'px'; r.style.left = Math.max(b.left + 4, 30) + 'px'; }
+      if (!off && id === 'srail-p' && innerWidth > 760) { /* شريط الصفحة يبدأ تحت الشريط العلوي (خط القسم) لا من أعلى الشاشة */
+        const sd = document.querySelector('html.nx .side'), sb = sd ? sd.getBoundingClientRect() : null;
+        r.style.top = (sb && sb.width > innerWidth * 0.6 && sb.bottom > 0 ? Math.round(sb.bottom) + 8 : 10) + 'px'; }
       if (r.hidden !== off) r.hidden = off; if (off) return;
       th.style.transform = 'translateY(' + Math.max(0, Math.min(1, posOf(tg) / rg)) * (r.clientHeight - th.offsetHeight) + 'px)';
     };

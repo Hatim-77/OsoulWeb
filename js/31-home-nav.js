@@ -37,7 +37,7 @@
       + bs.map((b, i) => { const n = (b.querySelector('.n') || {}).textContent, ic = b.querySelector('svg'); const alt = false, pvw = b.matches('[data-pvw]'), asx = b.matches('.asasb') || ASAS_PAGES.includes(b.dataset.page), por = !asx && (PM || b.matches('.portalb')) && !pvw, acc = b.matches('.accb'), gov = b.matches('[data-gov]');
         return '<button type="button" class="hb-t' + (alt ? ' alt' : '') + (acc ? ' acc' : '') + (asx ? ' asx' : '') + (gov ? ' gov' : '') + (pvw ? ' pvw' : '') + (por ? ' por' : '') + '" style="--d:' + (120 + i * 55) + 'ms" data-hi="' + i + '"><span class="hb-i">' + (ic ? ic.outerHTML : '') + '</span><span class="hb-n">' + esc(labelOf(b)) + '</span>' + (n !== undefined && n !== '' ? '<span class="hb-c"><i>' + esc(n) + '</i>عنصر</span>' : '') + '</button>'; }).join('') + '</div>';
     h._bs = bs; h.classList.toggle('hb-q', vis);
-    if (PM) { const pv = h.querySelector('.hb-t.pvw'); if (pv && pv.parentNode) pv.parentNode.appendChild(pv); } /* المعاينة بطاقة عادية في آخر الشبكة */
+    if (PM) { const pv = h.querySelector('.hb-t.pvw'); if (pv && pv.parentNode) { pv.parentNode.appendChild(pv); pv.parentNode.querySelectorAll('.hb-t').forEach((t, k) => t.style.setProperty('--d', (120 + k * 55) + 'ms')); } } /* بعد نقل المعاينة للآخر يُعاد ترتيب تأخير الظهور فتدخل آخر بطاقة */ /* المعاينة بطاقة عادية في آخر الشبكة */
     /* الجوال: قائمة صفوف مرتبة في مجموعات (يوميًا / إدارة / أنظمة) بدل شبكة المربعات المستعملة في اللابتوب */
     try {
       const g = h.querySelector('.hb-g'); h.classList.toggle('mob', MOB());
@@ -53,10 +53,11 @@
         [['العمل اليومي', A], ['الإدارة', B], ['الأنظمة', C]].forEach(([t, L]) => { if (!L.length) return; const hd = document.createElement('div'); hd.className = 'hb-sec'; hd.dataset.s = t; hd.setAttribute('role', 'button'); hd.tabIndex = 0; const op = !(window.__hbc || (window.__hbc = new Set())).has(t); hd.setAttribute('aria-expanded', op ? 'true' : 'false'); hd.innerHTML = '<span>' + t + '</span><i class="hb-ar" aria-hidden="true">▾</i>'; g.appendChild(hd); L.forEach(x => { x.dataset.s = t; if (!op) x.hidden = true; g.appendChild(x); }); });
       }
     } catch (_) { }
+    try { fitLast(); } catch (_) { } /* يُحسب تمدد آخر مربع فور الرسم فلا يظهر صغيرًا ثم يتسع */
   }
   function show(portal) { if (window.__bwTourOn) return; if (!mine()) return; nxSync(); PM = !!portal; let h = Q('#hub'); if (!h) { h = document.createElement('div'); h.id = 'hub'; h.hidden = true; document.body.appendChild(h);
       h.addEventListener('click', ev => { const t = ev.target.closest('[data-hi]'); if (t) { go(h._bs[+t.dataset.hi], t); return; } const hp = ev.target.closest('[data-hp]'); if (hp) { const o = Q('#' + hp.dataset.hp); if (o) { o.click(); setTimeout(() => { const hb = Q('#hub'); if (hb && !hb.hidden && hp.dataset.hp === 'thm-b') { const y = hb.scrollTop; build(); hb.scrollTop = y; } }, 120); } return; } if (ev.target.closest('[data-hb="close"]')) hide(); else if (ev.target.closest('[data-hb="home"]')) { const b = Q('#tabs .portal-back'); if (b) b.click(); else show(false); /* تبقى المربعات ظاهرة أثناء الانتقال فلا تلمع صفحة المقارنة */ } }); }
-    build(); h.hidden = false; h.scrollTop = 0; document.body.style.overflow = 'hidden'; }
+    build(); h.hidden = false; h.scrollTop = 0; document.body.style.overflow = 'hidden'; try { fitLast(); } catch (_) { } }
   function hide() { const h = Q('#hub'); if (h) h.hidden = true; document.body.style.overflow = ''; }
   window.hubShow = show;
   /* العودة من داخل البوابة: تظهر مربعات الصفحة الرئيسية فورًا، ثم يُرسم الانتقال خلفها فلا تبقى شاشة فارغة ولا تجمّد */
