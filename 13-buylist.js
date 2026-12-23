@@ -1,0 +1,79 @@
+'use strict';
+/* ===== قائمة الشراء: ترتيب الأصناف التي تنفد أو قاربت على النفاد، مع قراءة الذكاء ===== */
+const BY = { sold: null, span: 90, loading: false, err: '', days: 90, cover: 30, target: 45, f: 'all', q: '', ai: {}, aiBusy: false, aiMsg: '', sel: {}, qty: {}, path: '', upd: null, trunc: false };
+const byN = v => { v = +v; return isFinite(v) ? v : 0; };
+function byRedraw() { if (page !== 'asas-buy') return; const h = $('#hist'); if (h) { h.innerHTML = viewAsasBuy(); byFill(); } }
+async function byLoad() {
+  if (BY.loading) return; BY.loading = true; BY.err = '';
+  try {
+    if (!AS.loaded) { if (AS.loading) await asWait(); if (!AS.loaded) await asLoad(true); }
+    if (!AS.loaded) throw new Error('تعذر تحميل المخزون من أساس.');
+    await inbLoad(true);
+    const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'sales', days: BY.days }) });
+    if (!r || !r.ok) { BY.sold = null; BY.err = 'تعذر تحديد تقرير مبيعات الأصناف في أساس.' + (r && r.tried && r.tried.length ? ' جُرّب: ' + r.tried.map(x => x.path.split('/').slice(-2, -1)[0] + (x.error ? ' (' + String(x.error).slice(0, 60) + ')' : x.rows === 0 ? ' (فارغ)' : ' (حقول غير مفهومة)')).join('، ') : ''); }
+    else { BY.sold = new Map((r.sold || []).map(x => [String(x.itemNo), x])); BY.span = r.days || BY.days; BY.path = r.path || ''; BY.trunc = !!r.truncated; BY.upd = Date.now(); BY.ai = {}; }
+  } catch (e) { BY.sold = null; BY.err = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب المبيعات من أساس: ' + ((e && e.message) || ''); }
+  BY.loading = false; byRedraw();
+}
+function byRows() {
+  const out = []; if (!BY.sold) return out; const q = BY.q.trim().toLowerCase();
+  for (const i of AS.items) {
+    const no = String(i.itemNo), s = BY.sold.get(no), sold = s ? Math.max(0, byN(s.qty)) : 0, inb = inbQty(no), qty = byN(asAv(i)), eff = qty + inb, rate = sold / BY.span, e = eff <= 0;
+    const cover = e ? 0 : rate > 0 ? eff / rate : Infinity;
+    const mon = BY.ext && !e && rate > 0 && cover > BY.cover && cover <= BY.cover * 2;
+    if (!((e && sold > 0) || (rate > 0 && cover <= BY.cover) || mon)) continue;
+    if (q && !(no + ' ' + (i.itemName || '')).toLowerCase().includes(q)) continue;
+    const st = e ? 'e' : cover <= 7 ? 'c' : mon ? 'x' : 'w';
+    out.push({ no, name: i.itemName || '', qty, inb, sold, rate, cover, st, sug: Math.max(1, Math.ceil(rate * BY.target - Math.max(eff, 0))) });
+  }
+  out.sort((a, b) => (a.st === 'x') !== (b.st === 'x') ? (a.st === 'x' ? 1 : -1) : (a.st === 'e') !== (b.st === 'e') ? (a.st === 'e' ? -1 : 1) : a.st === 'e' ? b.sold - a.sold : a.cover - b.cover);
+  return out;
+}
+const BY_ST = { e: 'منتهٍ', c: 'حرج', w: 'قارب على النفاد', x: 'للمراقبة' }, BY_AI = { buy: 'اشترِ الآن', watch: 'راقب' };
+const byQ = r => BY.qty[r.no] != null ? BY.qty[r.no] : (BY.ai[r.no] ? BY.ai[r.no].qty : r.sug);
+const byCov = r => r.st === 'e' ? 'منتهٍ' : isFinite(r.cover) ? Math.max(1, Math.round(r.cover)) + ' يومًا' : '—';
+function byShown() { return byRows().filter(r => BY.f === 'all' || r.st === BY.f); }
+function viewAsasBuy() {
+  const head = '<h2>قائمة الشراء</h2>';
+  if (!asasPg('asas-buy')) return head + '<p class="note">هذا القسم لحساب المالك فقط.</p>';
+  if (BY.err) return head + `<p class="note">${esc(BY.err)}</p><button class="btn" data-by="reload">إعادة المحاولة</button>`;
+  if (!BY.sold) { byLoad(); return head + '<p class="sub">جارٍ حساب سرعة البيع من أساس…</p>'; }
+  const all = byRows(), n = k => all.filter(r => r.st === k).length;
+  const grp = (k, lbl, arr) => `<div class="cp-vw stk-bf" role="group" aria-label="${lbl}"><span class="mut" style="padding:0 6px">${lbl}</span>${arr.map(x => `<button type="button" data-by="${k}" data-v="${x[0]}" class="${String(BY[k]) === String(x[0]) ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;
+  return head + `<p class="sub">قراءة فقط من أساس، ولا يُكتب شيء فيه. تُحسب سرعة البيع من مبيعات آخر ${BY.span} يومًا، وتُرتَّب الأصناف المنتهية أولًا ثم الأقرب نفادًا. ${BY.trunc ? 'تنبيه: توقفت قراءة المبيعات قبل نهاية التقرير فالأرقام ناقصة.' : ''}</p>
+  <div class="stk-sum"><div><span>أصناف منتهية لها مبيعات</span><b class="${n('e') ? 'stk0' : ''}">${n('e')}</b></div><div><span>أصناف حرجة (تكفي 7 أيام فأقل)</span><b>${n('c')}</b></div><div><span>أصناف قاربت على النفاد</span><b>${n('w')}</b></div></div>
+  ${grp('days', 'مدة قياس البيع', [[30, '30 يومًا'], [90, '90 يومًا'], [180, '180 يومًا']])}${grp('cover', 'قارب على النفاد إذا كفى', [[14, '14 يومًا'], [30, '30 يومًا'], [45, '45 يومًا']])}${grp('target', 'الكمية تغطي', [[30, '30 يومًا'], [45, '45 يومًا'], [60, '60 يومًا']])}${grp('f', 'الحالة', [['all', 'الكل'], ['e', 'منتهٍ'], ['c', 'حرج'], ['w', 'قارب على النفاد']].concat(BY.ext ? [['x', 'للمراقبة']] : []))}
+  <div class="tool"><div class="grow"><input id="by-q" type="search" placeholder="ابحث برقم الصنف أو الاسم" autocomplete="off" value="${esc(BY.q)}" aria-label="بحث في قائمة الشراء"></div>
+  <button class="btn bsr-btn" type="button" data-by="ai" ${BY.aiBusy ? 'disabled' : ''}>${BY.aiBusy ? bsrIco('read') + 'بصير يقرأ…' : bsrIco('idle') + 'رأي بصير'}</button> <button class="btn" type="button" data-by="export">عرض القائمة وتصديرها</button></div>
+  <div id="by-bz">${byBzHtml()}</div>
+  <p class="mut" style="margin:8px 2px" id="by-cnt"></p>
+  <div class="tw"><table class="cu-t"><thead><tr><th><input type="checkbox" data-byk="all" aria-label="تحديد الكل"></th><th>رقم الصنف</th><th>الاسم</th><th>الكمية</th><th>المباع</th><th>يكفي</th><th>الحالة</th><th>الكمية المطلوبة</th><th class="bsr-th">${bsrIco('idle')}رأي بصير</th></tr></thead><tbody id="by-body"></tbody></table></div>`;
+}
+function byFill() {
+  const t = document.getElementById('by-body'); if (!t) return; const rows = byShown(); const fr = BY.fresh; BY.fresh = null;
+  t.innerHTML = rows.map(r => { const a = BY.ai[r.no]; return `<tr${fr && fr.has(r.no) ? ' class="by-in"' : ''}><td><input type="checkbox" data-byk="sel" data-no="${esc(r.no)}" ${BY.sel[r.no] ? 'checked' : ''} aria-label="تحديد"></td><td>${esc(r.no)}</td><td>${esc(r.name)}</td><td class="${r.qty <= 0 ? 'stk0' : ''}">${stkNf(r.qty)}${r.inb ? `<div class="mut" style="font-size:12px">+ ${stkNf(r.inb)} في الطريق</div>` : ''}</td><td>${stkNf(r.sold)}</td><td>${byCov(r)}</td><td><span class="byb ${r.st}">${BY_ST[r.st]}</span></td><td><input type="number" min="0" step="1" class="by-q" data-byk="qty" data-no="${esc(r.no)}" value="${byQ(r)}" aria-label="الكمية المطلوبة"></td><td>${a ? `<span class="byb ${a.tag}">${BY_AI[a.tag]}</span><div class="mut" style="font-size:12px">${esc(a.reason)}</div>` : '<span class="mut">—</span>'}</td></tr>`; }).join('') || '<tr><td colspan="9" class="mut">لا توجد أصناف تحتاج إلى شراء بهذه الشروط.</td></tr>';
+  const c = document.getElementById('by-cnt'); if (c) c.textContent = rows.length + ' صنف';
+}
+const byAiCnt = () => { const c = { buy: 0, watch: 0, skip: 0 }; Object.values(BY.ai).forEach(x => { if (c[x.tag] != null) c[x.tag]++; }); return c; };
+function byBzHtml() {
+  if (BY.aiBusy) { const p = BY.prog || { done: 0, total: 0 }, pc = p.total ? Math.round(p.done / p.total * 100) : 0; return `<div class="by-bz run" role="status" aria-live="polite">${bsrIco('read')}<div class="tx"><b>بصير يقرأ قائمتك…</b><span>${p.done ? 'يقرأ الأصناف: ' + p.done + ' من ' + p.total : 'يجمع أرقام المبيعات والكميات من أساس'}</span><div class="bar"><i style="width:${Math.max(pc, 6)}%"></i></div></div></div>`; }
+  if (BY.aiMsg) { const c = byAiCnt(), ok = Object.keys(BY.ai).length > 0; return `<div class="by-bz done" role="status">${bsrIco(ok ? 'done' : 'idle')}<div class="tx"><b>${ok ? 'هذه قراءة بصير' : 'بصير'}</b><span>${esc(BY.aiMsg)}</span>${ok ? `<div class="chips"><span class="byb buy">اشترِ الآن: ${c.buy}</span><span class="byb watch">راقب: ${c.watch}</span></div>` : ''}</div></div>`; }
+  return '';
+}
+function byBz() { const e = document.getElementById('by-bz'); if (e) e.innerHTML = byBzHtml(); }
+async function byAi() {
+  if (BY.aiBusy) return; BY.ext = true; const rows = byRows(); if (!rows.length) { BY.ext = false; return; }
+  BY.aiBusy = true; BY.aiMsg = ''; BY.ai = {}; BY.prog = { done: 0, total: rows.length }; byRedraw();
+  const CH = 40; let fail = '';
+  for (let i = 0; i < rows.length; i += CH) {
+    const part = rows.slice(i, i + CH);
+    try {
+      const r = await cloud.http('/functions/v1/buy-ai', { method: 'POST', body: JSON.stringify({ rows: part.map(x => ({ no: x.no, name: x.name, qty: x.qty + (x.inb || 0), sold: x.sold, days: BY.span, rate: x.rate, cover: isFinite(x.cover) ? x.cover : null, suggested: x.sug })) }) });
+      const it = (r && r.items) || []; it.forEach(x => { if (x.tag !== 'buy') x.tag = 'watch'; BY.ai[x.no] = x; }); BY.fresh = new Set(it.map(x => x.no));
+    } catch (e) { fail = e && e.status === 429 ? 'الخدمة مشغولة، أعد المحاولة بعد قليل.' : e && e.status === 403 ? 'هذه الميزة لحساب المالك فقط.' : e && e.status === 404 ? 'دالة buy-ai غير منشورة في Supabase بعد.' : 'تعذرت القراءة الآن.'; break; }
+    BY.prog.done = Math.min(rows.length, i + CH); byBz(); byFill();
+  }
+  const n = Object.keys(BY.ai).length;
+  BY.aiMsg = fail ? (n ? 'قرأ بصير ' + n + ' صنفًا من ' + rows.length + ' ثم توقف: ' + fail : fail) : 'قرأ بصير كل الأصناف (' + n + '). القرار لك، والكمية قابلة للتعديل.';
+  BY.aiBusy = false; byRedraw();
+}
