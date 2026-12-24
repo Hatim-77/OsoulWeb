@@ -102,3 +102,11 @@ html.nx .side .sidebot .gearb,html.nx .side .sidebot .ib{width:auto!important}
 }
 html.nx .hb-t.asx .hb-i{background:#2F9FA8;color:#fff}html.nx .hb-t.asx::after{background:#2F9FA8}html.nx .hb-t.asx:hover,html.nx .hb-t.asx:focus-visible{border-color:#43B5BE}
 html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{background:#3E67B8}html.nx .hb-t.acc:hover,html.nx .hb-t.acc:focus-visible{border-color:#5278C4}
+/* جداول المشتريات (js/13-purchases.js): العمود الأول يبقى بعرض محتواه لا بعرض العمود الثابت، والأرقام والتواريخ في سطر واحد، وأسماء الموردين والأصناف وحدها تلتف */
+@media (min-width:761px){
+.pu-t th,.pu-t td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pu-t th:first-child,.pu-t td:first-child{position:static;min-width:0;max-width:none;width:1%;box-shadow:none}
+.pu-t td.pu-w,.pu-t th.pu-w{white-space:normal;min-width:140px}
+.pu-t td.pu-n,.pu-t th.pu-n{text-align:end}
+.pu-t td.pu-a,.pu-t th.pu-a{width:1%}
+}
