@@ -110,3 +110,12 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
 .pu-t td.pu-n,.pu-t th.pu-n{text-align:end}
 .pu-t td.pu-a,.pu-t th.pu-a{width:1%}
 }
+
+/* تبويبات المشتريات: مسافة واضحة بين الأزرار وهدف لمس مريح */
+.pu-tabs{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px}
+.pu-tab{cursor:pointer;font-family:inherit;min-height:40px;padding:8px 20px;margin:0}
+.pu-tab.on{border-color:var(--accent-fill);font-weight:700}
+
+/* رقم القطعة وحالة المخزون على سطر واحد في جدول عرض السعر (الجوال يبقى متراصًّا) */
+@media(min-width:761px){.qed .qno{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}.qed .qno input[data-qi=no]{width:220px;flex:none}.qed td .qno .stkb{display:inline-block;margin:0;white-space:nowrap;flex:none}}
+@media(max-width:760px){.qed tbody tr{grid-template-columns:auto minmax(0,1fr) 62px 84px;align-items:start;gap:8px 6px;padding:12px 4px}.qed tbody td{border:0!important;box-shadow:none}.qed tbody td:nth-child(1){grid-row:1;padding-top:7px}.qed tbody td:nth-child(3){grid-column:2/-1;grid-row:2}.qed tbody td:nth-child(6){grid-column:1;grid-row:2;align-self:center;justify-self:center}.qed td .qno .stkb{margin-top:4px;font-size:11px}}
