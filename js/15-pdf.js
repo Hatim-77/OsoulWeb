@@ -28,10 +28,12 @@ function pdfCloneClean(d, keepAll) {
     if (h && !keepAll) { h.style.left = '0'; h.style.top = '0'; [...d.body.children].forEach(c => { if (c !== h && c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE') c.style.display = 'none'; }); }
   } catch (e) { }
 }
+/* html2canvas ينسخ الصفحة كلها لكل ورقة؛ نستثني ما لا علاقة له بالورقة المطلوبة (بقية الأوراق وواجهة التطبيق) فيتناسب الوقت مع الورقة نفسها لا مع عدد الأوراق */
+const pdfSkip = node => el => { try { if (el === node || el.contains(node) || node.contains(el)) return false; const p = el.parentElement; return p === document.body || p === node.parentElement; } catch (e) { return false; } };
 async function appPdfPages(nodes, name, defer) {
   await pdfLibs(); const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
   const psc = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1.6 : 1.8; /* دقة أقل قليلًا فيسرع الالتقاط والملف أصغر، والنص يبقى واضحًا */
-  for (let i = 0; i < nodes.length; i++) { const cv0 = document.getElementById('qpdf-cover'); if (cv0) cv0.textContent = 'جارٍ تجهيز ملف PDF... صفحة ' + (i + 1) + ' من ' + nodes.length; await new Promise(r => setTimeout(r, 0)); const cv = await html2canvas(nodes[i], { scale: psc, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, windowWidth: 1400, onclone: d => pdfCloneClean(d) }); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, Math.min(297, cv.height * 210 / cv.width)); }
+  for (let i = 0; i < nodes.length; i++) { const cv0 = document.getElementById('qpdf-cover'); if (cv0) cv0.textContent = 'جارٍ تجهيز ملف PDF... صفحة ' + (i + 1) + ' من ' + nodes.length; await new Promise(r => setTimeout(r, 0)); const cv = await html2canvas(nodes[i], { scale: psc, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, windowWidth: 1400, ignoreElements: pdfSkip(nodes[i]), onclone: d => pdfCloneClean(d) }); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, Math.min(297, cv.height * 210 / cv.width)); }
   const blob = pdf.output('blob'); if (defer) return { blob, name }; await appDl(blob, name);
 }
 async function byPdf() {
