@@ -1,7 +1,7 @@
 'use strict';
 /* ===== المشتريات: قراءة فقط من أساس عبر الدالة asas-purchases (فواتير المشتريات وأصنافها). لا تكتب شيئًا في أساس ولا تحفظ شيئًا على الجهاز.
    لمسة القسم: ملخص الموردين، وتغيّر سعر الشراء لكل صنف بين آخر شراءين (لنعرف ما ارتفعت تكلفته). فواتير موردي البضاعة المصوّرة تبقى في «المدخلات» ===== */
-const PU = { busy: false, done: false, err: '', inv: [], items: [], byDoc: {}, asOf: '', from: '', trunc: false, upd: 0, tab: 'inv', q: '' };
+const PU = { busy: false, done: false, err: '', inv: [], items: [], byDoc: {}, asOf: '', from: '', trunc: false, upd: 0, tab: 'inv', q: '', bas: { busy: false, err: '', sig: '', sum: '', alerts: {}, sup: {} } };
 const puN = v => (v == null ? 0 : +v || 0), puD = v => String(v || '').slice(0, 10);
 const puPg = () => page === 'purch';
 const PU_MAX = 300;
@@ -18,7 +18,7 @@ async function puLoad(silent) {
     PU.byDoc = {}; for (const x of PU.items) (PU.byDoc[x.doc] || (PU.byDoc[x.doc] = [])).push(x);
     PU.asOf = (a && a.asOf) || ''; PU.from = (a && a.from) || '';
     PU.trunc = !!((a && a.truncated) || (b && b.truncated) || (a && a.count > (a.rows || []).length) || (b && b.count > (b.rows || []).length));
-    PU.done = true; PU.upd = Date.now();
+    PU.done = true; PU.upd = Date.now(); setTimeout(puBasLoad, 0);
   } catch (e) { PU.err = e && e.status === 403 ? 'ليست لديك صلاحية «المشتريات».' : 'تعذرت قراءة المشتريات من أساس: ' + ((e && e.message) || ''); }
   PU.busy = false; puRedraw();
 }
@@ -44,6 +44,44 @@ function puPrices() {
   }
   return out.sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
 }
+/* «بصير» في المشتريات: يكتب ملخصًا وتنبيهات أسعار وملاحظات للموردين من أرقام يحسبها التطبيق (الدالة basir، الوضع purch).
+   يعمل تلقائيًا بلا زر، ولا يُستدعى إلا إذا تغيّرت الأرقام فعلًا؛ والجواب محفوظ في السحابة (analysis_cache) لا على الجهاز */
+function puBasFacts() {
+  const S = puSuppliers(), P = puPrices(), r1 = v => Math.round(v * 10) / 10, c = (v, n) => String(v || '').slice(0, n);
+  return {
+    totals: { invoices: PU.inv.length, beforeTax: Math.round(PU.inv.reduce((a, v) => a + v.before, 0)), tax: Math.round(PU.inv.reduce((a, v) => a + v.tax, 0)), suppliers: S.length, from: PU.from, to: PU.asOf },
+    suppliers: S.slice(0, 15).map(x => ({ name: c(x.name, 150), invoices: x.n, beforeTax: Math.round(x.before), share: r1(x.share), last: x.last })),
+    prices: P.slice(0, 20).map(x => ({ no: c(x.part, 40), name: c(x.name, 80), prev: x.prev, last: x.last, pct: r1(x.pct), prevDate: x.prevDate, lastDate: x.lastDate, supplier: c(x.sup, 150) }))
+  };
+}
+function puBasBox() {
+  if (!asasBas()) return '<div id="pu-bas"></div>';
+  const B = PU.bas; let h = '';
+  if (B.busy) h = `<div class="by-bz run" role="status">${bsrIco('read')}<div class="tx"><b>بصير يقرأ مشترياتك…</b></div></div>`;
+  else if (B.err) h = `<p class="note">${esc(B.err)} <button type="button" class="btn sm" data-pu="bas">إعادة المحاولة</button></p>`;
+  else if (B.sum) h = `<div class="by-bz done" role="status">${bsrIco('done')}<div class="tx"><b>رأي بصير</b><span>${esc(B.sum)}</span></div></div>`;
+  return `<div id="pu-bas">${h}</div>`;
+}
+function puBasPaint() { const e = document.getElementById('pu-bas'); if (e && puPg()) e.outerHTML = puBasBox(); if (puPg() && PU.tab !== 'inv') puRedraw(); }
+async function puBasLoad() {
+  const B = PU.bas; if (!puPg() || !PU.done || B.busy || !asasBas()) return;
+  const f = puBasFacts(); if (!f.suppliers.length && !f.prices.length) return;
+  const sig = JSON.stringify([f.totals.invoices, f.totals.beforeTax, f.totals.tax, f.totals.suppliers, f.suppliers, f.prices]);
+  if (sig === B.sig) return; /* الأرقام لم تتغير: لا قراءة جديدة */
+  B.sig = sig; B.busy = true; B.err = ''; puBasPaint();
+  try {
+    const ck = 'pbas:' + rcHash(sig); let r = null;
+    try { r = await acx.get(ck); } catch (_) { }
+    if (!(r && typeof r.summary === 'string')) {
+      r = await cloud.http('/functions/v1/basir', { method: 'POST', body: JSON.stringify({ mode: 'purch', company: basirCtx(), facts: f }) });
+      if (r) acx.put(ck, { summary: r.summary || '', alerts: r.alerts || [], suppliers: r.suppliers || [], t: Date.now() });
+    }
+    B.sum = (r && r.summary) || ''; B.alerts = {}; B.sup = {};
+    for (const x of (r && r.alerts) || []) B.alerts[x.no] = x.text;
+    for (const x of (r && r.suppliers) || []) B.sup[x.name] = x.text;
+  } catch (e) { B.err = e && e.status === 403 ? 'هذا القسم لحساب المالك أو من له صلاحية «بصير».' : e && e.code === 'credits' ? 'رصيد خدمة بصير غير كافٍ.' : 'تعذرت قراءة بصير: ' + ((e && e.message) || ''); }
+  B.busy = false; puBasPaint();
+}
 const puNorm = s => String(s || '').toLowerCase().replace(/[\s\-_\/]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 function puFiltered() {
   const q = puNorm(PU.q); if (!q) return PU.inv;
@@ -51,11 +89,14 @@ function puFiltered() {
   return PU.inv.filter(v => puNorm(v.sup).includes(q) || puNorm(v.no).includes(q) || puNorm(v.tin).includes(q) || hit.has(v.id));
 }
 
+/* نوع الفاتورة: «مشتريات» هو الأصل فلا يُكرَّر، وأي نوع آخر (كالمرتجع) بشارته ولونه */
+const puTypeChip = t => !t || /^(1|purchase|مشتريات)/i.test(String(t).trim()) ? '' : ` <span class="asb ${/مرتجع|return/i.test(t) ? 'bad' : 'eq'}">${esc(t)}</span>`;
 function puStat(t, v) { return `<div style="flex:1 1 150px;min-width:140px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 16px"><div class="mut" style="font-size:13px">${esc(t)}</div><div style="font-size:22px;font-weight:600;margin-top:4px">${v}</div></div>`; }
 function puTop() {
   const b = PU.inv.reduce((s, v) => s + v.before, 0), t = PU.inv.reduce((s, v) => s + v.tax, 0), sn = new Set(PU.inv.map(v => v.sup)).size;
   return `<p class="sub">قراءة فقط من أساس (حساب التجربة)، من ${esc(PU.from)} حتى ${esc(PU.asOf)}. آخر تحديث: ${asTm(PU.upd)}${PU.busy ? ' · جارٍ التحديث…' : ''}</p>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">${puStat('عدد الفواتير', stkNf(PU.inv.length))}${puStat('المشتريات قبل الضريبة', stkNf(b))}${puStat('الضريبة', stkNf(t))}${puStat('عدد الموردين', stkNf(sn))}</div>
+  ${puBasBox()}
   ${PU.trunc ? '<p class="note">القراءة لم تكتمل، فبعض الفواتير أو الأصناف قد تكون ناقصة.</p>' : ''}`;
 }
 function puTabs() {
@@ -65,18 +106,18 @@ function puTabs() {
 function puInvRows() {
   const L = puFiltered(), cut = L.slice(0, PU_MAX);
   if (!L.length) return '<p class="note">لا توجد فواتير مطابقة.</p>';
-  return `<p class="mut" style="margin:0 0 8px">${stkNf(L.length)} فاتورة${L.length > PU_MAX ? ' (تُعرض أحدث ' + PU_MAX + '، ضيّق البحث لرؤية الباقي)' : ''}</p><div class="tw"><table class="cu-t"><thead><tr><th>التاريخ</th><th>رقم الفاتورة</th><th>المورد</th><th>النوع</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th></th></tr></thead><tbody>` +
-    cut.map(v => `<tr><td data-l="التاريخ"><bdi dir="ltr">${esc(v.date)}</bdi></td><td data-l="رقم الفاتورة">${esc(v.no)}</td><td data-l="المورد">${esc(v.sup) || '<span class="mut">—</span>'}</td><td data-l="النوع"><span class="asb ${v.cash ? 'ok' : 'eq'}">${v.cash ? 'نقدي' : 'آجل'}</span>${v.type && !/^(1|purchase)/i.test(v.type) ? ' <span class="mut">' + esc(v.type) + '</span>' : ''}</td><td data-l="قبل الضريبة">${stkNf(v.before)}</td><td data-l="الضريبة">${stkNf(v.tax)}</td><td data-l="الإجمالي"><b>${stkNf(v.total)}</b></td><td><button type="button" class="btn sm" data-pu="det" data-id="${esc(v.id)}">التفاصيل</button></td></tr>`).join('') + '</tbody></table></div>';
+  return `<p class="mut" style="margin:0 0 8px">${stkNf(L.length)} فاتورة${L.length > PU_MAX ? ' (تُعرض أحدث ' + PU_MAX + '، ضيّق البحث لرؤية الباقي)' : ''}</p><div class="tw"><table class="cu-t pu-t"><thead><tr><th>التاريخ</th><th>رقم الفاتورة</th><th class="pu-w">المورد</th><th>النوع</th><th class="pu-n">قبل الضريبة</th><th class="pu-n">الضريبة</th><th class="pu-n">الإجمالي</th><th class="pu-a"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">إجراء</span></th></tr></thead><tbody>` +
+    cut.map(v => `<tr><td data-l="التاريخ"><bdi dir="ltr">${esc(v.date)}</bdi></td><td data-l="رقم الفاتورة">${esc(v.no)}</td><td class="pu-w" data-l="المورد">${esc(v.sup) || '<span class="mut">—</span>'}</td><td data-l="النوع"><span class="asb ${v.cash ? 'ok' : 'eq'}">${v.cash ? 'نقدي' : 'آجل'}</span>${puTypeChip(v.type)}</td><td class="pu-n" data-l="قبل الضريبة">${stkNf(v.before)}</td><td class="pu-n" data-l="الضريبة">${stkNf(v.tax)}</td><td class="pu-n" data-l="الإجمالي"><b>${stkNf(v.total)}</b></td><td><button type="button" class="btn sm" data-pu="det" data-id="${esc(v.id)}">التفاصيل</button></td></tr>`).join('') + '</tbody></table></div>';
 }
 function puSupRows() {
   const L = puSuppliers(); if (!L.length) return '<p class="note">لا توجد فواتير.</p>';
-  return `<div class="tw"><table class="cu-t"><thead><tr><th>المورد</th><th>الفواتير</th><th>المشتريات قبل الضريبة</th><th>النسبة</th><th>آخر فاتورة</th><th></th></tr></thead><tbody>` +
-    L.map(s => `<tr><td>${esc(s.name)}</td><td data-l="الفواتير">${stkNf(s.n)}</td><td data-l="قبل الضريبة"><b>${stkNf(s.before)}</b></td><td data-l="النسبة">${s.share.toFixed(1)}%</td><td data-l="آخر فاتورة"><bdi dir="ltr">${esc(s.last)}</bdi></td><td><button type="button" class="btn sm" data-pu="sup" data-n="${esc(s.name)}">فواتيره</button></td></tr>`).join('') + '</tbody></table></div>';
+  return `<div class="tw"><table class="cu-t pu-t"><thead><tr><th class="pu-w">المورد</th><th class="pu-n">الفواتير</th><th class="pu-n">المشتريات قبل الضريبة</th><th class="pu-n">النسبة</th><th>آخر فاتورة</th><th class="pu-w">رأي بصير</th><th class="pu-a"></th></tr></thead><tbody>` +
+    L.map(s => `<tr><td class="pu-w">${esc(s.name)}</td><td class="pu-n" data-l="الفواتير">${stkNf(s.n)}</td><td class="pu-n" data-l="قبل الضريبة"><b>${stkNf(s.before)}</b></td><td class="pu-n" data-l="النسبة">${s.share.toFixed(1)}%</td><td data-l="آخر فاتورة"><bdi dir="ltr">${esc(s.last)}</bdi></td><td class="pu-w" data-l="رأي بصير">${esc(PU.bas.sup[s.name] || '')}</td><td><button type="button" class="btn sm" data-pu="sup" data-n="${esc(s.name)}">فواتيره</button></td></tr>`).join('') + '</tbody></table></div>';
 }
 function puPriceRows() {
   const L = puPrices(); if (!L.length) return '<p class="note">لا يوجد صنف اشتُري مرتين بسعرين مختلفين بعد.</p>';
-  return `<p class="mut" style="margin:0 0 8px">أصناف تغيّر سعر شرائها بين آخر شراءين، الأكبر تغيّرًا أولًا. الارتفاع يعني ارتفاع تكلفتك.</p><div class="tw"><table class="cu-t"><thead><tr><th>رقم القطعة</th><th>الصنف</th><th>السعر السابق</th><th>آخر سعر</th><th>التغيّر</th><th>المورد الأخير</th></tr></thead><tbody>` +
-    L.slice(0, 100).map(p => `<tr><td><bdi dir="ltr">${esc(p.part)}</bdi></td><td data-l="الصنف">${esc(p.name)}</td><td data-l="السعر السابق">${stkNf(p.prev)} <span class="mut"><bdi dir="ltr">${esc(p.prevDate)}</bdi></span></td><td data-l="آخر سعر"><b>${stkNf(p.last)}</b> <span class="mut"><bdi dir="ltr">${esc(p.lastDate)}</bdi></span></td><td data-l="التغيّر"><span class="asb ${p.pct > 0 ? 'bad' : 'ok'}">${p.pct > 0 ? '▲' : '▼'} ${Math.abs(p.pct).toFixed(1)}%</span></td><td data-l="المورد الأخير">${esc(p.sup) || '<span class="mut">—</span>'}</td></tr>`).join('') + '</tbody></table></div>';
+  return `<p class="mut" style="margin:0 0 8px">أصناف تغيّر سعر شرائها بين آخر شراءين، الأكبر تغيّرًا أولًا. الارتفاع يعني ارتفاع تكلفتك.</p><div class="tw"><table class="cu-t pu-t"><thead><tr><th>رقم القطعة</th><th class="pu-w">الصنف</th><th class="pu-n">السعر السابق</th><th class="pu-n">آخر سعر</th><th class="pu-n">التغيّر</th><th class="pu-w">المورد الأخير</th><th class="pu-w">رأي بصير</th></tr></thead><tbody>` +
+    L.slice(0, 100).map(p => `<tr><td><bdi dir="ltr">${esc(p.part)}</bdi></td><td class="pu-w" data-l="الصنف">${esc(p.name)}</td><td class="pu-n" data-l="السعر السابق">${stkNf(p.prev)} <span class="mut"><bdi dir="ltr">${esc(p.prevDate)}</bdi></span></td><td class="pu-n" data-l="آخر سعر"><b>${stkNf(p.last)}</b> <span class="mut"><bdi dir="ltr">${esc(p.lastDate)}</bdi></span></td><td class="pu-n" data-l="التغيّر"><span class="asb ${p.pct > 0 ? 'bad' : 'ok'}">${p.pct > 0 ? '▲' : '▼'} ${Math.abs(p.pct).toFixed(1)}%</span></td><td class="pu-w" data-l="المورد الأخير">${esc(p.sup) || '<span class="mut">—</span>'}</td><td class="pu-w" data-l="رأي بصير">${esc(PU.bas.alerts[p.part] || '')}</td></tr>`).join('') + '</tbody></table></div>';
 }
 function puBody() { return PU.tab === 'sup' ? puSupRows() : PU.tab === 'pr' ? puPriceRows() : `<div class="tool"><div class="grow"><input id="pu-q" type="search" placeholder="ابحث باسم المورد أو رقم الفاتورة أو رقم القطعة" autocomplete="off" value="${esc(PU.q)}" aria-label="بحث في فواتير المشتريات"></div></div><div id="pu-list">${puInvRows()}</div>`; }
 
@@ -94,11 +135,20 @@ function puDlg(html) {
   if (!d) { d = document.createElement('dialog'); d.id = 'pu-d'; d.style.width = 'min(820px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-pux]')) d.close(); }); }
   d.innerHTML = html; if (!d.open) d.showModal();
 }
+/* فواتير مورد واحد بأصنافها كلها في نافذة واحدة (الأحدث أولًا) */
+function puItemsTbl(L) {
+  return L.length ? `<div class="tw"><table class="cu-t pu-t"><thead><tr><th>#</th><th>رقم القطعة</th><th class="pu-w">الصنف</th><th class="pu-n">الكمية</th><th class="pu-n">سعر الشراء</th><th class="pu-n">الإجمالي</th></tr></thead><tbody>` +
+    L.map((x, i) => `<tr><td>${i + 1}</td><td><bdi dir="ltr">${esc(x.part)}</bdi></td><td class="pu-w">${esc(x.name)}</td><td class="pu-n" data-l="الكمية">${stkNf(x.qty)}</td><td class="pu-n" data-l="سعر الشراء">${stkNf(x.price)}</td><td class="pu-n" data-l="الإجمالي">${stkNf(x.total)}</td></tr>`).join('') + '</tbody></table></div>' : '<p class="note">لا توجد أصناف مقروءة لهذه الفاتورة.</p>';
+}
+function puSupDetail(name) {
+  const L = PU.inv.filter(v => (v.sup || 'بلا اسم') === name); if (!L.length) return;
+  const b = L.reduce((a, v) => a + v.before, 0), t = L.reduce((a, v) => a + v.total, 0);
+  const blocks = L.map(v => `<div style="margin:0 0 18px"><p style="margin:0 0 8px"><b>فاتورة رقم ${esc(v.no)}</b> · <bdi dir="ltr">${esc(v.date)}</bdi> <span class="asb ${v.cash ? 'ok' : 'eq'}">${v.cash ? 'نقدي' : 'آجل'}</span>${puTypeChip(v.type)}<br><span class="mut">قبل الضريبة ${stkNf(v.before)} · الضريبة ${stkNf(v.tax)} · الإجمالي</span> <b>${stkNf(v.total)}</b></p>${puItemsTbl(PU.byDoc[v.id] || [])}</div>`).join('');
+  puDlg(`<div class="h"><b>فواتير ${esc(name)}</b><button type="button" class="btn sm" data-pux="1">إغلاق</button></div><div class="b" style="max-height:72vh;overflow:auto;padding:12px 18px"><p class="mut" style="margin:0 0 14px">${stkNf(L.length)} فاتورة · قبل الضريبة ${stkNf(b)} · الإجمالي <b>${stkNf(t)}</b></p>${blocks}</div>`);
+}
 function puDetail(id) {
   const v = PU.inv.find(x => String(x.id) === String(id)); if (!v) return;
-  const L = PU.byDoc[v.id] || [];
-  const body = L.length ? `<div class="tw"><table class="cu-t"><thead><tr><th>#</th><th>رقم القطعة</th><th>الصنف</th><th>الكمية</th><th>سعر الشراء</th><th>الإجمالي</th></tr></thead><tbody>` +
-    L.map((x, i) => `<tr><td>${i + 1}</td><td><bdi dir="ltr">${esc(x.part)}</bdi></td><td>${esc(x.name)}</td><td>${stkNf(x.qty)}</td><td>${stkNf(x.price)}</td><td>${stkNf(x.total)}</td></tr>`).join('') + '</tbody></table></div>' : '<p class="note">لا توجد أصناف مقروءة لهذه الفاتورة.</p>';
+  const body = puItemsTbl(PU.byDoc[v.id] || []);
   puDlg(`<div class="h"><b>فاتورة مشتريات رقم ${esc(v.no)}</b><button type="button" class="btn sm" data-pux="1">إغلاق</button></div><div class="b" style="max-height:66vh;overflow:auto;padding:12px 18px"><p class="mut" style="margin:0 0 10px">${esc(v.sup) || 'بلا مورد'} · ${esc(v.date)} · ${v.cash ? 'نقدي' : 'آجل'}${v.tin ? ' · الرقم الضريبي <bdi dir="ltr">' + esc(v.tin) + '</bdi>' : ''}<br>قبل الضريبة ${stkNf(v.before)} · الضريبة ${stkNf(v.tax)} · الإجمالي <b>${stkNf(v.total)}</b></p>${body}</div>`);
 }
 
@@ -107,7 +157,8 @@ document.addEventListener('click', e => {
   const a = t.dataset.pu;
   if (a === 'tab') { PU.tab = t.dataset.k; puRedraw(); }
   else if (a === 'det') puDetail(t.dataset.id);
-  else if (a === 'sup') { PU.q = t.dataset.n || ''; PU.tab = 'inv'; puRedraw(); }
+  else if (a === 'sup') puSupDetail(t.dataset.n || '');
+  else if (a === 'bas') { PU.bas.sig = ''; puBasLoad(); }
   else if (a === 'reload') { PU.err = ''; puLoad(); }
 });
 document.addEventListener('input', e => { const i = e.target; if (i && i.id === 'pu-q' && puPg()) { PU.q = i.value; const l = document.getElementById('pu-list'); if (l) l.innerHTML = puInvRows(); } });
