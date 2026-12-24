@@ -148,7 +148,7 @@ function qPaginate(html) {
 }
 let qPrintOff = null, QPENDING = null, QTITLE = null; /* عنوان الصفحة قبل الطباعة: يُستعاد بعدها */
 function qPrintClose() {
-  if (QPENDING) { const r = QPENDING; QPENDING = null; appDl(r.blob, r.name).catch(() => { }); }
+  if (QPENDING) { const r = QPENDING; QPENDING = null; appDl(r.blob, r.name, { noDev: true }).catch(() => { }); /* حُفظ الملف من نافذة الطباعة نفسها، فيُسجَّل في «التنزيلات» فقط دون نسخة ثانية */ }
   window.removeEventListener('afterprint', qPrintClose); if (qPrintOff) { qPrintOff(); qPrintOff = null; }
   const o = document.getElementById('povl'); if (o) o.remove(); const t = document.getElementById('povl-st'); if (t) t.remove();
   document.body.classList.remove('pq', 'povl'); if (QTITLE !== null) { document.title = QTITLE; QTITLE = null; } if (typeof qFit === 'function') qFit();
