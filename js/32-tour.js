@@ -55,7 +55,8 @@ const TOURS={
   {sel:'.h-it button[data-cmpa="restore"]',t:'«فتح»: تعود المقارنة بعروضها إلى صفحة المقارنة للمراجعة أو التعديل، ويُحفظ ما كان مفتوحًا قبلها.'},
   {sel:'.h-it button[data-cmpa="del"]',t:'«حذف»: تُحذف المقارنة وعروضها بعد تأكيدك.'}]},
  mine:{title:'عروضي',go:GO('mine'),steps:[
-  {sel:'#pick-mine',t:'«إضافة عرض»: ارفع عرضك بصيغة PDF أو Excel أو CSV، أو اسحبه وأفلته.'}]},
+  {sel:'.h-it button[data-open]',t:'«فتح العرض»: يُفتح العرض في صفحة «عرض سعر» للتعديل بالرقم نفسه.'},
+  {sel:'.h-it button[data-mdl]',t:'«تنزيل»: يُنزَّل العرض بصيغة Excel أو PDF دون فتحه.'}]},
  quote:{title:'عرض سعر',go:GO('quote'),steps:[
   {sel:'button.btn.primary:has-text("رفع ملف الأصناف")',t:'«رفع ملف الأصناف»: ارفع أصنافك بأسعار البيع.'},
   {sel:'select[data-qf="month"]',t:'شهر العرض: يظهر في عنوان العرض.'},

@@ -144,7 +144,6 @@ function viewMine() {
   const list = mineF === 'all' ? all : all.filter(f => mineK(f) === mineF);
   const fil = all.length ? `<div class="vfold" id="mine-fil">` + [['all', 'الكل', all.length], ['nissan', 'نيسان', cnt.nissan], ['toyota', 'تويوتا', cnt.toyota], ['mixed', 'نيسان وتويوتا معًا', cnt.mixed]].map(([k, l, n]) => `<button type="button" class="vf${mineF === k ? ' on' : ''}" data-mf="${k}">${l}<span class="n">${n}</span></button>`).join('') + '</div>' : '';
   return `<h2>عروضي</h2><p class="sub">عروض الأسعار التي أنشأتها لعملائك.</p>
-  <div class="drop mini"><p>أضف عرضاً بصيغة PDF أو Excel أو CSV. يمكنك أيضاً سحب الملفات وإفلاتها في هذه الصفحة.</p><div><button class="btn primary" id="pick-mine">إضافة عرض</button></div></div>
   ${delAllBtn('mine', all.length)}${fil}
   ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it"><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm" data-mdl="${f.id}">تنزيل</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد الحذف' : 'حذف'}</button></div></div>`).join('') + '</div>' : `<p class="note">${all.length ? 'لا توجد عروض في قسم «' + QKIND[mineF] + '» بعد.' : 'لا توجد عروض بعد. أضف أول عرض لشركتك.'}</p>`}`;
 }

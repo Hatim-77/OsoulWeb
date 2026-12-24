@@ -512,10 +512,10 @@ async function qXlsx() {
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, 'عرض السعر');
   const nm = String(qDocTitle()).replace(/[\\/:*?"<>|]/g, '-') + (DLS && DLS.size === 1 ? ' - ' + dlName([...DLS][0]) : '');
   const cw = ws['!cols'].map(c => Math.round(c.wch * 7 + 5));
-  qXlsxSave(wb, nm + '.xlsx', cw, HD, hdH);
+  qXlsxSave(wb, nm + '.xlsx', cw, HD, hdH, hdrRow + 1);
 }
 /* الشعارات: مكتبة Excel لا تدعم الصور، فتُضاف إلى الملف الناتج (ملف مضغوط) بعد إنشائه */
-async function qXlsxSave(wb, fname, cw, HD, hdH) {
+async function qXlsxSave(wb, fname, cw, HD, hdH, frz) {
   const save = blob => appDl(blob, fname);
   let buf; try { buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }); } catch (e) { toast('تعذر إنشاء الملف.'); return; }
   const plain = () => save(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
@@ -545,6 +545,11 @@ async function qXlsxSave(wb, fname, cw, HD, hdH) {
     let sh = await zip.file('xl/worksheets/sheet1.xml').async('string');
     if (!/xmlns:r=/.test(sh)) sh = sh.replace('<worksheet ', '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ');
     sh = sh.replace('</worksheet>', '<drawing r:id="rId1"/></worksheet>');
+    /* تثبيت الصفوف العليا (الشعارات وبيانات العرض وعناوين الأعمدة: رقم القطعة، الوصف، السعر) عند النزول في القائمة */
+    if (frz > 0 && !/<pane /.test(sh)) {
+      const pane = `<pane ySplit="${frz}" topLeftCell="A${frz + 1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${frz + 1}" sqref="A${frz + 1}"/>`;
+      sh = /<sheetView\b[^>]*\/>/.test(sh) ? sh.replace(/<sheetView\b([^>]*)\/>/, (m, at) => '<sheetView' + at + '>' + pane + '</sheetView>') : sh.replace(/(<sheetView\b[^>]*>)/, '$1' + pane);
+    }
     zip.file('xl/worksheets/sheet1.xml', sh);
     let ct = await zip.file('[Content_Types].xml').async('string');
     if (!/Extension="png"/.test(ct)) ct = ct.replace('<Override', '<Default Extension="png" ContentType="image/png"/><Override');
