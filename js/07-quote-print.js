@@ -436,7 +436,7 @@ document.addEventListener('click', e => {
     else if (go === 'qpdf') {
       DLS = whole ? null : sel;
       if (!QSW) qRefresh();
-      if (QSW) { QSW.busy = true; toast('جارٍ تجهيز ملف PDF...'); qPdfFile().then(() => toast('أُضيف ملف PDF إلى «التنزيلات»', 'ok'), () => toast('تعذر تجهيز ملف PDF')).then(qSwapEnd); }
+      if (QSW) { QSW.busy = true; toast('جارٍ تجهيز ملف PDF...'); qPdfFile().then(r => appDl(r.blob, r.name), () => { toast('تعذر تجهيز ملف PDF'); return null; }).catch(() => toast('تعذر حفظ ملف PDF')).then(qSwapEnd); }
       else setTimeout(qPdf, 50);
     }
   }
