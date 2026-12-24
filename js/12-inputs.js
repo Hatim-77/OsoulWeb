@@ -7,7 +7,10 @@ const INP_IT = [
   { k: 'fu', t: 'بنزين', kind: 'expense', party: 'المحطة', ph: 'اسم المحطة (اختياري)' },
   { k: 'pe', t: 'مشتريات خدمية', kind: 'expense', party: 'البيان', ph: 'مثال: ضيافة، مطبوعات، صيانة' }
 ];
-const INP = { rows: [], loaded: false, loading: false, err: '', f: 'all', busy: false, file: null, src: '', read: null };
+/* نسبة ضريبة القيمة المضافة المعتمدة في المدخلات (تُعدَّل هنا لأي دولة أو شركة أخرى) */
+const INP_VAT = 0.15;
+const inpTaxOf = k => k === 'sh' || k === 'fu' || k === 'pe';
+const INP = { cust: null, cl: [], rows: [], loaded: false, loading: false, err: '', f: 'all', busy: false, file: null, src: '', read: null };
 const inpIt = k => INP_IT.find(x => x.k === k) || INP_IT[0];
 const inpOf = r => { const d = r.data || {}; if (r.kind === 'expense') return d.item === 'fu' ? 'fu' : 'pe'; return r.kind === 'receipt' ? 'rv' : r.kind === 'shipping_invoice' ? 'sh' : 'wb'; };
 async function inpLoad(force) {
@@ -35,7 +38,7 @@ function viewInputs() {
   <div class="tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${INP.f === 'all' ? 'primary' : ''}" type="button" data-inp="f" data-k="all">الكل (${INP.rows.length})</button>${INP_IT.map(x => `<button class="btn sm ${INP.f === x.k ? 'primary' : ''}" type="button" data-inp="f" data-k="${x.k}">${x.t} (${cnt(x.k)})</button>`).join('')}</div>${list}`;
 }
 function inpDlg() { let d = document.getElementById('inp-d'); if (!d) { d = document.createElement('dialog'); d.id = 'inp-d'; d.style.width = 'min(560px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', inpClick); d.addEventListener('cancel', e => { e.preventDefault(); inpClose(); }); } return d; }
-function inpClose() { clearInterval(INP.tm); if (INP.url) { URL.revokeObjectURL(INP.url); INP.url = ''; } const d = document.getElementById('inp-d'); if (d) { d.close(); d.remove(); } INP.file = null; INP.read = null; }
+function inpClose() { clearInterval(INP.tm); if (INP.url) { URL.revokeObjectURL(INP.url); INP.url = ''; } const d = document.getElementById('inp-d'); if (d) { d.close(); d.remove(); } INP.file = null; INP.read = null; INP.cust = null; INP.cl = []; }
 const inpB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
 /* يصغّر الصورة إلى أقصى بُعد معيّن ويعيدها JPEG بصيغة base64؛ مشترك بين كل قراءات الصور (الإدخال، والمقارنة، وأرقام القطع) */
 async function imgJpegB64(file, max, q) {
@@ -54,12 +57,12 @@ async function inpRead(file) {
     const accs = (ACC.rows || []).filter(a => a[3] === 1 && a[4] === 2).map(a => [a[0], a[1], a[2] != null ? accName(a[2]) : '']).slice(0, 400);
     const r = await cloud.http('/functions/v1/doc-vision', { method: 'POST', body: JSON.stringify(Object.assign(pdf ? { pdf: await inpB64(file) } : { image: await inpImgB64(file) }, accs.length ? { accounts: accs } : {})) });
     if (!r || typeof r !== 'object') return { off: 'لم يقرأ «بصير» الملف، فأكمل البيانات يدويًا.' };
-    return { item: INP_IT.some(x => x.k === r.item) ? r.item : '', date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '', party: String(r.party || '').slice(0, 120), amount: +r.amount > 0 ? +r.amount : '', note: String(r.note || '').slice(0, 200), inv: String(r.inv || '').slice(0, 40), acct: (() => { const a = (ACC.rows || []).find(x => x[0] === +r.acct && x[3] === 1); return a ? accLabel(a) : ''; })(), ai: !!r.acct, dbg: r.debug ? String(r.debug.text || '').slice(0, 160) : '' };
+    return { item: INP_IT.some(x => x.k === r.item) ? r.item : '', date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '', party: String(r.party || '').slice(0, 120), amount: +r.amount > 0 ? +r.amount : '', note: String(r.note || '').slice(0, 200), inv: String(r.inv || '').slice(0, 40), acct: (() => { const a = (ACC.rows || []).find(x => x[0] === +r.acct && x[3] === 1); return a ? accLabel(a) : ''; })(), ai: !!r.acct, pay: r.pay === 'credit' ? 'credit' : r.pay === 'cash' ? 'cash' : '', vr: r.vat_rate === 0 ? '0' : r.vat_rate > 0 ? '15' : '', vn: String(r.vat_no || '').replace(/\D/g, '').slice(0, 15), lines: (Array.isArray(r.lines) ? r.lines : []).slice(0, INP_MAXLN).map(l => ({ d: String((l && l.desc) || '').slice(0, 120), a: +(l && l.amount) > 0 ? +l.amount : '', ac: (() => { const a = (ACC.rows || []).find(x => x[0] === +(l && l.acct) && x[3] === 1); return a ? accLabel(a) : ''; })() })).filter(l => l.a), dbg: r.debug ? String(r.debug.text || '').slice(0, 160) : '' };
   } catch (e) { return { off: e && e.status === 404 ? 'قراءة «بصير» للمستندات غير مفعّلة بعد، فأكمل البيانات يدويًا.' : e && e.status === 429 ? 'وصلت إلى الحد اليومي للقراءة، فأكمل البيانات يدويًا.' : 'تعذرت قراءة «بصير»، فأكمل البيانات يدويًا.' }; }
 }
 function inpTake(file, src) {
   if (!file) return; if (file.size > 25 * 1048576) { toast('حجم الملف أكبر من 25 ميغابايت'); return; }
-  INP.file = file; INP.src = src; INP.read = null;
+  INP.file = file; INP.src = src; INP.read = null; INP.cust = null; INP.cl = [];
   const d = inpDlg(); if (!d.open) d.showModal();
   clearInterval(INP.tm); if (INP.url) URL.revokeObjectURL(INP.url); INP.url = /^image\//.test(file.type || '') ? URL.createObjectURL(file) : '';
   const steps = ['يحدد نوع المستند…', 'يقرأ التاريخ…', 'يقرأ الطرف…', 'يقرأ المبلغ…', 'يراجع القراءة…'];
@@ -67,23 +70,86 @@ function inpTake(file, src) {
     ${INP.url ? `<div id="inp-sc"><img src="${INP.url}" alt="" onload="(function(m){var f=m.parentNode,r=m.naturalWidth/m.naturalHeight;if(!(r>0))return;var P=function(e,k,v){e.style.setProperty(k,v,'important')};P(f,'display','block');P(f,'margin','0 auto');P(f,'aspect-ratio',String(r));P(f,'width','min(100%,'+(r*46).toFixed(2)+'vh)');P(m,'width','100%');P(m,'height','100%');P(m,'max-width','none');P(m,'object-fit','cover')})(this)"><i></i></div>` : `<div style="font-size:3.4em;line-height:1">${typeof bsrIco === 'function' ? bsrIco('read') : ''}</div>`}
     <p style="margin:14px 0 2px;display:flex;gap:8px;align-items:center;justify-content:center;font-weight:700;color:var(--bsr)">${INP.url && typeof bsrIco === 'function' ? bsrIco('read') : ''}<span id="inp-st">${steps[0]}</span></p><p class="mut" dir="auto" style="margin:0">${esc(file.name || 'صورة')}</p></div>`;
   let si = 0; INP.tm = setInterval(() => { const e = document.getElementById('inp-st'); if (!e) { clearInterval(INP.tm); return; } si = Math.min(si + 1, steps.length - 1); e.textContent = steps[si]; }, 1500);
-  inpRead(file).then(async r => { clearInterval(INP.tm); if (INP.file !== file) return; INP.read = r; inpForm(); if (r && r.item && ((r.date && +r.amount > 0) || r.inv)) { const x = await inpDupFind(r.item, r.date, r.amount, r.party, r.inv); if (x && INP.file === file) inpDupAsk(x); } });
+  inpRead(file).then(async r => { clearInterval(INP.tm); if (INP.file !== file) return; if (!INP.loaded) await Promise.race([inpLoad(), new Promise(z => setTimeout(z, 4000))]); if (INP.file !== file) return; inpApplyLearn(r); INP.read = r; inpForm(); if (r && r.item && ((r.date && +r.amount > 0) || r.inv)) { const x = await inpDupFind(r.item, r.date, r.amount, r.party, r.inv); if (x && INP.file === file) inpDupAsk(x); } });
+}
+/* يقدّم ما تعلّمه البرنامج من اختيارات الموظف على قراءة «بصير»: عند غياب البند أو تكرار الاختيار مرتين فأكثر لهذا الطرف */
+function inpApplyLearn(r) {
+  if (!r || r.off || !r.party) return; const l = inpLearn(r.party); if (!l) return;
+  const take = !r.item || (r.item !== l.item && l.itemN >= 2); if (take) { r.item = l.item; r.learned = 1; }
+  if (r.item === l.item && l.acct && inpTaxOf(r.item) && r.lines && r.lines.length && ACC.rows) { const a = ACC.rows.find(x => x[0] === l.acct.no && x[3] === 1); if (a && (take || !r.lines[0].ac)) { r.lines[0].ac = accLabel(a); r.learned = 1; } }
+  if (r.item === l.item && l.acct && inpAccNeeded(r.item) && (take || !r.acct) && ACC.rows) { const a = ACC.rows.find(x => x[0] === l.acct.no && x[3] === 1); if (a) { r.acct = accLabel(a); r.ai = true; r.learned = 1; } }
 }
 function inpForm() {
   const d = inpDlg(); if (!d.open) d.showModal(); const r = INP.read || {}, it = inpIt(r.item || 'rv');
   const none = !r.off && !r.item && !r.party && !r.amount;
-  const msg = r.off ? `<p class="note">${esc(r.off)}</p>` : none ? `<p class="note">لم يتعرف «بصير» على المستند. صوّره مستقيمًا من الأعلى وبلا خلفية، أو اختر البند وأكمل البيانات.${r.dbg ? `<small dir="auto" style="display:block;opacity:.6;margin-top:6px">${esc(r.dbg)}</small>` : ''}</p>` : `<p class="mut" style="display:flex;gap:8px;align-items:center">${typeof bsrIco === 'function' ? bsrIco('done') : ''}هذه قراءة «بصير». راجعها قبل «اعتمد».</p>`;
+  const msg = r.off ? `<p class="note">${esc(r.off)}</p>` : none ? `<p class="note">لم يتعرف «بصير» على المستند. صوّره مستقيمًا من الأعلى وبلا خلفية، أو اختر البند وأكمل البيانات.${r.dbg ? `<small dir="auto" style="display:block;opacity:.6;margin-top:6px">${esc(r.dbg)}</small>` : ''}</p>` : `<p class="mut" style="display:flex;gap:8px;align-items:center">${typeof bsrIco === 'function' ? bsrIco('done') : ''}هذه قراءة «بصير». راجعها قبل «اعتمد».${r.learned ? ' واستعان بإدخالاتك السابقة لهذا الطرف في البند والحساب.' : ''}</p>`;
   const parties = [...new Set(INP.rows.map(x => x.party).filter(Boolean))].slice(0, 60);
   d.innerHTML = `<div class="h"><b>مراجعة المدخل</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" data-inp="save">اعتمد</button><button class="btn sm" type="button" data-inp="x">إلغاء</button></div></div>
   <div class="b" style="padding:14px 18px;display:grid;gap:10px">${msg}<p class="mut" dir="auto" style="margin:0">${INP.file ? esc(INP.file.name || 'صورة') : 'لم يُرفق ملف'}${INP.file ? '' : ' <button class="btn sm" type="button" data-inp="pick">إرفاق الملف</button>'}</p>
   <label class="mut" for="inp-k">البند</label><select id="inp-k" data-inp-sel style="width:100%"><option value="" ${r.item ? 'hidden' : 'selected'} disabled>اختر البند</option>${INP_IT.map(x => `<option value="${x.k}" ${x.k === r.item ? 'selected' : ''}>${x.t}</option>`).join('')}</select>
   <label class="mut" for="inp-d2">التاريخ</label><input id="inp-d2" type="date" value="${esc(r.date || new Date().toISOString().slice(0, 10))}" style="width:100%">
-  <label class="mut" for="inp-p" id="inp-pl">${esc(it.party)}</label><input id="inp-p" placeholder="${esc(it.ph)}" value="${esc(r.party || '')}" autocomplete="off" style="width:100%">
-  <label class="mut" for="inp-a">المبلغ</label><input id="inp-a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amount || ''}" placeholder="0.00" style="width:100%">
+  <label class="mut" for="inp-p" id="inp-pl">${esc(it.party)}</label><input id="inp-p" placeholder="${esc(it.ph)}" value="${esc(r.party || '')}" autocomplete="off" style="width:100%"><div id="inp-cs"></div><p id="inp-cpk" class="mut" style="margin:0"></p>
+  <div id="inp-ln"></div>
+  <label class="mut" for="inp-a" id="inp-al">${inpTaxOf(it.k) ? 'الإجمالي شامل الضريبة (مجموع الأسطر)' : 'المبلغ'}</label><input id="inp-a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amount || ''}" placeholder="0.00" style="width:100%"><div id="inp-tx"></div>
   <label class="mut" for="inp-iv">رقم الفاتورة (اختياري)</label><input id="inp-iv" value="${esc(r.inv || '')}" maxlength="40" dir="ltr" autocomplete="off" style="width:100%;text-align:right">
   <div id="inp-ac-w" data-v="${esc(r.acct || '')}" data-ai="${r.acct && r.ai ? 1 : ''}"></div>
   <label class="mut" for="inp-n">ملاحظة (اختياري)</label><input id="inp-n" value="${esc(r.note || '')}" maxlength="200" style="width:100%"></div>`;
-  accLoad().then(inpAccDraw); inpAccDraw();
+  inpLnDraw(r, it.k); inpTaxDraw(r); accLoad().then(() => { inpAccDraw(); inpLnSugg(); }); inpAccDraw(); inpCustDraw(r.item === 'rv' && !INP.cust && r.party);
+}
+/* عميل سند القبض: يُختار من عملاء أساس (قراءة فقط) ويُحفظ رقمه مع المدخل. يبحث تلقائيًا بالاسم الذي قرأه «بصير» */
+let _inpCt = 0;
+function inpCustDraw(auto) {
+  const d = inpDlg(), sg = d.querySelector('#inp-cs'), pk = d.querySelector('#inp-cpk'), p = d.querySelector('#inp-p'), k = (d.querySelector('#inp-k') || {}).value || '';
+  if (!sg || !pk || !p) return; clearTimeout(_inpCt);
+  if (k !== 'rv') { sg.innerHTML = ''; pk.textContent = ''; return; }
+  if (INP.cust) { sg.innerHTML = ''; pk.textContent = 'مرتبط بعميل أساس رقمه: ' + (INP.cust.no || INP.cust.id); return; }
+  const q = (typeof auto === 'string' ? auto : p.value).trim();
+  pk.textContent = q ? 'غير مرتبط بعميل في أساس بعد. اختر العميل من القائمة.' : '';
+  if (!q || !asasLook()) { sg.innerHTML = ''; return; }
+  sg.innerHTML = '<p class="note" style="margin:0">جارٍ البحث في أساس…</p>';
+  _inpCt = setTimeout(async () => {
+    try {
+      const r = await dgCall('asas-read', { action: 'customers', q }); if (p.value.trim() !== q.trim() && typeof auto !== 'string') return;
+      if (INP.cust) return; const l = (r && r.customers) || []; INP.cl = l;
+      sg.innerHTML = l.length ? `<div class="rt-sugs" role="listbox" aria-label="العملاء">${l.slice(0, 12).map((c, i) => `<button type="button" class="rt-sug" role="option" data-inp="cpick" data-i="${i}">${esc(c.name)}${c.no ? ' · ' + esc(c.no) : ''}</button>`).join('')}</div>` : '<p class="note" style="margin:0">لا يوجد عميل بهذا الاسم في أساس.</p>';
+    } catch (err) { sg.innerHTML = `<p class="note" style="margin:0">${dgErr(err)}</p>`; }
+  }, 350);
+}
+/* الفاتورة بالضريبة: نوعها (نقدي أو آجل) والرقم الضريبي للمورد ونسبة الضريبة، ويُحسب المبلغ قبل الضريبة والضريبة من الإجمالي */
+function inpVat(total, rate) { const t = +total || 0, r = +rate || 0; const base = r ? Math.round(t / (1 + INP_VAT) * 100) / 100 : t; return { base, tax: Math.round((t - base) * 100) / 100 }; }
+function inpTaxDraw(r) {
+  const d = inpDlg(), w = d.querySelector('#inp-tx'); if (!w) return; r = r || INP.read || {};
+  const k = (d.querySelector('#inp-k') || {}).value || r.item || ''; if (!inpTaxOf(k)) { w.innerHTML = ''; return; }
+  const pay = (d.querySelector('#inp-pay') || {}).value || r.pay || 'cash', vr = (d.querySelector('#inp-vr') || {}).value || r.vr || '15', vn = (d.querySelector('#inp-vn') || {}).value ?? r.vn ?? '';
+  const sg = (id, a, v, items) => `<input id="${id}" type="hidden" value="${v}"><span style="display:flex;gap:6px">${items.map(x => `<button type="button" class="btn sm ${x[0] === v ? 'primary' : ''}" data-inp="${a}" data-v="${x[0]}" aria-pressed="${x[0] === v}">${x[1]}</button>`).join('')}</span>`;
+  w.innerHTML = `<div style="display:grid;gap:10px;margin-top:10px"><div><label class="mut">نوع الفاتورة</label>${sg('inp-pay', 'pay', pay, [['cash', 'نقدي'], ['credit', 'آجل']])}</div>
+  <div><label class="mut">ضريبة القيمة المضافة</label>${sg('inp-vr', 'vr', vr, [['15', Math.round(INP_VAT * 100) + '%'], ['0', 'معفاة']])}</div>
+  <div><label class="mut" for="inp-vn">الرقم الضريبي للمورد (اختياري)</label><input id="inp-vn" inputmode="numeric" maxlength="15" dir="ltr" autocomplete="off" value="${esc(vn)}" style="width:100%;text-align:right"></div>
+  <p id="inp-tt" class="mut" style="margin:0"></p></div>`; inpTaxSum();
+}
+function inpTaxSum() {
+  const d = inpDlg(), t = d.querySelector('#inp-tt'); if (!t) return; const a = +(d.querySelector('#inp-a') || {}).value || 0, vr = (d.querySelector('#inp-vr') || {}).value || '15', v = inpVat(a, vr === '0' ? 0 : 1), f = n => n.toFixed(2);
+  t.textContent = a > 0 ? 'قبل الضريبة ' + f(v.base) + ' · الضريبة ' + f(v.tax) + ' · الإجمالي ' + f(a) : 'اكتب الإجمالي شاملًا الضريبة ليُحسب ما قبلها.';
+}
+/* أسطر الفاتورة: لكل سطر بيان وحساب وإجمالي شامل الضريبة؛ مجموعها هو إجمالي المدخل. الفواتير الخاضعة للضريبة فقط (الشحن والبنزين والمشتريات الخدمية) */
+const INP_MAXLN = 12;
+function inpLnRead() { return [...inpDlg().querySelectorAll('.inp-lr')].map(r => ({ d: (r.querySelector('.ld') || {}).value || '', a: (r.querySelector('.la') || {}).value || '', ac: (r.querySelector('.lac') || {}).value || '' })); }
+function inpLnDraw(r, k) {
+  const d = inpDlg(), w = d.querySelector('#inp-ln'); if (!w) return; k = k || (d.querySelector('#inp-k') || {}).value || '';
+  const a = d.querySelector('#inp-a'); if (a) a.readOnly = inpTaxOf(k);
+  if (!inpTaxOf(k)) { w.innerHTML = ''; return; }
+  let ls = r && Array.isArray(r.lines) && r.lines.length ? r.lines : inpLnRead(); if (!ls.length) ls = [{ d: '', a: r && r.amount ? r.amount : (a && a.value) || '', ac: (r && r.acct) || '' }];
+  w.innerHTML = `<label class="mut">أسطر الفاتورة</label><div style="display:grid;gap:8px;margin-top:4px">${ls.map((l, i) => `<div class="inp-lr" style="border:0.5px solid var(--border);border-radius:10px;padding:8px;display:grid;gap:6px">
+    <div style="display:flex;gap:6px"><input class="ld" placeholder="البيان (اختياري)" value="${esc(l.d || '')}" maxlength="120" style="flex:1;min-width:0">${ls.length > 1 ? `<button type="button" class="btn sm" data-inp="ldel" data-i="${i}">حذف السطر</button>` : ''}</div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:6px"><input class="lac" type="hidden" id="inp-la-${i}" value="${esc(l.ac || '')}"><button type="button" class="btn" data-inp="lacc" data-i="${i}" style="display:flex;justify-content:space-between;gap:8px;text-align:start;min-width:0"><span class="lat" style="overflow:hidden;text-overflow:ellipsis">${l.ac ? esc(l.ac) : 'اختر الحساب'}</span><span class="mut">▾</span></button><input class="la" type="number" inputmode="decimal" min="0" step="0.01" placeholder="الإجمالي" value="${esc(l.a)}"></div></div>`).join('')}</div>${ls.length < INP_MAXLN ? '<button type="button" class="btn sm" data-inp="ladd" style="margin-top:6px">إضافة سطر</button>' : ''}`;
+  inpLnSum(); inpLnSugg();
+}
+function inpLnSum() { const d = inpDlg(), a = d.querySelector('#inp-a'); if (!a || !a.readOnly) return; const t = inpLnRead().reduce((s, l) => s + (+l.a || 0), 0); a.value = t > 0 ? (Math.round(t * 100) / 100) : ''; inpTaxSum(); }
+/* يقترح حساب السطر الأول من تعلّم «بصير» إن كان فارغًا */
+function inpLnSugg() {
+  const d = inpDlg(), r = d.querySelector('.inp-lr'); if (!r || !ACC.rows) return; const c = r.querySelector('.lac'); if (!c || c.value) return;
+  const k = (d.querySelector('#inp-k') || {}).value || '', no = accSuggest(k, (d.querySelector('#inp-p') || {}).value || ''), a = no != null ? ACC.rows.find(x => x[0] === no && x[3] === 1) : null;
+  if (a) { c.value = accLabel(a); const t = r.querySelector('.lat'); if (t) t.textContent = c.value; }
 }
 function inpPick(src, then) {
   let f = document.getElementById('inp-f'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'inp-f'; f.accept = 'image/*,.pdf,.xlsx,.xls,.csv'; f.hidden = true; document.body.appendChild(f); }
@@ -125,16 +191,21 @@ async function inpSave() {
   if (INP.busy) return; const d = inpDlg(), v = id => ((d.querySelector(id) || {}).value || '').trim();
   const k = v('#inp-k'), inv = v('#inp-iv'), amt = +v('#inp-a'), dt = v('#inp-d2'), party = v('#inp-p'), note = v('#inp-n'), it = INP_IT.find(x => x.k === k);
   if (!it) { toast('اختر البند أولًا'); return; }
-  if (!(amt > 0)) { toast('اكتب المبلغ'); d.querySelector('#inp-a').focus(); return; }
+  if (!(amt > 0)) { toast('اكتب المبلغ'); (inpTaxOf(k) ? d.querySelector('.la') : d.querySelector('#inp-a')).focus(); return; }
   if (!dt) { toast('اختر التاريخ'); return; }
   if ((k === 'rv' || k === 'sh' || k === 'wb') && !party) { toast('اكتب ' + it.party); d.querySelector('#inp-p').focus(); return; }
   let ac = null;
-  if (inpAccNeeded(k)) { ac = accFind(v('#inp-ac')); if (!ac) { toast(ACC.rows ? 'اختر الحساب من القائمة' : 'شجرة الحسابات لم تُحمَّل بعد'); const i = d.querySelector('#inp-ac'); if (i) i.focus(); return; } }
+  let lns; if (inpTaxOf(k)) {
+    const L = inpLnRead(); lns = []; for (let i = 0; i < L.length; i++) { const l = L[i], a2 = Math.round((+l.a || 0) * 100) / 100, x = accFind(l.ac); if (!(a2 > 0)) { toast(L.length > 1 ? 'اكتب إجمالي السطر ' + (i + 1) : 'اكتب المبلغ'); d.querySelectorAll('.la')[i].focus(); return; } if (!x) { toast(ACC.rows ? 'اختر حساب السطر ' + (i + 1) : 'شجرة الحسابات لم تُحمَّل بعد'); return; } lns.push({ desc: l.d.trim() || undefined, acct: { no: x[0], name: x[1] }, amount: a2 }); }
+    ac = [lns[0].acct.no, lns[0].acct.name];
+  }
+  else if (inpAccNeeded(k)) { ac = accFind(v('#inp-ac')); if (!ac) { toast(ACC.rows ? 'اختر الحساب من القائمة' : 'شجرة الحسابات لم تُحمَّل بعد'); const i = d.querySelector('#inp-ac'); if (i) i.focus(); return; } }
+  let tx; if (inpTaxOf(k)) { const vn = v('#inp-vn').replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632); if (vn && !/^\d{15}$/.test(vn)) { toast('الرقم الضريبي يتكون من 15 رقمًا'); d.querySelector('#inp-vn').focus(); return; } const vr = v('#inp-vr') === '0' ? 0 : 1, c = inpVat(amt, vr); tx = { pay: v('#inp-pay') === 'credit' ? 'credit' : 'cash', vat: { no: vn || undefined, rate: vr ? Math.round(INP_VAT * 100) : 0, base: c.base, tax: c.tax } }; }
   if (!INP.file) { toast('أرفق صورة المدخل أو ملفه أولًا'); return; }
   INP.busy = true; toast('جارٍ الحفظ…');
   try {
     const dup = await inpDupFind(k, dt, amt, party, inv); if (dup) { INP.busy = false; inpDupAsk(dup); return; }
-    await inbUpDoc(INP.file, await caOwner(), party, it.kind, { doc_date: dt, amount: amt, data: { item: k, note, inv: inv || undefined, acct: ac ? { no: ac[0], name: ac[1] } : undefined, src: INP.src, read: !!(INP.read && !INP.read.off) } });
+    await inbUpDoc(INP.file, await caOwner(), party, it.kind, { doc_date: dt, amount: amt, data: { item: k, note, inv: inv || undefined, acct: ac ? { no: ac[0], name: ac[1] } : undefined, pay: tx && tx.pay, vat: tx && tx.vat, lines: lns && lns.length > 1 ? lns : undefined, cust: k === 'rv' && INP.cust ? { id: INP.cust.id, no: INP.cust.no, name: INP.cust.name } : undefined, src: INP.src, read: !!(INP.read && !INP.read.off) } });
     toast('سُجّل المدخل في «' + it.t + '»'); inpClose(); await inpLoad(true);
   } catch (e) { toast('تعذر الحفظ: ' + ((e && e.message) || '')); }
   INP.busy = false;
@@ -143,11 +214,16 @@ function inpClick(e) {
   const t = e.target.closest('[data-inp]'); if (!t) return; const a = t.dataset.inp;
   if (a === 'x') return inpClose();
   if (a === 'save') return inpSave();
+  if (a === 'cpick') { const c = INP.cl[+t.dataset.i]; if (!c) return; INP.cust = { id: c.id, no: c.no || '', name: c.name }; const p = inpDlg().querySelector('#inp-p'); if (p) p.value = c.name; inpCustDraw(); return; }
+  if (a === 'pay' || a === 'vr') { const i = inpDlg().querySelector(a === 'pay' ? '#inp-pay' : '#inp-vr'); if (i) i.value = t.dataset.v; inpTaxDraw(); return; }
+  if (a === 'ladd') { const ls = inpLnRead(); if (ls.length < INP_MAXLN) ls.push({ d: '', a: '', ac: '' }); inpLnDraw({ lines: ls }); return; }
+  if (a === 'ldel') { const ls = inpLnRead(); ls.splice(+t.dataset.i, 1); inpLnDraw({ lines: ls }); return; }
+  if (a === 'lacc') return accOpen('inp-la-' + t.dataset.i);
   if (a === 'acc-pick') return accOpen();
   if (a === 'acc-retry') { accLoad(true).then(inpAccDraw); inpAccDraw(); return; }
   if (a === 'pick') return inpPick('manual', f => { INP.file = f; inpKeep(); });
 }
-function inpKeep() { const d = inpDlg(), g = id => (d.querySelector(id) || {}).value || ''; INP.read = Object.assign({}, INP.read || {}, { item: g('#inp-k'), date: g('#inp-d2'), party: g('#inp-p'), amount: g('#inp-a'), inv: g('#inp-iv'), note: g('#inp-n'), acct: g('#inp-ac') }); inpForm(); }
+function inpKeep() { const d = inpDlg(), g = id => (d.querySelector(id) || {}).value || ''; INP.read = Object.assign({}, INP.read || {}, { item: g('#inp-k'), date: g('#inp-d2'), party: g('#inp-p'), amount: g('#inp-a'), inv: g('#inp-iv'), note: g('#inp-n'), acct: g('#inp-ac'), pay: g('#inp-pay'), vr: g('#inp-vr'), vn: g('#inp-vn'), lines: inpLnRead() }); inpForm(); }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-inp]'); if (!t || t.closest('#inp-d')) return; const a = t.dataset.inp;
   if (a === 'f') { INP.f = t.dataset.k; inpRedraw(); return; }
@@ -171,7 +247,8 @@ async function inpDelete(id) {
   } catch (e) { toast('تعذّر الحذف: ' + ((e && e.message) || '')); }
   inpDelBusy = false;
 }
-document.addEventListener('change', e => { const s = e.target; if (s && s.id === 'inp-k') { const it = inpIt(s.value), l = document.getElementById('inp-pl'), p = document.getElementById('inp-p'); if (l) l.textContent = it.party; if (p) p.placeholder = it.ph; const w = document.getElementById('inp-ac-w'); if (w) { w.dataset.v = ''; const i = document.getElementById('inp-ac'); if (i) i.value = ''; inpAccDraw(); } } });
+document.addEventListener('input', e => { const s = e.target; if (s && s.classList && s.classList.contains('la') && s.closest('#inp-d')) { inpLnSum(); return; } if (s && s.id === 'inp-a' && s.closest('#inp-d')) { inpTaxSum(); return; } if (!s || s.id !== 'inp-p' || !s.closest('#inp-d')) return; INP.cust = null; INP.cl = []; inpCustDraw(); });
+document.addEventListener('change', e => { const s = e.target; if (s && s.id === 'inp-k') { if (s.value !== 'rv') INP.cust = null; inpCustDraw(); inpTaxDraw({ item: s.value }); { const al = document.getElementById('inp-al'); if (al) al.textContent = inpTaxOf(s.value) ? 'الإجمالي شامل الضريبة (مجموع الأسطر)' : 'المبلغ'; inpLnDraw(null, s.value); } const it = inpIt(s.value), l = document.getElementById('inp-pl'), p = document.getElementById('inp-p'); if (l) l.textContent = it.party; if (p) p.placeholder = it.ph; const w = document.getElementById('inp-ac-w'); if (w) { w.dataset.v = ''; const i = document.getElementById('inp-ac'); if (i) i.value = ''; inpAccDraw(); } } });
 async function inpOpenDoc(id) { return inbView(id); }
 
 /* شجرة حسابات الشركة من أساس (قراءة فقط): تُحمَّل مرة وتُحفظ نسخة صغيرة في الجهاز 7 أيام. الصف: [الرقم، الاسم، رقم الأب، 1=حساب فعلي، النوع، الطبيعة، المعرّف الداخلي] */
@@ -182,7 +259,7 @@ const acx = {
   put: (k, v) => cloud.http('/rest/v1/analysis_cache?on_conflict=user_id,k', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ k, v, updated_at: new Date().toISOString() }]) }).catch(() => { }),
   old: () => cloud.http('/rest/v1/analysis_cache?updated_at=lt.' + encodeURIComponent(new Date(Date.now() - 60 * 864e5).toISOString()), { method: 'DELETE' }).catch(() => { })
 };
-const ACC = { rows: null, loading: null, err: '', col: new Set() };
+const ACC = { tg: 'inp-ac', rows: null, loading: null, err: '', col: new Set() };
 function accLoad(force) {
   if (ACC.rows && !force) return Promise.resolve(ACC.rows);
   if (ACC.loading) return ACC.loading;
@@ -198,7 +275,16 @@ function accLoad(force) {
 const accName = no => { const a = (ACC.rows || []).find(x => x[0] === no); return a ? a[1] : ''; };
 const accLabel = a => { const p = a[2] != null ? accName(a[2]) : ''; return a[0] + ' - ' + a[1] + (p ? ' (' + p + ')' : ''); };
 /* اقتراح الحساب: آخر مدخل بنفس الطرف، ثم آخر مدخل بنفس البند */
+/* تعلّم «بصير» من الموظف: اختيارات الموظف المحفوظة في المدخلات السابقة (البند والحساب لكل طرف) هي تصحيحاته، فنأخذ الأكثر تكرارًا لكل طرف ونقدّمه على قراءة «بصير». لا يُخزَّن شيء جديد */
+const inpSame = (a, b) => { const x = inpNz(a), y = inpNz(b); return !!x && !!y && (x === y || (x.length >= 4 && y.length >= 4 && (x.includes(y) || y.includes(x)))); };
+function inpLearn(party) {
+  if (!party) return null; const m = new Map();
+  INP.rows.forEach((r, i) => { if (!r.party || !inpSame(r.party, party)) return; const it = inpOf(r), ac = r.data && r.data.acct && r.data.acct.no != null ? r.data.acct : null, k = it + '|' + (ac ? ac.no : ''); const e = m.get(k) || { item: it, acct: ac, n: 0, first: i }; e.n++; m.set(k, e); });
+  let best = null; m.forEach(e => { if (!best || e.n > best.n || (e.n === best.n && e.first < best.first)) best = e; });
+  if (!best) return null; const same = [...m.values()].filter(e => e.item === best.item).reduce((t, e) => t + e.n, 0); return { item: best.item, acct: best.acct, n: best.n, itemN: same };
+}
 function accSuggest(item, party) {
+  const l = party ? inpLearn(party) : null; if (l && l.acct && l.item === item) return l.acct.no;
   const rs = INP.rows.filter(r => r.data && r.data.acct && r.data.acct.no && inpOf(r) === item);
   const p = party && rs.find(r => (r.party || '') === party); const x = p || rs[0]; return x ? x.data.acct.no : null;
 }
@@ -208,7 +294,7 @@ function accFind(txt) {
   return rows.find(a => accLabel(a) === t) || rows.find(a => n0 !== '' && String(a[0]) === n0) || rows.find(a => a[1] === t) || (hit.length === 1 ? hit[0] : null);
 }
 /* منتقي الحساب بهوية التطبيق: نافذة فيها بحث وقائمة مجمّعة تحت الأب (بدل قائمة المتصفح) */
-function accDlg() { let d = document.getElementById('acc-d'); if (!d) { d = document.createElement('dialog'); d.id = 'acc-d'; d.style.width = 'min(560px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('cancel', e => { e.preventDefault(); accClose(); }); d.addEventListener('click', e => { const t = e.target.closest('[data-pk]'); if (!t) return; if (t.dataset.pk === 'x') return accClose(); if (t.dataset.pk === 'grp') { const g = t.dataset.g; if (ACC.col.has(g)) ACC.col.delete(g); else ACC.col.add(g); const lb = document.getElementById('acc-l'), y = lb ? lb.scrollTop : 0; accList((document.getElementById('acc-q') || {}).value || ''); if (lb) lb.scrollTop = y; return; } if (t.dataset.pk === 'pick') { const a = (ACC.rows || []).find(x => x[0] === +t.dataset.no); accClose(); if (a) { const i = document.getElementById('inp-ac'); if (i) { i.value = accLabel(a); inpAccDraw(); } } } }); d.addEventListener('input', e => { if (e.target.id === 'acc-q') accList(e.target.value); }); } return d; }
+function accDlg() { let d = document.getElementById('acc-d'); if (!d) { d = document.createElement('dialog'); d.id = 'acc-d'; d.style.width = 'min(560px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('cancel', e => { e.preventDefault(); accClose(); }); d.addEventListener('click', e => { const t = e.target.closest('[data-pk]'); if (!t) return; if (t.dataset.pk === 'x') return accClose(); if (t.dataset.pk === 'grp') { const g = t.dataset.g; if (ACC.col.has(g)) ACC.col.delete(g); else ACC.col.add(g); const lb = document.getElementById('acc-l'), y = lb ? lb.scrollTop : 0; accList((document.getElementById('acc-q') || {}).value || ''); if (lb) lb.scrollTop = y; return; } if (t.dataset.pk === 'pick') { const a = (ACC.rows || []).find(x => x[0] === +t.dataset.no); accClose(); if (a) { const i = document.getElementById(ACC.tg || 'inp-ac'); if (i) { i.value = accLabel(a); if (i.classList.contains('lac')) { const x = i.closest('.inp-lr').querySelector('.lat'); if (x) x.textContent = i.value; } else inpAccDraw(); } } } }); d.addEventListener('input', e => { if (e.target.id === 'acc-q') accList(e.target.value); }); } return d; }
 function accClose() { const d = document.getElementById('acc-d'); if (d) { d.close(); d.remove(); } }
 function accList(q) {
   const el = document.getElementById('acc-l'); if (!el) return; const t = (q || '').trim();
@@ -218,14 +304,14 @@ function accList(q) {
   const groups = new Map(); leaves.forEach(a => { const g = a[2] != null ? accName(a[2]) : 'أخرى'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); });
   el.innerHTML = leaves.length ? [...groups].map(([g, l]) => { const cl = !ws.length && ACC.col.has(g); return `<button type="button" class="mut" data-pk="grp" data-g="${esc(g)}" aria-expanded="${cl ? 'false' : 'true'}" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px;padding:6px 2px;background:none;border:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:start"><span style="min-width:0;overflow-wrap:anywhere">${esc(g)}</span><span style="flex:0 0 auto;transition:transform .15s;transform:rotate(${cl ? 90 : 0}deg)">▾</span></button><div${cl ? ' hidden' : ''}>${l.map(a => `<button class="btn" type="button" data-pk="pick" data-no="${a[0]}" style="display:flex;width:100%;justify-content:space-between;gap:10px;margin-bottom:6px;text-align:start"><span>${esc(a[1])}</span><span class="mut">${a[0]}${a[0] === sug ? ' · مقترح' : ''}</span></button>`).join('')}</div>`; }).join('') : '<p class="mut">لا توجد حسابات مطابقة</p>';
 }
-function accOpen() {
-  if (!ACC.rows) return; const d = accDlg(); d.innerHTML = `<div class="h"><b>اختيار الحساب</b><button class="btn sm" type="button" data-pk="x">إغلاق</button></div><div class="b" style="padding:14px 18px"><input id="acc-q" type="search" placeholder="ابحث بالرقم أو الاسم" autocomplete="off" style="width:100%;margin-bottom:6px"><div id="acc-l" style="max-height:55vh;overflow:auto"></div></div>`;
+function accOpen(tg) {
+  if (!ACC.rows) return; ACC.tg = tg || 'inp-ac'; const d = accDlg(); d.innerHTML = `<div class="h"><b>اختيار الحساب</b><button class="btn sm" type="button" data-pk="x">إغلاق</button></div><div class="b" style="padding:14px 18px"><input id="acc-q" type="search" placeholder="ابحث بالرقم أو الاسم" autocomplete="off" style="width:100%;margin-bottom:6px"><div id="acc-l" style="max-height:55vh;overflow:auto"></div></div>`;
   d.showModal(); accList(''); const q = document.getElementById('acc-q'); if (q) q.focus();
 }
 function inpAccNeeded(k) { return k !== 'rv'; }
 function inpAccDraw() {
   const w = document.getElementById('inp-ac-w'); if (!w) return; const d = inpDlg(), k = (d.querySelector('#inp-k') || {}).value || '';
-  if (!inpAccNeeded(k)) { w.hidden = true; return; } w.hidden = false;
+  if (!inpAccNeeded(k) || inpTaxOf(k)) { w.hidden = true; return; } w.hidden = false;
   const cur = (d.querySelector('#inp-ac') || {}).value || w.dataset.v || '';
   if (!ACC.rows) { w.innerHTML = `<label class="mut">الحساب في أساس</label><p class="mut" style="margin:0">${ACC.err ? esc(ACC.err) + ' <button class="btn sm" type="button" data-inp="acc-retry">إعادة المحاولة</button>' : 'جارٍ تحميل شجرة الحسابات…'}</p>`; return; }
   const leaves = ACC.rows.filter(a => a[3] === 1), sug = accSuggest(k, (d.querySelector('#inp-p') || {}).value || ''), sa = sug != null ? leaves.find(a => a[0] === sug) : null;
