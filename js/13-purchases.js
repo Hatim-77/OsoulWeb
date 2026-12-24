@@ -54,12 +54,55 @@ function puBasFacts() {
     prices: P.slice(0, 20).map(x => ({ no: c(x.part, 40), name: c(x.name, 80), prev: x.prev, last: x.last, pct: r1(x.pct), prevDate: x.prevDate, lastDate: x.lastDate, supplier: c(x.sup, 150) }))
   };
 }
-/* زر فحص مؤقت (للمالك): يقرأ شكل فاتورة شراء موجودة من أساس (GET فقط) ويحفظ النتيجة في السحابة لأقرأها وأصمّم الإرسال إلى أساس. يُحذف بعد الفحص */
-const puShapeBtn = () => asasOk() ? '<p style="margin:0 0 12px"><button type="button" class="btn sm" data-pu="shape">فحص شكل فاتورة الشراء (مؤقت)</button></p>' : '';
-async function puShape() {
-  const v = PU.inv[0]; if (!v) return; toast('جارٍ فحص الفاتورة رقم ' + v.no + '…');
-  try { const r = await cloud.http('/functions/v1/asas-purchases', { method: 'POST', body: JSON.stringify({ kind: 'shape', id: String(v.id) }) }); await acx.put('shape:pi', r); toast('تم الفحص وحُفظت النتيجة'); }
-  catch (e) { toast('تعذّر الفحص: ' + ((e && e.message) || '')); }
+/* معاينة إرسال فاتورة المشتريات (المصوّرة في «المدخلات») إلى أساس. للمالك فقط، وتبني الجسم وتفحصه ولا ترسل شيئًا إلى أساس ولا تكتب في قاعدة البيانات.
+   المورد يُعرف من فواتيره السابقة في أساس، والأصناف من أرقام القطع؛ وإن نقص شيء يتوقف الفحص ويُعرض ما ينقص ليربطه الموظف بموجود */
+const puGrab = (t, re) => { const m = re.exec(t || ''); return m ? m[1] : null; };
+function puPvShow(h) { puDlg(`<div class="h"><b>معاينة الإرسال إلى أساس</b><button type="button" class="btn sm" data-pux="1">إغلاق</button></div><div class="b" style="max-height:72vh;overflow:auto;padding:12px 18px">${h}</div>`); }
+async function puPvSupplier(name) {
+  if (!PU.done) await puLoad(true);
+  const q = puNorm(name); if (!q) return { err: 'اسم المورد فارغ.' };
+  let L = PU.inv.filter(v => puNorm(v.sup) === q);
+  if (!L.length) L = PU.inv.filter(v => { const s = puNorm(v.sup); return s && (s.includes(q) || q.includes(s)); });
+  const names = [...new Set(L.map(v => v.sup))];
+  if (!names.length) return { err: 'المورد «' + name + '» ليس بين موردي فواتير الشراء في أساس. اربطه بمورد موجود قبل الإرسال.' };
+  if (names.length > 1) return { err: 'أكثر من مورد يطابق الاسم: ' + names.join(' / ') + '. اكتب الاسم كما في أساس.' };
+  const r = await cloud.http('/functions/v1/asas-purchases', { method: 'POST', body: JSON.stringify({ kind: 'shape', id: String(L[0].id) }) });
+  const o = ((r && r.results) || []).find(x => /orignal-data/.test(x.path) && x.status === 200), t = o && o.body;
+  const id = puGrab(t, /"supplier":\{"id":(\d+)/); if (!id) return { err: 'تعذّر معرفة رقم المورد في أساس من فاتورته السابقة.' };
+  return { id: +id, name: names[0], branchId: String((r && r.branchId) || ''), cc: puGrab(t, /"costCenterId":(\d+)/), wh: puGrab(t, /"warehouseId":(\d+)/) };
+}
+async function puPvItems(goods, defWh) {
+  const rf = await dgCall('asas-read', { action: 'refs' }), by = new Map();
+  (rf.rows || []).forEach(r => { const k = apvKey(r.itemNo); if (k && !by.has(k)) by.set(k, r); });
+  const hit = goods.map(g => ({ g, r: g.n ? by.get(apvKey(g.n)) : null })), miss = hit.filter(x => !x.r).map(x => x.g);
+  const need = [...new Set(hit.filter(x => x.r).map(x => String(x.r.itemNo)))], un = {}; hit.forEach(x => { if (x.r && x.r.unitName) un[String(x.r.itemNo)] = x.r.unitName; });
+  const idm = new Map(); if (need.length) { const ir = await dgCall('asas-read', { action: 'items', itemNos: need.slice(0, 60), unitNames: un }); (ir.rows || []).forEach(x => { if (x.itemId != null && x.unitId != null && !idm.has(apvKey(x.itemNo))) idm.set(apvKey(x.itemNo), x); }); }
+  const rows = [], noId = [];
+  hit.forEach(x => { if (!x.r) return; const e = idm.get(apvKey(x.r.itemNo)); if (!e) { noId.push(x.g); return; } rows.push({ g: x.g, itemNo: x.r.itemNo, itemId: e.itemId, unitId: e.unitId, warehouseId: e.warehouseId ?? x.r.warehouseId ?? defWh ?? null }); });
+  return { rows, miss, noId, branchId: rf.branchId };
+}
+async function puPrev() {
+  const d = document.getElementById('inp-d'); if (!d) return; const g = id => ((d.querySelector(id) || {}).value || '').trim();
+  const party = g('#inp-p'), goods = inpPlRead().filter(l => l.n.trim() || +l.q || +l.p).map(l => ({ n: l.n.trim(), d: l.d.trim(), q: +l.q || 0, p: +l.p || 0 }));
+  if (!party) return toast('اكتب اسم المورد'); if (!goods.length) return toast('أضف صنفًا واحدًا على الأقل');
+  puPvShow('<p class="mut" role="status">جارٍ بناء المعاينة من أساس (قراءة فقط)…</p>');
+  try {
+    const S = await puPvSupplier(party); if (S.err) return puPvShow(`<p class="note">${esc(S.err)}</p>`);
+    const I = await puPvItems(goods, S.wh), bad = [...I.miss, ...I.noId];
+    if (bad.length) return puPvShow(`<p class="note">توقف الفحص: صنف غير مربوط بأساس. اربطه بصنف موجود ثم أعد المعاينة.</p><ul>${bad.map(x => `<li><bdi dir="ltr">${esc(x.n || '—')}</bdi> ${esc(x.d)}</li>`).join('')}</ul>`);
+    const wh = I.rows.find(r => r.warehouseId != null); const noWh = I.rows.filter(r => r.warehouseId == null && !S.wh);
+    if (noWh.length) return puPvShow('<p class="note">لم يُعرف مستودع بعض الأصناف في أساس.</p>');
+    const vr = g('#inp-vr') === '0' ? 0 : 15, br = S.branchId || String(I.branchId || '');
+    const r = await cloud.http('/functions/v1/asas-purchase-write', { method: 'POST', body: JSON.stringify({ action: 'preview', probe: true, branchId: br, supplierId: S.id, costCenterId: S.cc ? +S.cc : undefined, isCash: g('#inp-pay') !== 'credit', taxAppliedType: 2, taxRate: vr, supplierInvoiceNo: g('#inp-iv') || undefined, supplierInvoiceDate: g('#inp-d2') || undefined, note: g('#inp-n') || undefined, items: I.rows.map(x => ({ itemId: x.itemId, unitId: x.unitId, warehouseId: x.warehouseId ?? +S.wh, quantity: x.g.q, price: x.g.p, description: x.g.d || undefined })) }) });
+    try { await acx.put('pv:last', { at: new Date().toISOString(), probes: r.probes || null, body: r.body || null }); } catch (e) { }
+    const T = r.totals || {}, ent = +g('#inp-a') || 0, df = Math.abs(ent - (T.total || 0));
+    const lines = I.rows.map((x, i) => `<tr><td>${i + 1}</td><td><bdi dir="ltr">${esc(x.itemNo)}</bdi></td><td class="pu-n">${stkNf(x.g.q)}</td><td class="pu-n">${stkNf(x.g.p)}</td></tr>`).join('');
+    const pr = (r.probes || []).map(p => `<tr><td><bdi dir="ltr">${esc(p.path)}</bdi></td><td>${esc(p.status != null ? p.status : p.error || '')}</td><td dir="ltr" style="word-break:break-all">${esc(String(p.body || '').slice(0, 160))}</td></tr>`).join('');
+    puPvShow(`<p class="mut" style="margin:0 0 10px">المورد في أساس: <b>${esc(S.name)}</b> (رقم <bdi dir="ltr">${S.id}</bdi>) · ${g('#inp-pay') === 'credit' ? 'آجل' : 'نقدي'} · معاينة فقط، لم يُرسل شيء.</p>
+    <div class="tw"><table class="cu-t pu-t"><thead><tr><th>#</th><th>رقم القطعة</th><th class="pu-n">الكمية</th><th class="pu-n">السعر</th></tr></thead><tbody>${lines}</tbody></table></div>
+    <p style="margin:10px 0">قبل الضريبة <b>${stkNf(T.beforeTax)}</b> · الضريبة <b>${stkNf(T.tax)}</b> · الإجمالي <b>${stkNf(T.total)}</b></p>${df > 0.05 ? `<p class="note">الإجمالي المحسوب يختلف عن إجمالي الفاتورة المُدخل (${stkNf(ent)}) بمقدار ${stkNf(df)}. راجع الأسعار هل هي قبل الضريبة.</p>` : '<p class="mut">الإجمالي يطابق الفاتورة.</p>'}
+    <details><summary>فحص مسار رقم الفاتورة الجديد في أساس</summary><div class="tw"><table class="cu-t pu-t"><tbody>${pr}</tbody></table></div></details>`);
+  } catch (e) { puPvShow(`<p class="note">تعذّرت المعاينة: ${dgErr(e)}</p>`); }
 }
 function puBasBox() {
   if (!asasBas()) return '<div id="pu-bas"></div>';
@@ -104,7 +147,6 @@ function puTop() {
   return `<p class="sub">قراءة فقط من أساس (حساب التجربة)، من ${esc(PU.from)} حتى ${esc(PU.asOf)}. آخر تحديث: ${asTm(PU.upd)}${PU.busy ? ' · جارٍ التحديث…' : ''}</p>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">${puStat('عدد الفواتير', stkNf(PU.inv.length))}${puStat('المشتريات قبل الضريبة', stkNf(b))}${puStat('الضريبة', stkNf(t))}${puStat('عدد الموردين', stkNf(sn))}</div>
   ${puBasBox()}
-  ${puShapeBtn()}
   ${PU.trunc ? '<p class="note">القراءة لم تكتمل، فبعض الفواتير أو الأصناف قد تكون ناقصة.</p>' : ''}`;
 }
 function puTabs() {
@@ -166,7 +208,6 @@ document.addEventListener('click', e => {
   if (a === 'tab') { PU.tab = t.dataset.k; puRedraw(); }
   else if (a === 'det') puDetail(t.dataset.id);
   else if (a === 'sup') puSupDetail(t.dataset.n || '');
-  else if (a === 'shape') puShape();
   else if (a === 'bas') { PU.bas.sig = ''; puBasLoad(); }
   else if (a === 'reload') { PU.err = ''; puLoad(); }
 });

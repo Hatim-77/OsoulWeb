@@ -87,7 +87,7 @@ function inpForm() {
   const none = !r.off && !r.item && !r.party && !r.amount;
   const msg = r.off ? `<p class="note">${esc(r.off)}</p>` : none ? `<p class="note">لم يتعرف «بصير» على المستند. صوّره مستقيمًا من الأعلى وبلا خلفية، أو اختر البند وأكمل البيانات.${r.dbg ? `<small dir="auto" style="display:block;opacity:.6;margin-top:6px">${esc(r.dbg)}</small>` : ''}</p>` : `<p class="mut" style="display:flex;gap:8px;align-items:center">${typeof bsrIco === 'function' ? bsrIco('done') : ''}هذه قراءة «بصير». راجعها قبل «اعتمد».${r.learned ? ' واستعان بإدخالاتك السابقة لهذا الطرف في البند والحساب.' : ''}</p>`;
   const parties = [...new Set(INP.rows.map(x => x.party).filter(Boolean))].slice(0, 60);
-  d.innerHTML = `<div class="h"><b>مراجعة المدخل</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" data-inp="save">اعتمد</button><button class="btn sm" type="button" data-inp="x">إلغاء</button></div></div>
+  d.innerHTML = `<div class="h"><b>مراجعة المدخل</b><div style="display:flex;gap:8px">${r.item === 'pi' && typeof asasOk === 'function' && asasOk() ? '<button class="btn sm" type="button" data-inp="pvw">معاينة الإرسال إلى أساس</button>' : ''}<button class="btn sm primary" type="button" data-inp="save">اعتمد</button><button class="btn sm" type="button" data-inp="x">إلغاء</button></div></div>
   <div class="b" style="padding:14px 18px;display:grid;gap:10px">${msg}<p class="mut" dir="auto" style="margin:0">${INP.file ? esc(INP.file.name || 'صورة') : 'لم يُرفق ملف'}${INP.file ? '' : ' <button class="btn sm" type="button" data-inp="pick">إرفاق الملف</button>'}</p>
   <label class="mut" for="inp-k">البند</label><select id="inp-k" data-inp-sel style="width:100%"><option value="" ${r.item ? 'hidden' : 'selected'} disabled>اختر البند</option>${INP_IT.map(x => `<option value="${x.k}" ${x.k === r.item ? 'selected' : ''}>${x.t}</option>`).join('')}</select>
   <label class="mut" for="inp-d2">التاريخ</label><input id="inp-d2" type="date" value="${esc(r.date || new Date().toISOString().slice(0, 10))}" style="width:100%">
@@ -242,6 +242,7 @@ function inpClick(e) {
   const t = e.target.closest('[data-inp]'); if (!t) return; const a = t.dataset.inp;
   if (a === 'x') return inpClose();
   if (a === 'save') return inpSave();
+  if (a === 'pvw') return puPrev();
   if (a === 'cpick') { const c = INP.cl[+t.dataset.i]; if (!c) return; INP.cust = { id: c.id, no: c.no || '', name: c.name }; const p = inpDlg().querySelector('#inp-p'); if (p) p.value = c.name; inpCustDraw(); return; }
   if (a === 'pay' || a === 'vr') { const i = inpDlg().querySelector(a === 'pay' ? '#inp-pay' : '#inp-vr'); if (i) i.value = t.dataset.v; inpTaxDraw(); if (inpDlg().querySelector('.inp-pr')) inpPlSum(); return; }
   if (a === 'ladd' && inpDlg().querySelector('.inp-pr')) { const ls = inpPlRead(); if (ls.length < INP_MAXPL) ls.push({ n: '', d: '', q: '', p: '' }); inpPlDraw({ goods: ls }); return; }
