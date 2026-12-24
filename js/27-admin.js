@@ -38,7 +38,9 @@ async function meLoad(force) {
   meBusy = false;
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { meLoad(); cloud.run(); } });
-applyPerms(); try { if (!isPortal(page) && (portalOk() || asasAny()) && !document.querySelector('#portslot .portalb')) render(); } catch (e) { } meLoad(); coApply(); if (cloud.sess) coLoad(); else coLoadPublic();
+/* بطاقات البوابة ومركز العمليات تعتمد على الصلاحيات المحفوظة؛ ورسمها هنا يسبق تحميل بقية الملفات فيتعذّر، فنعيد المحاولة فور اكتمال تحميل الصفحة بدل انتظار الشبكة */
+const portSlotFill = () => { try { if (!isPortal(page) && (portalOk() || asasAny()) && !document.querySelector('#portslot .portalb')) render(); } catch (e) { } };
+applyPerms(); portSlotFill(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', portSlotFill); meLoad(); coApply(); if (cloud.sess) coLoad(); else coLoadPublic();
 /* ---------- هوية الشركة: اسم وشعار وألوان (للحساب الرئيسي) ---------- */
 let coDraft = null;
 const QF = [['addr', 'العنوان'], ['tel', 'هاتف'], ['mob', 'جوال'], ['wa', 'واتساب'], ['mail', 'البريد الإلكتروني'], ['tax', 'الرقم الضريبي'], ['cr', 'السجل التجاري']];

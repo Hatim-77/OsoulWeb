@@ -138,6 +138,10 @@
   setInterval(() => { const h1 = Q('#hub'); if (h1 && !h1.hidden && !document.documentElement.classList.contains('nx')) { h1.hidden = true; document.body.style.overflow = ''; } }, 300);
   setInterval(() => { const h0 = Q('#hub'); if ((!h0 || h0.hidden) && document.body.style.overflow === 'hidden' && !document.querySelector('.ov.on,dialog[open],[data-lock]')) document.body.style.overflow = ''; }, 500);
   setInterval(() => { const h = Q('#hub'); if (h && !h.hidden && sig() !== cur) { const y = h.scrollTop; build(); h.scrollTop = y; } }, 800);
+  /* مربعات البوابة ومركز العمليات تُضاف إلى الشريط الجانبي بعد وصول صلاحيات الحساب: نراقب الشريط فتظهر البطاقات فور إضافتها بدل انتظار الفحص الدوري */
+  try { let raf = 0; const sync = () => { raf = 0; const h = Q('#hub'); if (h && !h.hidden && sig() !== cur) { const y = h.scrollTop; build(); h.scrollTop = y; } };
+    const mo = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(sync); });
+    ['#tabs', '#portslot', '.sidebot'].forEach(q => { const el = Q(q); if (el) mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }); }); } catch (_) { }
   /* الدخول إلى بوابة الطلب (من الرئيسية أو الشريط الجانبي) يفتح مربعات البوابة */
   let wasP = false; setInterval(() => { if (!mine()) { wasP = false; return; } let inP = false; try { inP = typeof isPortal === 'function' && isPortal(page); } catch (_) { }
     if (inP && !wasP) { const h = Q('#hub'); if (Q('#tabs .portal-h') && !(Q('#hfx') && !Q('#hfx').hidden && false)) { show(true); } }

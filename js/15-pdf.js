@@ -30,7 +30,7 @@ function pdfCloneClean(d, keepAll) {
 }
 async function appPdfPages(nodes, name, defer) {
   await pdfLibs(); const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
-  const psc = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1.6 : 2; /* الجوال: دقة أقل قليلًا فيسرع الالتقاط والملف أصغر */
+  const psc = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1.6 : 1.8; /* دقة أقل قليلًا فيسرع الالتقاط والملف أصغر، والنص يبقى واضحًا */
   for (let i = 0; i < nodes.length; i++) { const cv0 = document.getElementById('qpdf-cover'); if (cv0) cv0.textContent = 'جارٍ تجهيز ملف PDF... صفحة ' + (i + 1) + ' من ' + nodes.length; await new Promise(r => setTimeout(r, 0)); const cv = await html2canvas(nodes[i], { scale: psc, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, windowWidth: 1400, onclone: d => pdfCloneClean(d) }); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, Math.min(297, cv.height * 210 / cv.width)); }
   const blob = pdf.output('blob'); if (defer) return { blob, name }; await appDl(blob, name);
 }
@@ -150,3 +150,4 @@ document.addEventListener('click', e => {
   else if (a === 'more') { AS.lim += 300; asFill(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'as-q') { AS.q = e.target.value; AS.lim = 200; asFill(); } });
+

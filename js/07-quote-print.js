@@ -117,10 +117,17 @@ function qPaginate(html) {
     const probe = document.createElement('div'); probe.style.cssText = 'width:100mm;height:1px'; tmp.appendChild(probe); const mm = probe.offsetWidth / 100; tmp.removeChild(probe);
     const isHead = r => r.classList.contains('qg') || r.classList.contains('qb'), H = qPageH(), LIM = (H - 9) * mm, rows = [...qpg.querySelector('.qtb tbody').children], pages = [];
     const W = qPageW(), mk = (list, last) => { const pg = document.createElement('div'); pg.className = 'qpage'; if (qIOS()) pg.style.cssText = 'width:' + W + 'mm;padding:2mm 3mm 3mm'; const c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = ''; list.forEach(r => tb.appendChild(r.cloneNode(true))); const sg = c.querySelector('.qs'); if (sg && !last) sg.remove(); pg.appendChild(c); return pg; };
+    const HS = (() => { const mp = mk([], false); tmp.appendChild(mp); const mtb = mp.querySelector('.qtb tbody'), base = mp.offsetHeight, cl = rows.map(r => mtb.appendChild(r.cloneNode(true))), h = cl.map(r => r.offsetHeight); tmp.removeChild(mp); return { base, h }; })();
     let i = 0;
     while (i < rows.length) {
       const pg = mk([], false), tb = pg.querySelector('.qtb tbody'), list = []; tmp.appendChild(pg);
-      while (i < rows.length) { const r = rows[i].cloneNode(true); tb.appendChild(r); if (pg.offsetHeight > LIM && list.length) { tb.removeChild(r); break; } list.push(rows[i]); i++; }
+      /* التقدير من ارتفاعات الصفوف المقيسة مرة واحدة، ثم تحقق فعلي من الصفحة بعدد قليل من القياسات بدل قياس بعد كل صف */
+      let acc = HS.base, j = i; while (j < rows.length && (j === i || acc + HS.h[j] <= LIM)) { acc += HS.h[j]; j++; }
+      const els = []; for (let k = i; k < j; k++) { const r = rows[k].cloneNode(true); tb.appendChild(r); els.push(r); list.push(rows[k]); }
+      while (list.length > 1 && pg.offsetHeight > LIM) { tb.removeChild(els.pop()); list.pop(); }
+      j = i + list.length;
+      while (j < rows.length) { const r = rows[j].cloneNode(true); tb.appendChild(r); if (pg.offsetHeight > LIM) { tb.removeChild(r); break; } list.push(rows[j]); j++; }
+      i = j;
       while (list.length > 1 && isHead(list[list.length - 1])) { list.pop(); i--; }
       tmp.removeChild(pg); pages.push(list);
     }
@@ -399,6 +406,21 @@ function dlOpen(kind) {
     <div class="f dla">${kind === 'q' ? '<button type="button" class="btn xls" data-dlgo="qxlsx">Excel</button><button type="button" class="btn pdf" data-dlgo="qpdf">PDF</button>' : '<button type="button" class="btn xls" data-dlgo="xlsx">Excel</button><button type="button" class="btn pdf" data-dlgo="pdf">PDF</button>'}</div>`;
   d.showModal();
 }
+/* تنزيل عرض محفوظ في «عروضي» دون فتحه: يُحمَّل مؤقتًا في نموذج عرض السعر، ثم يعود العرض الجاري كما كان بعد انتهاء التنزيل أو إغلاق النافذة */
+let QSW = null;
+function qSwapEnd() { if (!QSW) return; const b = QSW; QSW = null; Object.keys(Q).forEach(k => delete Q[k]); Object.assign(Q, b.q); DLS = b.dls; }
+function mineDl(id) {
+  const f = saved.find(x => x.id === id); if (!f) return;
+  const items = itemsOf(f).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price }));
+  if (!items.length) { toast('لا توجد أصناف في هذا العرض'); return; }
+  qSwapEnd(); QSW = { q: JSON.parse(JSON.stringify(Q)), dls: DLS, busy: false }; DLS = null;
+  const own = /^quote:/.test(f.sig || '') ? f.sig.slice(6) : '', dt = new Date(f.date || Date.now()), p2 = n => String(n).padStart(2, '0');
+  Object.assign(Q, { items, no: own || Q.no, kind: f.qk || '', na: !!f.na, split: !!f.split, flat: !!f.flat, cust: '', phone: '', cvat: '', q: '', date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) });
+  qSortItems(QSW.q.sortKey || 'name-asc');
+  dlOpen('q'); const d = document.getElementById('dl-d');
+  if (d && d.open) d.addEventListener('close', () => { if (QSW && !QSW.busy) qSwapEnd(); }, { once: true }); else qSwapEnd();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-mdl]'); if (b) mineDl(b.dataset.mdl); });
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return; const d = document.getElementById('dl-d'); if (!d || !d.contains(t)) return;
   if (t.dataset.dlx) d.close();
@@ -410,21 +432,41 @@ document.addEventListener('click', e => {
     const whole = flatMode || sel.size === all.length, go = t.dataset.dlgo; d.close();
     if (go === 'xlsx') { ui.dls = whole ? null : sel; try { downloadXlsx(); } finally { ui.dls = null; } }
     else if (go === 'pdf') savePdf(whole ? null : sel);
-    else if (go === 'qxlsx') { DLS = whole ? null : sel; qRefresh(); qXlsx(); }
-    else if (go === 'qpdf') { DLS = whole ? null : sel; qRefresh(); setTimeout(qPdf, 50); }
+    else if (go === 'qxlsx') { DLS = whole ? null : sel; if (QSW) QSW.busy = true; else qRefresh(); Promise.resolve(qXlsx()).catch(() => { }).then(qSwapEnd); }
+    else if (go === 'qpdf') {
+      DLS = whole ? null : sel;
+      if (!QSW) qRefresh();
+      if (QSW) { QSW.busy = true; toast('جارٍ تجهيز ملف PDF...'); qPdfFile().then(() => toast('أُضيف ملف PDF إلى «التنزيلات»', 'ok'), () => toast('تعذر تجهيز ملف PDF')).then(qSwapEnd); }
+      else setTimeout(qPdf, 50);
+    }
   }
 });
 /* تنزيل عرض السعر الحالي بصيغة Excel (الأقسام المختارة فقط إن حُدّدت) */
-function qXlsx() {
+/* رأس ورقة العرض (الشعارات واسم الشركة) صورة واحدة مطابقة لنسخة PDF تُوضع أعلى ملف Excel؛ وإن تعذّر الالتقاط تُستعمل الشعارات منفصلة */
+async function qHdrImg() {
+  let st, host;
+  try {
+    await pdfLibs(); st = qPrintStyle(); host = document.createElement('div'); host.className = 'qpaper'; host.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + qPageW() + 'mm;padding:0;background:#fff;box-shadow:none;max-width:none';
+    host.innerHTML = qDataImgs(qPaper()); document.body.appendChild(host); document.body.classList.add('pq');
+    const el = host.querySelector('.qh'); if (!el) return null;
+    await Promise.all([...el.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => { }) : 0));
+    const cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, onclone: d => pdfCloneClean(d, true) });
+    return { url: cv.toDataURL('image/png'), w: cv.width, h: cv.height };
+  } catch (e) { return null; }
+  finally { if (host) host.remove(); if (st) st.remove(); document.body.classList.remove('pq'); }
+}
+async function qXlsx() {
   if (!window.XLSX) { toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت.'); return; }
   const { sel } = qTotals(); if (!sel.length) { toast('أضف صنفاً واحداً على الأقل إلى العرض'); return; }
   /* تصميم الملف كورقة العرض: عنوان أحمر، شريط بيانات رمادي، رأس جدول أسود، شريط نيسان (أسود) وتويوتا (أحمر)، أقسام وردية، وصفوف متبادلة اللون */
   const hasBrand = false /* عمود الماركة ملغى من عرض السعر */, nc = 2 + (hasBrand ? 1 : 0) + (Q.gen ? 1 : 3), aoa = [], merges = [], kinds = [];
+  const COLW = [24, 60, ...(hasBrand ? [16] : []), ...(Q.gen ? [13] : [10, 13, 13])], totPx = COLW.reduce((a, c) => a + Math.round(c * 7 + 5), 0);
+  const HD = await qHdrImg(), hdH = HD ? Math.round((totPx - 20) * HD.h / HD.w) : 0;
   const FONT = 'Cairo', thin = c => ({ style: 'thin', color: { rgb: c } });
   const push = (row, kind, h) => { aoa.push(row); kinds.push([kind, h || 0]); };
   const one = (t, kind, h) => { push([t, ...Array(nc - 1).fill('')], kind, h); merges.push({ s: { r: aoa.length - 1, c: 0 }, e: { r: aoa.length - 1, c: nc - 1 } }); };
-  one('', 'logo', 58);
-  one(coIsDef(CO) ? 'شركة أصول القطع  -  OSOUL PARTS CO.' : CO.pub, 'co', 26);
+  one('', 'logo', HD ? Math.round(hdH * 0.75) + 8 : 58);
+  if (!HD) one(coIsDef(CO) ? 'شركة أصول القطع  -  OSOUL PARTS CO.' : CO.pub, 'co', 26);
   one(Q.na && !qForCust() ? '★  وصل حديثًا  ★' : qTitle(), 'title', 24);
   if (!Q.na) one('PRICE QUOTATION', 'sub', 16);
   if (qKind()) one(QKIND[qKind()] + '  -  ' + ({ nissan: 'NISSAN', toyota: 'TOYOTA', mixed: 'NISSAN & TOYOTA' }[qKind()]), 'kd', 20);
@@ -442,7 +484,7 @@ function qXlsx() {
   push(Array(nc).fill(''), 'gap', 8);
   { const C = qcoGet(); if (C.addr) one(C.addr, 'foot', 18); if (C.rows.length) one(C.rows.map(([i, l, v]) => l + ': ' + v).join('   •   '), 'foot', 30); }
   const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!merges'] = merges;
-  ws['!cols'] = [{ wch: 24 }, { wch: 60 }, ...(hasBrand ? [{ wch: 16 }] : []), ...(Q.gen ? [{ wch: 13 }] : [{ wch: 10 }, { wch: 13 }, { wch: 13 }])];
+  ws['!cols'] = COLW.map(wch => ({ wch }));
   ws['!rows'] = kinds.map(([, h]) => (h ? { hpt: h } : {}));
   const numFrom = 2 + (hasBrand ? 1 : 0);
   const ST = {
@@ -470,10 +512,10 @@ function qXlsx() {
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, 'عرض السعر');
   const nm = String(qDocTitle()).replace(/[\\/:*?"<>|]/g, '-') + (DLS && DLS.size === 1 ? ' - ' + dlName([...DLS][0]) : '');
   const cw = ws['!cols'].map(c => Math.round(c.wch * 7 + 5));
-  qXlsxSave(wb, nm + '.xlsx', cw);
+  qXlsxSave(wb, nm + '.xlsx', cw, HD, hdH);
 }
 /* الشعارات: مكتبة Excel لا تدعم الصور، فتُضاف إلى الملف الناتج (ملف مضغوط) بعد إنشائه */
-async function qXlsxSave(wb, fname, cw) {
+async function qXlsxSave(wb, fname, cw, HD, hdH) {
   const save = blob => appDl(blob, fname);
   let buf; try { buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }); } catch (e) { toast('تعذر إنشاء الملف.'); return; }
   const plain = () => save(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
@@ -481,12 +523,14 @@ async function qXlsxSave(wb, fname, cw) {
   try {
     const u8 = d => { const b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) a[k] = b.charCodeAt(k); return a; };
     const dim = a => ({ w: (a[16] << 24 | a[17] << 16 | a[18] << 8 | a[19]) >>> 0, h: (a[20] << 24 | a[21] << 16 | a[22] << 8 | a[23]) >>> 0 });
-    const H = 52, GAP = 12, E = 9525, total = cw.reduce((x, y) => x + y, 0);
-    const imgs = (coIsDef(CO) ? [QD.own, QD.fixed.nissan, QD.fixed.toyota, QD.brand] : [CO.logo && CO.logo.startsWith('data:image/png') ? CO.logo : null, QD.fixed.nissan, QD.fixed.toyota].filter(Boolean)).map(d => { const a = u8(d), m = dim(a); return { a, w: Math.round(H * m.w / m.h), h: H }; });
-    /* الشعار الرئيسي على اليمين (بداية الورقة RTL) وبقية الشعارات على اليسار */
-    const pos = []; let x = 10; pos[0] = x;
-    let xr = total - 10; for (let k = imgs.length - 1; k >= 1; k--) { xr -= imgs[k].w; pos[k] = xr; xr -= GAP; }
-    const own = imgs[0]; pos[0] = 10;
+    const E = 9525, total = cw.reduce((x, y) => x + y, 0); let imgs; const pos = [];
+    if (HD) { imgs = [{ a: u8(HD.url), w: total - 20, h: hdH }]; pos[0] = 10; }
+    else {
+      const H = 52, GAP = 12;
+      imgs = (coIsDef(CO) ? [QD.own, QD.fixed.nissan, QD.fixed.toyota, QD.brand] : [CO.logo && CO.logo.startsWith('data:image/png') ? CO.logo : null, QD.fixed.nissan, QD.fixed.toyota].filter(Boolean)).map(d => { const a = u8(d), m = dim(a); return { a, w: Math.round(H * m.w / m.h), h: H }; });
+      /* الشعار الرئيسي على اليمين (بداية الورقة RTL) وبقية الشعارات على اليسار */
+      pos[0] = 10; let xr = total - 10; for (let k = imgs.length - 1; k >= 1; k--) { xr -= imgs[k].w; pos[k] = xr; xr -= GAP; }
+    }
     const place = px => { let c = 0, o = px; while (c < cw.length - 1 && o >= cw[c]) { o -= cw[c]; c++; } return [c, Math.max(0, Math.min(o, cw[c] - 1))]; };
     const zip = await JSZip.loadAsync(buf);
     let anchors = '', rels = '';

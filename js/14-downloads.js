@@ -20,7 +20,9 @@ async function appDl(blob, name) {
   await dlInit();
   const x = { id: Date.now() * 1000 + Math.floor(Math.random() * 1000), name, blob, size: blob.size, t: Date.now(), isNew: true };
   DL.items.unshift(x); await dlPut(x); dlBadge(true); if (document.getElementById('dl-pop')) dlDraw();
-  toast('أُضيف الملف إلى التنزيلات: ' + name);
+  /* ملفات Excel: زر «حفظ على الجهاز» يظهر فورًا مع الإشعار، فلا يحتاج فتح التنزيلات (لا يُحفظ شيء على الجهاز إلا بضغطه) */
+  if (/\.xlsx?$/i.test(name)) toast('الملف جاهز: ' + name, 'ok', { label: 'حفظ على الجهاز', fn: () => dlSaveDevice(x) });
+  else toast('أُضيف الملف إلى التنزيلات: ' + name);
 }
 function xlsxToDl(wb, name) { appDl(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name); }
 /* الأرشفة: ملفات أقدم من 30 يومًا تُجمَّع في ملف مضغوط لكل شهر (أرشيف-سنة-شهر.zip) */
