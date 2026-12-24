@@ -54,6 +54,13 @@ function puBasFacts() {
     prices: P.slice(0, 20).map(x => ({ no: c(x.part, 40), name: c(x.name, 80), prev: x.prev, last: x.last, pct: r1(x.pct), prevDate: x.prevDate, lastDate: x.lastDate, supplier: c(x.sup, 150) }))
   };
 }
+/* زر فحص مؤقت (للمالك): يقرأ شكل فاتورة شراء موجودة من أساس (GET فقط) ويحفظ النتيجة في السحابة لأقرأها وأصمّم الإرسال إلى أساس. يُحذف بعد الفحص */
+const puShapeBtn = () => asasOk() ? '<p style="margin:0 0 12px"><button type="button" class="btn sm" data-pu="shape">فحص شكل فاتورة الشراء (مؤقت)</button></p>' : '';
+async function puShape() {
+  const v = PU.inv[0]; if (!v) return; toast('جارٍ فحص الفاتورة رقم ' + v.no + '…');
+  try { const r = await cloud.http('/functions/v1/asas-purchases', { method: 'POST', body: JSON.stringify({ kind: 'shape', id: String(v.id) }) }); await acx.put('shape:pi', r); toast('تم الفحص وحُفظت النتيجة'); }
+  catch (e) { toast('تعذّر الفحص: ' + ((e && e.message) || '')); }
+}
 function puBasBox() {
   if (!asasBas()) return '<div id="pu-bas"></div>';
   const B = PU.bas; let h = '';
@@ -97,6 +104,7 @@ function puTop() {
   return `<p class="sub">قراءة فقط من أساس (حساب التجربة)، من ${esc(PU.from)} حتى ${esc(PU.asOf)}. آخر تحديث: ${asTm(PU.upd)}${PU.busy ? ' · جارٍ التحديث…' : ''}</p>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">${puStat('عدد الفواتير', stkNf(PU.inv.length))}${puStat('المشتريات قبل الضريبة', stkNf(b))}${puStat('الضريبة', stkNf(t))}${puStat('عدد الموردين', stkNf(sn))}</div>
   ${puBasBox()}
+  ${puShapeBtn()}
   ${PU.trunc ? '<p class="note">القراءة لم تكتمل، فبعض الفواتير أو الأصناف قد تكون ناقصة.</p>' : ''}`;
 }
 function puTabs() {
@@ -158,6 +166,7 @@ document.addEventListener('click', e => {
   if (a === 'tab') { PU.tab = t.dataset.k; puRedraw(); }
   else if (a === 'det') puDetail(t.dataset.id);
   else if (a === 'sup') puSupDetail(t.dataset.n || '');
+  else if (a === 'shape') puShape();
   else if (a === 'bas') { PU.bas.sig = ''; puBasLoad(); }
   else if (a === 'reload') { PU.err = ''; puLoad(); }
 });
