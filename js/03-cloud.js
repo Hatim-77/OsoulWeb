@@ -283,5 +283,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) clou
 let lastAct = Date.now();
 const idleMs = () => Date.now() - lastAct;
 ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => addEventListener(ev, () => { const was = idleMs(); lastAct = Date.now(); if (was > 120000 && !document.hidden) { cloud.run(); if (typeof vSyncQuiet === 'function') vSyncQuiet(); } }, { passive: true, capture: true }));
+/* مزامنة فور فتح التطبيق: السجلات أثبتت أن أول طلب كان يصل الخادم بعد 60 ثانية بالضبط (دورة التكرار) فتبقى الحالة «جارٍ المزامنة» نحو دقيقة. نحاول كل ثانية حتى تبدأ أول مزامنة فعليًا (حتى 20 ثانية) ولا نعتمد على مسار واحد */
+(() => { let n = 0; const iv = setInterval(() => { if (++n > 20 || cloud.state !== 'idle') { clearInterval(iv); return; } if (!document.hidden) cloud.run(); }, 1000); })();
 (function offersLoop() { setTimeout(() => { if (!document.hidden) cloud.run(); offersLoop(); }, (window.RT && RT.ok) ? 180000 : idleMs() < 300000 ? 60000 : 180000); })();
 
