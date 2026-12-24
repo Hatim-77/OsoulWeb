@@ -33,7 +33,15 @@ const pdfSkip = node => el => { try { if (el === node || el.contains(node) || no
 async function appPdfPages(nodes, name, defer) {
   await pdfLibs(); const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
   const psc = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1.6 : 1.8; /* دقة أقل قليلًا فيسرع الالتقاط والملف أصغر، والنص يبقى واضحًا */
-  for (let i = 0; i < nodes.length; i++) { const cv0 = document.getElementById('qpdf-cover'); if (cv0) cv0.textContent = 'جارٍ تجهيز ملف PDF... صفحة ' + (i + 1) + ' من ' + nodes.length; await new Promise(r => setTimeout(r, 0)); const cv = await html2canvas(nodes[i], { scale: psc, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, windowWidth: 1400, ignoreElements: pdfSkip(nodes[i]), onclone: d => pdfCloneClean(d) }); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, Math.min(297, cv.height * 210 / cv.width)); }
+  /* على الكمبيوتر تُلتقط ورقتان معًا (الجوال ورقة واحدة حفاظًا على الذاكرة)، وتُضاف إلى الملف بترتيبها */
+  const par = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1 : 2;
+  const shot = async n => { const cv = await html2canvas(n, { scale: psc, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, windowWidth: 1400, ignoreElements: pdfSkip(n), onclone: d => pdfCloneClean(d) }); return { u: cv.toDataURL('image/jpeg', 0.88), h: Math.min(297, cv.height * 210 / cv.width) }; };
+  for (let i = 0; i < nodes.length; i += par) {
+    const cv0 = document.getElementById('qpdf-cover'); if (cv0) cv0.textContent = 'جارٍ تجهيز ملف PDF... صفحة ' + Math.min(i + par, nodes.length) + ' من ' + nodes.length;
+    await new Promise(r => setTimeout(r, 0));
+    const got = await Promise.all(nodes.slice(i, i + par).map(shot));
+    got.forEach((g, k) => { if (i + k) pdf.addPage(); pdf.addImage(g.u, 'JPEG', 0, 0, 210, g.h); });
+  }
   const blob = pdf.output('blob'); if (defer) return { blob, name }; await appDl(blob, name);
 }
 async function byPdf() {
