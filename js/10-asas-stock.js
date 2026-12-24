@@ -5,7 +5,7 @@ function asasOk() { try { return !!(cloud.sess && typeof superOk === 'function' 
 /* صلاحية صفحة من أقسام أساس: المالك دائمًا، والموظف بصلاحية صريحة (a_*) تمنحها لوحة الصلاحيات؛ والخادم يتحقق منها مرة ثانية */
 const ASAS_PG = { 'asas-stock': 'a_stock', 'asas-buy': 'a_buy', 'asas-recv': 'a_recv', 'asas-rcpt': 'a_rcpt', 'asas-fin': 'a_rcpt', 'asas-stmt': 'a_recv', inputs: 'a_inputs', purch: 'a_purch' }, ASAS_QV = ['asas-book', 'asas-offer', 'asas-arch'];
 const asasPm = k => !!(cloud.sess && typeof ME !== 'undefined' && ME.perms && ME.perms[k] === true);
-const asasPg = p => asasOk() || (ASAS_QV.includes(p) ? asasPm('a_exec') : !!ASAS_PG[p] && (asasPm(ASAS_PG[p]) || asasPm('a_all')));
+const asasPg = p => asasOk() || (ASAS_QV.includes(p) ? asasPm('a_exec') : !!ASAS_PG[p] && (asasPm(ASAS_PG[p]) || (p !== 'purch' && asasPm('a_all'))));
 const asasAny = () => Object.keys(ASAS_PG).some(asasPg);
 const ASAS_OPS = ASAS_PAGES, asasOps = () => ASAS_OPS.find(asasPg);
 /* الاعتماد والتنفيذ (عروض الأسعار والحجوزات) وبطاقة العميل والبحث وبصير: المالك دائمًا، والموظف بصلاحيته؛ والخادم يتحقق مرة ثانية */
