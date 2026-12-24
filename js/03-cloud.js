@@ -68,7 +68,7 @@ const cloud = {
     const h = { apikey: CLOUD.key, 'Content-Type': 'application/json', ...(opt.headers || {}) };
     if (auth) { await this.fresh(); if (!this.sess) throw new Error('auth'); h.Authorization = 'Bearer ' + this.sess.access_token; }
     /* مهلة للطلب: بدونها يعلق الاتصال الضعيف إلى الأبد ويبقى القفل busy فتتوقف المزامنة كلها */
-    const big = opt.body && typeof opt.body !== 'string', ac = typeof AbortController !== 'undefined' ? new AbortController() : null, tk = ac && setTimeout(() => ac.abort(), big ? 180000 : 30000);
+    const big = opt.body && typeof opt.body !== 'string', ac = typeof AbortController !== 'undefined' ? new AbortController() : null, tk = ac && setTimeout(() => ac.abort(), big ? 180000 : 15000);
     let r, txt; try { r = await fetch(CLOUD.url + path, { ...opt, headers: h, ...(ac && !opt.signal ? { signal: ac.signal } : {}) }); txt = await r.text(); }
     catch (e) { if (e && e.name === 'AbortError') { const t = new Error('انتهت مهلة الاتصال'); t.status = 0; throw t; } throw e; }
     finally { clearTimeout(tk); } let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
@@ -104,8 +104,8 @@ const cloud = {
   async run() {
     if (!this.on || !this.sess || this.sess.kind === 'customer') return; if (this.busy) { this.again = true; return; }
     this.busy = true; this.state = 'wait'; renderAcct();
-    try { const ch = await this.pull(); await this.push(); this.state = 'ok'; if (ch) { sync(); store.set(JSON.stringify(saved)); const a = document.activeElement; if (!(a && a.closest && a.closest('.file')) && !document.querySelector('dialog[open]')) render(); } }
-    catch (e) { this.state = this.sess ? 'bad' : 'expired'; this.err = String((e && e.message) || e).slice(0, 160) + (e && e.status ? ' (' + e.status + ')' : ''); }
+    try { const ch = await this.pull(); await this.push(); this.state = 'ok'; this.rt = 0; if (ch) { sync(); store.set(JSON.stringify(saved)); const a = document.activeElement; if (!(a && a.closest && a.closest('.file')) && !document.querySelector('dialog[open]')) render(); } }
+    catch (e) { this.state = this.sess ? 'bad' : 'expired'; this.err = String((e && e.message) || e).slice(0, 160) + (e && e.status ? ' (' + e.status + ')' : '');  /* الطلب المعلّق لا يصل الخادم أحيانًا: نعيد المحاولة بعد ثوانٍ (حتى مرتين) بدل انتظار الدورة التالية بعد دقيقة */ if (this.sess && (!e || !e.status || e.status >= 500) && (this.rt = (this.rt || 0) + 1) <= 2) { clearTimeout(this.rtT); this.rtT = setTimeout(() => this.run(), 3000); } }
     this.busy = false; renderAcct(); meLoad(); if (this.again) { this.again = false; this.touch(); }
   },
   strOf(f) { const { rows, ci, ...r } = f; /* ci لون العرض ويُحسب محليًا، فلا يُعدّ تعديلًا */ r.upd = 0; r._n = rows ? rows.length : 0; return JSON.stringify(r); },

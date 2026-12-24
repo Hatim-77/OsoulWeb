@@ -386,6 +386,6 @@ document.addEventListener('input', e => { if (e.target.id === 'v-q') { V.q = e.t
   const o = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function () { o.apply(this, arguments); if (!kb) { const a = document.activeElement; if (a && this.contains(a) && /^(BUTTON|A)$/.test(a.tagName)) a.blur(); } }; }
 /* تعطيل التكبير بالقرص ليبدو كتطبيق (آيفون) */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
-window.addEventListener('hashchange', () => { const p = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'stock', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns', 'chats', 'pstats', 'asas-stock', 'asas-recv', 'asas-rcpt', 'asas-fin', 'asas-stmt', 'asas-book', 'asas-offer', 'asas-arch', 'asas-buy', 'inputs'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; if (p !== page) { page = p; render(); } });
+window.addEventListener('hashchange', () => { const p = ['history', 'mine', 'toyota', 'all', 'quote', 'vault', 'stock', 'customers', 'catalog', 'orders', 'rep-sales', 'rep-items', 'rep-custs', 'dash', 'returns', 'chats', 'pstats', 'asas-stock', 'asas-recv', 'asas-rcpt', 'asas-fin', 'asas-stmt', 'asas-book', 'asas-offer', 'asas-arch', 'asas-buy', 'inputs', 'purch'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nissan'; if (p !== page) { page = p; render(); } });
 render();
 cloud.run();
