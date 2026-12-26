@@ -151,13 +151,14 @@ function qPrintClose() {
   if (QPENDING) { const r = QPENDING; QPENDING = null; appDl(r.blob, r.name, { noDev: true }).catch(() => { }); /* حُفظ الملف من نافذة الطباعة نفسها، فيُسجَّل في «التنزيلات» فقط دون نسخة ثانية */ }
   window.removeEventListener('afterprint', qPrintClose); if (qPrintOff) { qPrintOff(); qPrintOff = null; }
   const o = document.getElementById('povl'); if (o) o.remove(); const t = document.getElementById('povl-st'); if (t) t.remove();
-  document.body.classList.remove('pq', 'povl'); if (QTITLE !== null) { document.title = QTITLE; QTITLE = null; } if (typeof qFit === 'function') qFit();
+  document.body.classList.remove('pq', 'povl'); if (QTITLE !== null) { document.title = QTITLE; QTITLE = null; } if (typeof qFit === 'function' && !QSW) qFit();
+  if (QSW && QSW.pr && document.getElementById('povl') === null) { QSW.pr = 0; qSwapEnd(); }
 }
 function qPrintHere(quiet, pend) {
   qPrintClose(); if (!quiet) toast('جارٍ تجهيز صفحات العرض...');
   setTimeout(() => {
     let pages; try { pages = qPaginate(qPaper()); } catch (e) { pages = []; }
-    if (!pages.length) { if (!qOpenPrintTab()) toast('تعذر تجهيز الطباعة'); return; }
+    if (!pages.length) { if (QSW) { QSW.pr = 0; qSwapEnd(); } if (!qOpenPrintTab()) toast('تعذر تجهيز الطباعة'); return; }
     const st = document.createElement('style'); st.id = 'povl-st'; st.textContent = '@page{size:A4 portrait;margin:0}'; document.head.appendChild(st);
     const o = document.createElement('div'); o.id = 'povl';
     o.innerHTML = '<div id="qpp" class="qpaper" style="--qw:' + qPageW() + 'mm">' + pages.join('') + '</div>';
@@ -436,7 +437,7 @@ document.addEventListener('click', e => {
     else if (go === 'qpdf') {
       DLS = whole ? null : sel;
       if (!QSW) qRefresh();
-      if (QSW) { QSW.busy = true; toast('جارٍ تجهيز ملف PDF...'); qPdfFile().then(r => appDl(r.blob, r.name), () => { toast('تعذر تجهيز ملف PDF'); return null; }).catch(() => toast('تعذر حفظ ملف PDF')).then(qSwapEnd); }
+      if (QSW) { QSW.busy = true; qPrintHere(true, null); QSW.pr = 1; /* نافذة الطباعة مباشرة كما في صفحة عرض السعر: سريعة وتُظهر الصفحات فورًا، ويُستعاد العرض الجاري عند انتهائها */ }
       else setTimeout(qPdf, 50);
     }
   }
