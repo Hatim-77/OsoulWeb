@@ -131,10 +131,5 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
 #inp-d #inp-pt{overflow-wrap:anywhere}
 @media(max-width:760px){#inp-d .ipl-a{grid-template-columns:minmax(0,1fr) auto}#inp-d .ipl-a .pn{grid-column:1/-1}#inp-d .ipl-a .pd{grid-column:1}#inp-d .ipl-a .btn{grid-column:2}#inp-d .ipl-a .pd:last-child{grid-column:1/-1}}
 
-/* معاينة الإرسال إلى أساس: أسطر مضغوطة بدل جدول يتكدس بطاقات طويلة على الجوال */
-.pv-ls{display:grid;gap:4px;margin:0 0 6px}
-.pv-l{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border:.5px solid var(--border);border-radius:8px;font-size:13px}
-.pv-l .pv-i{color:var(--ink3,#8a8f96);font-variant-numeric:tabular-nums}.pv-l .pv-no{overflow-wrap:anywhere}.pv-l .pv-q{font-variant-numeric:tabular-nums;white-space:nowrap}
-
 /* القائمة الجانبية المفتوحة في الجوال: لا تمرير للصفحة الخلفية ولا ارتداد */
 @media(max-width:760px){html:has(body.mnu-open){overflow:hidden;overscroll-behavior:none}body.mnu-open .mbd{touch-action:none}body.mnu-open .side{touch-action:pan-y;overscroll-behavior:contain}}
