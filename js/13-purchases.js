@@ -85,6 +85,28 @@ async function puPvItems(goods, defWh) {
   hit.forEach(x => { if (!x.r) return; const e = idm.get(apvKey(x.r.itemNo)); if (!e) { noId.push(x.g); return; } rows.push({ g: x.g, itemNo: x.r.itemNo, itemId: e.itemId, unitId: e.unitId, warehouseId: e.warehouseId ?? x.r.warehouseId ?? defWh ?? null }); });
   return { rows, miss, noId, branchId: rf.branchId };
 }
+/* إنشاء فاتورة الشراء فعليًا في النظام المحاسبي (النسخة التجريبية): لا يتم إلا بعد المعاينة ثم تأكيد صريح هنا؛ والدالة العامة acct-write تتحقق من التأكيد والإجمالي وتمنع التكرار بمفتاح ثابت للمستند */
+let PV = null;
+const puKey = (D, t) => { const s = JSON.stringify([D.partyId, D.partyInvoiceNo || '', D.partyInvoiceDate || '', D.isCash, t, D.lines.map(l => [l.itemId, l.quantity, l.price])]); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'pi-' + (h >>> 0).toString(36) + '-' + s.length.toString(36) + (D.partyInvoiceNo ? '-' + String(D.partyInvoiceNo).replace(/[^A-Za-z0-9]/g, '').slice(0, 20) : ''); };
+async function puPvGo(a) {
+  if (!PV) return;
+  if (a === 'back') return puPvShow(PV.html);
+  if (a === 'ask') {
+    if (!PV.ok) return puPvShow(PV.html + '<p class="note">لا يمكن الإنشاء: إجمالي الأصناف لا يطابق إجمالي الفاتورة المُدخل. صحّح الأسعار ثم أعد المعاينة.</p>');
+    return puPvShow(`<p style="margin:0 0 8px"><b>تأكيد الإنشاء في أساس (النسخة التجريبية)</b></p><p>ستُنشأ فاتورة شراء ${PV.cash ? 'نقدية' : 'آجلة'} للمورد <b>${esc(PV.name)}</b> من ${PV.n} صنف: قبل الضريبة <b>${stkNf(PV.before)}</b> · الضريبة <b>${stkNf(PV.tax)}</b> · الإجمالي <b>${stkNf(PV.total)}</b>.</p><p class="note">لا يتراجع البرنامج عن الإنشاء؛ إن لزم يُحذف المستند من أساس.</p><p style="display:flex;gap:8px;margin:12px 0 0"><button type="button" class="btn primary" data-pvgo="do">أنشئ الفاتورة</button><button type="button" class="btn" data-pvgo="back">رجوع</button></p>`);
+  }
+  if (a !== 'do' || PV.busy) return; PV.busy = true;
+  puPvShow('<p class="mut" role="status">جارٍ إنشاء الفاتورة في أساس…</p>');
+  const ac = new AbortController(), tk = setTimeout(() => ac.abort(), 90000), lost = 'انقطع الاتصال قبل أن يصل الرد، فقد تكون الفاتورة أُنشئت. تحقق من فواتير المشتريات في أساس قبل أي إعادة.';
+  try {
+    const r = await cloud.http('/functions/v1/acct-write', { method: 'POST', signal: ac.signal, body: JSON.stringify({ action: 'create', confirm: true, expectTotal: PV.total, docKey: PV.key, doc: PV.doc }) });
+    const x = (r && r.result) || {}, diff = x.total != null && Math.abs(+x.total - PV.total) > 0.005;
+    puPvShow(`<p style="margin:0 0 8px"><b>تم إنشاء الفاتورة في أساس</b></p><p>رقم الفاتورة <bdi dir="ltr">${esc(x.no)}</bdi>${x.entryNo ? ' · القيد <bdi dir="ltr">' + esc(x.entryNo) + '</bdi>' : ' · لم يُنشأ قيد تلقائي'} · الإجمالي <b>${stkNf(x.total)}</b></p>${diff ? `<p class="note">إجمالي أساس يختلف عن المحسوب (${stkNf(PV.total)}). راجع الفاتورة في أساس.</p>` : ''}`);
+  } catch (e) {
+    const d = e && e.data || {}, errs = (d.result && d.result.errors) || [];
+    puPvShow(e && e.status === 0 || e && e.name === 'AbortError' ? `<p class="note">${lost}</p>` : errs.length ? `<p class="note">رفض أساس الفاتورة:</p><ul>${errs.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : `<p class="note">${esc(d.error || (e && e.message) || 'تعذّر الإنشاء')}</p>`);
+  } finally { clearTimeout(tk); PV.busy = false; }
+}
 async function puPrev() {
   const d = document.getElementById('inp-d'); if (!d) return; const g = id => ((d.querySelector(id) || {}).value || '').trim();
   const party = g('#inp-p'), goods = inpPlRead().filter(l => l.n.trim() || +l.q || +l.p).map(l => ({ n: l.n.trim(), d: l.d.trim(), q: +l.q || 0, p: +l.p || 0 }));
@@ -97,15 +119,16 @@ async function puPrev() {
     const wh = I.rows.find(r => r.warehouseId != null); const noWh = I.rows.filter(r => r.warehouseId == null && !S.wh);
     if (noWh.length) return puPvShow('<p class="note">لم يُعرف مستودع بعض الأصناف في أساس.</p>');
     const vr = g('#inp-vr') === '0' ? 0 : 15, br = S.branchId || String(I.branchId || '');
-    const r = await cloud.http('/functions/v1/asas-purchase-write', { method: 'POST', body: JSON.stringify({ action: 'preview', probe: true, branchId: br, supplierId: S.id, costCenterId: S.cc ? +S.cc : undefined, isCash: g('#inp-pay') !== 'credit', taxAppliedType: 2, taxRate: vr, supplierInvoiceNo: g('#inp-iv') || undefined, supplierInvoiceDate: g('#inp-d2') || undefined, note: g('#inp-n') || undefined, items: I.rows.map(x => ({ itemId: x.itemId, unitId: x.unitId, warehouseId: x.warehouseId ?? +S.wh, quantity: x.g.q, price: x.g.p, description: x.g.d || undefined })) }) });
-    try { await acx.put('pv:last', { at: new Date().toISOString(), probes: r.probes || null, body: r.body || null }); } catch (e) { }
+    const D = { type: 'purchase_invoice', branchId: br, partyId: S.id, costCenterId: S.cc ? +S.cc : undefined, isCash: g('#inp-pay') !== 'credit', taxMode: 2, taxRate: vr, partyInvoiceNo: g('#inp-iv') || undefined, partyInvoiceDate: g('#inp-d2') || undefined, note: g('#inp-n') || undefined, lines: I.rows.map(x => ({ itemId: x.itemId, unitId: x.unitId, warehouseId: x.warehouseId ?? +S.wh, quantity: x.g.q, price: x.g.p, description: x.g.d || undefined })) };
+    const r = await cloud.http('/functions/v1/acct-write', { method: 'POST', body: JSON.stringify({ action: 'preview', doc: D }) });
+    try { await acx.put('pv:last', { at: new Date().toISOString(), body: (r.request && r.request.body) || null, totals: r.totals || null }); } catch (e) { }
     const T = r.totals || {}, ent = +g('#inp-a') || 0, df = Math.abs(ent - (T.total || 0));
-    const lines = I.rows.map((x, i) => `<tr><td>${i + 1}</td><td><bdi dir="ltr">${esc(x.itemNo)}</bdi></td><td class="pu-n">${stkNf(x.g.q)}</td><td class="pu-n">${stkNf(x.g.p)}</td></tr>`).join('');
-    const pr = (r.probes || []).map(p => `<tr><td><bdi dir="ltr">${esc(p.path)}</bdi></td><td>${esc(p.status != null ? p.status : p.error || '')}</td><td dir="ltr" style="word-break:break-all">${esc(String(p.body || '').slice(0, 160))}</td></tr>`).join('');
-    puPvShow(`<p class="mut" style="margin:0 0 10px">المورد في أساس: <b>${esc(S.name)}</b> (رقم <bdi dir="ltr">${S.id}</bdi>) · ${g('#inp-pay') === 'credit' ? 'آجل' : 'نقدي'} · معاينة فقط، لم يُرسل شيء.</p>
-    <div class="tw"><table class="cu-t pu-t"><thead><tr><th>#</th><th>رقم القطعة</th><th class="pu-n">الكمية</th><th class="pu-n">السعر</th></tr></thead><tbody>${lines}</tbody></table></div>
-    <p style="margin:10px 0">قبل الضريبة <b>${stkNf(T.beforeTax)}</b> · الضريبة <b>${stkNf(T.tax)}</b> · الإجمالي <b>${stkNf(T.total)}</b></p>${df > 0.05 ? `<p class="note">الإجمالي المحسوب يختلف عن إجمالي الفاتورة المُدخل (${stkNf(ent)}) بمقدار ${stkNf(df)}. راجع الأسعار هل هي قبل الضريبة.</p>` : '<p class="mut">الإجمالي يطابق الفاتورة.</p>'}
-    <details><summary>فحص مسار رقم الفاتورة الجديد في أساس</summary><div class="tw"><table class="cu-t pu-t"><tbody>${pr}</tbody></table></div></details>`);
+    const lines = I.rows.map((x, i) => `<div class="pv-l"><span class="pv-i">${i + 1}</span><bdi dir="ltr" class="pv-no">${esc(x.itemNo)}</bdi><bdi dir="ltr" class="pv-q">${stkNf(x.g.q)} × ${stkNf(x.g.p)}</bdi></div>`).join('');
+    const H = `<p class="mut" style="margin:0 0 10px">المورد في أساس: <b>${esc(S.name)}</b> (رقم <bdi dir="ltr">${S.id}</bdi>) · ${g('#inp-pay') === 'credit' ? 'آجل' : 'نقدي'} · معاينة فقط، لم يُرسل شيء.</p>
+    <div class="pv-ls">${lines}</div>
+    <p style="margin:10px 0">قبل الضريبة <b>${stkNf(T.beforeTax)}</b> · الضريبة <b>${stkNf(T.tax)}</b> · الإجمالي <b>${stkNf(T.total)}</b></p>${df > 0.05 ? `<p class="note">الإجمالي المحسوب يختلف عن إجمالي الفاتورة المُدخل (${stkNf(ent)}) بمقدار ${stkNf(df)}. راجع الأسعار هل هي قبل الضريبة.</p>` : '<p class="mut">الإجمالي يطابق الفاتورة.</p>'}<p style="margin:12px 0 0"><button type="button" class="btn primary" data-pvgo="ask">أنشئ في أساس</button></p>`;
+    PV = { doc: D, total: T.total, html: H, name: S.name, cash: D.isCash, n: I.rows.length, before: T.beforeTax, tax: T.tax, key: puKey(D, T.total), ok: df <= 0.05 };
+    puPvShow(H);
   } catch (e) { puPvShow(`<p class="note">تعذّرت المعاينة: ${dgErr(e)}</p>`); }
 }
 function puBasBox() {
@@ -186,7 +209,7 @@ function viewPurch() {
 
 function puDlg(html) {
   let d = document.getElementById('pu-d');
-  if (!d) { d = document.createElement('dialog'); d.id = 'pu-d'; d.style.width = 'min(820px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-pux]')) d.close(); }); }
+  if (!d) { d = document.createElement('dialog'); d.id = 'pu-d'; d.style.width = 'min(820px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', e => { const g = e.target.closest('[data-pvgo]'); if (g) return puPvGo(g.dataset.pvgo); if (e.target === d || e.target.closest('[data-pux]')) d.close(); }); }
   d.innerHTML = html; if (!d.open) d.showModal();
 }
 /* فواتير مورد واحد بأصنافها كلها في نافذة واحدة (الأحدث أولًا) */
