@@ -133,3 +133,6 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
 
 /* القائمة الجانبية المفتوحة في الجوال: لا تمرير للصفحة الخلفية ولا ارتداد */
 @media(max-width:760px){html:has(body.mnu-open){overflow:hidden;overscroll-behavior:none}body.mnu-open .mbd{touch-action:none}body.mnu-open .side{touch-action:pan-y;overscroll-behavior:contain}}
+
+/* الجوال: مسافة واضحة يمينًا ويسارًا حول كل نافذة منبثقة */
+@media (max-width:760px){dialog,dialog[open]{width:calc(100% - 40px)!important;max-width:calc(100vw - 40px)!important}}
