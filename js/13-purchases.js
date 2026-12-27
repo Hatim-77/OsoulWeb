@@ -100,7 +100,9 @@ async function puPvGo(a) {
   const ac = new AbortController(), tk = setTimeout(() => ac.abort(), 90000), lost = 'انقطع الاتصال قبل أن يصل الرد، فقد تكون الفاتورة أُنشئت. تحقق من فواتير المشتريات في أساس قبل أي إعادة.';
   try {
     const r = await cloud.http('/functions/v1/acct-write', { method: 'POST', signal: ac.signal, body: JSON.stringify({ action: 'create', confirm: true, expectTotal: PV.total, docKey: PV.key, doc: PV.doc }) });
-    const x = (r && r.result) || {}, diff = x.total != null && Math.abs(+x.total - PV.total) > 0.005;
+    const x = (r && r.result) || {};
+    if (!x.no && !x.id) { puPvShow('<p class="note">ردّ أساس بالنجاح لكن لم يصل رقم الفاتورة في الرد، فلا أستطيع تأكيد إنشائها. افتح «المشتريات» في أساس وتحقق قبل أي إعادة؛ لن يسمح البرنامج بإنشائها مرة ثانية.</p>'); return; }
+    const diff = x.total != null && Math.abs(+x.total - PV.total) > 0.005;
     puPvShow(`<p style="margin:0 0 8px"><b>تم إنشاء الفاتورة في أساس</b></p><p>رقم الفاتورة <bdi dir="ltr">${esc(x.no)}</bdi>${x.entryNo ? ' · القيد <bdi dir="ltr">' + esc(x.entryNo) + '</bdi>' : ' · لم يُنشأ قيد تلقائي'} · الإجمالي <b>${stkNf(x.total)}</b></p>${diff ? `<p class="note">إجمالي أساس يختلف عن المحسوب (${stkNf(PV.total)}). راجع الفاتورة في أساس.</p>` : ''}`);
   } catch (e) {
     const d = e && e.data || {}, errs = (d.result && d.result.errors) || [];
