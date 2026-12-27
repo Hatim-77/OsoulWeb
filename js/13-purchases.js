@@ -18,10 +18,44 @@ async function puLoad(silent) {
     PU.byDoc = {}; for (const x of PU.items) (PU.byDoc[x.doc] || (PU.byDoc[x.doc] = [])).push(x);
     PU.asOf = (a && a.asOf) || ''; PU.from = (a && a.from) || '';
     PU.trunc = !!((a && a.truncated) || (b && b.truncated) || (a && a.count > (a.rows || []).length) || (b && b.count > (b.rows || []).length));
-    PU.done = true; PU.upd = Date.now(); setTimeout(puBasLoad, 0);
+    PU.raw = (a && a.rows) || []; PU.done = true; PU.upd = Date.now(); setTimeout(puBasLoad, 0); setTimeout(inpSync, 0);
   } catch (e) { PU.err = e && e.status === 403 ? 'ليست لديك صلاحية «المشتريات».' : 'تعذرت قراءة المشتريات من أساس: ' + ((e && e.message) || ''); }
   PU.busy = false; puRedraw();
 }
+/* أي هذه الفواتير لم تعد موجودة في أساس؟ قراءة فقط. ما ظهر في القائمة موجود، وما غاب عنها تُقرأ فاتورته برقمها.
+   نتحقق أولًا بفاتورة معروفة (شاهد) أن القراءة برقم الفاتورة تعمل، ثم لا نحكم بالحذف إلا برد «غير موجودة» صريح من المسار نفسه؛ وأي خطأ أو رد غامض يعني: موجودة */
+const PU_KEEP = new Map(); /* فاتورة غابت عن القائمة ولم يتأكد حذفها: لا نعيد قراءتها قبل دقيقتين */
+async function puGone(ids, force) {
+  const out = new Set(); if (force || !PU.done || Date.now() - PU.upd > 120000) await puLoad(true);
+  if (!PU.done || PU.err || PU.busy || PU.trunc || !PU.inv.length) return out;
+  const have = new Set(PU.inv.map(v => String(v.id))), miss = [...new Set(ids.map(String))].filter(i => /^\d{1,12}$/.test(i) && !have.has(i) && (force || !(PU_KEEP.get(i) > Date.now()))).slice(0, 10); if (!miss.length) return out;
+  const read = async id => ((await cloud.http('/functions/v1/asas-purchases', { method: 'POST', body: JSON.stringify({ kind: 'shape', id }) })) || {}).results || [];
+  const ok = x => x.status === 200 && /"supplier":\{"id":\d+/.test(x.body || ''), no = x => [400, 404, 410].includes(x.status) || (x.status === 200 && /"code":"?(400|404|410)\b/.test(x.body || ''));
+  const P = (await read(String(PU.inv[0].id))).filter(x => /orignal-data/.test(x.path) && ok(x)).map(x => x.path.replace(/\d+/, '#')); if (!P.length) return out;
+  for (const id of miss) { const R = await read(id), S = R.filter(x => P.includes(String(x.path).replace(/\d+/, '#'))); if (S.length === P.length && S.every(no) && !R.some(ok)) out.add(id); else PU_KEEP.set(id, Date.now() + 120000); }
+  return out;
+}
+/* المراقب: ما دامت «المدخلات» أو «المشتريات» مفتوحة وظاهرة يقرأ فواتير آخر 30 يومًا من أساس كل 15 ثانية (لا السنة كلها، فتبقى القراءة خفيفة مهما كثرت الفواتير؛ والأقدم تُراجع عند أول فتح للصفحة)، وفورًا عند فتح الصفحة أو الرجوع إلى البرنامج. إذا تغيّر شيء (إضافة أو تعديل أو حذف) يحدّث المشتريات ثم يزامن المدخلات. قراءة فقط */
+const PU_W = { busy: false, next: 0, every: 15000, days: 30 };
+const puSig = (L, from) => JSON.stringify((L || []).filter(r => puD(r.date) >= from).map(r => [r.docId, r.invoiceNo, r.date, r.supplierName, r.isCash, r.invoiceTotal, r.tax]));
+async function puTick() {
+  if (PU_W.busy || PU.busy || Date.now() < PU_W.next || document.hidden || !(page === 'inputs' || puPg())) return;
+  const lk = INP.rows.map(r => r.data && r.data.asas).filter(x => x && x.id), inv = asasPg('purch') && (puPg() || lk.some(x => x.kind !== 'receipt'));
+  if (!inv && !lk.length) return;
+  PU_W.busy = true; PU_W.next = Date.now() + PU_W.every - 1000;
+  try {
+    if (inv && !PU.done) await puLoad(true);
+    else if (inv) {
+      const w = new Date(Date.now() - PU_W.days * 864e5).toISOString().slice(0, 10), from = w > PU.from ? w : PU.from;
+      const a = await cloud.http('/functions/v1/asas-purchases', { method: 'POST', body: JSON.stringify({ kind: 'invoices', from }) });
+      if (puSig(a && a.rows, from) !== puSig(PU.raw, from)) await puLoad(true); else PU.upd = Date.now();
+    }
+    await inpSync();
+  } catch (_) { PU_W.next = Date.now() + 60000; /* تعذّرت القراءة: نهدأ دقيقة */ }
+  PU_W.busy = false;
+}
+setInterval(puTick, PU_W.every);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { PU_W.next = 0; puTick(); } });
 function puRedraw() { const h = $('#hist'); if (h && puPg()) { h.innerHTML = viewPurch(); } }
 
 /* ملخص الموردين: عدد الفواتير والإجمالي قبل الضريبة وآخر فاتورة */
@@ -209,7 +243,7 @@ function viewPurch() {
   if (!asasPg('purch')) return head + '<p class="note">ليست لديك صلاحية «المشتريات».</p>';
   if (PU.err) return head + `<p class="note">${esc(PU.err)}</p><button class="btn" data-pu="reload">إعادة المحاولة</button>`;
   if (!PU.done) { puLoad(); return head + SKL(3); }
-  if (!PU.busy && Date.now() - PU.upd > 120000) setTimeout(() => { if (puPg()) puLoad(true); }, 0);
+  setTimeout(puTick, 0);
   return head + puTop() + puTabs() + puBody();
 }
 

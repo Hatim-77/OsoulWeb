@@ -278,7 +278,7 @@ async function stmPdf() {
   host.remove(); STM.pdf = false; stmDraw();
 }
 
-/* فترة كشف الحساب: الحركات قبل «من تاريخ» تُطوى في سطر «رصيد سابق»، وما بعد «إلى تاريخ» يُحذف. تُحسب من حركات السنة المالية المقروءة دون طلب جديد من أساس */
+/* فترة كشف الحساب: الحركات قبل «من تاريخ» تُطوى في سطر «رصيد سابق»، وما بعد «إلى تاريخ» يُحذف. تُحسب من الحركات المقروءة دون طلب جديد من أساس */
 const stmMov = (rows, from, to) => {
   if (!from && !to) return rows;
   const pre = [], mid = [];
@@ -286,7 +286,9 @@ const stmMov = (rows, from, to) => {
   const o = pre.reduce((s, x) => s + (+x.debit || 0) - (+x.credit || 0), 0);
   return Math.abs(o) > 0.004 ? [{ date: null, doc: null, no: null, debit: o > 0 ? o : 0, credit: o < 0 ? -o : 0 }, ...mid] : mid;
 };
-const stmRngTxt = (f, t) => f && t ? `من ${f} إلى ${t}` : f ? `من ${f} حتى اليوم` : t ? `من بداية السنة المالية حتى ${t}` : 'من بداية السنة المالية حتى اليوم';
+const stmRngTxt = (f, t) => f && t ? `من ${f} إلى ${t}` : f ? `من ${f} حتى اليوم` : t ? `حتى ${t}` : 'كل الحركات حتى اليوم';
+/* الكشف يُقرأ للسنة الحالية والماضية (كي تبقى الفواتير القديمة بتواريخها)، ويُعرض افتراضيًا من أول السنة الحالية وما قبلها «رصيد سابق» */
+const stmDef = () => (RC.asOf || new Date().toISOString()).slice(0, 4) + '-01-01';
 /* اكتشاف حقول كشف أساس (للمالك): يحفظ في السحابة أسماء الحقول وعدد الحركات التي لها بيان لكل نوع مستند (دون أي اسم أو مبلغ)، ومواصفات التقرير مرة واحدة، لنعرف أين يأتي «البيان» */
 function stmDbg(r) {
   try { const by = {}; ((r && r.rows) || []).forEach(x => { const k = x.doc || '—', o = by[k] || (by[k] = { n: 0, note: 0 }); o.n++; if (x.note) o.note++; }); acx.put('dbg:stm', { t: Date.now(), keys: r.keys || [], noteKey: r.noteKey || null, by }); } catch (e) { }
@@ -295,15 +297,20 @@ async function stmProbe() {
   if (STM.probed) return; STM.probed = 1;
   try { if (await acx.get('dbg:probe:v1')) return; const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'probe' }) }); if (r) acx.put('dbg:probe:v1', { t: Date.now(), r }); } catch (e) { }
 }
-async function stmBuild(c, fresh) {
-  if (!c.acc) {
+/* حساب العميل في شجرة الحسابات (يضعه في c.acc)؛ يعيد نص الخطأ إن تعذّر. يستعمله كشف الحساب وسند القبض */
+async function custAcc(c) {
+  if (c.acc) return ''; {
     /* تقرير الذمم لا يحمل معرّف الحساب: نأخذه من شجرة الحسابات بمطابقة رقم حساب العميل، وعند غيابه باسمه إن كان فريدًا */
     /* الشجرة محفوظة في السحابة أسبوعًا: عميل أُنشئ بعدها لا يظهر فيها، فإن غاب حسابه أعدنا جلبها من أساس مرة واحدة */
     const find = ch => { const leaf = (ch || []).filter(a => a[3] === 1), byNo = c.accNo != null ? leaf.filter(a => String(a[0]) === String(c.accNo)) : [], byNm = byNo.length ? [] : leaf.filter(a => a[1] === c.name); return byNo.length === 1 ? byNo[0] : byNm.length === 1 ? byNm[0] : null; };
     let ch = await accLoad(), hit = find(ch); if (!hit) { ch = await accLoad(true) || ch; hit = find(ch); }
     if (hit && hit[6] != null) c.acc = hit[6];
-    else return { err: !ch ? 'تعذر تحميل شجرة الحسابات: ' + (ACC.err || '') : hit ? 'شجرة الحسابات لا تحمل معرّف هذا الحساب، فلا يمكن جلب كشفه.' : 'لم أجد حساب هذا العميل في شجرة الحسابات' + (c.accNo != null ? ' (رقم الحساب ' + c.accNo + ')' : ' ولا يوجد رقم حساب له في تقرير الذمم') + '.' };
+    else return !ch ? 'تعذر تحميل شجرة الحسابات: ' + (ACC.err || '') : hit ? 'شجرة الحسابات لا تحمل معرّف هذا الحساب، فلا يمكن جلب كشفه.' : 'لم أجد حساب هذا العميل في شجرة الحسابات' + (c.accNo != null ? ' (رقم الحساب ' + c.accNo + ')' : ' ولا يوجد رقم حساب له في تقرير الذمم') + '.';
   }
+  return '';
+}
+async function stmBuild(c, fresh) {
+  const er = await custAcc(c); if (er) return { err: er };
   const r = !fresh && STM.raw && STM.raw.id === String(c.id) ? STM.raw.r : await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'statement', accountCardIds: [String(c.acc)] }) });
   STM.raw = { id: String(c.id), r };
   if (fresh) stmDbg(r);
@@ -324,7 +331,7 @@ async function stmBuild(c, fresh) {
   if (c.limit > 0) rd.push(rcOver(c) ? `تجاوز حد الائتمان (${stkNf(c.limit)}) بمقدار ${stkNf(c.balance - c.limit)}.` : `المتاح من حد الائتمان (${stkNf(c.limit)}): ${stkNf(c.limit - c.balance)}.`);
   const sum = `<div class="stk-sum"><div><span>الرصيد</span><b>${stkNf(c.balance)}</b></div><div><span>متأخر عن مدته</span><b class="${od ? 'stk0' : ''}">${stkNf(od)}</b><small class="mut">مدة سداده ${tm.days} يومًا${tm.def ? ' (افتراضية)' : ''}</small></div><div><span>آخر سند قبض</span><b>${k.last ? stkNf(k.last.amt) : '—'}</b>${k.last && k.last.date ? `<small class="mut">${esc(k.last.date)}</small>` : ''}</div><div><span>متوسط أيام السداد</span><b>${k.avg == null ? '—' : k.avg + ' يومًا'}</b>${k.n ? `<small class="mut">من ${k.n} فاتورة مسدّدة</small>` : ''}</div></div><ul class="stm-rd">${rd.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   /* حركة الحساب كلها بالترتيب الزمني كما في أساس، مع الرصيد الجاري بعد كل حركة */
-  const rng = STM.id === String(c.id) ? { from: STM.from || '', to: STM.to || '' } : { from: '', to: '' }, mov = stmMov(rows, rng.from, rng.to), per = mov.filter(x => x.date || x.doc || x.no), tot = { dr: per.reduce((s, x) => s + (+x.debit || 0), 0), cr: per.reduce((s, x) => s + (+x.credit || 0), 0), bal: 0 };
+  const rng = STM.id === String(c.id) ? { from: STM.from || '', to: STM.to || '' } : { from: stmDef(), to: '' }, mov = stmMov(rows, rng.from, rng.to), per = mov.filter(x => x.date || x.doc || x.no), tot = { dr: per.reduce((s, x) => s + (+x.debit || 0), 0), cr: per.reduce((s, x) => s + (+x.credit || 0), 0), bal: 0 };
   let run = 0;
   const mvRows = mov.map(x => { run += (+x.debit || 0) - (+x.credit || 0); const rc = /قبض/.test(x.doc || ''), op = !x.date && !x.doc && !x.no; return `<tr><td style="white-space:nowrap;width:1%">${esc(x.date || '—')}</td><td>${op ? '<span class="mut">رصيد سابق</span>' : rc ? '<b>' + esc(x.doc) + '</b>' : esc(x.doc || '')}</td><td style="white-space:nowrap;min-width:72px">${esc(String(x.no == null ? '' : x.no))}</td><td>${esc(x.note || '')}</td><td>${x.debit ? stkNf(x.debit) : '<span class="mut">—</span>'}</td><td>${x.credit ? '<b>' + stkNf(x.credit) + '</b>' : '<span class="mut">—</span>'}</td><td>${stkNf(run)}</td></tr>`; }).join('');
   tot.bal = run;
@@ -356,7 +363,7 @@ function stmDlg() {
 const stmDraw = () => { const v = document.getElementById('stm-view'); if (v) v.innerHTML = stmView(); const l = document.getElementById('stm-list'); if (l) l.innerHTML = stmList(); };
 async function stmPick(id) {
   const c = RC.rows.find(x => String(x.id) === String(id)); if (!c || STM.busy) return;
-  if (STM.id !== String(id)) { STM.from = STM.to = ''; STM.raw = null; }
+  if (STM.id !== String(id)) { STM.from = stmDef(); STM.to = ''; STM.raw = null; }
   STM.id = String(id); STM.busy = true; STM.res = null; stmDlg(); stmDraw();
   try { STM.res = await stmBuild(c, true); } catch (e) { STM.res = { err: e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب كشف الحساب من أساس: ' + ((e && e.message) || '') }; }
   STM.busy = false; stmDraw();
@@ -740,7 +747,7 @@ async function rcBehLoad() {
       for (const { c, id, fp } of part) {
         const rows = by[id] || [], bal = rows.reduce((s, x) => s + (+x.debit || 0) - (+x.credit || 0), 0);
         if (r && r.truncated) { why(c, 'توقفت قراءة الكشف قبل نهايته'); continue; }
-        if (!rows.length) { put(c, fp, null, 'لا حركات في كشف السنة المالية الحالية'); continue; }
+        if (!rows.length) { put(c, fp, null, 'لا حركات في كشف حسابه'); continue; }
         if (Math.abs(bal - c.balance) > 0.05) { put(c, fp, null, 'مجموع كشفه ' + stkNf(bal) + ' لا يطابق رصيده ' + stkNf(c.balance) + ' (غالبًا رصيد مرحَّل من سنة سابقة)'); continue; }
         const k = rcStmtCalc(rows, today); put(c, fp, { avg: k.avg, n: k.n, spans: k.spans, last: k.last, inv: k.openInv.slice(0, 40).map(v => [v.age, Math.round(v.left * 100) / 100]) });
       }

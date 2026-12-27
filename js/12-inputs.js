@@ -13,32 +13,34 @@ const INP_VAT = 0.15;
 const inpTaxOf = k => k === 'sh' || k === 'fu' || k === 'pe' || k === 'pi';
 /* فاتورة المشتريات (مورد بضاعة): أسطرها أصناف بكميات وأسعار، لا حسابات. أما بقية الفواتير الخاضعة للضريبة فأسطرها حسابات */
 const inpGoods = k => k === 'pi', INP_MAXPL = 60;
-const INP = { cust: null, cl: [], rows: [], loaded: false, loading: false, err: '', f: 'all', busy: false, file: null, src: '', read: null };
+const INP = { cust: null, cl: [], rows: [], arc: [], loaded: false, loading: false, err: '', f: 'all', busy: false, file: null, src: '', read: null };
 const inpIt = k => INP_IT.find(x => x.k === k) || INP_IT[0];
 const inpOf = r => { const d = r.data || {}; if (r.kind === 'expense') return d.item === 'fu' ? 'fu' : d.item === 'pi' ? 'pi' : 'pe'; return r.kind === 'receipt' ? 'rv' : r.kind === 'shipping_invoice' ? 'sh' : 'wb'; };
 async function inpLoad(force) {
   if (INP.loading || (INP.loaded && !force)) return; INP.loading = true; INP.err = '';
-  try { INP.rows = await cloud.http('/rest/v1/documents?select=id,kind,file_name,doc_date,party,amount,data,created_at&kind=in.(receipt,expense,shipping_invoice,shipping_waybill)&order=created_at.desc&limit=300'); INP.loaded = true; }
+  const q = '/rest/v1/documents?select=id,kind,file_name,doc_date,party,amount,data,created_at,archived_at&kind=in.(receipt,expense,shipping_invoice,shipping_waybill)';
+  try { [INP.rows, INP.arc] = await Promise.all([cloud.http(q + '&archived_at=is.null&order=created_at.desc&limit=300'), cloud.http(q + '&archived_at=not.is.null&order=archived_at.desc&limit=300')]); INP.loaded = true; setTimeout(inpPurge, 0); }
   catch (e) { INP.err = 'تعذر جلب المدخلات: ' + ((e && e.message) || ''); }
   INP.loading = false; if (page === 'inputs') inpRedraw();
+  if (INP.loaded) setTimeout(inpSync, 0);
 }
 function inpRedraw() { const h = $('#hist'); if (h && page === 'inputs') h.innerHTML = viewInputs(); }
 const inpMoney = v => (+v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function viewInputs() {
   const head = '<h2>المدخلات</h2>';
   if (!asasPg('inputs')) return head + '<p class="note">هذا القسم لحساب المالك فقط.</p>';
-  if (!INP.loaded && !INP.err) { inpLoad(); }
+  if (!INP.loaded && !INP.err) { inpLoad(); } else setTimeout(puTick, 0);
   const cnt = k => INP.rows.filter(r => inpOf(r) === k).length;
-  const rows = INP.rows.filter(r => INP.f === 'all' || inpOf(r) === INP.f);
-  const list = INP.err ? `<p class="note">${esc(INP.err)}</p>` : !INP.loaded ? SKL(3) : !rows.length ? '<p class="note">لا توجد مدخلات في هذا البند بعد.</p>' :
-    `<div class="tw" style="max-height:none;overflow:visible"><table class="cu-t"><thead><tr><th>البند</th><th>التاريخ</th><th>الطرف</th><th>المبلغ</th><th>الملف</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(inpIt(inpOf(r)).t)}</td><td>${esc(r.doc_date || inbDate(r.created_at))}</td><td>${esc(r.party || '—')}${(r.data && r.data.note) ? `<div class="mut">${esc(r.data.note)}</div>` : ''}</td><td dir="ltr" style="text-align:right">${r.amount == null ? '—' : inpMoney(r.amount)}</td><td><button class="btn sm" type="button" data-inp="det" data-doc="${r.id}">التفاصيل</button> <button class="btn sm" type="button" data-inp="del" data-doc="${r.id}" style="color:var(--bad)">حذف</button></td></tr>`).join('')}</tbody></table></div>`;
+  const arc = INP.f === 'arc', rows = arc ? INP.arc : INP.rows.filter(r => INP.f === 'all' || inpOf(r) === INP.f);
+  const list = INP.err ? `<p class="note">${esc(INP.err)}</p>` : !INP.loaded ? SKL(3) : !rows.length ? `<p class="note">${arc ? 'لا توجد مدخلات محذوفة.' : 'لا توجد مدخلات في هذا البند بعد.'}</p>` :
+    `<div class="tw" style="max-height:none;overflow:visible"><table class="cu-t"><thead><tr><th>البند</th><th>التاريخ</th><th>الطرف</th><th>المبلغ</th><th>الملف</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(inpIt(inpOf(r)).t)}</td><td>${esc(r.doc_date || inbDate(r.created_at))}</td><td>${esc(r.party || '—')}${(r.data && r.data.note) ? `<div class="mut">${esc(r.data.note)}</div>` : ''}</td><td dir="ltr" style="text-align:right">${r.amount == null ? '—' : inpMoney(r.amount)}</td><td><button class="btn sm" type="button" data-inp="det" data-doc="${r.id}">التفاصيل</button> ${arc ? `<button class="btn sm" type="button" data-inp="back" data-doc="${r.id}">استرجاع</button><div class="mut">المتبقي ${inpLeft(r)} من ${INP_KEEP} يومًا</div>` : `<button class="btn sm" type="button" data-inp="del" data-doc="${r.id}" style="color:var(--bad)">حذف</button>`}</td></tr>`).join('')}</tbody></table></div>`;
   const ic = { cam: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-.01"/></svg>', file: '<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 21h14"/></svg>' };
-  return head + `<p class="sub">أضف المدخل بالتصوير، أو بإرفاق ملف أو صورة من المعرض، ويحدد «بصير» البند ويقرأ بياناته، وتراجعها ثم تضغط «اعتمد». لا يُكتب شيء في أساس.</p>
+  return head + `<p class="sub">أضف المدخل بالتصوير، أو بإرفاق ملف أو صورة من المعرض، ويحدد «بصير» البند ويقرأ بياناته، وتراجعها ثم تضغط «اعتمد».</p>
   <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:10px 0 16px">
     <button class="btn primary" type="button" data-inp="cam" style="padding:18px 12px;font-size:1.05em;display:flex;gap:8px;align-items:center;justify-content:center"><span style="width:22px;height:22px;display:inline-flex">${ic.cam}</span>تصوير <small style="opacity:.85;font-weight:400">الأساس والأهم</small></button>
     <button class="btn" type="button" data-inp="file" style="padding:18px 12px;display:flex;gap:8px;align-items:center;justify-content:center"><span style="width:20px;height:20px;display:inline-flex">${ic.file}</span>إرفاق ملفات</button>
   </div>
-  <div class="tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${INP.f === 'all' ? 'primary' : ''}" type="button" data-inp="f" data-k="all">الكل (${INP.rows.length})</button>${INP_IT.map(x => `<button class="btn sm ${INP.f === x.k ? 'primary' : ''}" type="button" data-inp="f" data-k="${x.k}">${x.t} (${cnt(x.k)})</button>`).join('')}</div>${list}`;
+  <div class="tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${INP.f === 'all' ? 'primary' : ''}" type="button" data-inp="f" data-k="all">الكل (${INP.rows.length})</button>${INP_IT.map(x => `<button class="btn sm ${INP.f === x.k ? 'primary' : ''}" type="button" data-inp="f" data-k="${x.k}">${x.t} (${cnt(x.k)})</button>`).join('')}${INP.arc.length || arc ? `<button class="btn sm ${arc ? 'primary' : ''}" type="button" data-inp="f" data-k="arc">المحذوفة (${INP.arc.length})</button>` : ''}</div>${list}`;
 }
 function inpDlg() { let d = document.getElementById('inp-d'); if (!d) { d = document.createElement('dialog'); d.id = 'inp-d'; d.style.width = 'min(560px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', inpClick); d.addEventListener('cancel', e => { e.preventDefault(); inpClose(); }); } return d; }
 function inpClose() { clearInterval(INP.tm); if (INP.url) { URL.revokeObjectURL(INP.url); INP.url = ''; } const d = document.getElementById('inp-d'); if (d) { d.close(); d.remove(); } INP.file = null; INP.read = null; INP.cust = null; INP.cl = []; INP.asas = null; }
@@ -73,7 +75,7 @@ function inpTake(file, src) {
     ${INP.url ? `<div id="inp-sc"><img src="${INP.url}" alt="" onload="(function(m){var f=m.parentNode,r=m.naturalWidth/m.naturalHeight;if(!(r>0))return;var P=function(e,k,v){e.style.setProperty(k,v,'important')};P(f,'display','block');P(f,'margin','0 auto');P(f,'aspect-ratio',String(r));P(f,'width','min(100%,'+(r*46).toFixed(2)+'vh)');P(m,'width','100%');P(m,'height','100%');P(m,'max-width','none');P(m,'object-fit','cover')})(this)"><i></i></div>` : `<div style="font-size:3.4em;line-height:1">${typeof bsrIco === 'function' ? bsrIco('read') : ''}</div>`}
     <p style="margin:14px 0 2px;display:flex;gap:8px;align-items:center;justify-content:center;font-weight:700;color:var(--bsr)">${INP.url && typeof bsrIco === 'function' ? bsrIco('read') : ''}<span id="inp-st">${steps[0]}</span></p><p class="mut" dir="auto" style="margin:0">${esc(file.name || 'صورة')}</p></div>`;
   let si = 0; INP.tm = setInterval(() => { const e = document.getElementById('inp-st'); if (!e) { clearInterval(INP.tm); return; } si = Math.min(si + 1, steps.length - 1); e.textContent = steps[si]; }, 1500);
-  inpRead(file).then(async r => { clearInterval(INP.tm); if (INP.file !== file) return; if (!INP.loaded) await Promise.race([inpLoad(), new Promise(z => setTimeout(z, 4000))]); if (INP.file !== file) return; inpApplyLearn(r); INP.read = r; inpForm(); if (r && r.item && ((r.date && +r.amount > 0) || r.inv)) { const x = await inpDupFind(r.item, r.date, r.amount, r.party, r.inv); if (x && INP.file === file) inpDupAsk(x); } });
+  inpRead(file).then(async r => { clearInterval(INP.tm); if (INP.file !== file) return; if (!INP.loaded) await Promise.race([inpLoad(), new Promise(z => setTimeout(z, 4000))]); if (INP.file !== file) return; inpApplyLearn(r); INP.read = r; if (r && r.item === 'pi' && typeof puWarm === 'function') puWarm(r); inpForm(); if (r && r.item && ((r.date && +r.amount > 0) || r.inv)) { const x = await inpDupFind(r.item, r.date, r.amount, r.party, r.inv); if (x && INP.file === file) inpDupAsk(x); } });
 }
 /* يقدّم ما تعلّمه البرنامج من اختيارات الموظف على قراءة «بصير»: عند غياب البند أو تكرار الاختيار مرتين فأكثر لهذا الطرف */
 function inpApplyLearn(r) {
@@ -88,17 +90,77 @@ function inpForm() {
   const msg = r.off ? `<p class="note">${esc(r.off)}</p>` : none ? `<p class="note">لم يتعرف «بصير» على المستند. صوّره مستقيمًا من الأعلى وبلا خلفية، أو اختر البند وأكمل البيانات.${r.dbg ? `<small dir="auto" style="display:block;opacity:.6;margin-top:6px">${esc(r.dbg)}</small>` : ''}</p>` : `<p class="mut" style="display:flex;gap:8px;align-items:center">${typeof bsrIco === 'function' ? bsrIco('done') : ''}هذه قراءة «بصير». راجعها قبل «اعتمد».${r.learned ? ' واستعان بإدخالاتك السابقة لهذا الطرف في البند والحساب.' : ''}</p>`;
   const parties = [...new Set(INP.rows.map(x => x.party).filter(Boolean))].slice(0, 60);
   d.innerHTML = `<div class="h"><b>مراجعة المدخل</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" data-inp="save">اعتمد</button><button class="btn sm" type="button" data-inp="x">إلغاء</button></div></div>
-  <div class="b" style="padding:14px 18px;display:grid;gap:10px">${msg}<p class="mut" id="inp-as" hidden style="margin:0">عند «اعتمد» تُنشأ أيضًا فاتورة شراء في أساس (النسخة التجريبية) ثم يُحفظ المدخل.</p><p class="mut" dir="auto" style="margin:0">${INP.file ? esc(INP.file.name || 'صورة') : 'لم يُرفق ملف'}${INP.file ? '' : ' <button class="btn sm" type="button" data-inp="pick">إرفاق الملف</button>'}</p>
+  <div class="b" style="padding:14px 18px;display:grid;gap:10px">${msg}<p class="mut" id="inp-as" hidden style="margin:0"></p><p class="mut" dir="auto" style="margin:0">${INP.file ? esc(INP.file.name || 'صورة') : 'لم يُرفق ملف'}${INP.file ? '' : ' <button class="btn sm" type="button" data-inp="pick">إرفاق الملف</button>'}</p>
   <label class="mut" for="inp-k">البند</label><select id="inp-k" data-inp-sel style="width:100%"><option value="" ${r.item ? 'hidden' : 'selected'} disabled>اختر البند</option>${INP_IT.map(x => `<option value="${x.k}" ${x.k === r.item ? 'selected' : ''}>${x.t}</option>`).join('')}</select>
   <label class="mut" for="inp-d2">التاريخ</label><input id="inp-d2" type="date" value="${esc(r.date || new Date().toISOString().slice(0, 10))}" style="width:100%">
   <label class="mut" for="inp-p" id="inp-pl">${esc(it.party)}</label><input id="inp-p" placeholder="${esc(it.ph)}" value="${esc(r.party || '')}" autocomplete="off" style="width:100%"><div id="inp-cs"></div><p id="inp-cpk" class="mut" style="margin:0"></p>
   <div id="inp-ln"></div>
   <label class="mut" for="inp-a" id="inp-al">${inpGoods(it.k) ? 'الإجمالي شامل الضريبة (كما في الفاتورة)' : inpTaxOf(it.k) ? 'الإجمالي شامل الضريبة (مجموع الأسطر)' : 'المبلغ'}</label><input id="inp-a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amount || ''}" placeholder="0.00" style="width:100%"><div id="inp-tx"></div>
-  <label class="mut" for="inp-iv">رقم الفاتورة (اختياري)</label><input id="inp-iv" value="${esc(r.inv || '')}" maxlength="40" dir="ltr" autocomplete="off" style="width:100%;text-align:right">
+  <div id="inp-rb"></div><label class="mut" for="inp-iv" id="inp-ivl">${inpIvl(it.k)}</label><input id="inp-iv" value="${esc(r.inv || '')}" maxlength="40" dir="ltr" autocomplete="off" style="width:100%;text-align:right">
   <div id="inp-ac-w" data-v="${esc(r.acct || '')}" data-ai="${r.acct && r.ai ? 1 : ''}"></div>
   <label class="mut" for="inp-n">ملاحظة (اختياري)</label><input id="inp-n" value="${esc(r.note || '')}" maxlength="200" style="width:100%"></div>`;
   inpLnDraw(r, it.k); inpTaxDraw(r); accLoad().then(() => { inpAccDraw(); inpLnSugg(); }); inpAccDraw(); inpCustDraw(r.item === 'rv' && !INP.cust && r.party);
 }
+const inpIvl = k => (k === 'rv' ? 'رقم السند أو الحوالة' : 'رقم الفاتورة') + ' (اختياري)';
+/* البنود التي ينشئها «اعتمد» في النظام المحاسبي أيضًا، ونوع مستند كل منها هناك */
+const INP_ACCT = { pi: 'purchase_invoice', rv: 'receipt' }, inpToAsas = k => !!INP_ACCT[k] && typeof asasOk === 'function' && asasOk();
+/* ===== سند القبض في النظام المحاسبي: نقدي إلى صندوق أو تحويل إلى بنك. الصناديق والبنوك تُقرأ من أساس ولا تُثبَّت في الكود ===== */
+const RV = { refs: null, busy: false, err: '', kind: '', acc: '' };
+const rvAccs = k => ((RV.refs && RV.refs.methods) || []).filter(m => (k === 'cash') === (m.kind === 'cash')).flatMap(m => m.accounts.map(a => ({ v: m.id + ':' + a.id, name: a.name, m: m.name })));
+const acctCall = b => cloud.http('/functions/v1/acct-write', { method: 'POST', body: JSON.stringify(b) });
+async function rvBranch() { if (!INP.br) { const r = await dgCall('asas-read', { action: 'customers', q: '' }); INP.br = String((r && r.branchId) || ''); } return INP.br; }
+async function rvLoad() {
+  if (RV.refs || RV.busy) return; RV.busy = true; RV.err = '';
+  try { RV.refs = await acctCall({ action: 'refs', branchId: await rvBranch() }); } catch (e) { RV.err = 'تعذّرت قراءة الصناديق والبنوك من أساس.'; }
+  RV.busy = false; if (document.getElementById('inp-rb')) rvDraw();
+}
+/* الاقتراح: طريقة الدفع من نص السند الذي قرأه «بصير»، والحساب باسم البنك إن ذُكر، وإلا آخر حساب استُعمل للطريقة نفسها */
+function rvGuess(r) {
+  const t = [r.note, r.pay].join(' '); RV.kind = /تحويل|حوال|على بنك|بنك|مصرف|iban|transfer/i.test(t) && !/شيك/.test(t) ? 'transfer' : /نقد|كاش|cash/i.test(t) ? 'cash' : ''; RV.acc = ''; RV.txt = t;
+}
+function rvPickAcc() {
+  const L = rvAccs(RV.kind); if (L.some(a => a.v === RV.acc)) return; RV.acc = ''; if (!L.length) return;
+  const tk = inpTok(RV.txt).filter(w => !/^(بنك|البنك|مصرف|حساب|تحويل|حواله|على|مبلغ|سند|قبض|رقم)$/.test(w)), by = RV.kind === 'transfer' ? L.filter(a => inpTok(a.name).some(w => tk.includes(w))) : [];
+  const last = INP.rows.find(x => x.data && x.data.rpay && x.data.rpay.kind === RV.kind && L.some(a => a.v === x.data.rpay.acc));
+  RV.acc = by.length === 1 ? by[0].v : last ? last.data.rpay.acc : L.length === 1 ? L[0].v : '';
+}
+function rvDraw() {
+  const w = document.getElementById('inp-rb'), k = (inpDlg().querySelector('#inp-k') || {}).value; if (!w) return;
+  if (k !== 'rv' || !inpToAsas('rv')) { w.innerHTML = ''; return; }
+  if (RV.file !== INP.file) { RV.file = INP.file; rvGuess(INP.read || {}); } /* التخمين مرة واحدة لكل ملف، فلا يُمحى اختيار الموظف */
+  if (!RV.refs && !RV.err) rvLoad(); rvPickAcc(); const L = rvAccs(RV.kind);
+  w.innerHTML = `<div style="display:grid;gap:10px"><div><label class="mut">طريقة الدفع</label><span style="display:flex;gap:6px">${[['cash', 'نقدي'], ['transfer', 'تحويل']].map(x => `<button type="button" class="btn sm ${x[0] === RV.kind ? 'primary' : ''}" data-inp="rvk" data-v="${x[0]}" aria-pressed="${x[0] === RV.kind}">${x[1]}</button>`).join('')}</span></div>
+  ${RV.err ? `<p class="note" style="margin:0">${esc(RV.err)} <button type="button" class="btn sm" data-inp="rvr">إعادة المحاولة</button></p>` : !RV.kind ? '' : !RV.refs ? '<p class="mut" role="status" style="margin:0">جارٍ قراءة الحسابات من أساس…</p>' : L.length ? `<div><label class="mut" for="inp-ra">${RV.kind === 'cash' ? 'الصندوق' : 'البنك'}</label><select id="inp-ra" style="width:100%"><option value="" ${RV.acc ? 'hidden' : 'selected'} disabled>اختر ${RV.kind === 'cash' ? 'الصندوق' : 'البنك'}</option>${L.map(a => `<option value="${a.v}" ${a.v === RV.acc ? 'selected' : ''}>${esc(a.name || a.m)}</option>`).join('')}</select></div>` : `<p class="note" style="margin:0">لا يوجد ${RV.kind === 'cash' ? 'صندوق' : 'حساب بنكي'} مرتبط بالفرع في أساس.</p>`}</div>`;
+}
+/* ما ينقص السند قبل الاعتماد (نص قصير)، أو فارغ */
+const rvMissing = () => !INP.cust ? 'اختر العميل من قائمة أساس' : !RV.kind ? 'اختر طريقة الدفع' : !RV.acc ? (RV.kind === 'cash' ? 'اختر الصندوق' : 'اختر البنك') : '';
+async function rvPush(g, amt) {
+  const [mid, aid] = RV.acc.split(':'), T = Math.round(amt * 100) / 100, doc = { type: 'receipt', branchId: await rvBranch(), partyId: +INP.cust.id, partyName: INP.cust.name, paymentMethodId: +mid, paymentAccountId: +aid, amount: T, date: g('#inp-d2'), ref: g('#inp-iv') || undefined, note: g('#inp-n') || undefined };
+  const key = 'rv-' + inpHash([doc.partyId, aid, T, doc.date, doc.ref || '']); if (INP.asas && INP.asas.key === key) return INP.asas.res; /* أُنشئ في أساس وتعذّر الحفظ عندنا: لا إنشاء ثانٍ */
+  try {
+    puDlg('<div class="b" style="padding:18px"><p class="mut" role="status" style="margin:0">جارٍ إنشاء سند القبض في أساس…</p></div>');
+    if (!RC.loaded) await rcLoad(true); const cu = RC.rows.find(c => String(c.id) === String(INP.cust.id)) || { id: INP.cust.id, name: INP.cust.name }, ne = await custAcc(cu);
+    if (ne) return puAsasFail('حساب العميل غير معروف في أساس', `<p class="note">${esc(ne)}</p>`); doc.partyAccountId = +cu.acc;
+    const r = await acctCall({ action: 'create', confirm: true, expectTotal: T, docKey: key, doc }), x = (r && r.result) || {};
+    if (!x.id) return puAsasFail('تعذّر تأكيد الإنشاء في أساس', '<p class="note">لم يصل رقم السند. تحقق من سندات القبض في أساس قبل أي إعادة.</p>');
+    const res = { id: x.id, no: x.no, entryNo: x.entryNo, total: x.total ?? T, kind: 'receipt' }; INP.asas = { key, res };
+    try { await rvAttach(x.id); } catch (_) { res.noImg = true; }
+    const d = document.getElementById('pu-d'); if (d) d.close(); return res;
+  } catch (e) {
+    const d = (e && e.data) || {}, errs = (d.result && d.result.errors) || [], pv = d.previous && d.previous.result;
+    if (e && (e.status === 0 || e.status === 502 || e.name === 'AbortError')) return puAsasFail('انقطع الاتصال', `<p class="note">${esc(d.error || 'قد يكون السند أُنشئ في أساس. تحقق من سندات القبض فيه قبل أي إعادة.')}</p>`);
+    if (e && e.status === 409) return puAsasFail('سبق إنشاء هذا السند في أساس', `<p class="note">${esc(d.error || '')}${pv && pv.no ? ' (رقم ' + esc(pv.no) + ')' : ''}</p>`);
+    return puAsasFail('رفض أساس السند', errs.length ? `<ul>${errs.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : `<p class="note">${esc(d.error || (e && e.message) || 'تعذّر الإنشاء')}</p>`);
+  }
+}
+const inpHash = a => { const s = JSON.stringify(a); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '-' + s.length.toString(36) + '-' + String(a[4]).replace(/[^A-Za-z0-9]/g, '').slice(0, 20); };
+/* صورة السند أو الحوالة إثباتًا داخل السند في أساس */
+async function rvAttach(id) {
+  const f = INP.file, pdf = f.type === 'application/pdf'; if (!pdf && !/^image\//.test(f.type || '')) return;
+  await acctCall({ action: 'attach', confirm: true, id, name: pdf ? f.name || 'receipt.pdf' : 'receipt-' + id + '.jpg', mime: pdf ? f.type : 'image/jpeg', data: pdf ? await inpB64(f) : await inpImgB64(f) });
+}
+/* السندات التي لم تعد في أساس (يحكم الخادم بقراءة السند نفسه) */
+async function rvGone(ids) { const r = await acctCall({ action: 'check', branchId: await rvBranch(), ids: ids.slice(0, 50) }); return new Set(((r && r.checked && r.gone) || []).map(String)); }
 /* عميل سند القبض: يُختار من عملاء أساس (قراءة فقط) ويُحفظ رقمه مع المدخل. يبحث تلقائيًا بالاسم الذي قرأه «بصير» */
 let _inpCt = 0;
 function inpCustDraw(auto) {
@@ -113,7 +175,7 @@ function inpCustDraw(auto) {
   _inpCt = setTimeout(async () => {
     try {
       const r = await dgCall('asas-read', { action: 'customers', q }); if (p.value.trim() !== q.trim() && typeof auto !== 'string') return;
-      if (INP.cust) return; const l = (r && r.customers) || []; INP.cl = l;
+      if (r && r.branchId) INP.br = String(r.branchId); if (INP.cust) return; const l = (r && r.customers) || []; INP.cl = l;
       sg.innerHTML = l.length ? `<div class="rt-sugs" role="listbox" aria-label="العملاء">${l.slice(0, 12).map((c, i) => `<button type="button" class="rt-sug" role="option" data-inp="cpick" data-i="${i}">${esc(c.name)}${c.no ? ' · ' + esc(c.no) : ''}</button>`).join('')}</div>` : '<p class="note" style="margin:0">لا يوجد عميل بهذا الاسم في أساس.</p>';
     } catch (err) { sg.innerHTML = `<p class="note" style="margin:0">${dgErr(err)}</p>`; }
   }, 350);
@@ -122,7 +184,7 @@ function inpCustDraw(auto) {
 function inpVat(total, rate) { const t = +total || 0, r = +rate || 0; const base = r ? Math.round(t / (1 + INP_VAT) * 100) / 100 : t; return { base, tax: Math.round((t - base) * 100) / 100 }; }
 function inpTaxDraw(r) {
   const d = inpDlg(), w = d.querySelector('#inp-tx'); if (!w) return; r = r || INP.read || {};
-  const k = (d.querySelector('#inp-k') || {}).value || r.item || ''; const an = d.querySelector('#inp-as'); if (an) an.hidden = !(k === 'pi' && typeof asasOk === 'function' && asasOk()); if (!inpTaxOf(k)) { w.innerHTML = ''; return; }
+  const k = (d.querySelector('#inp-k') || {}).value || r.item || ''; const an = d.querySelector('#inp-as'); if (an) { an.hidden = !inpToAsas(k); an.textContent = 'عند «اعتمد» ' + (k === 'rv' ? 'يُنشأ سند القبض' : 'تُنشأ فاتورة الشراء') + ' في أساس أيضًا.'; } rvDraw(); if (!inpTaxOf(k)) { w.innerHTML = ''; return; }
   const pay = (d.querySelector('#inp-pay') || {}).value || r.pay || 'cash', vr = (d.querySelector('#inp-vr') || {}).value || r.vr || '15', vn = (d.querySelector('#inp-vn') || {}).value ?? r.vn ?? '';
   const sg = (id, a, v, items) => `<input id="${id}" type="hidden" value="${v}"><span style="display:flex;gap:6px">${items.map(x => `<button type="button" class="btn sm ${x[0] === v ? 'primary' : ''}" data-inp="${a}" data-v="${x[0]}" aria-pressed="${x[0] === v}">${x[1]}</button>`).join('')}</span>`;
   w.innerHTML = `<div style="display:grid;gap:10px;margin-top:10px"><div><label class="mut">نوع الفاتورة</label>${sg('inp-pay', 'pay', pay, [['cash', 'نقدي'], ['credit', 'آجل']])}</div>
@@ -191,14 +253,14 @@ async function inpDupFind(k, dt, amt, party, inv) {
   try {
     const iv = inpIv(inv), raw = String(inv || '').replace(/\D/g, '').replace(/^0+/, '');
     if (iv) { /* رقم الفاتورة نفسه: مكرر مهما اختلف التاريخ أو المبلغ. الأرقام الطويلة (6 فأكثر) لا تحتاج تطابق الطرف، والقصيرة تحتاجه. تُفحص أيضًا المدخلات القديمة التي كُتب رقمها في الملاحظة */
-      const rs = await cloud.http('/rest/v1/documents?select=id,kind,doc_date,party,amount,data,created_at&kind=eq.' + it.kind + '&order=created_at.desc&limit=500');
+      const rs = await cloud.http('/rest/v1/documents?select=id,kind,doc_date,party,amount,data,created_at&kind=eq.' + it.kind + '&archived_at=is.null&order=created_at.desc&limit=500');
       const h = (Array.isArray(rs) ? rs : []).find(r => { if (inpOf(r) !== k) return false; const d = r.data || {};
         const same = inpIv(d.inv) === iv || (raw.length >= 4 && new RegExp('(^|\\D)0*' + raw + '(\\D|$)').test(String(d.note || '')));
         return same && (iv.replace(/\D/g, '').length >= 6 || inpPartyLike(party, r.party)); });
       if (h) return Object.assign({ byInv: true }, h);
     }
     if (!dt || !(+amt > 0)) return null;
-    const rs = await cloud.http('/rest/v1/documents?select=id,kind,doc_date,party,amount,data,created_at&kind=eq.' + it.kind + '&doc_date=eq.' + encodeURIComponent(dt) + '&amount=eq.' + (+amt) + '&limit=30');
+    const rs = await cloud.http('/rest/v1/documents?select=id,kind,doc_date,party,amount,data,created_at&kind=eq.' + it.kind + '&doc_date=eq.' + encodeURIComponent(dt) + '&amount=eq.' + (+amt) + '&archived_at=is.null&limit=30');
     return (Array.isArray(rs) ? rs : []).find(r => inpOf(r) === k && inpPartyLike(party, r.party)) || null;
   } catch (e) { return null; }
 }
@@ -229,13 +291,15 @@ async function inpSave() {
   }
   else if (inpAccNeeded(k)) { ac = accFind(v('#inp-ac')); if (!ac) { toast(ACC.rows ? 'اختر الحساب من القائمة' : 'شجرة الحسابات لم تُحمَّل بعد'); const i = d.querySelector('#inp-ac'); if (i) i.focus(); return; } }
   let tx; if (inpTaxOf(k)) { const vn = v('#inp-vn').replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632); if (vn && !/^\d{15}$/.test(vn)) { toast('الرقم الضريبي يتكون من 15 رقمًا'); d.querySelector('#inp-vn').focus(); return; } const vr = v('#inp-vr') === '0' ? 0 : 1, c = inpVat(amt, vr); tx = { pay: v('#inp-pay') === 'credit' ? 'credit' : 'cash', vat: { no: vn || undefined, rate: vr ? Math.round(INP_VAT * 100) : 0, base: c.base, tax: c.tax } }; }
+  const an = d.querySelector('#inp-as'); if (an && !an.hidden && !inpToAsas(k)) { toast('تعذّر الاعتماد في أساس: سجّل الدخول من جديد'); return; } /* انقطعت الجلسة أثناء المراجعة: لا نحفظ مدخلًا بلا مستنده */
+  if (k === 'rv' && inpToAsas(k)) { const m = rvMissing(); if (m) { toast(m); return; } }
   if (!INP.file) { toast('أرفق صورة المدخل أو ملفه أولًا'); return; }
   INP.busy = true; toast('جارٍ الحفظ…');
   try {
     const dup = await inpDupFind(k, dt, amt, party, inv); if (dup) { INP.busy = false; inpDupAsk(dup); return; }
-    let as = null; if (k === 'pi' && typeof asasOk === 'function' && asasOk()) { as = await puAsasPush(v, amt); if (!as) { INP.busy = false; return; } }
-    await inbUpDoc(INP.file, await caOwner(), party, it.kind, { doc_date: dt, amount: amt, data: { item: k, note, inv: inv || undefined, acct: ac ? { no: ac[0], name: ac[1] } : undefined, pay: tx && tx.pay, vat: tx && tx.vat, lines: lns && lns.length > 1 ? lns : undefined, items: gds && gds.length ? gds : undefined, cust: k === 'rv' && INP.cust ? { id: INP.cust.id, no: INP.cust.no, name: INP.cust.name } : undefined, src: INP.src, read: !!(INP.read && !INP.read.off), asas: as ? { id: as.id, no: as.no, entry: as.entryNo, total: as.total, env: 'test' } : undefined } });
-    toast(as ? 'سُجّل المدخل وأُنشئت فاتورة أساس رقم ' + as.no : 'سُجّل المدخل في «' + it.t + '»'); inpClose(); await inpLoad(true);
+    let as = null; if (inpToAsas(k)) { as = await (k === 'rv' ? rvPush : puAsasPush)(v, amt); if (!as) { INP.busy = false; return; } }
+    await inbUpDoc(INP.file, await caOwner(), party, it.kind, { doc_date: dt, amount: amt, data: { item: k, note, inv: inv || undefined, acct: ac ? { no: ac[0], name: ac[1] } : undefined, pay: tx && tx.pay, vat: tx && tx.vat, lines: lns && lns.length > 1 ? lns : undefined, items: gds && gds.length ? gds : undefined, cust: k === 'rv' && INP.cust ? { id: INP.cust.id, no: INP.cust.no, name: INP.cust.name } : undefined, src: INP.src, read: !!(INP.read && !INP.read.off), rpay: as && k === 'rv' ? { kind: RV.kind, acc: RV.acc, name: (rvAccs(RV.kind).find(a => a.v === RV.acc) || {}).name } : undefined, asas: as ? { id: as.id, no: as.no, entry: as.entryNo, total: as.total, env: 'test', kind: INP_ACCT[k] } : undefined } });
+    toast(as ? (k === 'rv' ? 'أُنشئ سند القبض في أساس رقم ' + as.no + (as.noImg ? '، وتعذّر إرفاق الصورة فيه' : '') : 'سُجّل المدخل وأُنشئت فاتورة أساس رقم ' + as.no) : 'سُجّل المدخل في «' + it.t + '»'); inpClose(); await inpLoad(true);
   } catch (e) { toast('تعذر الحفظ: ' + ((e && e.message) || '')); }
   INP.busy = false;
 }
@@ -244,6 +308,8 @@ function inpClick(e) {
   if (a === 'x') return inpClose();
   if (a === 'save') return inpSave();
   if (a === 'cpick') { const c = INP.cl[+t.dataset.i]; if (!c) return; INP.cust = { id: c.id, no: c.no || '', name: c.name }; const p = inpDlg().querySelector('#inp-p'); if (p) p.value = c.name; inpCustDraw(); return; }
+  if (a === 'rvk') { RV.kind = t.dataset.v; rvDraw(); return; }
+  if (a === 'rvr') { RV.err = ''; rvDraw(); return; }
   if (a === 'pay' || a === 'vr') { const i = inpDlg().querySelector(a === 'pay' ? '#inp-pay' : '#inp-vr'); if (i) i.value = t.dataset.v; inpTaxDraw(); if (inpDlg().querySelector('.inp-pr')) inpPlSum(); return; }
   if (a === 'ladd' && inpDlg().querySelector('.inp-pr')) { const ls = inpPlRead(); if (ls.length < INP_MAXPL) ls.push({ n: '', d: '', q: '', p: '' }); inpPlDraw({ goods: ls }); return; }
   if (a === 'ldel' && inpDlg().querySelector('.inp-pr')) { const ls = inpPlRead(); ls.splice(+t.dataset.i, 1); inpPlDraw({ goods: ls }); return; }
@@ -262,37 +328,78 @@ document.addEventListener('click', e => {
   if (a === 'file') { inpPick('file', inpTake); return; }
   if (a === 'det') { inpDetails(t.dataset.doc); return; }
   if (a === 'del') { inpDelete(t.dataset.doc); return; }
+  if (a === 'back') { inpBack(t.dataset.doc); return; }
 });
 /* حذف مدخل (سند أو فاتورة أو بوليصة…) من برنامجنا فقط، بسبب إلزامي. لا يمسّ أساس. */
 const RSN_INP = ['التقطت المستند مرتين', 'قرأه «بصير» بخطأ وأعيد إدخاله', 'مستند غير صحيح', 'أُدخل في أساس مباشرة'];
 let inpDelBusy = false;
+/* حذف المدخل وملفه من برنامجنا (يستعمله الحذف اليدوي والمزامنة) */
+async function inpDrop(id) {
+  const k = await cloud.http('/rest/v1/documents?select=key&id=eq.' + encodeURIComponent(id) + '&limit=1'), x = Array.isArray(k) ? k[0] : null;
+  await cloud.http('/rest/v1/documents?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+  if (x && x.key) { try { await vFn({ action: 'delete', bucket: 'docs', key: x.key }); } catch (_) { } }
+  INP.rows = INP.rows.filter(y => String(y.id) !== String(id)); INP.arc = INP.arc.filter(y => String(y.id) !== String(id));
+}
+/* «المحذوفة»: ما حذفته المزامنة يبقى مع صورته 30 يومًا ويمكن استرجاعه، ثم يُحذف نهائيًا */
+const INP_KEEP = 30, inpLeft = r => Math.max(0, Math.ceil(INP_KEEP - (Date.now() - Date.parse(r.archived_at)) / 864e5));
+const inpPatch = (id, b) => cloud.http('/rest/v1/documents?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(b) });
+async function inpArchive(r) {
+  const at = new Date().toISOString(); await inpPatch(r.id, { archived_at: at });
+  INP.rows = INP.rows.filter(y => y.id !== r.id); INP.arc = [Object.assign({}, r, { archived_at: at })].concat(INP.arc);
+}
+/* الاسترجاع يفك ربط المدخل بفاتورته المحذوفة (تبقى في asasGone للسجل) كي لا تحذفه المزامنة من جديد */
+async function inpBack(id) {
+  const r = INP.arc.find(x => String(x.id) === String(id)); if (!r || INP.busy) return; INP.busy = true;
+  try {
+    const d = Object.assign({}, r.data); if (d.asas) { d.asasGone = d.asas; delete d.asas; }
+    await inpPatch(id, { archived_at: null, data: d });
+    INP.arc = INP.arc.filter(x => x !== r); INP.rows = INP.rows.concat(Object.assign({}, r, { archived_at: null, data: d })).sort((a, b) => (a.created_at < b.created_at ? 1 : -1)); if (!INP.arc.length) INP.f = 'all'; inpRedraw(); toast('استُرجع المدخل');
+  } catch (e) { toast('تعذّر الاسترجاع: ' + ((e && e.message) || '')); }
+  INP.busy = false;
+}
+async function inpPurge() { for (const r of INP.arc.filter(x => Date.now() - Date.parse(x.archived_at) > INP_KEEP * 864e5)) { try { await inpDrop(r.id); } catch (_) { } } }
+/* مزامنة الحذف: مدخل حُذفت فاتورته من النظام المحاسبي يُنقل إلى «المحذوفة». قراءة فقط من أساس، ولا نقل إلا إذا أكدت قراءة الفاتورة نفسها أنها غير موجودة (puGone).
+   يستدعيها المراقب puTick. المدخل الأحدث من دقيقة لا يُمس، وإذا زاد المحذوف دفعة واحدة على 3 يُسأل الموظف */
+const INP_SY = { busy: false, at: 0 }, INP_SYNC = { every: 10000, age: 60000, max: 3 };
+async function inpSync() {
+  if (INP_SY.busy || INP.busy || inpDelBusy || !INP.loaded || Date.now() - INP_SY.at < INP_SYNC.every ) return;
+  const isR = r => r.data.asas.kind === 'receipt', can = r => (isR(r) ? inpToAsas('rv') : asasPg('purch'));
+  const L = INP.rows.filter(r => r.data && r.data.asas && r.data.asas.id && can(r) && Date.now() - Date.parse(r.created_at) > INP_SYNC.age); if (!L.length) return;
+  INP_SY.busy = true; INP_SY.at = Date.now();
+  try {
+    const ids = f => L.filter(f).map(r => r.data.asas.id), P = ids(r => !isR(r)), R = ids(isR), none = new Set(), g = P.length ? await puGone(P) : none, h = R.length ? await rvGone(R).catch(() => none) : none;
+    const D = L.filter(r => (isR(r) ? h : g).has(String(r.data.asas.id)));
+    if (D.length && (D.length <= INP_SYNC.max || await rsnAsk('مستندات حُذفت من أساس', D.length + ' مدخلات لم تعد مستنداتها موجودة في أساس. اختر سبب حذفها من البرنامج.', ['حُذفت من أساس'], 'حذف المدخلات'))) {
+      let n = 0; for (const r of D) { try { await inpArchive(r); n++; } catch (_) { } }
+      if (n) { if (page === 'inputs') inpRedraw(); toast(n === 1 ? 'نُقل مدخل إلى «المحذوفة» لأن ' + 'مستنده رقم ' + D[0].data.asas.no + ' حُذف من أساس' : 'نُقل ' + n + ' مدخلات إلى «المحذوفة» لأن مستنداتها حُذفت من أساس'); }
+    }
+  } catch (_) { /* تعذّرت القراءة: لا حذف، وتُعاد المحاولة لاحقًا */ }
+  INP_SY.busy = false;
+}
 async function inpDelete(id) {
   if (inpDelBusy) return; const r = INP.rows.find(x => String(x.id) === String(id)); if (!r) return;
   const as = r.data && r.data.asas && r.data.asas.id ? r.data.asas : null;
-  const reason = await rsnAsk('حذف مدخل: ' + inpIt(inpOf(r)).t, as ? 'سيُحذف هذا المدخل وملفه من البرنامج نهائيًا، وتُحذف معه فاتورته رقم ' + as.no + ' من أساس: يُلغى ترحيل قيدها ثم تُحذف الفاتورة. لا رجوع عن ذلك. اختر سبب الحذف.' : 'سيُحذف هذا المدخل وملفه من البرنامج نهائيًا، ولا يتأثر أي شيء في أساس. اختر سبب الحذف.', RSN_INP, as ? 'حذف المدخل والفاتورة' : 'حذف المدخل');
+  const reason = await rsnAsk('حذف مدخل: ' + inpIt(inpOf(r)).t, as ? 'سيُحذف هذا المدخل وملفه من البرنامج نهائيًا، ويُحذف معه مستنده رقم ' + as.no + ' من أساس: يُلغى ترحيل قيدها ثم يُحذف. لا رجوع عن ذلك. اختر سبب الحذف.' : 'سيُحذف هذا المدخل وملفه من البرنامج نهائيًا، ولا يتأثر أي شيء في أساس. اختر سبب الحذف.', RSN_INP, as ? 'حذف المدخل ومستنده' : 'حذف المدخل');
   if (!reason) return; inpDelBusy = true;
   try {
-    if (as) { puDlg('<div class="b" style="padding:18px"><p class="mut" role="status" style="margin:0">جارٍ إلغاء ترحيل القيد وحذف الفاتورة من أساس…</p></div>'); try { await cloud.http('/functions/v1/acct-write', { method: 'POST', body: JSON.stringify({ action: 'delete', confirm: true, id: as.id, reason }) }); const pd = document.getElementById('pu-d'); if (pd) pd.close(); } catch (e) { puAsasDelFail(e); inpDelBusy = false; return; } }
-    const k = await cloud.http('/rest/v1/documents?select=key&id=eq.' + encodeURIComponent(id) + '&limit=1'); const x = Array.isArray(k) ? k[0] : null;
-    await cloud.http('/rest/v1/documents?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
-    if (x && x.key) { try { await vFn({ action: 'delete', bucket: 'docs', key: x.key }); } catch (_) { } }
-    INP.rows = INP.rows.filter(y => String(y.id) !== String(id)); inpRedraw(); toast('حُذف المدخل');
+    if (as) { puDlg('<div class="b" style="padding:18px"><p class="mut" role="status" style="margin:0">جارٍ إلغاء ترحيل القيد والحذف من أساس…</p></div>'); try { await cloud.http('/functions/v1/acct-write', { method: 'POST', body: JSON.stringify({ action: 'delete', type: as.kind || 'purchase_invoice', confirm: true, id: as.id, reason }) }); const pd = document.getElementById('pu-d'); if (pd) pd.close(); } catch (e) { /* رُفض الحذف لأن الفاتورة محذوفة من أساس أصلًا: نكمل حذف المدخل */ let gone = false; if (e && e.status === 422) { try { gone = (await (as.kind === 'receipt' ? rvGone([as.id]) : puGone([as.id], true))).has(String(as.id)); } catch (_) { } } if (!gone) { puAsasDelFail(e); inpDelBusy = false; return; } const pd = document.getElementById('pu-d'); if (pd) pd.close(); } }
+    await inpDrop(id); inpRedraw(); toast('حُذف المدخل');
   } catch (e) { toast('تعذّر الحذف: ' + ((e && e.message) || '')); }
   inpDelBusy = false;
 }
 document.addEventListener('input', e => { const s = e.target; if (s && s.classList && s.classList.contains('la') && s.closest('#inp-d')) { inpLnSum(); return; } if (s && s.classList && (s.classList.contains('pq') || s.classList.contains('pp')) && s.closest('#inp-d')) { inpPlSum(); return; } if (s && s.id === 'inp-a' && s.closest('#inp-d')) { if (inpGoods((document.getElementById('inp-k') || {}).value)) { s.dataset.man = '1'; inpPlSum(); } else inpTaxSum(); return; } if (!s || s.id !== 'inp-p' || !s.closest('#inp-d')) return; INP.cust = null; INP.cl = []; inpCustDraw(); });
-document.addEventListener('change', e => { const s = e.target; if (s && s.id === 'inp-k') { if (s.value !== 'rv') INP.cust = null; inpCustDraw(); inpTaxDraw({ item: s.value }); { const al = document.getElementById('inp-al'); if (al) al.textContent = inpGoods(s.value) ? 'الإجمالي شامل الضريبة (كما في الفاتورة)' : inpTaxOf(s.value) ? 'الإجمالي شامل الضريبة (مجموع الأسطر)' : 'المبلغ'; inpLnDraw(null, s.value); } const it = inpIt(s.value), l = document.getElementById('inp-pl'), p = document.getElementById('inp-p'); if (l) l.textContent = it.party; if (p) p.placeholder = it.ph; const w = document.getElementById('inp-ac-w'); if (w) { w.dataset.v = ''; const i = document.getElementById('inp-ac'); if (i) i.value = ''; inpAccDraw(); } } });
+document.addEventListener('change', e => { const s = e.target; if (s && s.id === 'inp-ra') { RV.acc = s.value; return; } if (s && s.id === 'inp-k') { if (s.value !== 'rv') INP.cust = null; const il = document.getElementById('inp-ivl'); if (il) il.textContent = inpIvl(s.value); inpCustDraw(); inpTaxDraw({ item: s.value }); { const al = document.getElementById('inp-al'); if (al) al.textContent = inpGoods(s.value) ? 'الإجمالي شامل الضريبة (كما في الفاتورة)' : inpTaxOf(s.value) ? 'الإجمالي شامل الضريبة (مجموع الأسطر)' : 'المبلغ'; inpLnDraw(null, s.value); } const it = inpIt(s.value), l = document.getElementById('inp-pl'), p = document.getElementById('inp-p'); if (l) l.textContent = it.party; if (p) p.placeholder = it.ph; const w = document.getElementById('inp-ac-w'); if (w) { w.dataset.v = ''; const i = document.getElementById('inp-ac'); if (i) i.value = ''; inpAccDraw(); } } });
 async function inpOpenDoc(id) { return inbView(id); }
 /* تفاصيل المدخل: بيانات الفاتورة وأصنافها (أو أسطر حساباتها)، وزر «عرض» في الأعلى يفتح صورة المستند. بلا جداول كي تُقرأ على الجوال كما على الحاسوب */
 function inpDetails(id) {
-  const r = INP.rows.find(x => String(x.id) === String(id)); if (!r) return;
+  const r = INP.rows.concat(INP.arc).find(x => String(x.id) === String(id)); if (!r) return;
   const dt = r.data || {}, it = inpIt(inpOf(r)), vt = dt.vat || null, as = dt.asas && dt.asas.id ? dt.asas : null, gd = Array.isArray(dt.items) ? dt.items : [], ln = Array.isArray(dt.lines) ? dt.lines : [];
   const num = v => `<bdi dir="ltr">${inpMoney(v)}</bdi>`, row = (k, v) => v == null || v === '' ? '' : `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span class="mut" style="flex:none">${k}</span><span dir="auto" style="text-align:end;min-width:0;overflow-wrap:anywhere">${v}</span></div>`;
   const meta = [
     row('البند', esc(it.t)), row('التاريخ', `<bdi dir="ltr">${esc(r.doc_date || inbDate(r.created_at))}</bdi>`), row(it.party, esc(r.party || '')), row('رقم الفاتورة', dt.inv ? `<bdi dir="ltr">${esc(dt.inv)}</bdi>` : ''),
     row('طريقة الدفع', dt.pay === 'credit' ? 'آجل' : dt.pay === 'cash' ? 'نقدي' : ''), row('الحساب', dt.acct ? esc(dt.acct.name || '') : ''),
     row('الرقم الضريبي', vt && vt.no ? `<bdi dir="ltr">${esc(vt.no)}</bdi>` : ''), row('قبل الضريبة', vt && vt.base != null ? num(vt.base) : ''), row('الضريبة' + (vt && vt.rate ? ' (' + vt.rate + '%)' : ''), vt && vt.tax != null ? num(vt.tax) : ''),
-    row('الإجمالي', r.amount == null ? '' : `<b>${num(r.amount)}</b>`), row('ملاحظة', dt.note ? esc(dt.note) : ''), row('فاتورة أساس', as ? 'رقم ' + esc(as.no) : '')
+    row('الإجمالي', r.amount == null ? '' : `<b>${num(r.amount)}</b>`), row('ملاحظة', dt.note ? esc(dt.note) : ''), row('طريقة القبض', dt.rpay ? (dt.rpay.kind === 'cash' ? 'نقدي' : 'تحويل') + (dt.rpay.name ? ' · ' + esc(dt.rpay.name) : '') : ''), row(as && as.kind === 'receipt' ? 'سند أساس' : 'فاتورة أساس', as ? 'رقم ' + esc(as.no) : '')
   ].join('');
   const box = c => `<div style="padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">${c}</div>`;
   const goods = gd.length ? `<h3 style="margin:18px 0 8px;font-size:1em">الأصناف (${gd.length})</h3>` + gd.map(l => box(`<div style="display:flex;justify-content:space-between;gap:10px"><b dir="auto" style="min-width:0;overflow-wrap:anywhere">${esc(l.desc || l.no || '—')}</b>${l.desc && l.no ? `<bdi dir="ltr" class="mut" style="flex:none">${esc(l.no)}</bdi>` : ''}</div><div class="mut" style="display:flex;justify-content:space-between;gap:10px;margin-top:4px"><span>${esc(l.qty)} × ${num(l.price)}</span><b style="color:var(--ink)">${num((+l.qty || 0) * (+l.price || 0))}</b></div>`)).join('') : '';
