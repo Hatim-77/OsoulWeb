@@ -14,9 +14,10 @@ if (!Q.year) Q.year = new Date().getFullYear();
 /* عرض مخصص لعميل: العنوان «عرض سعر» فقط، دون «شهر…» ودون «وصل حديثًا» */
 /* وضع «إنشاء عرض لعميل» منفصل عن العرض العام: لا يُعدّ العرض خاصًا بعميل إلا في هذا الوضع */
 const qCustMode = () => Q.mode === 'cust';
-const qModeSw = () => `<div class="cp-vw stk-bf" role="group" aria-label="نوع العرض" style="margin:0 0 12px">${[['gen', 'عرض عام'], ['cust', 'إنشاء عرض لعميل']].map(([k, l]) => `<button type="button" data-qact="qmode" data-v="${k}" class="${(Q.mode === 'cust' ? 'cust' : 'gen') === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const QM_IC = { gen: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>', cust: '<circle cx="12" cy="8" r="3.6"/><path d="M5 21c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>' };
+const qModeSw = () => `<div class="qmode" role="group" aria-label="نوع العرض">${[['gen', 'عرض عام'], ['cust', 'إنشاء عرض لعميل']].map(([k, l]) => `<button type="button" data-qact="qmode" data-v="${k}" class="${(Q.mode === 'cust' ? 'cust' : 'gen') === k ? 'on' : ''}"><span class="qm-i"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QM_IC[k]}</svg></span><b>${l}</b><span class="qm-p" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>`).join('')}</div>`;
 const qForCust = () => qCustMode() && !!String(Q.cust || '').trim();
-const qTitle = () => 'عرض سعر' + (!qForCust() && Q.month !== '' ? ' شهر ' + QMON[+Q.month] : '');
+const qTitle = () => 'عرض سعر' + (!qCustMode() && Q.month !== '' ? ' شهر ' + QMON[+Q.month] : '');
 if (!Q.co) Q.co = { phone: '', addr: '', email: '', vat: '', cr: '' };
 const qSave = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(QKEY, JSON.stringify(Object.assign({}, Q, { q: '' }))); } catch (e) { } }, 300); }; })();
 const qNum = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

@@ -89,6 +89,15 @@ async function puPvItems(goods, defWh) {
   hit.forEach(x => { if (!x.r) return; const e = idm.get(apvKey(x.r.itemNo)); if (!e) { noId.push(x.g); return; } rows.push({ g: x.g, itemNo: x.r.itemNo, itemId: e.itemId, unitId: e.unitId, warehouseId: e.warehouseId ?? x.r.warehouseId ?? defWh ?? null }); });
   return { rows, miss, noId, branchId: rf.branchId };
 }
+/* تسخين مسبق: فور قراءة «بصير» للفاتورة ونحن نراجعها، نجلب المورد والأصناف من أساس (قراءة فقط) فيصير الاعتماد أسرع. لا يكتب شيئًا في أساس */
+function puWarm(r) {
+  try {
+    if (typeof asasOk !== 'function' || !asasOk()) return;
+    const goods = (Array.isArray(r.goods) ? r.goods : []).filter(l => l && (l.n || l.d)).map(l => ({ n: String(l.n || '').trim(), d: String(l.d || '').trim(), q: +l.q || 0, p: +l.p || 0 }));
+    if (r.party) puPvSupplier(r.party).catch(() => { });
+    if (goods.length) puPvItems(goods, null).catch(() => { });
+  } catch (e) { }
+}
 /* إنشاء فاتورة الشراء في النظام المحاسبي (النسخة التجريبية) عند «اعتمد» في المدخلات؛ الضغط على «اعتمد» هو التأكيد الصريح. تتحقق الدالة العامة acct-write من التأكيد والإجمالي وتمنع التكرار بمفتاح ثابت للمستند، ولا يُحفظ المدخل عندنا إلا بعد نجاح الإنشاء */
 const puKey = (D, t) => { const s = JSON.stringify([D.partyId, D.partyInvoiceNo || '', D.partyInvoiceDate || '', D.isCash, t, D.lines.map(l => [l.itemId, l.quantity, l.price])]); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'pi-' + (h >>> 0).toString(36) + '-' + s.length.toString(36) + (D.partyInvoiceNo ? '-' + String(D.partyInvoiceNo).replace(/[^A-Za-z0-9]/g, '').slice(0, 20) : ''); };
 function puAsasFail(t, h) { puDlg(`<div class="h"><b>${esc(t)}</b><button type="button" class="btn sm" data-pux="1">إغلاق</button></div><div class="b" style="padding:12px 18px">${h}<p class="mut" style="margin:10px 0 0">لم يُحفظ المدخل ولم يتغيّر شيء في أساس.</p></div>`); return null; }
@@ -119,7 +128,7 @@ async function puAsasPush(g, amt) {
       const r = await cloud.http('/functions/v1/acct-write', { method: 'POST', signal: ac.signal, body: JSON.stringify({ action: 'create', confirm: true, expectTotal: T.total, docKey: key, doc: D }) });
       const x = (r && r.result) || {};
       if (!x.no && !x.id) return puAsasFail('تعذّر تأكيد الإنشاء في أساس', '<p class="note">ردّ أساس بالنجاح لكن لم يصل رقم الفاتورة، فلا أستطيع تأكيد إنشائها. افتح «المشتريات» في أساس وتحقق قبل أي إعادة؛ لن يسمح البرنامج بإنشائها مرة ثانية.</p>');
-      const res = { id: x.id, no: x.no, entryNo: x.entryNo, total: x.total }; INP.asas = { key, res }; const pd = document.getElementById('pu-d'); if (pd) pd.close(); return res;
+      const res = { id: x.id, no: x.no, entryNo: x.entryNo, total: x.total }; INP.asas = { key, res }; PU.done = false; /* تُقرأ المشتريات من أساس من جديد عند فتح القسم ليظهر فيها ما أُنشئ للتو */ const pd = document.getElementById('pu-d'); if (pd) pd.close(); return res;
     } finally { clearTimeout(tk); }
   } catch (e) {
     const d = (e && e.data) || {}, errs = (d.result && d.result.errors) || [], pv = d.previous && d.previous.result;
@@ -133,7 +142,7 @@ function puBasBox() {
   const B = PU.bas; let h = '';
   if (B.busy) h = `<div class="by-bz run" role="status">${bsrIco('read')}<div class="tx"><b>بصير يقرأ مشترياتك…</b></div></div>`;
   else if (B.err) h = `<p class="note">${esc(B.err)} <button type="button" class="btn sm" data-pu="bas">إعادة المحاولة</button></p>`;
-  else if (B.sum) h = `<div class="by-bz done" role="status">${bsrIco('done')}<div class="tx"><b>رأي بصير</b><span>${esc(B.sum)}</span></div></div>`;
+  else if (B.sum) h = `<button type="button" class="btn sm" data-pu="basv" style="display:inline-flex;gap:8px;align-items:center">${bsrIco('done')}رأي بصير</button>`;
   return `<div id="pu-bas">${h}</div>`;
 }
 function puBasPaint() { const e = document.getElementById('pu-bas'); if (e && puPg()) e.outerHTML = puBasBox(); if (puPg() && PU.tab !== 'inv') puRedraw(); }
@@ -233,6 +242,7 @@ document.addEventListener('click', e => {
   else if (a === 'det') puDetail(t.dataset.id);
   else if (a === 'sup') puSupDetail(t.dataset.n || '');
   else if (a === 'bas') { PU.bas.sig = ''; puBasLoad(); }
+  else if (a === 'basv') puDlg(`<div class="h"><b>رأي بصير</b><button type="button" class="btn sm" data-pux="1">إغلاق</button></div><div class="b" style="padding:14px 18px"><p style="margin:0;line-height:1.9">${esc(PU.bas.sum)}</p></div>`);
   else if (a === 'reload') { PU.err = ''; puLoad(); }
 });
 document.addEventListener('input', e => { const i = e.target; if (i && i.id === 'pu-q' && puPg()) { PU.q = i.value; const l = document.getElementById('pu-list'); if (l) l.innerHTML = puInvRows(); } });
