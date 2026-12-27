@@ -206,7 +206,7 @@ function viewPurch() {
 
 function puDlg(html) {
   let d = document.getElementById('pu-d');
-  if (!d) { d = document.createElement('dialog'); d.id = 'pu-d'; d.style.width = 'min(820px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', e => { const g = e.target.closest('[data-pvgo]'); if (g) return puPvGo(g.dataset.pvgo); if (e.target === d || e.target.closest('[data-pux]')) d.close(); }); }
+  if (!d) { d = document.createElement('dialog'); d.id = 'pu-d'; d.style.width = 'min(820px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-pux]')) d.close(); }); }
   d.innerHTML = html; if (!d.open) d.showModal();
 }
 /* فواتير مورد واحد بأصنافها كلها في نافذة واحدة (الأحدث أولًا) */
