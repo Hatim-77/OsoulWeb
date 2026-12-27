@@ -67,7 +67,6 @@ async function puPvSupplier(name) {
   if (!names.length) return { err: 'المورد «' + name + '» ليس بين موردي فواتير الشراء في أساس. اربطه بمورد موجود قبل الإرسال.' };
   if (names.length > 1) return { err: 'أكثر من مورد يطابق الاسم: ' + names.join(' / ') + '. اكتب الاسم كما في أساس.' };
   const r = await cloud.http('/functions/v1/asas-purchases', { method: 'POST', body: JSON.stringify({ kind: 'shape', id: String(L[0].id) }) });
-  try { await acx.put('shape:last', { at: new Date().toISOString(), invoiceId: String(L[0].id), results: (r && r.results) || null }); } catch (e) { }
   const o = ((r && r.results) || []).find(x => /orignal-data/.test(x.path) && x.status === 200), t = o && o.body;
   const id = puGrab(t, /"supplier":\{"id":(\d+)/); if (!id) return { err: 'تعذّر معرفة رقم المورد في أساس من فاتورته السابقة.' };
   return { id: +id, name: names[0], branchId: String((r && r.branchId) || ''), cc: puGrab(t, /"costCenterId":(\d+)/), wh: puGrab(t, /"warehouseId":(\d+)/) };
@@ -123,7 +122,6 @@ async function puPrev() {
     const vr = g('#inp-vr') === '0' ? 0 : 15, br = S.branchId || String(I.branchId || '');
     const D = { type: 'purchase_invoice', branchId: br, partyId: S.id, costCenterId: S.cc ? +S.cc : undefined, isCash: g('#inp-pay') !== 'credit', taxMode: 2, taxRate: vr, partyInvoiceNo: g('#inp-iv') || undefined, partyInvoiceDate: g('#inp-d2') || undefined, note: g('#inp-n') || undefined, lines: I.rows.map(x => ({ itemId: x.itemId, unitId: x.unitId, warehouseId: x.warehouseId ?? +S.wh, quantity: x.g.q, price: x.g.p, description: x.g.d || undefined })) };
     const r = await cloud.http('/functions/v1/acct-write', { method: 'POST', body: JSON.stringify({ action: 'preview', doc: D }) });
-    try { await acx.put('pv:last', { at: new Date().toISOString(), body: (r.request && r.request.body) || null, totals: r.totals || null }); } catch (e) { }
     const T = r.totals || {}, ent = +g('#inp-a') || 0, df = Math.abs(ent - (T.total || 0));
     const lines = I.rows.map((x, i) => `<div class="pv-l"><span class="pv-i">${i + 1}</span><bdi dir="ltr" class="pv-no">${esc(x.itemNo)}</bdi><bdi dir="ltr" class="pv-q">${stkNf(x.g.q)} × ${stkNf(x.g.p)}</bdi></div>`).join('');
     const H = `<p class="mut" style="margin:0 0 10px">المورد في أساس: <b>${esc(S.name)}</b> (رقم <bdi dir="ltr">${S.id}</bdi>) · ${g('#inp-pay') === 'credit' ? 'آجل' : 'نقدي'} · معاينة فقط، لم يُرسل شيء.</p>
