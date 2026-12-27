@@ -57,10 +57,14 @@ function puBasFacts() {
 /* معاينة إرسال فاتورة المشتريات (المصوّرة في «المدخلات») إلى أساس. للمالك فقط، وتبني الجسم وتفحصه ولا ترسل شيئًا إلى أساس ولا تكتب في قاعدة البيانات.
    المورد يُعرف من فواتيره السابقة في أساس، والأصناف من أرقام القطع؛ وإن نقص شيء يتوقف الفحص ويُعرض ما ينقص ليربطه الموظف بموجود */
 const puGrab = (t, re) => { const m = re.exec(t || ''); return m ? m[1] : null; };
-function puPvShow(h) { puDlg(`<div class="h"><b>معاينة الإرسال إلى أساس</b><button type="button" class="btn sm" data-pux="1">إغلاق</button></div><div class="b" style="max-height:72vh;overflow:auto;padding:12px 18px">${h}</div>`); }
+const PU_C = { sup: new Map(), refs: null, ids: new Map() }, PU_TTL = 600000; /* ذاكرة مؤقتة في الصفحة فقط (ليست على الجهاز) لتسريع الاعتماد المتكرر */
 async function puPvSupplier(name) {
-  if (!PU.done) await puLoad(true);
   const q = puNorm(name); if (!q) return { err: 'اسم المورد فارغ.' };
+  const hit = PU_C.sup.get(q); if (hit && hit.t > Date.now()) return hit.v;
+  const v = await puPvSupplier0(name, q); if (!v.err) PU_C.sup.set(q, { t: Date.now() + PU_TTL, v }); return v;
+}
+async function puPvSupplier0(name, q) {
+  if (!PU.done) await puLoad(true);
   let L = PU.inv.filter(v => puNorm(v.sup) === q);
   if (!L.length) L = PU.inv.filter(v => { const s = puNorm(v.sup); return s && (s.includes(q) || q.includes(s)); });
   const names = [...new Set(L.map(v => v.sup))];
@@ -72,64 +76,57 @@ async function puPvSupplier(name) {
   return { id: +id, name: names[0], branchId: String((r && r.branchId) || ''), cc: puGrab(t, /"costCenterId":(\d+)/), wh: puGrab(t, /"warehouseId":(\d+)/) };
 }
 async function puPvItems(goods, defWh) {
-  const rf = await dgCall('asas-read', { action: 'refs' }), by = new Map();
-  (rf.rows || []).forEach(r => { const k = apvKey(r.itemNo); if (k && !by.has(k)) by.set(k, r); });
+  if (!(PU_C.refs && PU_C.refs.t > Date.now())) { const r0 = await dgCall('asas-read', { action: 'refs' }), m = new Map(); (r0.rows || []).forEach(r => { const k = apvKey(r.itemNo); if (k && !m.has(k)) m.set(k, r); }); PU_C.refs = { t: Date.now() + PU_TTL, by: m, branchId: r0.branchId }; }
+  const rf = { branchId: PU_C.refs.branchId }, by = PU_C.refs.by;
   /* رقم القطعة في الفاتورة قد يحمل لاحقة (مثل .CA): نبدأ بالتطابق التام، ثم بأطول رقم أساس يقع داخله (6 خانات فأكثر) إن كان وحيدًا */
   const find = n => { const q = apvKey(n); if (!q) return null; if (by.has(q)) return by.get(q); let best = [], len = 0; by.forEach((v, k) => { if (k.length >= 6 && q.includes(k)) { if (k.length > len) { len = k.length; best = [v]; } else if (k.length === len) best.push(v); } }); return best.length === 1 ? best[0] : null; };
   const near = n => { const q = apvKey(n).slice(0, 7), o = []; by.forEach((v, k) => { if (q.length >= 5 && k.startsWith(q) && o.length < 3) o.push(v.itemNo); }); return o; };
   const hit = goods.map(g => ({ g, r: g.n ? find(g.n) : null })), miss = hit.filter(x => !x.r).map(x => Object.assign({ near: near(x.g.n) }, x.g));
-  const need = [...new Set(hit.filter(x => x.r).map(x => String(x.r.itemNo)))], un = {}; hit.forEach(x => { if (x.r && x.r.unitName) un[String(x.r.itemNo)] = x.r.unitName; });
-  const idm = new Map(); if (need.length) { const ir = await dgCall('asas-read', { action: 'items', itemNos: need.slice(0, 60), unitNames: un }); (ir.rows || []).forEach(x => { if (x.itemId != null && x.unitId != null && !idm.has(apvKey(x.itemNo))) idm.set(apvKey(x.itemNo), x); }); }
+  const need0 = [...new Set(hit.filter(x => x.r).map(x => String(x.r.itemNo)))], un = {}; hit.forEach(x => { if (x.r && x.r.unitName) un[String(x.r.itemNo)] = x.r.unitName; });
+  const idm = new Map(), need = need0.filter(n => { const c = PU_C.ids.get(apvKey(n)); if (c && c.t > Date.now()) { idm.set(apvKey(n), c.v); return false; } return true; });
+  if (need.length) { const ir = await dgCall('asas-read', { action: 'items', itemNos: need.slice(0, 60), unitNames: un }); (ir.rows || []).forEach(x => { if (x.itemId != null && x.unitId != null && !idm.has(apvKey(x.itemNo))) { idm.set(apvKey(x.itemNo), x); PU_C.ids.set(apvKey(x.itemNo), { t: Date.now() + PU_TTL, v: x }); } }); }
   const rows = [], noId = [];
   hit.forEach(x => { if (!x.r) return; const e = idm.get(apvKey(x.r.itemNo)); if (!e) { noId.push(x.g); return; } rows.push({ g: x.g, itemNo: x.r.itemNo, itemId: e.itemId, unitId: e.unitId, warehouseId: e.warehouseId ?? x.r.warehouseId ?? defWh ?? null }); });
   return { rows, miss, noId, branchId: rf.branchId };
 }
-/* إنشاء فاتورة الشراء فعليًا في النظام المحاسبي (النسخة التجريبية): لا يتم إلا بعد المعاينة ثم تأكيد صريح هنا؛ والدالة العامة acct-write تتحقق من التأكيد والإجمالي وتمنع التكرار بمفتاح ثابت للمستند */
-let PV = null;
+/* إنشاء فاتورة الشراء في النظام المحاسبي (النسخة التجريبية) عند «اعتمد» في المدخلات؛ الضغط على «اعتمد» هو التأكيد الصريح. تتحقق الدالة العامة acct-write من التأكيد والإجمالي وتمنع التكرار بمفتاح ثابت للمستند، ولا يُحفظ المدخل عندنا إلا بعد نجاح الإنشاء */
 const puKey = (D, t) => { const s = JSON.stringify([D.partyId, D.partyInvoiceNo || '', D.partyInvoiceDate || '', D.isCash, t, D.lines.map(l => [l.itemId, l.quantity, l.price])]); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'pi-' + (h >>> 0).toString(36) + '-' + s.length.toString(36) + (D.partyInvoiceNo ? '-' + String(D.partyInvoiceNo).replace(/[^A-Za-z0-9]/g, '').slice(0, 20) : ''); };
-async function puPvGo(a) {
-  if (!PV) return;
-  if (a === 'back') return puPvShow(PV.html);
-  if (a === 'ask') {
-    if (!PV.ok) return puPvShow(PV.html + '<p class="note">لا يمكن الإنشاء: إجمالي الأصناف لا يطابق إجمالي الفاتورة المُدخل. صحّح الأسعار ثم أعد المعاينة.</p>');
-    return puPvShow(`<p style="margin:0 0 8px"><b>تأكيد الإنشاء في أساس (النسخة التجريبية)</b></p><p>ستُنشأ فاتورة شراء ${PV.cash ? 'نقدية' : 'آجلة'} للمورد <b>${esc(PV.name)}</b> من ${PV.n} صنف: قبل الضريبة <b>${stkNf(PV.before)}</b> · الضريبة <b>${stkNf(PV.tax)}</b> · الإجمالي <b>${stkNf(PV.total)}</b>.</p><p class="note">لا يتراجع البرنامج عن الإنشاء؛ إن لزم يُحذف المستند من أساس.</p><p style="display:flex;gap:8px;margin:12px 0 0"><button type="button" class="btn primary" data-pvgo="do">أنشئ الفاتورة</button><button type="button" class="btn" data-pvgo="back">رجوع</button></p>`);
-  }
-  if (a !== 'do' || PV.busy) return; PV.busy = true;
-  puPvShow('<p class="mut" role="status">جارٍ إنشاء الفاتورة في أساس…</p>');
-  const ac = new AbortController(), tk = setTimeout(() => ac.abort(), 90000), lost = 'انقطع الاتصال قبل أن يصل الرد، فقد تكون الفاتورة أُنشئت. تحقق من فواتير المشتريات في أساس قبل أي إعادة.';
-  try {
-    const r = await cloud.http('/functions/v1/acct-write', { method: 'POST', signal: ac.signal, body: JSON.stringify({ action: 'create', confirm: true, expectTotal: PV.total, docKey: PV.key, doc: PV.doc }) });
-    const x = (r && r.result) || {};
-    if (!x.no && !x.id) { puPvShow('<p class="note">ردّ أساس بالنجاح لكن لم يصل رقم الفاتورة في الرد، فلا أستطيع تأكيد إنشائها. افتح «المشتريات» في أساس وتحقق قبل أي إعادة؛ لن يسمح البرنامج بإنشائها مرة ثانية.</p>'); return; }
-    const diff = x.total != null && Math.abs(+x.total - PV.total) > 0.005;
-    puPvShow(`<p style="margin:0 0 8px"><b>تم إنشاء الفاتورة في أساس</b></p><p>رقم الفاتورة <bdi dir="ltr">${esc(x.no)}</bdi>${x.entryNo ? ' · القيد <bdi dir="ltr">' + esc(x.entryNo) + '</bdi>' : ' · لم يُنشأ قيد تلقائي'} · الإجمالي <b>${stkNf(x.total)}</b></p>${diff ? `<p class="note">إجمالي أساس يختلف عن المحسوب (${stkNf(PV.total)}). راجع الفاتورة في أساس.</p>` : ''}`);
-  } catch (e) {
-    const d = e && e.data || {}, errs = (d.result && d.result.errors) || [];
-    puPvShow(e && e.status === 0 || e && e.name === 'AbortError' ? `<p class="note">${lost}</p>` : errs.length ? `<p class="note">رفض أساس الفاتورة:</p><ul>${errs.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : `<p class="note">${esc(d.error || (e && e.message) || 'تعذّر الإنشاء')}</p>`);
-  } finally { clearTimeout(tk); PV.busy = false; }
+function puAsasFail(t, h) { puDlg(`<div class="h"><b>${esc(t)}</b><button type="button" class="btn sm" data-pux="1">إغلاق</button></div><div class="b" style="padding:12px 18px">${h}<p class="mut" style="margin:10px 0 0">لم يُحفظ المدخل ولم يتغيّر شيء في أساس.</p></div>`); return null; }
+function puAsasDelFail(e) {
+  const d = (e && e.data) || {}, st = d.steps || [], errs = st.flatMap(x => x.errors || []);
+  puDlg(`<div class="h"><b>تعذّر حذف الفاتورة من أساس</b><button type="button" class="btn sm" data-pux="1">إغلاق</button></div><div class="b" style="padding:12px 18px"><p class="note">${esc(d.error || (e && e.message) || 'تعذّر الحذف')}</p>${errs.length ? `<ul>${errs.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}<p class="mut" style="margin:10px 0 0">${d.unposted ? 'أُلغي ترحيل القيد في أساس لكن الفاتورة لم تُحذف. ' : ''}لم يُحذف المدخل من البرنامج.</p></div>`);
 }
-async function puPrev() {
-  const d = document.getElementById('inp-d'); if (!d) return; const g = id => ((d.querySelector(id) || {}).value || '').trim();
+async function puAsasPush(g, amt) {
   const party = g('#inp-p'), goods = inpPlRead().filter(l => l.n.trim() || +l.q || +l.p).map(l => ({ n: l.n.trim(), d: l.d.trim(), q: +l.q || 0, p: +l.p || 0 }));
-  if (!party) return toast('اكتب اسم المورد'); if (!goods.length) return toast('أضف صنفًا واحدًا على الأقل');
-  puPvShow('<p class="mut" role="status">جارٍ بناء المعاينة من أساس (قراءة فقط)…</p>');
   try {
-    const S = await puPvSupplier(party); if (S.err) return puPvShow(`<p class="note">${esc(S.err)}</p>`);
-    const I = await puPvItems(goods, S.wh), bad = [...I.miss, ...I.noId];
-    if (bad.length) return puPvShow(`<p class="note">توقف الفحص: صنف غير مربوط بأساس. اربطه بصنف موجود ثم أعد المعاينة.</p><ul>${bad.map(x => `<li><bdi dir="ltr">${esc(x.n || '—')}</bdi> ${esc(x.d)}${x.near && x.near.length ? '<br><span class="mut">أقرب في أساس: <bdi dir="ltr">' + x.near.map(esc).join(' / ') + '</bdi></span>' : ''}</li>`).join('')}</ul>`);
-    const wh = I.rows.find(r => r.warehouseId != null); const noWh = I.rows.filter(r => r.warehouseId == null && !S.wh);
-    if (noWh.length) return puPvShow('<p class="note">لم يُعرف مستودع بعض الأصناف في أساس.</p>');
+    puDlg('<div class="b" style="padding:18px"><p class="mut" role="status" style="margin:0">جارٍ التحقق من المورد والأصناف في أساس…</p></div>');
+    const [S, I] = await Promise.all([puPvSupplier(party), puPvItems(goods, null)]);
+    if (S.err) return puAsasFail('تعذّر الاعتماد: المورد', `<p class="note">${esc(S.err)}</p>`);
+    const bad = [...I.miss, ...I.noId];
+    if (bad.length) return puAsasFail('تعذّر الاعتماد: صنف غير مربوط بأساس', `<p class="note">اربط الصنف بصنف موجود في أساس ثم اعتمد من جديد.</p><ul>${bad.map(x => `<li><bdi dir="ltr">${esc(x.n || '—')}</bdi> ${esc(x.d)}${x.near && x.near.length ? '<br><span class="mut">أقرب في أساس: <bdi dir="ltr">' + x.near.map(esc).join(' / ') + '</bdi></span>' : ''}</li>`).join('')}</ul>`);
+    if (I.rows.some(r => r.warehouseId == null) && !S.wh) return puAsasFail('تعذّر الاعتماد: المستودع', '<p class="note">لم يُعرف مستودع بعض الأصناف في أساس.</p>');
     const vr = g('#inp-vr') === '0' ? 0 : 15, br = S.branchId || String(I.branchId || '');
     const D = { type: 'purchase_invoice', branchId: br, partyId: S.id, costCenterId: S.cc ? +S.cc : undefined, isCash: g('#inp-pay') !== 'credit', taxMode: 2, taxRate: vr, partyInvoiceNo: g('#inp-iv') || undefined, partyInvoiceDate: g('#inp-d2') || undefined, note: g('#inp-n') || undefined, lines: I.rows.map(x => ({ itemId: x.itemId, unitId: x.unitId, warehouseId: x.warehouseId ?? +S.wh, quantity: x.g.q, price: x.g.p, description: x.g.d || undefined })) };
-    const r = await cloud.http('/functions/v1/acct-write', { method: 'POST', body: JSON.stringify({ action: 'preview', doc: D }) });
-    const T = r.totals || {}, ent = +g('#inp-a') || 0, df = Math.abs(ent - (T.total || 0));
-    const lines = I.rows.map((x, i) => `<div class="pv-l"><span class="pv-i">${i + 1}</span><bdi dir="ltr" class="pv-no">${esc(x.itemNo)}</bdi><bdi dir="ltr" class="pv-q">${stkNf(x.g.q)} × ${stkNf(x.g.p)}</bdi></div>`).join('');
-    const H = `<p class="mut" style="margin:0 0 10px">المورد في أساس: <b>${esc(S.name)}</b> (رقم <bdi dir="ltr">${S.id}</bdi>) · ${g('#inp-pay') === 'credit' ? 'آجل' : 'نقدي'} · معاينة فقط، لم يُرسل شيء.</p>
-    <div class="pv-ls">${lines}</div>
-    <p style="margin:10px 0">قبل الضريبة <b>${stkNf(T.beforeTax)}</b> · الضريبة <b>${stkNf(T.tax)}</b> · الإجمالي <b>${stkNf(T.total)}</b></p>${df > 0.05 ? `<p class="note">الإجمالي المحسوب يختلف عن إجمالي الفاتورة المُدخل (${stkNf(ent)}) بمقدار ${stkNf(df)}. راجع الأسعار هل هي قبل الضريبة.</p>` : '<p class="mut">الإجمالي يطابق الفاتورة.</p>'}<p style="margin:12px 0 0"><button type="button" class="btn primary" data-pvgo="ask">أنشئ في أساس</button></p>`;
-    PV = { doc: D, total: T.total, html: H, name: S.name, cash: D.isCash, n: I.rows.length, before: T.beforeTax, tax: T.tax, key: puKey(D, T.total), ok: df <= 0.05 };
-    puPvShow(H);
-  } catch (e) { puPvShow(`<p class="note">تعذّرت المعاينة: ${dgErr(e)}</p>`); }
+    /* الإجمالي يُحسب هنا بالقاعدة نفسها في الخادم (الضريبة لكل سطر مقرّبة لخانتين)، والخادم يرفض الإنشاء إن لم يطابقه، فلا حاجة إلى طلب معاينة منفصل يؤخّر الاعتماد */
+    const r2 = v => Math.round(v * 100) / 100, bf = D.lines.reduce((a, l) => a + l.quantity * l.price, 0), tx = D.lines.reduce((a, l) => a + r2(l.quantity * l.price * vr / 100), 0);
+    const T = { beforeTax: r2(bf), tax: r2(tx), total: r2(bf + tx) }, df = Math.abs(amt - T.total);
+    if (!(T.total > 0) || df > 0.05) return puAsasFail('تعذّر الاعتماد: الإجمالي لا يطابق', `<p class="note">إجمالي الأصناف بعد الضريبة <b>${stkNf(T.total || 0)}</b> يختلف عن إجمالي الفاتورة المُدخل <b>${stkNf(amt)}</b> بمقدار ${stkNf(df)}. راجع الأسعار: يجب أن تكون قبل الضريبة.</p>`);
+    const key = puKey(D, T.total);
+    if (INP.asas && INP.asas.key === key) return INP.asas.res; /* أُنشئت في أساس وتعذّر الحفظ عندنا: لا إنشاء ثانٍ */
+    puDlg('<div class="b" style="padding:18px"><p class="mut" role="status" style="margin:0">جارٍ إنشاء الفاتورة في أساس…</p></div>');
+    const ac = new AbortController(), tk = setTimeout(() => ac.abort(), 60000);
+    try {
+      const r = await cloud.http('/functions/v1/acct-write', { method: 'POST', signal: ac.signal, body: JSON.stringify({ action: 'create', confirm: true, expectTotal: T.total, docKey: key, doc: D }) });
+      const x = (r && r.result) || {};
+      if (!x.no && !x.id) return puAsasFail('تعذّر تأكيد الإنشاء في أساس', '<p class="note">ردّ أساس بالنجاح لكن لم يصل رقم الفاتورة، فلا أستطيع تأكيد إنشائها. افتح «المشتريات» في أساس وتحقق قبل أي إعادة؛ لن يسمح البرنامج بإنشائها مرة ثانية.</p>');
+      const res = { id: x.id, no: x.no, entryNo: x.entryNo, total: x.total }; INP.asas = { key, res }; const pd = document.getElementById('pu-d'); if (pd) pd.close(); return res;
+    } finally { clearTimeout(tk); }
+  } catch (e) {
+    const d = (e && e.data) || {}, errs = (d.result && d.result.errors) || [], pv = d.previous && d.previous.result;
+    if (e && (e.status === 0 || e.name === 'AbortError')) return puAsasFail('انقطع الاتصال', '<p class="note">انقطع الاتصال قبل أن يصل الرد، فقد تكون الفاتورة أُنشئت في أساس. تحقق من فواتير المشتريات في أساس قبل أي إعادة.</p>');
+    if (e && e.status === 409) return puAsasFail('سبق إنشاء هذه الفاتورة في أساس', `<p class="note">${esc(d.error || '')}${pv && pv.no ? ' (رقم ' + esc(pv.no) + ')' : ''}</p>`);
+    return puAsasFail('رفض أساس الفاتورة', errs.length ? `<ul>${errs.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : `<p class="note">${esc(d.error || (e && e.message) || 'تعذّر الإنشاء')}</p>`);
+  }
 }
 function puBasBox() {
   if (!asasBas()) return '<div id="pu-bas"></div>';

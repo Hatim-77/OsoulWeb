@@ -41,7 +41,7 @@ function viewInputs() {
   <div class="tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${INP.f === 'all' ? 'primary' : ''}" type="button" data-inp="f" data-k="all">الكل (${INP.rows.length})</button>${INP_IT.map(x => `<button class="btn sm ${INP.f === x.k ? 'primary' : ''}" type="button" data-inp="f" data-k="${x.k}">${x.t} (${cnt(x.k)})</button>`).join('')}</div>${list}`;
 }
 function inpDlg() { let d = document.getElementById('inp-d'); if (!d) { d = document.createElement('dialog'); d.id = 'inp-d'; d.style.width = 'min(560px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', inpClick); d.addEventListener('cancel', e => { e.preventDefault(); inpClose(); }); } return d; }
-function inpClose() { clearInterval(INP.tm); if (INP.url) { URL.revokeObjectURL(INP.url); INP.url = ''; } const d = document.getElementById('inp-d'); if (d) { d.close(); d.remove(); } INP.file = null; INP.read = null; INP.cust = null; INP.cl = []; }
+function inpClose() { clearInterval(INP.tm); if (INP.url) { URL.revokeObjectURL(INP.url); INP.url = ''; } const d = document.getElementById('inp-d'); if (d) { d.close(); d.remove(); } INP.file = null; INP.read = null; INP.cust = null; INP.cl = []; INP.asas = null; }
 const inpB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
 /* يصغّر الصورة إلى أقصى بُعد معيّن ويعيدها JPEG بصيغة base64؛ مشترك بين كل قراءات الصور (الإدخال، والمقارنة، وأرقام القطع) */
 async function imgJpegB64(file, max, q) {
@@ -87,8 +87,8 @@ function inpForm() {
   const none = !r.off && !r.item && !r.party && !r.amount;
   const msg = r.off ? `<p class="note">${esc(r.off)}</p>` : none ? `<p class="note">لم يتعرف «بصير» على المستند. صوّره مستقيمًا من الأعلى وبلا خلفية، أو اختر البند وأكمل البيانات.${r.dbg ? `<small dir="auto" style="display:block;opacity:.6;margin-top:6px">${esc(r.dbg)}</small>` : ''}</p>` : `<p class="mut" style="display:flex;gap:8px;align-items:center">${typeof bsrIco === 'function' ? bsrIco('done') : ''}هذه قراءة «بصير». راجعها قبل «اعتمد».${r.learned ? ' واستعان بإدخالاتك السابقة لهذا الطرف في البند والحساب.' : ''}</p>`;
   const parties = [...new Set(INP.rows.map(x => x.party).filter(Boolean))].slice(0, 60);
-  d.innerHTML = `<div class="h"><b>مراجعة المدخل</b><div style="display:flex;gap:8px">${r.item === 'pi' && typeof asasOk === 'function' && asasOk() ? '<button class="btn sm" type="button" data-inp="pvw">معاينة الإرسال إلى أساس</button>' : ''}<button class="btn sm primary" type="button" data-inp="save">اعتمد</button><button class="btn sm" type="button" data-inp="x">إلغاء</button></div></div>
-  <div class="b" style="padding:14px 18px;display:grid;gap:10px">${msg}<p class="mut" dir="auto" style="margin:0">${INP.file ? esc(INP.file.name || 'صورة') : 'لم يُرفق ملف'}${INP.file ? '' : ' <button class="btn sm" type="button" data-inp="pick">إرفاق الملف</button>'}</p>
+  d.innerHTML = `<div class="h"><b>مراجعة المدخل</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" data-inp="save">اعتمد</button><button class="btn sm" type="button" data-inp="x">إلغاء</button></div></div>
+  <div class="b" style="padding:14px 18px;display:grid;gap:10px">${msg}<p class="mut" id="inp-as" hidden style="margin:0">عند «اعتمد» تُنشأ أيضًا فاتورة شراء في أساس (النسخة التجريبية) ثم يُحفظ المدخل.</p><p class="mut" dir="auto" style="margin:0">${INP.file ? esc(INP.file.name || 'صورة') : 'لم يُرفق ملف'}${INP.file ? '' : ' <button class="btn sm" type="button" data-inp="pick">إرفاق الملف</button>'}</p>
   <label class="mut" for="inp-k">البند</label><select id="inp-k" data-inp-sel style="width:100%"><option value="" ${r.item ? 'hidden' : 'selected'} disabled>اختر البند</option>${INP_IT.map(x => `<option value="${x.k}" ${x.k === r.item ? 'selected' : ''}>${x.t}</option>`).join('')}</select>
   <label class="mut" for="inp-d2">التاريخ</label><input id="inp-d2" type="date" value="${esc(r.date || new Date().toISOString().slice(0, 10))}" style="width:100%">
   <label class="mut" for="inp-p" id="inp-pl">${esc(it.party)}</label><input id="inp-p" placeholder="${esc(it.ph)}" value="${esc(r.party || '')}" autocomplete="off" style="width:100%"><div id="inp-cs"></div><p id="inp-cpk" class="mut" style="margin:0"></p>
@@ -122,7 +122,7 @@ function inpCustDraw(auto) {
 function inpVat(total, rate) { const t = +total || 0, r = +rate || 0; const base = r ? Math.round(t / (1 + INP_VAT) * 100) / 100 : t; return { base, tax: Math.round((t - base) * 100) / 100 }; }
 function inpTaxDraw(r) {
   const d = inpDlg(), w = d.querySelector('#inp-tx'); if (!w) return; r = r || INP.read || {};
-  const k = (d.querySelector('#inp-k') || {}).value || r.item || ''; if (!inpTaxOf(k)) { w.innerHTML = ''; return; }
+  const k = (d.querySelector('#inp-k') || {}).value || r.item || ''; const an = d.querySelector('#inp-as'); if (an) an.hidden = !(k === 'pi' && typeof asasOk === 'function' && asasOk()); if (!inpTaxOf(k)) { w.innerHTML = ''; return; }
   const pay = (d.querySelector('#inp-pay') || {}).value || r.pay || 'cash', vr = (d.querySelector('#inp-vr') || {}).value || r.vr || '15', vn = (d.querySelector('#inp-vn') || {}).value ?? r.vn ?? '';
   const sg = (id, a, v, items) => `<input id="${id}" type="hidden" value="${v}"><span style="display:flex;gap:6px">${items.map(x => `<button type="button" class="btn sm ${x[0] === v ? 'primary' : ''}" data-inp="${a}" data-v="${x[0]}" aria-pressed="${x[0] === v}">${x[1]}</button>`).join('')}</span>`;
   w.innerHTML = `<div style="display:grid;gap:10px;margin-top:10px"><div><label class="mut">نوع الفاتورة</label>${sg('inp-pay', 'pay', pay, [['cash', 'نقدي'], ['credit', 'آجل']])}</div>
@@ -233,8 +233,9 @@ async function inpSave() {
   INP.busy = true; toast('جارٍ الحفظ…');
   try {
     const dup = await inpDupFind(k, dt, amt, party, inv); if (dup) { INP.busy = false; inpDupAsk(dup); return; }
-    await inbUpDoc(INP.file, await caOwner(), party, it.kind, { doc_date: dt, amount: amt, data: { item: k, note, inv: inv || undefined, acct: ac ? { no: ac[0], name: ac[1] } : undefined, pay: tx && tx.pay, vat: tx && tx.vat, lines: lns && lns.length > 1 ? lns : undefined, items: gds && gds.length ? gds : undefined, cust: k === 'rv' && INP.cust ? { id: INP.cust.id, no: INP.cust.no, name: INP.cust.name } : undefined, src: INP.src, read: !!(INP.read && !INP.read.off) } });
-    toast('سُجّل المدخل في «' + it.t + '»'); inpClose(); await inpLoad(true);
+    let as = null; if (k === 'pi' && typeof asasOk === 'function' && asasOk()) { as = await puAsasPush(v, amt); if (!as) { INP.busy = false; return; } }
+    await inbUpDoc(INP.file, await caOwner(), party, it.kind, { doc_date: dt, amount: amt, data: { item: k, note, inv: inv || undefined, acct: ac ? { no: ac[0], name: ac[1] } : undefined, pay: tx && tx.pay, vat: tx && tx.vat, lines: lns && lns.length > 1 ? lns : undefined, items: gds && gds.length ? gds : undefined, cust: k === 'rv' && INP.cust ? { id: INP.cust.id, no: INP.cust.no, name: INP.cust.name } : undefined, src: INP.src, read: !!(INP.read && !INP.read.off), asas: as ? { id: as.id, no: as.no, entry: as.entryNo, total: as.total, env: 'test' } : undefined } });
+    toast(as ? 'سُجّل المدخل وأُنشئت فاتورة أساس رقم ' + as.no : 'سُجّل المدخل في «' + it.t + '»'); inpClose(); await inpLoad(true);
   } catch (e) { toast('تعذر الحفظ: ' + ((e && e.message) || '')); }
   INP.busy = false;
 }
@@ -242,7 +243,6 @@ function inpClick(e) {
   const t = e.target.closest('[data-inp]'); if (!t) return; const a = t.dataset.inp;
   if (a === 'x') return inpClose();
   if (a === 'save') return inpSave();
-  if (a === 'pvw') return puPrev();
   if (a === 'cpick') { const c = INP.cl[+t.dataset.i]; if (!c) return; INP.cust = { id: c.id, no: c.no || '', name: c.name }; const p = inpDlg().querySelector('#inp-p'); if (p) p.value = c.name; inpCustDraw(); return; }
   if (a === 'pay' || a === 'vr') { const i = inpDlg().querySelector(a === 'pay' ? '#inp-pay' : '#inp-vr'); if (i) i.value = t.dataset.v; inpTaxDraw(); if (inpDlg().querySelector('.inp-pr')) inpPlSum(); return; }
   if (a === 'ladd' && inpDlg().querySelector('.inp-pr')) { const ls = inpPlRead(); if (ls.length < INP_MAXPL) ls.push({ n: '', d: '', q: '', p: '' }); inpPlDraw({ goods: ls }); return; }
@@ -268,9 +268,11 @@ const RSN_INP = ['التقطت المستند مرتين', 'قرأه «بصير�
 let inpDelBusy = false;
 async function inpDelete(id) {
   if (inpDelBusy) return; const r = INP.rows.find(x => String(x.id) === String(id)); if (!r) return;
-  const reason = await rsnAsk('حذف مدخل: ' + inpIt(inpOf(r)).t, 'سيُحذف هذا المدخل وملفه من البرنامج نهائيًا، ولا يتأثر أي شيء في أساس. اختر سبب الحذف.', RSN_INP, 'حذف المدخل');
+  const as = r.data && r.data.asas && r.data.asas.id ? r.data.asas : null;
+  const reason = await rsnAsk('حذف مدخل: ' + inpIt(inpOf(r)).t, as ? 'سيُحذف هذا المدخل وملفه من البرنامج نهائيًا، وتُحذف معه فاتورته رقم ' + as.no + ' من أساس: يُلغى ترحيل قيدها ثم تُحذف الفاتورة. لا رجوع عن ذلك. اختر سبب الحذف.' : 'سيُحذف هذا المدخل وملفه من البرنامج نهائيًا، ولا يتأثر أي شيء في أساس. اختر سبب الحذف.', RSN_INP, as ? 'حذف المدخل والفاتورة' : 'حذف المدخل');
   if (!reason) return; inpDelBusy = true;
   try {
+    if (as) { puDlg('<div class="b" style="padding:18px"><p class="mut" role="status" style="margin:0">جارٍ إلغاء ترحيل القيد وحذف الفاتورة من أساس…</p></div>'); try { await cloud.http('/functions/v1/acct-write', { method: 'POST', body: JSON.stringify({ action: 'delete', confirm: true, id: as.id, reason }) }); const pd = document.getElementById('pu-d'); if (pd) pd.close(); } catch (e) { puAsasDelFail(e); inpDelBusy = false; return; } }
     const k = await cloud.http('/rest/v1/documents?select=key&id=eq.' + encodeURIComponent(id) + '&limit=1'); const x = Array.isArray(k) ? k[0] : null;
     await cloud.http('/rest/v1/documents?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
     if (x && x.key) { try { await vFn({ action: 'delete', bucket: 'docs', key: x.key }); } catch (_) { } }
