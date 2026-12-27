@@ -11,6 +11,8 @@ function viewCatalog() {
 async function caOwner() {
   const c = typeof CU !== 'undefined' && CU && CU.rows && CU.rows[0]; if (c && c.owner_id) return c.owner_id;
   try { const r = await cloud.http('/rest/v1/customers?select=owner_id&limit=1'); if (r && r[0]) return r[0].owner_id; } catch (e) { }
+  /* الموظف لا يرى جدول العملاء: مالك بياناته من الخادم نفسه، وهو ما يعتمده التخزين في التحقق */
+  try { const o = await cloud.http('/rest/v1/rpc/data_owner', { method: 'POST', body: '{}' }); if (typeof o === 'string' && /^[0-9a-f-]{36}$/i.test(o)) return o; } catch (e) { }
   return uidOf();
 }
 function caQuery(offset) {
