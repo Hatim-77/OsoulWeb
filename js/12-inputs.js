@@ -31,7 +31,7 @@ function viewInputs() {
   const cnt = k => INP.rows.filter(r => inpOf(r) === k).length;
   const rows = INP.rows.filter(r => INP.f === 'all' || inpOf(r) === INP.f);
   const list = INP.err ? `<p class="note">${esc(INP.err)}</p>` : !INP.loaded ? SKL(3) : !rows.length ? '<p class="note">لا توجد مدخلات في هذا البند بعد.</p>' :
-    `<div class="tw" style="max-height:none;overflow:visible"><table class="cu-t"><thead><tr><th>البند</th><th>التاريخ</th><th>الطرف</th><th>المبلغ</th><th>الملف</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(inpIt(inpOf(r)).t)}</td><td>${esc(r.doc_date || inbDate(r.created_at))}</td><td>${esc(r.party || '—')}${(r.data && r.data.note) ? `<div class="mut">${esc(r.data.note)}</div>` : ''}</td><td dir="ltr" style="text-align:right">${r.amount == null ? '—' : inpMoney(r.amount)}</td><td><button class="btn sm" type="button" data-inp="view" data-doc="${r.id}">عرض</button> <button class="btn sm" type="button" data-inp="del" data-doc="${r.id}" style="color:var(--bad)">حذف</button></td></tr>`).join('')}</tbody></table></div>`;
+    `<div class="tw" style="max-height:none;overflow:visible"><table class="cu-t"><thead><tr><th>البند</th><th>التاريخ</th><th>الطرف</th><th>المبلغ</th><th>الملف</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(inpIt(inpOf(r)).t)}</td><td>${esc(r.doc_date || inbDate(r.created_at))}</td><td>${esc(r.party || '—')}${(r.data && r.data.note) ? `<div class="mut">${esc(r.data.note)}</div>` : ''}</td><td dir="ltr" style="text-align:right">${r.amount == null ? '—' : inpMoney(r.amount)}</td><td><button class="btn sm" type="button" data-inp="det" data-doc="${r.id}">التفاصيل</button> <button class="btn sm" type="button" data-inp="del" data-doc="${r.id}" style="color:var(--bad)">حذف</button></td></tr>`).join('')}</tbody></table></div>`;
   const ic = { cam: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-.01"/></svg>', file: '<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 21h14"/></svg>' };
   return head + `<p class="sub">أضف المدخل بالتصوير، أو بإرفاق ملف أو صورة من المعرض، ويحدد «بصير» البند ويقرأ بياناته، وتراجعها ثم تضغط «اعتمد». لا يُكتب شيء في أساس.</p>
   <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:10px 0 16px">
@@ -260,7 +260,7 @@ document.addEventListener('click', e => {
   if (a === 'f') { INP.f = t.dataset.k; inpRedraw(); return; }
   if (a === 'cam') { camOpen(f => inpTake(f, 'camera'), () => { }); return; }
   if (a === 'file') { inpPick('file', inpTake); return; }
-  if (a === 'view') { inpOpenDoc(t.dataset.doc); return; }
+  if (a === 'det') { inpDetails(t.dataset.doc); return; }
   if (a === 'del') { inpDelete(t.dataset.doc); return; }
 });
 /* حذف مدخل (سند أو فاتورة أو بوليصة…) من برنامجنا فقط، بسبب إلزامي. لا يمسّ أساس. */
@@ -283,7 +283,28 @@ async function inpDelete(id) {
 document.addEventListener('input', e => { const s = e.target; if (s && s.classList && s.classList.contains('la') && s.closest('#inp-d')) { inpLnSum(); return; } if (s && s.classList && (s.classList.contains('pq') || s.classList.contains('pp')) && s.closest('#inp-d')) { inpPlSum(); return; } if (s && s.id === 'inp-a' && s.closest('#inp-d')) { if (inpGoods((document.getElementById('inp-k') || {}).value)) { s.dataset.man = '1'; inpPlSum(); } else inpTaxSum(); return; } if (!s || s.id !== 'inp-p' || !s.closest('#inp-d')) return; INP.cust = null; INP.cl = []; inpCustDraw(); });
 document.addEventListener('change', e => { const s = e.target; if (s && s.id === 'inp-k') { if (s.value !== 'rv') INP.cust = null; inpCustDraw(); inpTaxDraw({ item: s.value }); { const al = document.getElementById('inp-al'); if (al) al.textContent = inpGoods(s.value) ? 'الإجمالي شامل الضريبة (كما في الفاتورة)' : inpTaxOf(s.value) ? 'الإجمالي شامل الضريبة (مجموع الأسطر)' : 'المبلغ'; inpLnDraw(null, s.value); } const it = inpIt(s.value), l = document.getElementById('inp-pl'), p = document.getElementById('inp-p'); if (l) l.textContent = it.party; if (p) p.placeholder = it.ph; const w = document.getElementById('inp-ac-w'); if (w) { w.dataset.v = ''; const i = document.getElementById('inp-ac'); if (i) i.value = ''; inpAccDraw(); } } });
 async function inpOpenDoc(id) { return inbView(id); }
-
+/* تفاصيل المدخل: بيانات الفاتورة وأصنافها (أو أسطر حساباتها)، وزر «عرض» في الأعلى يفتح صورة المستند. بلا جداول كي تُقرأ على الجوال كما على الحاسوب */
+function inpDetails(id) {
+  const r = INP.rows.find(x => String(x.id) === String(id)); if (!r) return;
+  const dt = r.data || {}, it = inpIt(inpOf(r)), vt = dt.vat || null, as = dt.asas && dt.asas.id ? dt.asas : null, gd = Array.isArray(dt.items) ? dt.items : [], ln = Array.isArray(dt.lines) ? dt.lines : [];
+  const num = v => `<bdi dir="ltr">${inpMoney(v)}</bdi>`, row = (k, v) => v == null || v === '' ? '' : `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span class="mut" style="flex:none">${k}</span><span dir="auto" style="text-align:end;min-width:0;overflow-wrap:anywhere">${v}</span></div>`;
+  const meta = [
+    row('البند', esc(it.t)), row('التاريخ', `<bdi dir="ltr">${esc(r.doc_date || inbDate(r.created_at))}</bdi>`), row(it.party, esc(r.party || '')), row('رقم الفاتورة', dt.inv ? `<bdi dir="ltr">${esc(dt.inv)}</bdi>` : ''),
+    row('طريقة الدفع', dt.pay === 'credit' ? 'آجل' : dt.pay === 'cash' ? 'نقدي' : ''), row('الحساب', dt.acct ? esc(dt.acct.name || '') : ''),
+    row('الرقم الضريبي', vt && vt.no ? `<bdi dir="ltr">${esc(vt.no)}</bdi>` : ''), row('قبل الضريبة', vt && vt.base != null ? num(vt.base) : ''), row('الضريبة' + (vt && vt.rate ? ' (' + vt.rate + '%)' : ''), vt && vt.tax != null ? num(vt.tax) : ''),
+    row('الإجمالي', r.amount == null ? '' : `<b>${num(r.amount)}</b>`), row('ملاحظة', dt.note ? esc(dt.note) : ''), row('فاتورة أساس', as ? 'رقم ' + esc(as.no) : '')
+  ].join('');
+  const box = c => `<div style="padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">${c}</div>`;
+  const goods = gd.length ? `<h3 style="margin:18px 0 8px;font-size:1em">الأصناف (${gd.length})</h3>` + gd.map(l => box(`<div style="display:flex;justify-content:space-between;gap:10px"><b dir="auto" style="min-width:0;overflow-wrap:anywhere">${esc(l.desc || l.no || '—')}</b>${l.desc && l.no ? `<bdi dir="ltr" class="mut" style="flex:none">${esc(l.no)}</bdi>` : ''}</div><div class="mut" style="display:flex;justify-content:space-between;gap:10px;margin-top:4px"><span>${esc(l.qty)} × ${num(l.price)}</span><b style="color:var(--ink)">${num((+l.qty || 0) * (+l.price || 0))}</b></div>`)).join('') : '';
+  const lines = !gd.length && ln.length ? `<h3 style="margin:18px 0 8px;font-size:1em">أسطر الفاتورة (${ln.length})</h3>` + ln.map(l => box(`<div style="display:flex;justify-content:space-between;gap:10px"><b dir="auto" style="min-width:0;overflow-wrap:anywhere">${esc(l.desc || (l.acct && l.acct.name) || '—')}</b><b>${num(l.amount)}</b></div>${l.desc && l.acct ? `<div class="mut" style="margin-top:4px">${esc(l.acct.name || '')}</div>` : ''}`)).join('') : '';
+  let d = document.getElementById('inp-det'); if (d) d.remove();
+  d = document.createElement('dialog'); d.id = 'inp-det'; d.style.width = 'min(640px,calc(100% - 24px))'; document.body.appendChild(d);
+  const close = () => { d.close(); d.remove(); };
+  d.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  d.addEventListener('click', e => { const t = e.target.closest('[data-det]'); if (!t) return; if (t.dataset.det === 'x') close(); else inpOpenDoc(id); });
+  d.innerHTML = `<div class="h"><b>تفاصيل المدخل</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" data-det="view">عرض</button><button class="btn sm" type="button" data-det="x">إغلاق</button></div></div><div class="b" style="padding:12px 18px;max-height:70vh;overflow:auto">${meta}${goods}${lines}</div>`;
+  d.showModal();
+}
 /* شجرة حسابات الشركة من أساس (قراءة فقط): تُحمَّل مرة وتُحفظ نسخة صغيرة في الجهاز 7 أيام. الصف: [الرقم، الاسم، رقم الأب، 1=حساب فعلي، النوع، الطبيعة، المعرّف الداخلي] */
 /* ذاكرة التحليل في السحابة (جدول analysis_cache، لصاحب الحساب فقط): لا يُحفظ شيء من التحليل على الجهاز */
 const acx = {

@@ -43,3 +43,8 @@ themeSet(themeGet());
 (function () { const fix = r => (r.querySelectorAll ? r : document).querySelectorAll('input[type=search],input[type=text],input:not([type]),input[type=number],textarea').forEach(el => { if (el.closest('#login,#reset,#lo') || el.dataset.af) return; el.dataset.af = '1'; if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'off'); el.setAttribute('data-lpignore', 'true'); el.setAttribute('data-1p-ignore', ''); });
   fix(document); new MutationObserver(m => { m.forEach(x => x.addedNodes.forEach(n => { if (n.nodeType === 1) { const t = n.matches && n.matches('input,textarea') ? n.parentNode : n; if (t) fix(t); } })); }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('input', e => { const el = e.target; if (el.id === 'q-search' && (e.inputType === 'insertReplacementText' || !e.inputType) && /@/.test(el.value)) { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); } }, true); })();
+
+/* أسماء الأعمدة على الجوال: كل جدول .cu-t يتحول هناك إلى بطاقات، فتُنسخ عناوين أعمدته إلى كل خلية (data-l) تلقائيًا في كل صفحة */
+(function () { let pend = false;
+  const lab = () => { pend = false; document.querySelectorAll('table.cu-t').forEach(t => { const h = t.tHead && t.tHead.rows[0]; if (!h) return; const L = [...h.cells].map(c => (c.textContent || '').trim()); t.querySelectorAll('tbody tr:not([data-lb])').forEach(r => { if (!r.cells.length) return; r.dataset.lb = '1'; [...r.cells].forEach((c, i) => { if (i && !c.dataset.l && c.colSpan === 1 && L[i]) c.dataset.l = L[i]; }); }); }); };
+  new MutationObserver(() => { if (!pend) { pend = true; requestAnimationFrame(lab); } }).observe(document.body, { childList: true, subtree: true }); lab(); })();

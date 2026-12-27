@@ -3,7 +3,7 @@
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* الواجهة الجديدة: تظهر لحساب المالك، ولأي حساب موظف منحه المالك صلاحية «الواجهة الجديدة» (perms.nx)؛ وبقية الحسابات ترى الواجهة المعتمدة */
   const mine = () => { try { return HIDE_ACC.includes(String((cloud && cloud.sess && cloud.sess.email) || '').toLowerCase()) || (!!(cloud && cloud.sess) && typeof ME !== 'undefined' && !!ME.perms && ME.perms.nx === true); } catch (_) { return false; } };
-  const nxSync = () => { const on = mine(), c = document.documentElement.classList; if (c.contains('nx') !== on) { c.toggle('nx', on); try { nxGov(); } catch (_) { } if (!on) { const h = Q('#hub'); if (h) h.hidden = true; document.body.style.overflow = ''; } } };
+  const nxSync = () => { const on = mine(), c = document.documentElement.classList; if (c.contains('nx') !== on) { c.toggle('nx', on); if (!on) { const h = Q('#hub'); if (h) h.hidden = true; document.body.style.overflow = ''; } } };
   nxSync(); tickV(nxSync, 700);
   /* ---- مؤشر التحميل ---- */
   let oslN = 0, oslT = 0;

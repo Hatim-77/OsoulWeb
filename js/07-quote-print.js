@@ -86,11 +86,11 @@ function qWarn() {
 /* حفظ العرض في «عروضي»: يُحدَّث نفس العرض إن حُفظ من قبل بالرقم نفسه */
 function qKeep(silent) {
   const sel = Q.items.filter(i => i.on && String(i.desc).trim()); if (!sel.length) return false;
-  const rows = [['رقم القطعة', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', i.desc, +i.price || 0])], g = guessMap(rows), sig = 'quote:' + Q.no, name = qTitle() + (Q.na && !qForCust() ? ' - وصل حديثًا' : '') + ' - ' + Q.no;
+  const rows = [['رقم القطعة', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', i.desc, +i.price || 0])], g = guessMap(rows), sig = 'quote:' + Q.no, name = qTitle() + (Q.na && !qForCust() ? ' - وصل حديثًا' : '') + (qCustMode() && Q.cust ? ' - ' + Q.cust : '') + ' - ' + Q.no, cu = qCustMode() ? { name: Q.cust || '', id: Q.custId || '', no: Q.custNo || '' } : null;
   let f = saved.find(x => x.sig === sig && x.mine);
   const qk = qKind();
-  if (f) { f.rows = rows; f.hdr = g.hdr; f.map = g.map; f.name = name; f.date = Date.now(); f.qk = qk; f.na = !!Q.na; f.split = !!Q.split; f.flat = !!Q.flat; }
-  else saved.push({ id: uid(), name, sig, rows, hdr: g.hdr, map: g.map, date: Date.now(), active: false, mine: true, qk, na: !!Q.na, split: !!Q.split, flat: !!Q.flat });
+  if (f) { f.rows = rows; f.hdr = g.hdr; f.map = g.map; f.name = name; f.date = Date.now(); f.qk = qk; f.cu = cu; f.na = !!Q.na; f.split = !!Q.split; f.flat = !!Q.flat; }
+  else saved.push({ id: uid(), name, sig, rows, hdr: g.hdr, map: g.map, date: Date.now(), active: false, mine: true, qk, cu, na: !!Q.na, split: !!Q.split, flat: !!Q.flat });
   sync(); save(); return true;
 }
 /* عنوان المستند (يصبح اسم ملف الـPDF) */
@@ -267,7 +267,7 @@ document.addEventListener('change', e => {
       /* عرض سبق حفظه من هذه الصفحة: يُفتح للتعديل بالرقم نفسه. وما كان قيد العمل يُحفظ قبل ذلك */
       if (Q.no !== own) qKeep(true);
       qSnap(); Q.items = itemsOf(f).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price }));
-      Q.no = own; Q.kind = f.qk || ''; Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.q = ''; toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه'); render();
+      Q.no = own; Q.kind = f.qk || ''; if (f.cu) { Q.cust = f.cu.name || ''; Q.custId = f.cu.id || ''; Q.custNo = f.cu.no || ''; } Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.q = ''; toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه'); render();
     } else { qSnap(); itemsOf(f).forEach(it => Q.items.push({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price })); qSortItems(Q.sortKey || 'name-asc'); if (!Q.no) Q.no = qNewNo(); toast('أُضيفت أصناف ' + f.name + '. للتراجع اضغط «تراجع»'); render(); }
   } }
   else if (t.id === 'file-quote') { qImport([...t.files]); t.value = ''; }
@@ -279,6 +279,7 @@ document.addEventListener('click', e => {
   else if (a === 'pdf') qPdf();
   else if (a === 'xlsx') qXlsx();
   else if (a === 'dl') dlOpen('q');
+  else if (a === 'qmode') { const v = b.dataset.v === 'cust' ? 'cust' : 'gen'; if ((Q.mode === 'cust' ? 'cust' : 'gen') === v) return; const had = Q.items.some(i => String(i.desc).trim()), ok = had && qKeep(true); Q.mode = v; Q.gen = v !== 'cust'; Q.items = []; Q.date = qToday(); Q.no = qNewNo(); Q.q = ''; qCustClear(); qSave(); render(); if (ok) toast('حُفظ العرض السابق في عروضي'); }
   else if (a === 'apv') apvOpen(false);
   else if (a === 'apvb') apvOpen(true);
   else if (a === 'dlreset') { DLS = null; qRefresh(); }
