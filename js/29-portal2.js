@@ -192,64 +192,13 @@ async function visRead(file) {
 const visDbg = () => { const d = visRead.dbg; visRead.dbg = null; return d ? '<br><small dir="ltr" style="opacity:.6;display:block;text-align:left;word-break:break-all">' + esc(String(d.stop || '') + ' ' + (d.types || []).join(',') + ' ' + String(d.text || '').slice(0, 160)) + '</small>' : ''; };
 const visErr = e => e && e.status === 429 ? 'وصلت إلى الحد اليومي لقراءة الصور. حاول غدًا.' : e && e.status === 404 ? 'خدمة قراءة الصور غير مفعّلة بعد.' : e && e.status === 413 ? 'الصورة كبيرة جدًا.' : 'تعذرت قراءة الصورة. حاول مرة أخرى بصورة أوضح.';
 const visPick = cb => { let f = document.getElementById('vis-f'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'vis-f'; f.style.cssText = 'position:fixed;left:50%;bottom:90px;width:2px;height:2px;opacity:0;pointer-events:none;z-index:2147483000'; document.body.appendChild(f); } f.value = ''; f.onchange = () => { const x = f.files && f.files[0]; if (x) cb(x); }; f.click(); };
-/* كاميرا داخل التطبيق: تطلب إذن الجوال بعد شرح للعميل أول مرة، وتلتقط الصورة دون مغادرة البوابة. تعود إلى منتقي الصور إن لم يدعم المتصفح الكاميرا */
-(function () { if (document.getElementById('cam-css')) return; const st = document.createElement('style'); st.id = 'cam-css';
-  st.textContent = '#cam-ov{position:fixed;inset:0;z-index:2147483200;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-family:inherit}#cam-ov.cd{background:rgba(0,0,0,.86)}#cam-ov video,#cam-ov .cam-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}#cam-ov .cam-bar{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around;padding:0 24px}#cam-ov .cam-ic{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#cam-ov .cam-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#cam-ov .cam-sh{width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.28);cursor:pointer;padding:0}#cam-ov .cam-sh:active{background:#fff}#cam-ov .cam-top{position:absolute;top:max(16px,env(safe-area-inset-top));inset-inline:16px;display:flex;justify-content:space-between;align-items:center}#cam-ov .cam-chip{border:0;border-radius:99px;padding:9px 16px;background:rgba(255,255,255,.2);color:#fff;font:inherit;font-size:14px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#cam-ov .cam-card{position:relative;background:#1c1c20;color:#eee;border:1px solid #333;border-radius:18px;padding:22px 20px;width:390px;max-width:calc(100% - 32px);box-sizing:border-box;text-align:start}#cam-ov .cam-card h3{margin:0 0 10px;font-size:18px}#cam-ov .cam-card p{margin:0 0 16px;line-height:1.85;font-size:14.5px;color:#cfcfd6}#cam-ov .cam-r{display:flex;flex-wrap:wrap;gap:10px}#cam-ov .cam-b{font:inherit;font-size:14.5px;border-radius:99px;padding:10px 18px;border:1px solid #444;background:transparent;color:#eee;cursor:pointer;min-height:42px}#cam-ov .cam-b.p{background:#d6382f;border-color:#d6382f;color:#fff;font-weight:700}';
-  document.head.appendChild(st); })();
-(function () { if (document.getElementById('cam-css2')) return; const st = document.createElement('style'); st.id = 'cam-css2';
-  st.textContent = '#cam-ov:not(.cd){background:rgba(8,8,10,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#cam-ov .cam-box{position:absolute;inset:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)) 12px;max-width:620px;margin:0 auto;border:3px solid var(--accent-fill,#d6382f);border-radius:26px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 30px color-mix(in srgb,var(--accent-fill,#d6382f) 55%,transparent)}#cam-ov .cam-fr{position:absolute;inset:16% 10%;pointer-events:none}#cam-ov .cam-fr i{position:absolute;width:34px;height:34px;border:0 solid var(--accent-fill,#d6382f);opacity:.95}#cam-ov .cam-fr i:nth-child(1){top:0;left:0;border-top-width:4px;border-left-width:4px;border-top-left-radius:14px}#cam-ov .cam-fr i:nth-child(2){top:0;right:0;border-top-width:4px;border-right-width:4px;border-top-right-radius:14px}#cam-ov .cam-fr i:nth-child(3){bottom:0;left:0;border-bottom-width:4px;border-left-width:4px;border-bottom-left-radius:14px}#cam-ov .cam-fr i:nth-child(4){bottom:0;right:0;border-bottom-width:4px;border-right-width:4px;border-bottom-right-radius:14px}#cam-ov .cam-nm{position:absolute;bottom:108px;inset-inline:0;text-align:center;font-weight:800;font-size:15px;letter-spacing:.2px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7);pointer-events:none}#cam-ov .cam-top{top:14px;inset-inline:14px}#cam-ov .cam-sh{border-color:var(--accent-fill,#d6382f);background:rgba(255,255,255,.9);box-shadow:0 0 0 4px rgba(255,255,255,.35)}#cam-ov .cam-b.p{background:var(--accent-fill,#d6382f);border-color:var(--accent-fill,#d6382f)}#cam-ov .cam-bar{bottom:22px}';
-  document.head.appendChild(st); })();
+/* الكاميرا: كاميرا الجوال نفسها عبر حقل الملف (capture). لا نطلب إذن الكاميرا من المتصفح فلا يتكرر السؤال، وتعود الصورة إلى نفس المسار */
 function camOpen(cb, onCancel) {
-  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !window.isSecureContext) { visPick(cb); return; }
-  let old = document.getElementById('cam-ov'); if (old) old.remove();
-  const ov = document.createElement('div'); ov.id = 'cam-ov'; ov.dir = 'rtl'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); document.body.appendChild(ov);
-  let stream = null, facing = 'environment', blob = null, shut = false, url = '';
-  const IOSd = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const ICX = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>', ICF = '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0113.7-5.6L20 8M20 4v4h-4M20 12a8 8 0 01-13.7 5.6L4 16M4 20v-4h4"/></svg>';
-  const stop = () => { if (stream) { stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); stream = null; } };
-  const kd = e => { if (e.key === 'Escape') end(true); };
-  const end = c => { if (shut) return; shut = true; stop(); if (url) URL.revokeObjectURL(url); ov.remove(); document.removeEventListener('keydown', kd); if (c && onCancel) onCancel(); };
-  document.addEventListener('keydown', kd);
-  const card = (title, text, btns) => new Promise(res => { stop(); ov.className = 'cd'; ov.innerHTML = '<div class="cam-card"><h3>' + esc(title) + '</h3><p>' + text + '</p><div class="cam-r">' + btns.map(b => '<button type="button" class="cam-b' + (b[2] ? ' p' : '') + '" data-k="' + b[0] + '">' + esc(b[1]) + '</button>').join('') + '</div></div>'; ov.onclick = e => { const k = e.target.closest('[data-k]'); if (k) { ov.onclick = null; res(k.dataset.k); } }; });
-  const gallery = () => { end(false); visPick(cb); };
-  async function live() {
-    ov.className = ''; ov.innerHTML = '<div class="cam-box"><video playsinline muted autoplay></video><div class="cam-fr" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="cam-nm">' + esc(coPN()) + '</div><div class="cam-top"><button type="button" class="cam-ic" data-c="x" aria-label="إغلاق">' + ICX + '</button><button type="button" class="cam-chip" data-c="gal">اختيار من المعرض</button></div><div class="cam-bar"><span style="width:48px"></span><button type="button" class="cam-sh" data-c="shot" aria-label="التقاط الصورة"></button><button type="button" class="cam-ic" data-c="flip" aria-label="تبديل الكاميرا" hidden>' + ICF + '</button></div></div>';
-    const v = ov.querySelector('video'); v.srcObject = stream; try { await v.play(); } catch (_) { }
-    const tr = stream.getVideoTracks()[0]; if (tr) tr.onended = () => { if (!shut && !blob) open(); };
-    try { const dv = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); if (dv.length > 1) ov.querySelector('[data-c=flip]').hidden = false; } catch (_) { }
-    ov.onclick = async e => {
-      const b = e.target.closest('[data-c]'); if (!b) return; const k = b.dataset.c;
-      if (k === 'x') end(true); else if (k === 'gal') gallery();
-      else if (k === 'flip') { facing = facing === 'environment' ? 'user' : 'environment'; stop(); open(); }
-      else if (k === 'shot') {
-        const w = v.videoWidth, h = v.videoHeight; if (!w || !h) return; const sc = Math.min(1, 1920 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-        c.toBlob(bl => { if (!bl) return; blob = bl; url = URL.createObjectURL(bl); ov.innerHTML = '<div class="cam-box"><img class="cam-img" alt="الصورة الملتقطة" src="' + url + '"><div class="cam-nm">' + esc(coPN()) + '</div><div class="cam-bar" style="gap:12px"><button type="button" class="cam-b" data-c="re" style="background:rgba(255,255,255,.2);border-color:transparent;color:#fff">إعادة التصوير</button><button type="button" class="cam-b p" data-c="use">استخدام الصورة</button></div></div>'; ov.onclick = e2 => { const b2 = e2.target.closest('[data-c]'); if (!b2) return; if (b2.dataset.c === 're') { URL.revokeObjectURL(url); url = ''; blob = null; open(); } else if (b2.dataset.c === 'use') { const f = new File([blob], 'photo-' + Date.now() + '.jpg', { type: 'image/jpeg' }); end(false); cb(f); } }; }, 'image/jpeg', 0.88);
-      }
-    };
-  }
-  async function open() {
-    try { stop(); stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); try { localStorage.setItem('osoul-cam-ok', '1'); } catch (_) { } if (shut) { stop(); return; } await live(); }
-    catch (e) {
-      if (shut) return; const nm = e && e.name;
-      if (nm === 'NotAllowedError' || nm === 'SecurityError' || nm === 'PermissionDeniedError') {
-        try { localStorage.removeItem('osoul-cam-ok'); } catch (_) { }
-        const how = IOSd ? 'افتح «الإعدادات» في الجوال، ثم Safari، ثم «الكاميرا»، واختر «سماح». أو اضغط على الرمز (aA) في شريط العنوان، ثم «إعدادات الموقع»، ثم «الكاميرا»، واختر «سماح».' : 'اضغط على رمز القفل بجانب عنوان الموقع، ثم «الأذونات»، ثم «الكاميرا»، واختر «سماح».';
-        const k = await card('لم يُسمح بفتح الكاميرا', 'لتصوير الصورة من داخل البوابة يلزم السماح بالكاميرا. ' + how, [['retry', 'حاول مرة أخرى', 1], ['gal', 'اختيار من المعرض'], ['x', 'إغلاق']]);
-        if (k === 'retry') { ov.className = ''; open(); } else if (k === 'gal') gallery(); else end(true);
-      } else if (nm === 'NotFoundError' || nm === 'DevicesNotFoundError' || nm === 'OverconstrainedError') {
-        const k = await card('لا توجد كاميرا متاحة', 'لم يتم العثور على كاميرا في هذا الجهاز. يمكنك اختيار صورة من المعرض.', [['gal', 'اختيار من المعرض', 1], ['x', 'إغلاق']]); if (k === 'gal') gallery(); else end(true);
-      } else {
-        try { localStorage.removeItem('osoul-cam-ok'); } catch (_) { }
-        const k = await card('تعذر تشغيل الكاميرا', 'لم تبدأ الكاميرا (' + esc((e && (e.name || e.message)) || 'خطأ غير معروف') + '). أغلق أي تطبيق آخر يستخدم الكاميرا ثم حاول مرة أخرى، أو اختر صورة من المعرض.', [['retry', 'حاول مرة أخرى', 1], ['gal', 'اختيار من المعرض'], ['x', 'إغلاق']]);
-        if (k === 'retry') { ov.className = ''; open(); } else if (k === 'gal') gallery(); else end(true);
-      }
-    }
-  }
-  (async () => {
-    let ok = false; try { ok = localStorage.getItem('osoul-cam-ok') === '1'; } catch (_) { }
-    if (!ok) { const k = await card('السماح باستخدام الكاميرا', 'لتصوير القائمة أو المرفق داخل البوابة نحتاج إلى إذنك لفتح كاميرا الجوال. بعد الضغط على «متابعة» ستظهر رسالة من جوالك، اختر «سماح». لا تُحفظ أي صورة إلا إذا اخترت استخدامها.', [['go', 'متابعة', 1], ['gal', 'اختيار من المعرض'], ['x', 'رجوع']]); if (k === 'gal') return gallery(); if (k !== 'go') return end(true); }
-    open();
-  })();
+  const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('capture', 'environment'); f.style.cssText = 'position:fixed;left:50%;bottom:90px;width:2px;height:2px;opacity:0;pointer-events:none;z-index:2147483000';
+  document.body.appendChild(f); const done = () => setTimeout(() => f.remove(), 0);
+  f.onchange = () => { const x = f.files && f.files[0]; done(); if (x) cb(x); else if (onCancel) onCancel(); };
+  f.addEventListener('cancel', () => { done(); if (onCancel) onCancel(); });
+  f.click();
 }
 /* ---------- المفضلة ولصق القائمة ---------- */
 function cpFavSave() { try { localStorage.setItem(cpFavKey(), JSON.stringify([...CP.fav.values()])); } catch (e) { } }
