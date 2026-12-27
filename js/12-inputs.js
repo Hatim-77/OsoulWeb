@@ -144,7 +144,7 @@ function inpLnDraw(r, k) {
   if (!inpTaxOf(k)) { w.innerHTML = ''; return; }
   let ls = r && Array.isArray(r.lines) && r.lines.length ? r.lines : inpLnRead(); if (!ls.length) ls = [{ d: '', a: r && r.amount ? r.amount : (a && a.value) || '', ac: (r && r.acct) || '' }];
   w.innerHTML = `<label class="mut">أسطر الفاتورة</label><div style="display:grid;gap:8px;margin-top:4px">${ls.map((l, i) => `<div class="inp-lr" style="border:0.5px solid var(--border);border-radius:10px;padding:8px;display:grid;gap:6px">
-    <div style="display:flex;gap:6px"><input class="ld" placeholder="البيان (اختياري)" value="${esc(l.d || '')}" maxlength="120" style="flex:1;min-width:0">${ls.length > 1 ? `<button type="button" class="btn sm" data-inp="ldel" data-i="${i}">حذف السطر</button>` : ''}</div>
+    <div style="display:flex;gap:6px"><input class="ld" placeholder="البيان (اختياري)" value="${esc(l.d || '')}" maxlength="120">${ls.length > 1 ? `<button type="button" class="btn sm" data-inp="ldel" data-i="${i}">حذف السطر</button>` : ''}</div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:6px"><input class="lac" type="hidden" id="inp-la-${i}" value="${esc(l.ac || '')}"><button type="button" class="btn" data-inp="lacc" data-i="${i}" style="display:flex;justify-content:space-between;gap:8px;text-align:start;min-width:0"><span class="lat" style="overflow:hidden;text-overflow:ellipsis">${l.ac ? esc(l.ac) : 'اختر الحساب'}</span><span class="mut">▾</span></button><input class="la" type="number" inputmode="decimal" min="0" step="0.01" placeholder="الإجمالي" value="${esc(l.a)}"></div></div>`).join('')}</div>${ls.length < INP_MAXLN ? '<button type="button" class="btn sm" data-inp="ladd" style="margin-top:6px">إضافة سطر</button>' : ''}`;
   inpLnSum(); inpLnSugg();
 }
@@ -154,9 +154,9 @@ function inpPlDraw(r) {
   const d = inpDlg(), w = d.querySelector('#inp-ln'); if (!w) return;
   let ls = r && Array.isArray(r.goods) && r.goods.length ? r.goods : r && Array.isArray(r.lines) && r.lines.length && r.lines[0] && 'q' in r.lines[0] ? r.lines : inpPlRead(); if (!ls.length) ls = [{ n: '', d: '', q: '', p: '' }];
   const inp = (c, ph, v, ex) => `<input class="${c}" placeholder="${ph}" value="${esc(v)}" ${ex || ''}>`;
-  w.innerHTML = `<label class="mut">الأصناف</label><div style="display:grid;gap:8px;margin-top:4px">${ls.map((l, i) => `<div class="inp-pr" style="border:0.5px solid var(--border);border-radius:10px;padding:8px;display:grid;gap:6px">
-    <div style="display:flex;gap:6px">${inp('pn', 'رقم القطعة', l.n || '', 'maxlength="40" dir="ltr" style="width:9em;text-align:right"')}${inp('pd', 'البيان', l.d || '', 'maxlength="120" style="flex:1;min-width:0"')}${ls.length > 1 ? `<button type="button" class="btn sm" data-inp="ldel" data-i="${i}">حذف</button>` : ''}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center">${inp('pq', 'الكمية', l.q === '' || l.q == null ? '' : l.q, 'type="number" inputmode="decimal" min="0" step="any"')}${inp('pp', 'سعر الوحدة', l.p === '' || l.p == null ? '' : l.p, 'type="number" inputmode="decimal" min="0" step="0.01"')}<span class="mut pt" style="text-align:end"></span></div></div>`).join('')}
+  w.innerHTML = `<label class="mut">الأصناف</label><div class="ipl-w">${ls.map((l, i) => `<div class="inp-pr">
+    <div class="ipl-a">${inp('pn', 'رقم القطعة', l.n || '', 'maxlength="40" dir="ltr" style="text-align:right"')}${inp('pd', 'البيان', l.d || '', 'maxlength="120"')}${ls.length > 1 ? `<button type="button" class="btn sm" data-inp="ldel" data-i="${i}">حذف</button>` : ''}</div>
+    <div class="ipl-b">${inp('pq', 'الكمية', l.q === '' || l.q == null ? '' : l.q, 'type="number" inputmode="decimal" min="0" step="any"')}${inp('pp', 'سعر الوحدة', l.p === '' || l.p == null ? '' : l.p, 'type="number" inputmode="decimal" min="0" step="0.01"')}<span class="mut pt"></span></div></div>`).join('')}
     ${ls.length < INP_MAXPL ? '<button type="button" class="btn sm" data-inp="ladd">+ إضافة صنف</button>' : ''}<p id="inp-pt" class="mut" style="margin:0"></p></div>`;
   inpPlSum(true);
 }

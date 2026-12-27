@@ -35,7 +35,8 @@ themeSet(themeGet());
   const sc = (el, dy) => { for (; el && el !== document.documentElement; el = el.parentElement) { const st = getComputedStyle(el); if (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 1) { if (dy > 0 && el.scrollTop > 0) return true; if (dy < 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true; } } return false; };
   document.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
   document.addEventListener('touchmove', e => { if (e.touches.length > 1) return; const dy = e.touches[0].clientY - y0, de = document.scrollingElement || document.documentElement, top = de.scrollTop <= 0, bot = de.scrollTop + innerHeight >= de.scrollHeight - 1;
-    if (!e.cancelable || sc(e.target, dy)) return; if ((dy > 0 && top) || (dy < 0 && bot)) e.preventDefault(); }, { passive: false });
+    if (!e.cancelable) return; if (document.body.classList.contains('mnu-open')) { if (!sc(e.target, dy)) e.preventDefault(); return; } /* القائمة مفتوحة: السحب لا يحرّك الصفحة الخلفية، ويتحرك داخل القائمة فقط إن كانت أطول من الشاشة */
+    if (sc(e.target, dy)) return; if ((dy > 0 && top) || (dy < 0 && bot)) e.preventDefault(); }, { passive: false });
 })();
 
 /* منع المتصفح من تعبئة البريد المحفوظ في خانات البحث والإدخال العامة */
