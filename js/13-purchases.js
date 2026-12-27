@@ -67,6 +67,7 @@ async function puPvSupplier(name) {
   if (!names.length) return { err: 'المورد «' + name + '» ليس بين موردي فواتير الشراء في أساس. اربطه بمورد موجود قبل الإرسال.' };
   if (names.length > 1) return { err: 'أكثر من مورد يطابق الاسم: ' + names.join(' / ') + '. اكتب الاسم كما في أساس.' };
   const r = await cloud.http('/functions/v1/asas-purchases', { method: 'POST', body: JSON.stringify({ kind: 'shape', id: String(L[0].id) }) });
+  try { await acx.put('shape:last', { at: new Date().toISOString(), invoiceId: String(L[0].id), results: (r && r.results) || null }); } catch (e) { }
   const o = ((r && r.results) || []).find(x => /orignal-data/.test(x.path) && x.status === 200), t = o && o.body;
   const id = puGrab(t, /"supplier":\{"id":(\d+)/); if (!id) return { err: 'تعذّر معرفة رقم المورد في أساس من فاتورته السابقة.' };
   return { id: +id, name: names[0], branchId: String((r && r.branchId) || ''), cc: puGrab(t, /"costCenterId":(\d+)/), wh: puGrab(t, /"warehouseId":(\d+)/) };
@@ -74,7 +75,10 @@ async function puPvSupplier(name) {
 async function puPvItems(goods, defWh) {
   const rf = await dgCall('asas-read', { action: 'refs' }), by = new Map();
   (rf.rows || []).forEach(r => { const k = apvKey(r.itemNo); if (k && !by.has(k)) by.set(k, r); });
-  const hit = goods.map(g => ({ g, r: g.n ? by.get(apvKey(g.n)) : null })), miss = hit.filter(x => !x.r).map(x => x.g);
+  /* رقم القطعة في الفاتورة قد يحمل لاحقة (مثل .CA): نبدأ بالتطابق التام، ثم بأطول رقم أساس يقع داخله (6 خانات فأكثر) إن كان وحيدًا */
+  const find = n => { const q = apvKey(n); if (!q) return null; if (by.has(q)) return by.get(q); let best = [], len = 0; by.forEach((v, k) => { if (k.length >= 6 && q.includes(k)) { if (k.length > len) { len = k.length; best = [v]; } else if (k.length === len) best.push(v); } }); return best.length === 1 ? best[0] : null; };
+  const near = n => { const q = apvKey(n).slice(0, 7), o = []; by.forEach((v, k) => { if (q.length >= 5 && k.startsWith(q) && o.length < 3) o.push(v.itemNo); }); return o; };
+  const hit = goods.map(g => ({ g, r: g.n ? find(g.n) : null })), miss = hit.filter(x => !x.r).map(x => Object.assign({ near: near(x.g.n) }, x.g));
   const need = [...new Set(hit.filter(x => x.r).map(x => String(x.r.itemNo)))], un = {}; hit.forEach(x => { if (x.r && x.r.unitName) un[String(x.r.itemNo)] = x.r.unitName; });
   const idm = new Map(); if (need.length) { const ir = await dgCall('asas-read', { action: 'items', itemNos: need.slice(0, 60), unitNames: un }); (ir.rows || []).forEach(x => { if (x.itemId != null && x.unitId != null && !idm.has(apvKey(x.itemNo))) idm.set(apvKey(x.itemNo), x); }); }
   const rows = [], noId = [];
@@ -89,7 +93,7 @@ async function puPrev() {
   try {
     const S = await puPvSupplier(party); if (S.err) return puPvShow(`<p class="note">${esc(S.err)}</p>`);
     const I = await puPvItems(goods, S.wh), bad = [...I.miss, ...I.noId];
-    if (bad.length) return puPvShow(`<p class="note">توقف الفحص: صنف غير مربوط بأساس. اربطه بصنف موجود ثم أعد المعاينة.</p><ul>${bad.map(x => `<li><bdi dir="ltr">${esc(x.n || '—')}</bdi> ${esc(x.d)}</li>`).join('')}</ul>`);
+    if (bad.length) return puPvShow(`<p class="note">توقف الفحص: صنف غير مربوط بأساس. اربطه بصنف موجود ثم أعد المعاينة.</p><ul>${bad.map(x => `<li><bdi dir="ltr">${esc(x.n || '—')}</bdi> ${esc(x.d)}${x.near && x.near.length ? '<br><span class="mut">أقرب في أساس: <bdi dir="ltr">' + x.near.map(esc).join(' / ') + '</bdi></span>' : ''}</li>`).join('')}</ul>`);
     const wh = I.rows.find(r => r.warehouseId != null); const noWh = I.rows.filter(r => r.warehouseId == null && !S.wh);
     if (noWh.length) return puPvShow('<p class="note">لم يُعرف مستودع بعض الأصناف في أساس.</p>');
     const vr = g('#inp-vr') === '0' ? 0 : 15, br = S.branchId || String(I.branchId || '');
@@ -151,7 +155,7 @@ function puTop() {
 }
 function puTabs() {
   const T = [['inv', 'الفواتير'], ['sup', 'الموردون'], ['pr', 'تغيّر الأسعار']];
-  return '<div class="row" style="gap:8px;margin-bottom:12px">' + T.map(([k, t]) => `<button type="button" class="chip" data-pu="tab" data-k="${k}" style="cursor:pointer;font-family:inherit;padding:4px 14px${PU.tab === k ? ';border-color:var(--accent-fill);font-weight:700' : ''}"${PU.tab === k ? ' aria-pressed="true"' : ''}>${t}</button>`).join('') + '</div>';
+  return '<div class="pu-tabs" role="tablist">' + T.map(([k, t]) => `<button type="button" class="chip pu-tab${PU.tab === k ? ' on' : ''}" data-pu="tab" data-k="${k}"${PU.tab === k ? ' aria-pressed="true"' : ''}>${t}</button>`).join('') + '</div>';
 }
 function puInvRows() {
   const L = puFiltered(), cut = L.slice(0, PU_MAX);
