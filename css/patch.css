@@ -140,3 +140,19 @@ html:root .accb svg{stroke:#6db3ff}
 .bsr-btn{background:rgba(160,130,255,.08);color:var(--ink)}
 @media (max-width:760px){.moment{grid-template-columns:1fr;gap:16px;padding:16px}.tiles.strip{grid-template-columns:1fr}.tiles.strip .tile+.tile{border-inline-start:0;border-top:1px solid var(--line)}.ph h1{font-size:22px}}
 @media print{.ph{display:none!important}}
+
+/* إنشاء عرض (عام / لعميل): بطاقتان مدمجتان بأسلوب بطاقات الرئيسية (hb-t): زاوية مقصوصة وشريط أحمر وظل صلب */
+.qmode{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin:0 0 16px}
+.qmode button{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:7px 14px 7px 10px;border:1.5px solid var(--line);border-radius:14px 14px 14px 4px;background:var(--panel);color:var(--ink2);font:inherit;text-align:start;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s,color .15s}
+.qmode .qm-i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px 10px 10px 3px;background:var(--panel2);color:var(--ink2)}
+.qmode .qm-i svg{width:19px;height:19px}
+.qmode b{flex:1;min-width:0;font:800 14px/1.3 "Cairo",sans-serif}
+.qmode .qm-p{flex:none;display:grid;place-items:center;color:var(--accent)}
+.qmode button.on{border-color:var(--accent-fill);color:var(--ink);box-shadow:3px 3px 0 var(--sh)}
+.qmode button.on::after{content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:4px;border-radius:4px 0 0 4px;background:var(--accent-fill)}
+.qmode button.on .qm-i{background:var(--accent-fill);color:#fff}
+.qmode button.on .qm-p{display:none}
+.qmode button:hover,.qmode button:focus-visible{border-color:var(--accent);color:var(--ink);outline:0}
+.qmode button:not(.on):hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--sh)}
+.qmode button:active{transform:none}
+@media (max-width:430px){.qmode{grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:8px;max-width:none}.qmode button{gap:8px;padding:6px 11px 6px 8px}.qmode .qm-i{width:30px;height:30px}.qmode b{font-size:13px;white-space:nowrap}}
