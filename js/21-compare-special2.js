@@ -38,16 +38,7 @@
     }
     ccSave(); return { n, full };
   });
-  const dbFind = q => {
-    const tk = normAr(q).split(' ').filter(Boolean); if (!tk.length || tk.join('').length < 2) return [];
-    const T = tk.map(t => ({ t, u: t.toUpperCase().replace(/[^A-Z0-9]/g, '') })), out = [], kk = kind === 'toyota' ? 't' : 'n';
-    for (const it of qdbInit()) {
-      if (kind !== 'all' && it.k !== kk) continue; let sc = 0, ok = true;
-      for (const { t, u } of T) { const inD = it.nd.includes(t), pre = u && (it.ns.startsWith(u) || it.nn.startsWith(u)), inN = u && it.nn.includes(u); if (!inD && !inN) { ok = false; break; } sc += pre ? 0 : inD ? 1 : 2; }
-      if (ok) { out.push([sc * 1000 + Math.min(it.desc.length, 299), it]); if (out.length > 4000) break; }
-    }
-    return out.sort((a, b) => a[0] - b[0]).slice(0, 8).map(x => x[1]);
-  };
+  const dbFind = q => qdbFind(q, kind === 'all' ? '' : kind === 'toyota' ? 't' : 'n');
   const compute = () => withKind(() => {
     const fl = files.slice(), cache = {}, allOf = ik => { if (!fl.length) return []; const kk = ik || '-'; if (!cache[kk]) { const pc = ctxPage; if (ik) ctxPage = ik; try { cache[kk] = build(); } finally { ctxPage = pc; } } return cache[kk]; };
     const rows = L().map(it => {
@@ -159,7 +150,7 @@
     d = document.createElement('dialog'); d.id = 'cc-d'; document.body.appendChild(d);
     d.addEventListener('input', e => {
       const t = e.target;
-      if (t.id === 'cc-q') { sugRes = dbFind(t.value); const sg = $('#cc-sug'); sugAct = 0; sg.innerHTML = sugRes.map((x, i) => `<button type="button" class="ccs${i ? '' : ' act'}" data-cc="add" data-i="${i}"><span class="n">${esc(x.no)}</span><span class="d">${esc(x.desc)}</span>${x.price > 0 ? `<b>${nf.format(x.price)}</b>` : ''}</button>`).join(''); }
+      if (t.id === 'cc-q') { sugRes = dbFind(t.value); const sg = $('#cc-sug'); sugAct = 0; sg.innerHTML = sugRes.map((x, i) => `<button type="button" class="ccs${i ? '' : ' act'}" data-cc="add" data-i="${i}"><span class="n">${esc(x.no)}</span><span class="d">${esc(x.desc)}</span>${qdbAv(x)}${x.price > 0 ? `<b>${nf.format(x.price)}</b>` : ''}</button>`).join(''); }
       else if (t.id === 'cc-oq') { ofQ = t.value; clearTimeout(ofT); ofT = setTimeout(() => { const o = $('#cc-ol'); if (o) o.innerHTML = offHtml(); }, 150); }
       else if (t.id === 'cc-pq') { $('#cc-pl').innerHTML = pickHtml(); }
     });

@@ -46,20 +46,30 @@ function inbPick() {
   }; f.click();
 }
 let INB_DRAFT = null, INB_FILE = null, INB_SRC = null, INB_SUP = '';
-/* اقتراحات أثناء الكتابة: أصناف المخزون (بالرقم أو الاسم بأي ترتيب) وأسماء الموردين السابقين. الأسهم وEnter للاختيار */
+/* اقتراحات أثناء الكتابة: أصناف المخزون (بالرقم أو الاسم بأي ترتيب) وموردو النظام المحاسبي مع موردي الطلبات السابقة. الأسهم وEnter للاختيار */
 const inbSug = { 'inb-mn': [], 'inb-s': [] };
 function inbFind(v) {
   const q = normAr(v), k = inbKey(v); if (q.replace(/ /g, '').length < 2) return [];
   const out = []; for (const x of AS.items || []) { const no = inbKey(x.itemNo), pre = k && (no.startsWith(k) || no.replace(/^[A-Z]+(?=\d)/, '').startsWith(k)); if (pre || qHas(x.itemNo + ' ' + (x.itemName || ''), q)) out.push([pre ? 0 : 1, x]); }
   return out.sort((a, b) => a[0] - b[0]).slice(0, 8).map(o => o[1]);
 }
+let inbSupTm = 0, inbSupQ = '', inbSupL = [], inbSupPicked = false; /* آخر بحث عن الموردين في النظام المحاسبي ونتيجته؛ وبعد اختيار مورد لا تُفتح القائمة حتى يكتب الموظف */
+function inbSupAsk(v) {
+  clearTimeout(inbSupTm); const q = v.trim(); if (!q || q === inbSupQ) return;
+  inbSupTm = setTimeout(async () => {
+    let L = []; try { const r = await dgCall('asas-read', { action: 'suppliers', q }); L = ((r && r.suppliers) || []).map(x => String(x.name)); } catch (e) { return; /* تعذّر البحث: تبقى الأسماء السابقة */ }
+    const el = document.getElementById('inb-s'); if (!el || el.value.trim() !== q) return;
+    inbSupQ = q; inbSupL = L; if (document.activeElement === el && INB_SUP.trim() === q && !inbSupPicked) inbSugDraw('inb-s', el.value);
+  }, 350);
+}
+const inbSups = v => [...new Set([...INB.rows.map(r => r.supplier).filter(s => qHas(s, v)), ...(v.trim() === inbSupQ ? inbSupL : inbSupL.filter(s => qHas(s, v)))])].filter(s => s !== v.trim()).slice(0, 8);
 function inbSugDraw(id, v) {
   const box = document.getElementById(id + '-sg'); if (!box) return;
-  const L = inbSug[id] = v == null ? [] : id === 'inb-mn' ? inbFind(v) : [...new Set(INB.rows.map(r => r.supplier))].filter(s => v.trim() && s !== v.trim() && qHas(s, v)).slice(0, 6);
+  const L = inbSug[id] = v == null ? [] : id === 'inb-mn' ? inbFind(v) : v.trim() ? inbSups(v) : [];
   box.innerHTML = L.map((x, i) => `<button type="button" class="ccs${i ? '' : ' act'}" data-inb="pick" data-f="${id}" data-i="${i}">${id === 'inb-mn' ? `<span class="n">${esc(x.itemNo)}</span><span class="d">${esc(x.itemName || '')}</span><b>المتوفر ${stkNf(asAv(x) || 0)}</b>` : `<span class="d">${esc(x)}</span>`}</button>`).join('');
 }
 function inbTake(id, i) {
-  const x = inbSug[id][i], el = document.getElementById(id); if (x == null || !el) return; el.value = id === 'inb-mn' ? x.itemNo : x; if (id === 'inb-s') INB_SUP = x; inbSugDraw(id, null);
+  const x = inbSug[id][i], el = document.getElementById(id); if (x == null || !el) return; el.value = id === 'inb-mn' ? x.itemNo : x; if (id === 'inb-s') { INB_SUP = x; inbSupPicked = true; } inbSugDraw(id, null);
   const nx = document.getElementById(id === 'inb-mn' ? 'inb-mq' : 'inb-mn'); if (nx) { nx.focus(); if (id === 'inb-mn') nx.select(); }
 }
 function inbKeys(e) {
@@ -162,4 +172,4 @@ async function inbClick(e) {
   if (a === 'recv') { try { await cloud.http('/rest/v1/inbound_orders?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) }); toast('سُجّل الاستلام. ستظهر الكمية في المخزون من أساس بعد إدخالها هناك'); await inbLoad(true); inbDraw(); } catch (er) { toast('تعذر التسجيل: ' + ((er && er.message) || '')); } return; }
   if (a === 'cancel') { const r = INB.rows.find(x => x.id === id); const reason = await rsnAsk('إلغاء طلب ' + (r ? r.supplier : ''), 'يُسحب الطلب من «في الطريق». اختر سبب الإلغاء.', RSN_INB, 'إلغاء الطلب'); if (!reason) return; try { await cloud.http('/rest/v1/inbound_orders?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'canceled', cancel_reason: reason }) }); toast('أُلغي الطلب'); await inbLoad(true); inbDraw(); } catch (er) { toast('تعذر الإلغاء: ' + ((er && er.message) || '')); } return; }
 }
-document.addEventListener('input', e => { const t = e.target; if (t && inbSug[t.id]) { if (t.id === 'inb-s') INB_SUP = t.value; inbSugDraw(t.id, t.value); return; } if (t && t.dataset && t.dataset.inbQ != null && INB_DRAFT && INB_DRAFT[+t.dataset.inbQ]) INB_DRAFT[+t.dataset.inbQ].qty = Math.max(1, Math.round(+t.value || 1)); });
+document.addEventListener('input', e => { const t = e.target; if (t && inbSug[t.id]) { if (t.id === 'inb-s') { INB_SUP = t.value; inbSupPicked = false; inbSupAsk(t.value); } inbSugDraw(t.id, t.value); return; } if (t && t.dataset && t.dataset.inbQ != null && INB_DRAFT && INB_DRAFT[+t.dataset.inbQ]) INB_DRAFT[+t.dataset.inbQ].qty = Math.max(1, Math.round(+t.value || 1)); });

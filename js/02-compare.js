@@ -313,13 +313,19 @@ function adviceData(cmp) {
   sus.sort((a, b) => Math.abs(Math.log(b.r)) - Math.abs(Math.log(a.r)));
   return { sus, save, n };
 }
+/* قسم ملاحظات يُفتح ويُطوى بسهم، والعدد ظاهر وهو مطوي. ADV_OPEN يبقيه على حاله عند إعادة رسم الصفحة */
+const ADV_OPEN = new Set();
+function advBox(key, title, src, label, note, n, list) {
+  return `<details class="adv" data-adv="${key}"${ADV_OPEN.has(key) ? ' open' : ''}><summary class="advh"><b>${title}</b><span class="advn${n ? ' w' : ''}" aria-label="${label}: ${n}">${n}</span><svg class="adva" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <p class="advs">${src}</p><div class="advg"><div class="advc ${n ? 'w' : ''}"><div class="l">${label}</div><div class="v">${n}</div><div class="s">${note}</div></div></div>
+    ${list ? `<ul class="advl">${list}</ul>${n > 5 ? `<div class="s">وهناك ${n - 5} أخرى.</div>` : ''}` : ''}</details>`;
+}
+document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.adv; if (k) ADV_OPEN[e.target.open ? 'add' : 'delete'](k); }, true);
 function adviceHtml(cmp, d) {
   if (!cmp.length) return '';
   const { sus } = d || adviceData(cmp);
   const top = sus.slice(0, 5).map(x => { const f = files.find(y => y.id === x.id); return `<li><button type="button" class="advb" data-vsn="${esc(String(x.c.no || x.g.desc).slice(0, 40))}"><b>${esc(x.g.desc.slice(0, 60))}</b><span>${esc(f ? f.name : '')}: ${nf.format(x.c.price)} ر.س، وبقية الأسعار حول ${nf.format(Math.round(x.md))} (${x.r >= 1 ? 'أعلى' : 'أدنى'} بنحو ${x.r >= 1 ? x.r.toFixed(1) : (1 / x.r).toFixed(1)} أضعاف)</span></button></li>`; }).join('');
-  return `<div class="adv"><div class="advh"><b>ملاحظات المساعد</b><small>حسابات إحصائية على أسعار الملفات</small></div>
-    <div class="advg"><div class="advc ${sus.length ? 'w' : ''}"><div class="l">أسعار مشكوك فيها</div><div class="v">${sus.length}</div><div class="s">${sus.length ? 'سعر بعيد جدًا عن بقية الموردين، قد يكون خطأ قراءة. الأصناف المشكوك فيها لا تدخل في حساب التوفير.' : 'لا توجد أسعار شاذة بين الأصناف المشتركة.'}</div></div></div>
-    ${top ? `<ul class="advl">${top}</ul>${sus.length > 5 ? `<div class="s">وهناك ${sus.length - 5} أخرى.</div>` : ''}` : ''}</div>`;
+  return advBox('sus', 'ملاحظات المساعد', 'حسابات إحصائية على أسعار الملفات', 'أسعار مشكوك فيها', sus.length ? 'سعر بعيد جدًا عن بقية الموردين، قد يكون خطأ قراءة. الأصناف المشكوك فيها لا تدخل في حساب التوفير.' : 'لا توجد أسعار شاذة بين الأصناف المشتركة.', sus.length, top);
 }
 /* لحظة الصفحة: فرصة التوفير بخط كبير، وتوزيع الأرخص بين الموردين بشريط بلون كل شركة */
 function momentHtml(adv, wins) {

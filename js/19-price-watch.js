@@ -46,7 +46,5 @@ function pwAdviceHtml(cmp) {
   cmp.forEach(g => Object.entries(g.cells).forEach(([fid, c]) => { const r = pwCell(g.no || c.no, fid, c.price); if (r && r.kind) out.push({ g, fid, c, r }); }));
   out.sort((a, b) => Math.abs(b.r.dev) - Math.abs(a.r.dev));
   const li = out.slice(0, 5).map(x => { const f = files.find(y => y.id === x.fid); return `<li><button type="button" class="advb" data-vsn="${esc(String(x.c.no || x.g.desc).slice(0, 40))}"><b>${esc(x.g.desc.slice(0, 60))}</b><span>${esc(f ? f.name : '')}: ${nf.format(x.c.price)} ر.س، والمعتاد عند ${x.r.n} موردين ${nf.format(Math.round(x.r.med))} (${x.r.dev > 0 ? 'أعلى' : 'أدنى'} بنحو ${Math.round(Math.abs(x.r.dev) * 100)}%)</span></button></li>`; }).join('');
-  return `<div class="adv"><div class="advh"><b>أسعار تخالف المعتاد</b><small>مقارنة بتاريخ أسعار كل قوائم الموردين المحفوظة</small></div>
-    <div class="advg"><div class="advc ${out.length ? 'w' : ''}"><div class="l">أصناف سعرها بعيد عن المعتاد</div><div class="v">${out.length}</div><div class="s">${out.length ? 'تُعلَّم بشارة ▲ أو ▼ بجانب السعر. تحتاج مراجعة قبل الشراء، فقد تكون خطأ قراءة أو فرصة.' : 'أسعار هذه المقارنة ضمن المعتاد لأصنافها.'}</div></div></div>
-    ${li ? `<ul class="advl">${li}</ul>${out.length > 5 ? `<div class="s">وهناك ${out.length - 5} أخرى.</div>` : ''}` : ''}</div>`;
+  return advBox('pw', 'أسعار تخالف المعتاد', 'مقارنة بتاريخ أسعار كل قوائم الموردين المحفوظة', 'أصناف سعرها بعيد عن المعتاد', out.length ? 'تُعلَّم بشارة ▲ أو ▼ بجانب السعر. تحتاج مراجعة قبل الشراء، فقد تكون خطأ قراءة أو فرصة.' : 'أسعار هذه المقارنة ضمن المعتاد لأصنافها.', out.length, li);
 }

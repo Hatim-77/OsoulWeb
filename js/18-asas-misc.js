@@ -43,7 +43,8 @@ async function qcDetails(c) {
 const dgCall = (fn, body) => cloud.http('/functions/v1/' + fn, { method: 'POST', body: JSON.stringify(body) });
 const dgUw = v => (v && typeof v === 'object' && Array.isArray(v._first)) ? v._first : v;
 function dgVal(v, k, d = 0) { v = dgUw(v); if (v && typeof v === 'object' && d < 7) { if (k in v && v[k] != null && typeof v[k] !== 'object') return v[k]; for (const x of Object.values(v)) { const r = dgVal(x, k, d + 1); if (r !== undefined) return r; } } }
-const dgErr = e => esc((e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : (e && e.message) || 'تعذّر التنفيذ'));
+/* الرفض 403: سبب الخادم إن كان عربيًا (مثل «الكتابة غير مفعّلة»)، وإلا فنقص صلاحية */
+const dgErr = e => { const m = String((e && e.message) || ''); return esc(e && e.status === 403 && !/[\u0600-\u06FF]/.test(m) ? 'ليس لحسابك صلاحية لهذا الإجراء.' : m || 'تعذّر التنفيذ'); };
 function dgItemsOf(v, d = 0) { v = dgUw(v); if (Array.isArray(v)) return v.length && v[0] && typeof v[0] === 'object' && 'itemId' in v[0] ? v : []; if (v && typeof v === 'object' && d < 7) for (const x of Object.values(v)) { const r = dgItemsOf(x, d + 1); if (r.length) return r; } return []; }
 const AR = { err: '', rows: [], loaded: false, loading: false, q: '', f: 'all' };
 async function arLoad() {

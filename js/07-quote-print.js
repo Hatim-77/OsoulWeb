@@ -63,12 +63,41 @@ function qcOpen() {
   d.addEventListener('cancel', () => { d.remove(); });
   d.showModal();
 }
-document.addEventListener('input', e => { const t = e.target; if (t.dataset && (t.dataset.qi === 'no' || t.dataset.qi === 'desc')) qdbShow(t); });
+document.addEventListener('input', e => { const t = e.target; if (t.dataset && (t.dataset.qi === 'no' || t.dataset.qi === 'desc') || t.id === 'q-new') qdbShow(t); });
 document.addEventListener('keydown', e => {
   if (!qdbEl || qdbEl.hidden || e.target !== qdbInp) return;
   if (e.key === 'ArrowDown') { e.preventDefault(); qdbMove(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); qdbMove(-1); }
   else if (e.key === 'Enter' || e.key === 'Tab' && !e.shiftKey && qdbRes.length) { if (e.key === 'Enter') { e.preventDefault(); qdbPick(qdbSel); } }
   else if (e.key === 'Escape') qdbHide();
+});
+function qAddEnd() { /* صف جديد في آخر القائمة والمؤشر في رقمه */
+  if (Q.fold) { Q.fold = false; const l = $('#q-list'); if (l) l.hidden = false; const fb = document.querySelector('[data-qact=fold]'); if (fb) { fb.classList.remove('shut'); fb.setAttribute('aria-expanded', 'true'); } qGrowAll(); } Q.q = ''; const si = $('#q-search'); if (si) si.value = ''; if (!Q.no) Q.no = qNewNo(); Q.items.push({ id: uid(), on: true, no: '', desc: '', brand: '', qty: 1, price: 0 });
+  $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); const ins = document.querySelectorAll('#q-rows tr input[data-qi="no"]'); const f = ins[ins.length - 1]; if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); }
+}
+/* خانة الكتابة أعلى الصفحة: تضيف الصنف المختار (أو المكتوب كما هو) وتنقل المؤشر إلى كميته أو سعره */
+function qAddNew(d) {
+  const inp = $('#q-new'), key = x => String(x.no || '').toUpperCase().replace(/[^A-Z0-9]/g, '') || normAr(x.desc), has = Q.items.find(i => key(i) === key(d));
+  qdbHide(); inp.value = ''; Q.q = ''; const si = $('#q-search'); if (si) si.value = '';
+  if (has) toast('الصنف موجود في العرض'); else { qSnap(); if (!Q.no) Q.no = qNewNo(); Q.items.push({ id: uid(), on: true, no: d.no, desc: d.desc, brand: '', qty: 1, price: d.price || 0 }); }
+  $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh();
+  const id = (has || Q.items[Q.items.length - 1]).id, tr = [...document.querySelectorAll('#q-rows tr[data-id]')].find(x => x.dataset.id === id); if (!tr) return inp.focus();
+  const n = qNextIn(tr); qTo(n || inp); tr.scrollIntoView({ block: 'center' });
+}
+document.addEventListener('keydown', e => {
+  if (e.target.id !== 'q-new' || e.key !== 'Enter' || e.defaultPrevented || e.isComposing) return;
+  e.preventDefault(); const v = e.target.value.trim(); if (v) qAddNew(/[\u0600-\u06FF]/.test(v) || !/\d/.test(v) ? { no: '', desc: v } : { no: v, desc: '' });
+});
+/* Enter في أصناف العرض: الرقم أو الاسم ← الكمية ← السعر ← الصف التالي (أو صف جديد بعد الأخير). يعمل بعد معالج الاقتراحات أعلاه: إن اختير اقتراح فقد تولّى التنقل */
+const qTo = e => { if (e) { e.focus(); e.select(); } };
+function qNextIn(tr, from) { const o = ['qty', 'price']; return o.slice(o.indexOf(from) + 1).map(k => tr.querySelector(`[data-qi="${k}"]`)).find(x => x && !x.disabled); }
+document.addEventListener('keydown', e => {
+  const t = e.target, k = t.dataset && t.dataset.qi; if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || !k || k === 'on') return;
+  e.preventDefault(); const tr = t.closest('tr'), v = f => tr.querySelector(`[data-qi="${f}"]`).value.trim();
+  if (k === 'no' && !v('no') && !v('desc')) return qTo(tr.querySelector('[data-qi="desc"]'));
+  const n = qNextIn(tr, k); if (n) return qTo(n);
+  const nx = tr.nextElementSibling; if (nx && nx.dataset.id) return qTo(nx.querySelector('[data-qi="no"]'));
+  if (Q.q.trim() || Q.items.length >= 300 || !(v('no') || v('desc'))) return t.blur(); /* قائمة مصفّاة أو صف فارغ: لا نضيف صفًا */
+  qAddEnd();
 });
 document.addEventListener('focusout', e => { if (e.target === qdbInp) setTimeout(() => { if (document.activeElement !== qdbInp) qdbHide(); }, 120); });
 window.addEventListener('resize', qdbPlace); document.addEventListener('scroll', qdbPlace, true);
@@ -84,13 +113,16 @@ function qWarn() {
   return d === 'mixed' ? 'تنبيه: الأصناف تبدو مختلطة بين نيسان وتويوتا، والنوع المختار ' + QKIND[Q.kind] + '.' : 'تنبيه: معظم الأصناف تبدو ' + QKIND[d] + '، والنوع المختار ' + QKIND[Q.kind] + '.';
 }
 /* حفظ العرض في «عروضي»: يُحدَّث نفس العرض إن حُفظ من قبل بالرقم نفسه */
+/* أصناف عرض محفوظ للتعديل: الكمية من qn (بترتيب الصفوف)، والعروض الأقدم منها بلا كميات فتبدأ بـ 1. وأصناف عروضنا بلا سعر تبقى */
+const qCustOf = c => ({ cust: c.name || '', custId: c.id || '', custNo: c.no || '', cash: !!c.cash, cphone: c.phone || '', caddr: c.addr || '', cvat: c.vat || '' });
+const qItemsOf = f => itemsOf(f, !!f.mine).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: f.qn && +f.qn[it.i] > 0 ? +f.qn[it.i] : 1, price: it.price }));
 function qKeep(silent) {
-  const sel = Q.items.filter(i => i.on && String(i.desc).trim()); if (!sel.length) return false;
-  const rows = [['رقم القطعة', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', i.desc, +i.price || 0])], g = guessMap(rows), sig = 'quote:' + Q.no, name = qTitle() + (Q.na && !qForCust() ? ' - وصل حديثًا' : '') + (qCustMode() && Q.cust ? ' - ' + Q.cust : '') + ' - ' + Q.no, cu = qCustMode() ? { name: Q.cust || '', id: Q.custId || '', no: Q.custNo || '' } : null;
+  const sel = Q.items.filter(i => i.on && String(i.desc || i.no || '').trim()); if (!sel.length) return false;
+  const rows = [['رقم القطعة', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', String(i.desc || '').trim() || i.no, +i.price || 0])], g = guessMap(rows), sig = 'quote:' + Q.no, name = qTitle() + (Q.na && !qForCust() ? ' - وصل حديثًا' : '') + (qCustMode() && Q.cust ? ' - ' + Q.cust : '') + ' - ' + Q.no, cu = qCustMode() ? { name: Q.cust || '', id: Q.custId || '', no: Q.custNo || '', cash: !!Q.cash, phone: Q.cphone || '', addr: Q.caddr || '', vat: Q.cvat || '' } : null, qn = [0, ...sel.map(i => Math.max(1, +i.qty || 1))];
   let f = saved.find(x => x.sig === sig && x.mine);
   const qk = qKind();
-  if (f) { f.rows = rows; f.hdr = g.hdr; f.map = g.map; f.name = name; f.date = Date.now(); f.qk = qk; f.cu = cu; f.na = !!Q.na; f.split = !!Q.split; f.flat = !!Q.flat; }
-  else saved.push({ id: uid(), name, sig, rows, hdr: g.hdr, map: g.map, date: Date.now(), active: false, mine: true, qk, cu, na: !!Q.na, split: !!Q.split, flat: !!Q.flat });
+  if (f) { f.rows = rows; f.hdr = g.hdr; f.map = g.map; f.name = name; f.date = Date.now(); f.qn = qn; f.qk = qk; f.cu = cu; f.na = !!Q.na; f.split = !!Q.split; f.flat = !!Q.flat; }
+  else saved.push({ id: uid(), name, sig, rows, hdr: g.hdr, map: g.map, date: Date.now(), active: false, mine: true, qn, qk, cu, na: !!Q.na, split: !!Q.split, flat: !!Q.flat });
   sync(); save(); return true;
 }
 /* عنوان المستند (يصبح اسم ملف الـPDF) */
@@ -116,7 +148,7 @@ function qPaginate(html) {
     const src = document.createElement('div'); src.innerHTML = html; const qpg = src.querySelector('.qpg'); if (!qpg) return [];
     const probe = document.createElement('div'); probe.style.cssText = 'width:100mm;height:1px'; tmp.appendChild(probe); const mm = probe.offsetWidth / 100; tmp.removeChild(probe);
     const isHead = r => r.classList.contains('qg') || r.classList.contains('qb'), H = qPageH(), LIM = (H - 9) * mm, rows = [...qpg.querySelector('.qtb tbody').children], pages = [];
-    const W = qPageW(), mk = (list, last) => { const pg = document.createElement('div'); pg.className = 'qpage'; if (qIOS()) pg.style.cssText = 'width:' + W + 'mm;padding:2mm 3mm 3mm'; const c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = ''; list.forEach(r => tb.appendChild(r.cloneNode(true))); if (!last) c.querySelectorAll('.qs,.qtot').forEach(x => x.remove()); pg.appendChild(c); return pg; };
+    const W = qPageW(), mk = (list, last) => { const pg = document.createElement('div'); pg.className = 'qpage'; if (qIOS()) pg.style.cssText = 'width:' + W + 'mm;padding:2mm 3mm 3mm'; const c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = ''; list.forEach(r => tb.appendChild(r.cloneNode(true))); if (!last) c.querySelectorAll('.qtot').forEach(x => x.remove()); pg.appendChild(c); return pg; };
     const HS = (() => { const mp = mk([], false); tmp.appendChild(mp); const mtb = mp.querySelector('.qtb tbody'), base = mp.offsetHeight, cl = rows.map(r => mtb.appendChild(r.cloneNode(true))), h = cl.map(r => r.offsetHeight); tmp.removeChild(mp); return { base, h }; })();
     let i = 0;
     while (i < rows.length) {
@@ -184,7 +216,7 @@ function qPrintBoot() {
     var LIM = (296 - 6) * mm, rows = [].slice.call(qpg.querySelector('.qtb tbody').children), pages = [], i = 0;
     function mk(list, last) {
       var pg = document.createElement('div'); pg.className = 'qpage'; var c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = '';
-      list.forEach(function (r) { tb.appendChild(r.cloneNode(true)); }); if (!last) [].forEach.call(c.querySelectorAll('.qs,.qtot'), function (x) { x.parentNode.removeChild(x); }); pg.appendChild(c); return pg;
+      list.forEach(function (r) { tb.appendChild(r.cloneNode(true)); }); if (!last) [].forEach.call(c.querySelectorAll('.qtot'), function (x) { x.parentNode.removeChild(x); }); pg.appendChild(c); return pg;
     }
     while (i < rows.length) {
       var pg = mk([], false), tb = pg.querySelector('.qtb tbody'), list = []; tmp.appendChild(pg);
@@ -266,9 +298,9 @@ document.addEventListener('change', e => {
     if (own) {
       /* عرض سبق حفظه من هذه الصفحة: يُفتح للتعديل بالرقم نفسه. وما كان قيد العمل يُحفظ قبل ذلك */
       if (Q.no !== own) qKeep(true);
-      qSnap(); Q.items = itemsOf(f).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price }));
-      Q.no = own; Q.kind = f.qk || ''; if (f.cu) { Q.cust = f.cu.name || ''; Q.custId = f.cu.id || ''; Q.custNo = f.cu.no || ''; } Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.q = ''; toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه'); render();
-    } else { qSnap(); itemsOf(f).forEach(it => Q.items.push({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price })); qSortItems(Q.sortKey || 'name-asc'); if (!Q.no) Q.no = qNewNo(); toast('أُضيفت أصناف ' + f.name + '. للتراجع اضغط «تراجع»'); render(); }
+      qSnap(); Q.items = qItemsOf(f);
+      Q.no = own; Q.kind = f.qk || ''; if (f.cu) Object.assign(Q, qCustOf(f.cu)); Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.q = ''; toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه'); render();
+    } else { qSnap(); Q.items.push(...qItemsOf(f)); qSortItems(Q.sortKey || 'name-asc'); if (!Q.no) Q.no = qNewNo(); toast('أُضيفت أصناف ' + f.name + '. للتراجع اضغط «تراجع»'); render(); }
   } }
   else if (t.id === 'file-quote') { qImport([...t.files]); t.value = ''; }
 });
@@ -293,7 +325,7 @@ document.addEventListener('click', e => {
     $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); qSave(); toast('رُتّبت الأصناف: ' + b.textContent + '. للتراجع اضغط «تراجع».');
   }
   else if (a === 'fold') { return; Q.fold = !Q.fold; const l = $('#q-list'); if (l) l.hidden = Q.fold; b.classList.toggle('shut', Q.fold); b.setAttribute('aria-expanded', Q.fold ? 'false' : 'true'); b.title = Q.fold ? 'فتح القائمة' : 'طي القائمة'; if (!Q.fold) qGrowAll(); qSave(); }
-  else if (a === 'addend') { if (Q.fold) { Q.fold = false; const l = $('#q-list'); if (l) l.hidden = false; const fb = document.querySelector('[data-qact=fold]'); if (fb) { fb.classList.remove('shut'); fb.setAttribute('aria-expanded', 'true'); } qGrowAll(); } Q.q = ''; const si = $('#q-search'); if (si) si.value = ''; if (!Q.no) Q.no = qNewNo(); Q.items.push({ id: uid(), on: true, no: '', desc: '', brand: '', qty: 1, price: 0 }); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); const ins = document.querySelectorAll('#q-rows tr input[data-qi="no"]'); const f = ins[ins.length - 1]; if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } }
+  else if (a === 'addend') qAddEnd();
   else if (a === 'add') { Q.fold = false; Q.items.unshift({ id: uid(), on: true, no: '', desc: '', brand: '', qty: 1, price: 0 }); Q.q = ''; if (!Q.no) Q.no = qNewNo(); render(); const f = $('#q-rows textarea[data-qi="desc"]'); if (f) f.focus(); }
   else if (a === 'autop') {
     const todo = Q.items.filter(i => !(+i.price > 0)); if (!todo.length) { toast('لا توجد أصناف بلا سعر.'); return; }
@@ -413,11 +445,11 @@ let QSW = null;
 function qSwapEnd() { if (!QSW) return; const b = QSW; QSW = null; Object.keys(Q).forEach(k => delete Q[k]); Object.assign(Q, b.q); DLS = b.dls; }
 function mineDl(id) {
   const f = saved.find(x => x.id === id); if (!f) return;
-  const items = itemsOf(f).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price }));
+  const items = qItemsOf(f);
   if (!items.length) { toast('لا توجد أصناف في هذا العرض'); return; }
   qSwapEnd(); QSW = { q: JSON.parse(JSON.stringify(Q)), dls: DLS, busy: false }; DLS = null;
   const own = /^quote:/.test(f.sig || '') ? f.sig.slice(6) : '', dt = new Date(f.date || Date.now()), p2 = n => String(n).padStart(2, '0');
-  Object.assign(Q, { items, no: own || Q.no, kind: f.qk || '', na: !!f.na, split: !!f.split, flat: !!f.flat, cust: '', phone: '', cvat: '', q: '', date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) });
+  Object.assign(Q, { items, no: own || Q.no, kind: f.qk || '', na: !!f.na, split: !!f.split, flat: !!f.flat, ...qCustOf(f.cu || {}), mode: f.cu ? 'cust' : 'gen', gen: !f.cu, q: '', date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) });
   qSortItems(QSW.q.sortKey || 'name-asc');
   dlOpen('q'); const d = document.getElementById('dl-d');
   if (d && d.open) d.addEventListener('close', () => { if (QSW && !QSW.busy) qSwapEnd(); }, { once: true }); else qSwapEnd();

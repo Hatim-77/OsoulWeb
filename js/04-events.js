@@ -56,7 +56,6 @@ function flushName() {
   const f = saved.find(x => x.id === nameId); nameId = null;
   if (f) { if (!f.mine) names.set(f.sig, (f.name || '').trim()); save(); f.mine ? render() : refreshResults(); }
 }
-document.addEventListener('keydown', e => { const t = e.target; if (e.key === 'Enter' && !e.defaultPrevented && !e.isComposing && t.dataset && t.dataset.qi && t.type !== 'checkbox' && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) { e.preventDefault(); t.blur(); } }); /* Enter في أي خانة من أصناف عرض السعر يُنهي التعديل ويحفظه */
 /* بحث بالصورة في صفحة المقارنة: تُقرأ الأرقام من عرض مطبوع أو قطعة، ثم يبحث المستخدم عن أي رقم منها */
 function vsDlg(html) { let d = document.getElementById('vs-d'); if (!d) { d = document.createElement('dialog'); d.id = 'vs-d'; d.style.maxWidth = '520px'; d.style.width = '94vw'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-vsx]')) d.close(); }); }
   d.innerHTML = `<div class="h"><b>البحث بالصورة</b><button class="btn sm" type="button" data-vsx="1">إغلاق</button></div><div class="b" style="padding:14px 18px">${html}</div>`; if (!d.open) d.showModal(); return d; }

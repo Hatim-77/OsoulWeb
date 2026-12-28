@@ -9,21 +9,28 @@
   const pickTable = () => { if (lastT && document.body.contains(lastT) && lastT.scrollHeight - lastT.clientHeight >= 60 && vis(lastT) > 70) return lastT; let best = null, bv = 100; document.querySelectorAll('.tw').forEach(w => { if (w.scrollHeight - w.clientHeight < 60) return; const v = vis(w); if (v > bv) { bv = v; best = w; } }); return (lastT = best); };
   const mk = (id, left, title, pickT, min, fit) => {
     const r = document.createElement('div'); r.className = 'srail'; r.id = id; r.style.left = left; r.title = title; r.hidden = true; r.setAttribute('aria-hidden', 'true'); r.innerHTML = '<span class="st"></span>'; document.body.appendChild(r);
-    const th = r.firstChild; let tg = null, drag = false, tm = 0;
+    const th = r.firstChild; let tg = null, drag = false, tm = 0, goal = null, step = 0, lim = Infinity, grab = 0;
     const upd = () => {
-      if (!drag) tg = pickT(); const rg = tg ? rngOf(tg) : 0, off = !tg || rg < (typeof min === 'function' ? min() : min) || !!document.querySelector('dialog[open]') || !!document.getElementById('cp-ov');
+      if (!drag && goal === null) tg = pickT(); const rg = tg ? rngOf(tg) : 0, off = !tg || (id === 'srail-t' && innerWidth <= 760) || rg < (typeof min === 'function' ? min() : min) || !!document.querySelector('dialog[open]') || !!document.getElementById('cp-ov');
       if (!off && fit) { const b = tg.getBoundingClientRect(), t0 = Math.max(b.top, 8) + 6, b0 = Math.min(b.bottom, innerHeight - (innerWidth <= 760 ? 125 : 20)) - 6; if (b0 - t0 < 60) { r.hidden = true; return; } r.style.top = t0 + 'px'; r.style.bottom = 'auto'; r.style.height = (b0 - t0) + 'px'; r.style.left = Math.max(b.left - 20, 6) + 'px'; /* بجانب حافة الجدول من الخارج، فلا يغطي العمود الأخير */ }
       if (!off && id === 'srail-p' && innerWidth > 760) { /* شريط الصفحة يبدأ تحت الشريط العلوي (خط القسم) لا من أعلى الشاشة */
         const sd = document.querySelector('html.nx .side'), sb = sd ? sd.getBoundingClientRect() : null;
         r.style.top = (sb && sb.width > innerWidth * 0.6 && sb.bottom > 0 ? Math.round(sb.bottom) + 8 : 10) + 'px'; }
       if (r.hidden !== off) r.hidden = off; if (off) return;
-      th.style.transform = 'translateY(' + Math.max(0, Math.min(1, posOf(tg) / rg)) * (r.clientHeight - th.offsetHeight) + 'px)';
+      th.style.transform = 'translateY(' + Math.max(0, Math.min(1, (goal === null ? posOf(tg) : goal) / rg)) * (r.clientHeight - th.offsetHeight) + 'px)';
     };
-    const mv = e => { const b = r.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientY - b.top - th.offsetHeight / 2) / (b.height - th.offsetHeight))); put(tg, k * rngOf(tg)); upd(); };
-    r.addEventListener('pointerdown', e => { tg = pickT(); if (!tg) return; drag = true; clearTimeout(tm); try { r.setPointerCapture(e.pointerId); } catch (_) { } r.classList.add('on'); mv(e); e.preventDefault(); });
+    /* السحب: المقبض يتبع الإصبع فورًا، والصفحة تلحقه مرة في كل إطار. وفي اللمس تُحدّ الخطوة بأقل من نصف الشاشة، فقفزة أكبر منها تسبق رسم الآيفون للمحتوى فيظهر فارغًا */
+    const run = () => { step = 0; if (goal === null || !tg) return; const p = posOf(tg), d = goal - p; put(tg, Math.abs(d) <= lim ? goal : p + Math.sign(d) * lim); const n = posOf(tg); if (Math.abs(goal - n) > 1 && n !== p) step = requestAnimationFrame(run); else if (!drag) goal = null; };
+    const mv = e => { const b = r.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientY - b.top - grab) / (b.height - th.offsetHeight))); goal = k * rngOf(tg); if (!step) step = requestAnimationFrame(run); upd(); };
+    r.addEventListener('pointerdown', e => {
+      tg = pickT(); if (!tg) return; drag = true; clearTimeout(tm); lim = e.pointerType === 'mouse' ? Infinity : innerHeight * 0.4; const h = th.getBoundingClientRect(), y = e.clientY - h.top; grab = y >= 0 && y <= h.height ? y : th.offsetHeight / 2; /* الإمساك بالمقبض لا يحرّك الصفحة */
+      try { r.setPointerCapture(e.pointerId); } catch (_) { } r.classList.add('on'); mv(e); e.preventDefault(); });
     r.addEventListener('pointermove', e => { if (drag) mv(e); });
-    const end = () => { drag = false; clearTimeout(tm); tm = setTimeout(() => r.classList.remove('on'), 1200); };
+    /* التوسّع بمرور المؤشر للفأرة وحدها: على الجوال كان المقبض يبقى متسعًا بعد اللمس */
+    r.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { clearTimeout(tm); r.classList.add('on'); } }); r.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) r.classList.remove('on'); });
+    const end = () => { drag = false; if (!step) goal = null; clearTimeout(tm); tm = setTimeout(() => r.classList.remove('on'), 1200); };
     r.addEventListener('pointerup', end); r.addEventListener('pointercancel', end);
+    document.addEventListener('touchstart', e => { if (!drag && goal !== null && !r.contains(e.target)) { cancelAnimationFrame(step); step = 0; goal = null; } }, { passive: true });
     return upd;
   };
   const ups = [mk('srail-p', '0px', 'الصفحة', pg, () => isPortal(page) ? 100 : 500), mk('srail-t', '28px', 'الأصناف', pickTable, 60, true), mk('srail-c', '0px', 'الصفحة', () => document.body.classList.contains('cpmode') ? document.getElementById('cp') : null, 300)];

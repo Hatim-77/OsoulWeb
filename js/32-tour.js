@@ -89,8 +89,9 @@ const TOURS={
  downloads:{title:'التنزيلات',go:()=>{},steps:[
   {sel:'#dlb',t:'«التنزيلات»: كل ملف PDF أو Excel تصدّره تجده هنا.'}]},
  manual:{title:'إضافة صنف يدويًا',go:GO('quote'),steps:[
+  {sel:'#q-new',t:'اكتب رقم الصنف أو اسمه، واختر من الاقتراحات ليُضاف إلى العرض.'},
   {sel:'button:has-text("إضافة صنف يدوياً")',t:'«إضافة صنف يدويًا»: أضف صنفًا لم يرد في ملفك.'},
-  {sel:'tbody tr:first-child input',act:()=>{const b=[...document.querySelectorAll('button')].find(x=>x.innerText.includes('إضافة صنف يدوياً'));b&&b.click()},t:'يُضاف صف جديد: اكتب اسم الصنف وسعره.'}]},
+  {sel:'tbody tr:first-child input',act:()=>{const b=[...document.querySelectorAll('button')].find(x=>x.innerText.includes('إضافة صنف يدوياً'));b&&b.click()},t:'اكتب رقم الصنف أو اسمه واختر من الاقتراحات، ثم Enter ينقلك إلى الكمية فالسعر فالصف التالي.'}]},
  hideprices:{title:'إخفاء الأسعار',go:GO('quote'),steps:[
   {sel:'label.sw',t:'فعّل «إزالة الأسعار» لإخفائها من العرض دون حذفها.'}]},
  undo:{title:'التراجع',go:GO('quote'),steps:[

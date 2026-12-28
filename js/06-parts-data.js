@@ -7554,11 +7554,22 @@ Y90919-02265SACAA	كويل كرولا 09/05 مكينة صغيرة +يارس 13/0
 Y90919-02266SACAA	كويل كامري + 2006/2003 رافور +12/06 بريفيا ياباني ساكا	35	t`;
 let QDB = null;
 const qdbInit = () => QDB || (QDB = QDB_RAW.split('\n').map(l => { const [no, desc, price, k] = l.split('\t'), nn = no.toUpperCase().replace(/[^A-Z0-9]/g, ''); return { no, desc, price: +price || 0, k, nn, ns: nn.replace(/^[A-Z]+(?=\d)/, ''), nd: normAr(desc) }; }));
-function qdbFind(q) {
+/* أصناف المخزون المتصل بنفس شكل قاعدة القطع: تُكمل ما ليس في القاعدة، ومنها «المتوفر» لكل رقم. تُبنى مرة لكل قراءة مخزون */
+let qdbStk = { src: null, by: new Map(), more: [] };
+function qdbStock() {
+  if (qdbStk.src === STK.items) return qdbStk;
+  const db = new Set(qdbInit().map(i => i.nn)), sell = new Map((AS.items || []).map(i => [i.itemNo, +i.sellingPrice || 0])), by = new Map(), more = [];
+  STK.items.forEach(i => { const no = String(i.part_no || ''), nn = no.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!nn) return; const x = { no, desc: i.name || '', price: sell.get(i.part_no) || 0, k: i.br, nn, ns: nn.replace(/^[A-Z]+(?=\d)/, ''), nd: normAr(i.name || ''), qty: i.qty }; by.set(nn, x); if (!db.has(nn)) more.push(x); });
+  return qdbStk = { src: STK.items, by, more };
+}
+const qdbAv = it => it.qty != null ? `<span class="qda${it.qty > 0 ? '' : ' no'}">المتوفر ${stkNf(it.qty)}</span>` : '';
+/* br: 'n' نيسان أو 't' تويوتا أو فارغ للكل */
+function qdbFind(q, br) {
   const toks = normAr(q).split(' ').filter(Boolean); if (!toks.length || toks.join('').length < 2) return [];
   const T = toks.map(t => ({ t, u: t.toUpperCase().replace(/[^A-Z0-9]/g, '') })), out = [];
-  for (const it of qdbInit()) {
-    let sc = 0, ok = true;
+  const st = stkOn() ? qdbStock() : { by: new Map(), more: [] };
+  for (const it of st.more.length ? qdbInit().concat(st.more) : qdbInit()) {
+    if (br && it.k !== br) continue; let sc = 0, ok = true;
     for (const { t, u } of T) {
       const inD = it.nd.includes(t), pre = u && (it.ns.startsWith(u) || it.nn.startsWith(u)), inN = u && it.nn.includes(u);
       if (!inD && !inN) { ok = false; break; }
@@ -7566,7 +7577,7 @@ function qdbFind(q) {
     }
     if (ok) { out.push([sc * 1000 + (it.price > 0 ? 0 : 300) + Math.min(it.desc.length, 299), it]); if (out.length > 4000) break; }
   }
-  return out.sort((a, b) => a[0] - b[0]).slice(0, 8).map(x => x[1]);
+  return out.sort((a, b) => a[0] - b[0]).slice(0, 8).map(([, it]) => { const s = st.by.get(it.nn); return s ? { ...it, price: it.price || s.price, qty: s.qty } : it; });
 }
 let qdbEl = null, qdbRes = [], qdbSel = 0, qdbInp = null;
 function qdbHide() { if (qdbEl) qdbEl.hidden = true; qdbRes = []; qdbInp = null; }
@@ -7581,15 +7592,15 @@ function qdbShow(inp) {
   const res = qdbFind(inp.value); qdbInp = inp; qdbRes = res; qdbSel = 0;
   if (!qdbEl) { qdbEl = document.createElement('div'); qdbEl.id = 'qdb'; qdbEl.setAttribute('role', 'listbox'); qdbEl.addEventListener('mousedown', e => { e.preventDefault(); const r = e.target.closest('[data-qdb]'); if (r) qdbPick(+r.dataset.qdb); }); document.body.appendChild(qdbEl); }
   if (!res.length) { qdbHide(); return; }
-  qdbEl.innerHTML = res.map((it, i) => `<div class="qdbr${i ? '' : ' on'}" role="option" data-qdb="${i}"><span class="qdn" dir="ltr">${esc(it.no)}</span><span class="qdd">${esc(it.desc)}</span><b class="qdp">${it.price > 0 ? qNum.format(it.price) : '-'}</b></div>`).join('');
+  qdbEl.innerHTML = res.map((it, i) => `<div class="qdbr${i ? '' : ' on'}" role="option" data-qdb="${i}"><span class="qdn" dir="ltr">${esc(it.no)}</span><span class="qdd">${esc(it.desc)}</span>${qdbAv(it)}<b class="qdp">${it.price > 0 ? qNum.format(it.price) : '-'}</b></div>`).join('');
   qdbEl.hidden = false; qdbPlace();
 }
 function qdbMove(d) { qdbSel = (qdbSel + d + qdbRes.length) % qdbRes.length; qdbEl.querySelectorAll('.qdbr').forEach((e, i) => { e.classList.toggle('on', i === qdbSel); if (i === qdbSel) e.scrollIntoView({ block: 'nearest' }); }); }
 function qdbPick(i) {
-  const d = qdbRes[i], inp = qdbInp; if (!d || !inp) return; const tr = inp.closest('tr'), it = tr && Q.items.find(x => x.id === tr.dataset.id); if (!it) return;
+  const d = qdbRes[i], inp = qdbInp; if (!d || !inp) return; if (inp.id === 'q-new') return qAddNew(d); const tr = inp.closest('tr'), it = tr && Q.items.find(x => x.id === tr.dataset.id); if (!it) return;
   qSnap(); it.no = d.no; it.desc = d.desc; if (d.price > 0) it.price = d.price; it.on = true;
   const set = (k, v) => { const e = tr.querySelector(`[data-qi="${k}"]`); if (e) e.value = v; };
   set('no', it.no); set('desc', it.desc); set('price', it.price || ''); const ta = tr.querySelector('textarea'); if (ta) qGrow(ta);
-  qdbHide(); qRefresh(); const pr = tr.querySelector('[data-qi="price"]'); if (pr) { pr.focus(); pr.select(); }
+  qdbHide(); qRefresh(); qTo(qNextIn(tr));
 }
 
