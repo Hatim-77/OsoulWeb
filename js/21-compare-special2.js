@@ -2,7 +2,8 @@
 {
   const CCK = 'usool-cc', MAXN = 400;
   /* لكل قسم عدة مقارنات مسمّاة: { cur: معرّف المقارنة الحالية, lists: [{ id, name, items }] } */
-  const normS = o => { if (Array.isArray(o)) o = { lists: [{ id: uid(), name: 'مقارنة 1', items: o }] }; if (!o || !Array.isArray(o.lists) || !o.lists.length) o = { lists: [{ id: uid(), name: 'مقارنة 1', items: [] }] }; o.lists.forEach(l => { if (!l.id) l.id = uid(); if (!Array.isArray(l.items)) l.items = []; if (!l.name) l.name = 'مقارنة'; }); if (!o.lists.some(l => l.id === o.cur)) o.cur = o.lists[0].id; return o; };
+  const freeName = ls => { let i = 1; while (ls.some(l => l.name === 'مقارنة ' + i)) i++; return 'مقارنة ' + i; };
+  const normS = o => { if (Array.isArray(o)) o = { lists: [{ id: uid(), name: 'مقارنة 1', items: o }] }; if (!o || !Array.isArray(o.lists) || !o.lists.length) o = { lists: [{ id: uid(), name: 'مقارنة 1', items: [] }] }; o.lists.forEach(l => { if (!l.id) l.id = uid(); if (!Array.isArray(l.items)) l.items = []; if (!l.name) l.name = 'مقارنة'; }); o.lists.forEach((l, i) => { if (/^مقارنة \d+$/.test(l.name) && o.lists.findIndex(x => x.name === l.name) < i) l.name = freeName(o.lists); }); if (!o.lists.some(l => l.id === o.cur)) o.cur = o.lists[0].id; return o; };
   let CC = {}, v0 = {}; try { v0 = JSON.parse(localStorage.getItem(CCK) || 'null') || {}; } catch (_) { }
   CC.nissan = normS(v0.nissan); CC.toyota = normS(v0.toyota); CC.all = normS(v0.all);
   const ccSave = () => { try { localStorage.setItem(CCK, JSON.stringify(CC)); } catch (_) { } };
@@ -81,7 +82,7 @@
   const pickHtml = () => { const ix = pickItems(); return ix.length ? ix.map(i => `<label><input type="checkbox" data-ccs="${i}" ${pickSel.has(i) ? 'checked' : ''}><span style="flex:1;min-width:0">${esc(pickIts[i].desc)}<span class="no" dir="ltr" style="display:block">${esc(pickIts[i].no)}</span></span></label>`).join('') : '<p class="note" style="padding:10px 12px;margin:0">لا نتائج.</p>'; };
   const tabsHtml = () => { const st = S(); return `<div class="cctabs">${st.lists.map(l => l.id === st.cur && renaming ? `<input id="cc-rn" class="cctab" value="${esc(l.name)}" maxlength="40" aria-label="اسم المقارنة">` : `<button type="button" class="cctab${l.id === st.cur ? ' on' : ''}" data-cc="tab" data-id="${l.id}">${esc(l.name)}<small>${l.items.length}</small></button>`).join('')}${st.lists.length < 20 ? '<button type="button" class="cctab add" data-cc="newl" title="مقارنة جديدة" aria-label="مقارنة جديدة">+</button>' : ''}</div>`; };
   const focusRn = () => { const r = $('#cc-rn'); if (r) { r.focus(); r.select(); } };
-  const commitRn = () => { if (!renaming) return; const r = $('#cc-rn'); renaming = false; if (r && r.value.trim()) { cur().name = r.value.trim().slice(0, 40); ccSave(); } const t = $('#cc-tabs'); if (t) t.innerHTML = tabsHtml(); };
+  const commitRn = () => { if (!renaming) return; const r = $('#cc-rn'); renaming = false; if (r && r.value.trim()) { cur().name = r.value.trim().slice(0, 40); ccSave(); } const t = $('#cc-tabs'); if (t) t.innerHTML = tabsHtml(); const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); };
   const exportXl = () => {
     const { fl, rows } = compute(); if (!rows.length) { toast('القائمة فارغة'); return; }
     const multi = fl.length > 1, hd = ['#', 'الصنف', 'الرقم', ...fl.map(f => f.name), ...(multi ? ['الفرق', 'الأرخص عند'] : [])], aoa = [hd];
@@ -108,25 +109,58 @@
     const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, 'المقارنة');
     try { xlsxToDl(wb, ('مقارنة-خاصة-' + KIND_AR[kind] + '-' + cur().name).replace(/[\\/:*?"<>|]/g, '-') + '.xlsx'); } catch (e) { toast('تعذر إنشاء الملف.'); }
   };
-  const barHtml = () => `<button type="button" class="btn" data-cc="offers">إضافة من العروض</button><button type="button" class="btn" data-cc="file">رفع ملف</button><button type="button" class="btn bsr-btn" data-cc="vis" id="cc-visb">${typeof bsrIco === 'function' ? bsrIco('idle') : ''}قراءة بصير</button>${L().length ? '<button type="button" class="btn" data-cc="xl">تنزيل Excel</button><button type="button" class="btn primary" data-cc="save">حفظ المقارنة</button>' : ''}<button type="button" class="btn link" data-cc="ren">إعادة تسمية</button><button type="button" class="btn link" data-cc="dell">${armD ? 'اضغط مرة أخرى للتأكيد' : 'حذف المقارنة'}</button>${L().length ? `<button type="button" class="btn link" data-cc="clear">${armed ? 'اضغط مرة أخرى للتأكيد' : 'مسح الأصناف'}</button><span class="cnt" style="margin-inline-start:auto"><b>${L().length}</b> صنف</span>` : ''}`;
+  let pdfBusy = false;
+  const exportPdf = async () => {
+    if (pdfBusy) return; const { fl, rows } = compute(); if (!rows.length) { toast('القائمة فارغة'); return; }
+    const multi = fl.length > 1, land = fl.length > 4, cols = fl.map(f => xlHex(colorOf(f))), nm = id => (fl.find(f => f.id === id) || {}).name;
+    const bg = (h, x) => ` style="background:#${h}!important;${x || ''}"`, base = land ? [3, 20, 13] : [5, 30, 16], tail = multi ? (land ? [6, 11] : [8, 14]) : [], left = 100 - [...base, ...tail].reduce((a, b) => a + b, 0);
+    const cell = (g, f, k) => { const c = g && g.cells[f.id], m = multi && g && g.count > 1; if (!c) return `<td${bg(xlTint(cols[k], .12))}>—</td>`; return m && c.price === g.min ? `<td${bg('C9F2D4', 'color:#0B6B2A!important;font-weight:700')}>${nf.format(c.price)}</td>` : `<td${bg(m && c.price === g.max ? 'FAD4D4' : xlTint(cols[k], .12))}>${nf.format(c.price)}</td>`; };
+    const com = multi ? rows.filter(r => r.g && fl.every(f => r.g.cells[f.id])) : [];
+    pdfBusy = true; toast('جارٍ تجهيز ملف PDF...');
+    try {
+      await docTablePdf({
+        title: 'مقارنة خاصة — ' + cur().name, meta: 'التاريخ: ' + byDateS() + ' • ' + KIND_AR[kind] + ' • عدد الأصناف: ' + rows.length + ' • الموردون: ' + fl.length, land,
+        cols: [...base, ...fl.map(() => left / (fl.length || 1)), ...tail],
+        head: `<tr><th>#</th><th>الصنف</th><th>الرقم</th>${fl.map((f, k) => `<th${bg(cols[k], 'white-space:normal;overflow-wrap:anywhere;color:#' + xlInk(cols[k]) + '!important')}>${esc(f.name)}</th>`).join('')}${multi ? '<th>الفرق</th><th>الأرخص عند</th>' : ''}</tr>`,
+        rows: rows.map(({ it, g }, i) => `<tr><td>${i + 1}</td><td class="r">${esc(it.desc)}</td><td class="n" dir="ltr">${esc(it.no)}</td>${fl.map((f, k) => cell(g, f, k)).join('')}${multi ? `<td>${g && g.count > 1 ? nf.format(g.diff) : ''}</td><td>${g && g.count > 1 && g.best ? esc(g.best.map(nm).filter(Boolean).join('، ')) : ''}</td>` : ''}</tr>`),
+        foot: com.length ? `<tr class="tot"><td></td><td class="r" colspan="2">المجموع (أصناف عند كل الشركات: ${com.length})</td>${fl.map(f => `<td>${nf.format(com.reduce((a, r) => a + r.g.cells[f.id].price, 0))}</td>`).join('')}<td></td><td></td></tr>` : ''
+      }, ('مقارنة-خاصة-' + KIND_AR[kind] + '-' + cur().name).replace(/[\\/:*?"<>|]/g, '-') + '.pdf');
+    } catch (e) { toast('تعذر إنشاء ملف PDF'); } finally { pdfBusy = false; }
+  };
+  let upBusy = false;
+  const barHtml = () => `<button type="button" class="btn" data-cc="offers">إضافة من العروض</button><button type="button" class="btn bsr-btn" data-cc="file" id="cc-up" title="صورة أو PDF أو Excel"${upBusy ? ' disabled' : ''}>${typeof bsrIco === 'function' ? bsrIco('idle') : ''}${upBusy ? 'جارٍ القراءة…' : 'رفع الأصناف'}</button>${L().length ? '<button type="button" class="btn" data-cc="xl">تنزيل Excel</button><button type="button" class="btn" data-cc="pdf">تنزيل PDF</button><button type="button" class="btn primary" data-cc="save">حفظ المقارنة</button>' : ''}<button type="button" class="btn link" data-cc="ren">إعادة تسمية</button>${L().length || (S().lists.length > 1 && !isAuto(cur())) ? `<button type="button" class="btn link" data-cc="dell">${armD ? 'اضغط مرة أخرى للتأكيد' : 'حذف المقارنة'}</button>` : ''}${L().length ? `<button type="button" class="btn link" data-cc="clear">${armed ? 'اضغط مرة أخرى للتأكيد' : 'مسح الأصناف'}</button><span class="cnt" style="margin-inline-start:auto"><b>${L().length}</b> صنف</span>` : ''}`;
+  /* «إضافة من العروض»: قائمة العروض، ومع البحث تظهر الأصناف المطابقة من عروض كل الموردين (الأرخص أولًا لكل رقم) */
+  let ofQ = '', ofHit = [], ofT = 0; const ofIt = new Map(), ofItems = f => { const h = ofIt.get(f.id); if (h && h.r === f.rows) return h.it; const it = itemsOf(f); ofIt.set(f.id, { r: f.rows, it }); return it; };
+  const offsOf = () => saved.filter(f => !f.mine && (kind === 'all' || (kind === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota'))).sort((a, b) => (b.date || 0) - (a.date || 0));
+  const offHtml = () => {
+    const offs = offsOf(), q = normAr(ofQ); ofHit = [];
+    if (q.replace(/ /g, '').length < 2) return offs.length ? offs.map(f => `<div class="hprow"><div><div class="h-n">${esc(f.name)}</div><div class="h-m">${fmtWhen(f.date)} · ${ofItems(f).length} صنف</div></div><button type="button" class="btn sm primary" data-cc="offer" data-id="${f.id}">اختيار الأصناف</button></div>`).join('') : '<p class="note">لا توجد عروض في مقارنة ' + KIND_AR[kind] + '.</p>';
+    offs.forEach(f => ofItems(f).forEach(x => { if (qHas(x.desc + ' ' + x.no, q)) ofHit.push({ f, x, k: normNo(x.no) || normAr(x.desc) }); }));
+    const n = ofHit.length, sup = new Set(ofHit.map(h => h.f.id)).size, pr = h => +h.x.price > 0 ? +h.x.price : Infinity;
+    ofHit.sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : 0) || (pr(a) === pr(b) ? 0 : pr(a) - pr(b))); ofHit = ofHit.slice(0, 200);
+    const inL = new Set(L().map(x => normNo(x.no) || normAr(x.desc)));
+    return n ? `<p class="note" style="margin:0 0 4px">النتائج: ${n} · في ${sup} من أصل ${offs.length} من العروض${n > 200 ? '، يُعرض أول 200' : ''}</p>` + ofHit.map((h, i) => `<div class="hprow"><div style="min-width:0"><div class="h-n">${esc(h.x.desc || h.x.no)}</div>${h.x.no ? `<div class="no" dir="ltr" style="text-align:right">${esc(h.x.no)}</div>` : ''}<div class="h-m">${esc(h.f.name)} · ${fmtWhen(h.f.date).split(' · ')[0]}</div></div><div class="ccpr"><b>${+h.x.price > 0 ? nf.format(h.x.price) : '—'}</b><button type="button" class="btn sm${inL.has(h.k) ? '' : ' primary'}" data-cc="ofadd" data-i="${i}"${inL.has(h.k) ? ' disabled' : ''}>${inL.has(h.k) ? 'مضاف' : 'إضافة'}</button></div></div>`).join('') : '<p class="note">لا يوجد في عروض الموردين.</p>';
+  };
   const body = () => {
     if (view === 'offers') {
-      const offs = saved.filter(f => !f.mine && (kind === 'all' || (kind === 'toyota' ? f.kind === 'toyota' : f.kind !== 'toyota'))).sort((a, b) => (b.date || 0) - (a.date || 0));
-      return `<button type="button" class="btn sm" data-cc="back">رجوع</button><div style="margin-top:10px">${offs.length ? offs.map(f => `<div class="hprow"><div><div class="h-n">${esc(f.name)}</div><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div></div><button type="button" class="btn sm primary" data-cc="offer" data-id="${f.id}">اختيار الأصناف</button></div>`).join('') : '<p class="note">لا توجد عروض في مقارنة ' + KIND_AR[kind] + '.</p>'}</div>`;
+      return `<div class="ccbar" style="margin-top:0"><button type="button" class="btn sm" data-cc="back">رجوع</button></div><input type="search" id="cc-oq" placeholder="ابحث برقم الصنف أو اسمه في كل العروض" aria-label="بحث في كل العروض" value="${esc(ofQ)}" autocomplete="off"><div id="cc-ol" style="margin-top:10px">${offHtml()}</div>`;
     }
     if (view === 'items') return `<div class="ccbar" style="margin-top:0"><button type="button" class="btn sm" data-cc="offers">رجوع</button><b>${esc(pickF ? pickF.name : '')}</b></div><input type="search" id="cc-pq" placeholder="ابحث في أصناف هذا العرض" autocomplete="off"><div class="ccbar"><button type="button" class="btn sm" data-cc="selall">تحديد الكل</button><button type="button" class="btn sm" data-cc="selnone">إلغاء الكل</button><button type="button" class="btn sm primary" data-cc="addsel" id="cc-addsel">إضافة المحدد (${pickSel.size})</button></div><div class="ccp" id="cc-pl">${pickHtml()}</div>`;
-    return `<div id="cc-tabs">${tabsHtml()}</div><p class="note" style="margin:0 0 8px">أصناف تختارها بنفسك، وتُقارن أسعارها عند شركات ${KIND_AR[kind]} الفعّالة في المقارنة.</p>
+    return `<div id="cc-tabs">${tabsHtml()}</div>
     <input type="search" id="cc-q" placeholder="اكتب أول رقمين من رقم الصنف أو اسمه" autocomplete="off"><div class="ccsug" id="cc-sug"></div>
     <div class="ccbar" id="cc-bar">${barHtml()}</div>
-    <input type="file" id="cc-file" hidden multiple accept=".pdf,.xlsx,.xls,.xlsm,.csv,.txt"><input type="file" id="cc-vis" hidden accept="image/*,.pdf"><div id="cc-res">${table()}</div>`;
+    <input type="file" id="cc-file" hidden multiple accept="image/*,.pdf,.xlsx,.xls,.xlsm,.csv,.txt"><div id="cc-res">${table()}</div>`;
   };
   const draw = () => { d.innerHTML = `<div class="h"><b>مقارنة خاصة</b><div class="cck" role="tablist" aria-label="نوع الأصناف">${['nissan', 'toyota', 'all'].map(k => `<button type="button" role="tab" aria-selected="${k === kind}" class="${k === kind ? 'on' : ''}" data-cc="kind" data-k="${k}">${k === 'all' ? 'الكل' : KIND_AR[k]}<small>${CC[k].lists.reduce((n, l) => n + l.items.length, 0)}</small></button>`).join('')}</div><button type="button" class="btn sm" data-cc="close">إغلاق</button></div><div class="b">${body()}</div>`; };
+  /* المقارنة الفارغة بلا اسم خاص تُزال وحدها عند تركها، فلا تحتاج زر حذف */
+  const isAuto = l => /^مقارنة \d+$/.test(l.name), ccTidy = () => { const st = S(), k = st.lists.filter(l => l.items.length || !isAuto(l) || l.id === st.cur || upBusy); if (k.length < st.lists.length) { st.lists = k; ccSave(); } };
   const redrawRes = () => { const r = $('#cc-res'); if (r) r.innerHTML = table(); const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); const tb = $('#cc-tabs'); if (tb && !renaming) tb.innerHTML = tabsHtml(); d.querySelectorAll('.cck button').forEach(x => { const sm = x.querySelector('small'); if (sm) sm.textContent = CC[x.dataset.k].lists.reduce((n, l) => n + l.items.length, 0); }); };
   const mk = () => {
     d = document.createElement('dialog'); d.id = 'cc-d'; document.body.appendChild(d);
     d.addEventListener('input', e => {
       const t = e.target;
       if (t.id === 'cc-q') { sugRes = dbFind(t.value); const sg = $('#cc-sug'); sugAct = 0; sg.innerHTML = sugRes.map((x, i) => `<button type="button" class="ccs${i ? '' : ' act'}" data-cc="add" data-i="${i}"><span class="n">${esc(x.no)}</span><span class="d">${esc(x.desc)}</span>${x.price > 0 ? `<b>${nf.format(x.price)}</b>` : ''}</button>`).join(''); }
+      else if (t.id === 'cc-oq') { ofQ = t.value; clearTimeout(ofT); ofT = setTimeout(() => { const o = $('#cc-ol'); if (o) o.innerHTML = offHtml(); }, 150); }
       else if (t.id === 'cc-pq') { $('#cc-pl').innerHTML = pickHtml(); }
     });
     d.addEventListener('keydown', e => {
@@ -140,27 +174,28 @@
     d.addEventListener('change', async e => {
       const t = e.target;
       if (t.dataset && t.dataset.ccs !== undefined) { const i = +t.dataset.ccs; if (t.checked) pickSel.add(i); else pickSel.delete(i); const b = $('#cc-addsel'); if (b) b.textContent = `إضافة المحدد (${pickSel.size})`; }
-      else if (t.id === 'cc-vis') {
-        /* «قراءة بصير»: تصوير ورقة أصناف أو اختيار صورة/PDF، فيستخرج بصير أرقام القطع وأسماءها وتُضاف إلى القائمة لتراجعها وتحذف ما لا تريده */
-        const f = t.files && t.files[0]; t.value = ''; if (!f) return; if (f.size > 25 * 1048576) { toast('حجم الملف أكبر من 25 ميغابايت'); return; }
-        const vb = $('#cc-visb'); if (vb) { vb.disabled = true; vb.dataset.t = vb.innerHTML; vb.textContent = 'بصير يقرأ…'; } toast('«بصير» يقرأ الملف، قد يستغرق دقيقة');
-        try {
-          const lines = await cpFileLines(f), items = lines.slice(0, 300).map(l => ({ no: String(l.part || '').trim(), desc: String(l.hint || '').trim() })).filter(x => x.no);
-          if (!items.length) { toast('لم يجد «بصير» أرقام قطع في الملف. صوّره مستقيمًا وواضحًا.'); }
-          else { const res = addItems(items, kindOfItems(items) === 'toyota' ? 'toyota' : 'nissan'); redrawRes(); toast(res.n ? 'قرأ «بصير» ' + items.length + ' من الأصناف، وأُضيف منها ' + res.n + (res.full ? ' (بلغت القائمة حدها ' + MAXN + ')' : '') + '. راجعها واحذف ما لا تريد' : res.full ? 'بلغت القائمة حدها' : 'الأصناف المقروءة موجودة في القائمة'); }
-        } catch (er) { toast(er && er.xls ? 'صيغة xls القديمة غير مدعومة. استخدم xlsx أو PDF أو صورة.' : typeof visErr === 'function' ? visErr(er) : 'تعذرت القراءة'); }
-        const vb2 = $('#cc-visb'); if (vb2) { vb2.disabled = false; if (vb2.dataset.t) vb2.innerHTML = vb2.dataset.t; }
-      }
       else if (t.id === 'cc-file') {
-        const fs = [...t.files]; t.value = ''; let n = 0, full = false, bad = false;
-        for (const f of fs) {
-          const r = await fileToRows(f); if (!r) continue;
-          const rows = r.rows.filter(x => x.some(c => String(c ?? '').trim() !== '')).slice(0, 20000).map(x => x.map(c => typeof c === 'number' ? c : String(c ?? '')));
-          if (!rows.length) continue; const g = guessMap(rows), tmp = { rows, hdr: g.hdr, map: g.map };
-          if (tmp.map.no < 0 && tmp.map.desc < 0) { bad = true; continue; }
-          const res = addItems(itemsOf(tmp, true), kindOfItems(itemsOf(tmp, true)) === 'toyota' ? 'toyota' : 'nissan'); n += res.n; full = full || res.full;
-        }
-        redrawRes(); toast(n ? 'أُضيف ' + n + ' صنف' + (full ? ' (بلغت القائمة حدها ' + MAXN + ' صنف)' : '') : bad ? 'لم أتعرف على أعمدة الملف' : 'لم أجد أصنافًا جديدة في الملف');
+        /* رفع واحد لكل الأنواع: الجداول وPDF النصي تُقرأ هنا، والصور وPDF الممسوح (أو غير المفهوم) يقرؤها «بصير» */
+        const fs = [...t.files]; t.value = ''; if (!fs.length || upBusy) return; let n = 0, ai = 0, full = false, err = '';
+        const bar = () => { const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); }, k0 = kind, c0 = S().cur, put = its => { /* الإضافة للمقارنة التي بدأ منها الرفع ولو انتقل المستخدم إلى غيرها أثناء القراءة */
+          const k1 = kind; kind = k0; const st = S(), c1 = st.cur; if (st.lists.some(l => l.id === c0)) { st.cur = c0; const r = addItems(its, kindOfItems(its) === 'toyota' ? 'toyota' : 'nissan'); n += r.n; full = full || r.full; st.cur = c1; ccSave(); } kind = k1; };
+        upBusy = true; bar();
+        try {
+          for (const f of fs) {
+            const nm = f.name || '', img = /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|heic|gif)$/i.test(nm), pdf = /\.pdf$/i.test(nm); let its = [];
+            if (!img) {
+              const r = await fileToRows(f), rows = r ? r.rows.filter(x => x.some(c => String(c ?? '').trim() !== '')).slice(0, 20000).map(x => x.map(c => typeof c === 'number' ? c : String(c ?? ''))) : [];
+              if (rows.length) { const g = guessMap(rows); if (g.map.no >= 0 || g.map.desc >= 0) its = itemsOf({ rows, hdr: g.hdr, map: g.map }, true); }
+            }
+            if (!its.length && (img || pdf)) {
+              if (f.size > 25 * 1048576) { err = 'حجم الملف أكبر من 25 ميغابايت'; continue; }
+              toast('«بصير» يقرأ الملف، قد يستغرق دقيقة');
+              try { its = (await cpFileLines(f)).slice(0, 300).map(l => ({ no: String(l.part || '').trim(), desc: String(l.hint || '').trim() })).filter(x => x.no); ai += its.length; } catch (er) { err = typeof visErr === 'function' ? visErr(er) : 'تعذرت القراءة'; continue; }
+            }
+            if (its.length) put(its); else err = err || 'لم أجد أصنافًا في الملف';
+          }
+        } finally { upBusy = false; bar(); }
+        redrawRes(); toast(n ? 'أُضيف ' + n + ' صنف' + (full ? ' (بلغت القائمة حدها ' + MAXN + ' صنف)' : '') + (ai ? '، راجع ما قرأه «بصير»' : '') + (err ? '. ' + err : '') : full ? 'بلغت القائمة حدها' : err || 'الأصناف موجودة في القائمة');
       }
     });
     d.addEventListener('click', e => {
@@ -171,15 +206,16 @@
       else if (a === 'rm') { const i = L().findIndex(x => x.id === t.dataset.id); if (i >= 0) { L().splice(i, 1); ccSave(); redrawRes(); } }
       else if (a === 'clear') { if (!armed) { armed = true; clearTimeout(armT); armT = setTimeout(() => { armed = false; if (d.open && view === 'main') draw(); }, 3000); draw(); } else { armed = false; ccSnap(cur()); cur().items = []; ccSave(); draw(); } }
       else if (a === 'kind') { if (t.dataset.k === kind) return; kind = t.dataset.k; view = 'main'; renaming = armed = armD = false; draw(); }
-      else if (a === 'tab') { S().cur = t.dataset.id; ccSave(); renaming = false; armed = armD = false; draw(); }
-      else if (a === 'newl') { ccSnap(cur()); const l = { id: uid(), name: 'مقارنة ' + (S().lists.length + 1), items: [] }; S().lists.push(l); S().cur = l.id; ccSave(); renaming = true; draw(); focusRn(); }
+      else if (a === 'tab') { S().cur = t.dataset.id; ccSave(); ccTidy(); renaming = false; armed = armD = false; draw(); }
+      else if (a === 'newl') { ccSnap(cur()); const l = { id: uid(), name: freeName(S().lists), items: [] }; S().lists.push(l); S().cur = l.id; ccTidy(); ccSave(); renaming = true; draw(); focusRn(); }
       else if (a === 'ren') { renaming = true; $('#cc-tabs').innerHTML = tabsHtml(); focusRn(); }
       else if (a === 'save') { if (!L().length) return; const n = ccSnap(cur()); const st = S(); st.lists = st.lists.filter(l => l.id !== st.cur); if (!st.lists.length) st.lists.push({ id: uid(), name: 'مقارنة 1', items: [] }); st.cur = st.lists[0].id; ccSave(); draw(); toast('حُفظت المقارنة الخاصة رقم ' + (n || '') + ' في «المقارنات السابقة»'); }
       else if (a === 'dell') { if (!armD) { armD = true; clearTimeout(armDT); armDT = setTimeout(() => { armD = false; const b = $('#cc-bar'); if (d.open && view === 'main' && b) b.innerHTML = barHtml(); }, 3000); const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); } else { armD = false; const st = S(); ccSnap(cur()); st.lists = st.lists.filter(l => l.id !== st.cur); if (!st.lists.length) st.lists.push({ id: uid(), name: 'مقارنة 1', items: [] }); st.cur = st.lists[0].id; ccSave(); draw(); toast('حُذفت المقارنة'); } }
       else if (a === 'xl') exportXl();
+      else if (a === 'pdf') exportPdf();
       else if (a === 'file') $('#cc-file').click();
-      else if (a === 'vis') $('#cc-vis').click();
-      else if (a === 'offers') { view = 'offers'; draw(); }
+      else if (a === 'offers') { if (view === 'main') ofQ = ''; view = 'offers'; draw(); }
+      else if (a === 'ofadd') { const h = ofHit[+t.dataset.i]; if (!h) return; const r = addItems([h.x], h.f.kind); $('#cc-ol').innerHTML = offHtml(); redrawRes(); toast(r.n ? 'أُضيف الصنف' : r.full ? 'بلغت القائمة حدها' : 'الصنف موجود في القائمة'); }
       else if (a === 'back') { view = 'main'; draw(); }
       else if (a === 'offer') { pickF = saved.find(x => x.id === t.dataset.id) || null; if (!pickF) return; pickIts = itemsOf(pickF); pickSel = new Set(); view = 'items'; draw(); }
       else if (a === 'selnone') { pickSel.clear(); $('#cc-pl').innerHTML = pickHtml(); const b = $('#cc-addsel'); if (b) b.textContent = `إضافة المحدد (${pickSel.size})`; }
@@ -187,6 +223,6 @@
       else if (a === 'addsel') { if (!pickSel.size) { toast('حدّد أصنافًا أولًا'); return; } const r = addItems([...pickSel].sort((x, y) => x - y).map(i => pickIts[i]), pickF && pickF.kind); view = 'main'; draw(); toast(r.n ? 'أُضيف ' + r.n + ' صنف' + (r.full ? ' (بلغت القائمة حدها ' + MAXN + ' صنف)' : '') : 'الأصناف المحددة موجودة في القائمة'); }
     });
   };
-  document.addEventListener('click', e => { const b = e.target.closest('[data-cc="open"]'); if (!b) return; if (!d) mk(); kind = page === 'toyota' ? 'toyota' : page === 'all' ? 'all' : 'nissan'; view = 'main'; armed = armD = renaming = false; draw(); if (!d.open) d.showModal(); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-cc="open"]'); if (!b) return; if (!d) mk(); kind = page === 'toyota' ? 'toyota' : page === 'all' ? 'all' : 'nissan'; view = 'main'; armed = armD = renaming = false; ccTidy(); draw(); if (!d.open) d.showModal(); });
 }
 

@@ -442,6 +442,7 @@ tickV(() => { if (cpOn() && !CP) location.reload(); }, 1500);
 
 
 /* تفاصيل الحساب: الاسم والبريد أو الجوال والدور */
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'acct' && e.target.dataset.acct) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', e => {
   if (!e.target.closest('[data-acct]') || !cloud.sess) return;
   let d = document.getElementById('acct-d');

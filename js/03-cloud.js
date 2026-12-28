@@ -188,7 +188,7 @@ function renderAcct() {
   const el = $('#acct'); if (!el) return; el.hidden = !cloud.on; if (!cloud.on) return;
   if (!cloud.sess) { el.classList.remove('mini'); el.removeAttribute('data-gear'); el.removeAttribute('data-acct'); el.title = ''; el.innerHTML = `<span>${cloud.state === 'expired' ? 'انتهت الجلسة، سجّل الدخول من جديد.' : 'لتظهر عروضك على كل أجهزتك'}</span><button class="btn primary" id="acct-in">تسجيل الدخول للمزامنة</button>`; return; }
   const nm = String(cloud.sess.name || '').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\s]+/g, ' ').trim() || (HIDE_ACC.includes(String(cloud.sess.email || '').toLowerCase()) ? 'الحساب الرئيسي' : idShow(cloud.sess.email)) || 'الحساب';
-  el.hidden = false; el.classList.add('mini'); el.setAttribute('data-acct', '1'); el.removeAttribute('data-gear'); el.title = 'تفاصيل الحساب';
+  el.hidden = false; el.classList.add('mini'); el.setAttribute('data-acct', '1'); el.removeAttribute('data-gear'); el.title = 'الحساب: ' + nm; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', el.title);
   el.innerHTML = `<span class="nm">${esc(nm)}</span>${cloud.state === 'bad' ? '<i class="dot bad" title="تعذرت المزامنة"></i>' : ''}`;
 }
 const lgMsg = m => (/invalid login|invalid_credentials/i.test(m) ? 'رقم الجوال أو البريد أو كلمة المرور غير صحيحة.' : /already|registered/i.test(m) ? 'هذا البريد مسجّل من قبل، اضغط «دخول».' : /password.*(least|short|weak)|weak/i.test(m) ? 'كلمة المرور ضعيفة، استخدم 6 أحرف على الأقل.' : /valid email|invalid.*email/i.test(m) ? 'البريد الإلكتروني غير صحيح.' : /failed to fetch|network/i.test(m) ? 'تعذر الاتصال بالخادم. تأكد من الإنترنت.' : /confirm/i.test(m) ? 'أكّد بريدك الإلكتروني من الرسالة المرسلة إليك ثم سجّل الدخول.' : 'تعذر تسجيل الدخول: ' + m);

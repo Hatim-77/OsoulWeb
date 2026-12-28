@@ -30,8 +30,6 @@ document.addEventListener('click', e => {
   else if (t.id === 'pick') $('#file-in').click();
   else if (t.id === 'aibtn') { if (aiBusy) { toast('جارٍ قراءة ملف، انتظر انتهاءه'); } else $('#ai-in').click(); }
   else if (t.id === 'pick-mine') $('#file-mine').click();
-  else if (t.id === 'pastebtn') { ui.paste = !ui.paste; render(); }
-  else if (t.id === 'padd') { const tx = $('#ptext').value; if (!tx.trim()) { toast('الصق النص أولاً'); return; } ui.paste = false; addRows(parseText(tx), $('#pname').value.trim() || 'شركة ' + (files.length + 1)); }
   else if (t.id === 'frombtn') hpOpen();
   else if (t.dataset.hpadd) { const f = saved.find(x => x.id === t.dataset.hpadd); if (f) { f.active = true; sync(); save(); render(); hpOpen(); toast('أُضيف «' + f.name + '» إلى المقارنة'); } }
   else if (t.id === 'clear') { if (!files.length) { toast('المقارنة الحالية فارغة، ارفع ملفات العروض لبدء مقارنة'); return; } const c = cmpSnap(files.slice()); files.forEach(f => { f.active = false; }); sync(); save(); render(); if (c) toast('حُفظت المقارنة رقم ' + c.no + ' في «المقارنات السابقة» وأُفرغت الصفحة'); }

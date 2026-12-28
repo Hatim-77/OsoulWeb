@@ -12,7 +12,7 @@
     const th = r.firstChild; let tg = null, drag = false, tm = 0;
     const upd = () => {
       if (!drag) tg = pickT(); const rg = tg ? rngOf(tg) : 0, off = !tg || rg < (typeof min === 'function' ? min() : min) || !!document.querySelector('dialog[open]') || !!document.getElementById('cp-ov');
-      if (!off && fit) { const b = tg.getBoundingClientRect(), t0 = Math.max(b.top, 8) + 6, b0 = Math.min(b.bottom, innerHeight - (innerWidth <= 760 ? 125 : 20)) - 6; if (b0 - t0 < 60) { r.hidden = true; return; } r.style.top = t0 + 'px'; r.style.bottom = 'auto'; r.style.height = (b0 - t0) + 'px'; r.style.left = Math.max(b.left + 4, 30) + 'px'; }
+      if (!off && fit) { const b = tg.getBoundingClientRect(), t0 = Math.max(b.top, 8) + 6, b0 = Math.min(b.bottom, innerHeight - (innerWidth <= 760 ? 125 : 20)) - 6; if (b0 - t0 < 60) { r.hidden = true; return; } r.style.top = t0 + 'px'; r.style.bottom = 'auto'; r.style.height = (b0 - t0) + 'px'; r.style.left = Math.max(b.left - 20, 6) + 'px'; /* بجانب حافة الجدول من الخارج، فلا يغطي العمود الأخير */ }
       if (!off && id === 'srail-p' && innerWidth > 760) { /* شريط الصفحة يبدأ تحت الشريط العلوي (خط القسم) لا من أعلى الشاشة */
         const sd = document.querySelector('html.nx .side'), sb = sd ? sd.getBoundingClientRect() : null;
         r.style.top = (sb && sb.width > innerWidth * 0.6 && sb.bottom > 0 ? Math.round(sb.bottom) + 8 : 10) + 'px'; }
@@ -32,7 +32,7 @@
 }
 
 /* ---------- الدوائر الحكومية: قائمة مواقع تُفتح داخل التطبيق ---------- */
-{ const GOV = [
+{ const GOV0 = [
   ['وزارة التجارة', 'https://mc.gov.sa'],
   ['هيئة الزكاة والضريبة والجمارك', 'https://zatca.gov.sa'],
   ['فسح', 'https://fasah.sa'],
@@ -53,14 +53,25 @@
   ['منصة معروف', 'https://maroof.sa'],
   ['وزارة الداخلية', 'https://moi.gov.sa']
 ];
-  let d = document.getElementById('gov-d');
+  /* القائمة محفوظة لكل شركة في السحابة (null = الأصلية)، ويعدّلها الحساب الرئيسي وحده */
+  let GOV = GOV0, gOk = false, gEd = false, gBusy = false, d = document.getElementById('gov-d');
+  const host = u => u.replace(/^https?:\/\/(www\.)?/, '');
+  const load = async () => { try { const r = await cloud.http('/rest/v1/rpc/company_gov_get', { method: 'POST', body: '{}' }); gOk = !!r; if (r) GOV = Array.isArray(r.list) ? r.list : GOV0; } catch (_) { gOk = false; } };
+  const save = async (next, msg) => { if (gBusy) return false; gBusy = true; try { await cloud.http('/rest/v1/rpc/company_save_gov', { method: 'POST', body: JSON.stringify({ p_gov: next }) }); GOV = next || GOV0; list(); toast(msg); return true; } catch (_) { toast('تعذر الحفظ، أعد المحاولة'); return false; } finally { gBusy = false; } };
+  const add = async () => { const n = d.querySelector('#gov-n').value.trim(), v = d.querySelector('#gov-u').value.trim(); if (n.length < 2) return toast('اكتب اسم الجهة');
+    let u = ''; try { const x = new URL(/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : 'https://' + v); if (/^https?:$/.test(x.protocol) && /\.[^.]{2,}$/.test(x.hostname)) u = x.href.replace(/\/$/, ''); } catch (_) { }
+    if (!u) return toast('الرابط غير صحيح'); if (GOV.some(g => host(g[1]) === host(u))) return toast('هذه الجهة موجودة في القائمة'); await save([...GOV, [n, u]], 'أُضيفت الجهة'); };
+  const del = async i => { const g = GOV[i]; if (g && await uiConfirm('حذف جهة', 'تُحذف «' + g[0] + '» من القائمة لكل الموظفين.', 'حذف', true)) await save(GOV.filter(x => x !== g), 'حُذفت الجهة'); };
   const mk = () => { d = document.createElement('dialog'); d.id = 'gov-d'; document.body.appendChild(d);
-    d.addEventListener('click', e => { const t = e.target.closest('[data-gx]'); if (e.target === d) d.close(); else if (t) { const a = t.dataset.gx; if (a === 'close') d.close(); else if (a === 'back') list(); else if (a === 'copy') { const u = t.dataset.u; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('نُسخ الرابط، الصقه في متصفحك'), () => { uiAsk('نسخ الرابط', 'انسخ الرابط من الحقل التالي:', { input: true, value: u, ltr: true, ok: 'تم' }); }); } else if (a === 'try') { const p = d.querySelector('.gpane'); if (p) { p.outerHTML = `<iframe class="gfr" src="${esc(t.dataset.u)}" referrerpolicy="no-referrer" allow="fullscreen" title="${esc(t.dataset.t)}"></iframe><p class="note gn">إن ظهرت الصفحة فارغة فالموقع يمنع العرض هنا، فارجع إلى «القائمة» وافتحه من «فتح الموقع».</p>`; } } else if (a === 'ext') { const W = Math.min(1200, screen.availWidth - 40), H = Math.min(850, screen.availHeight - 60); const w = window.open(t.dataset.u, 'gov_win', `popup=yes,width=${W},height=${H},left=${Math.round((screen.availWidth - W) / 2)},top=${Math.round((screen.availHeight - H) / 2)}`); if (!w) toast('منع المتصفح النافذة المنبثقة، اسمح بها للموقع ثم أعد المحاولة'); else { try { w.opener = null; } catch (x) { } } } else { const g = GOV[+a]; if (g) openWin(g[1]); } } });
+    d.addEventListener('click', e => { const t = e.target.closest('[data-gx]'); if (e.target === d) d.close(); else if (t) { const a = t.dataset.gx; if (a === 'close') d.close(); else if (a === 'edit') { gEd = !gEd; list(); } else if (a === 'add') add(); else if (a === 'del') del(+t.dataset.i); else if (a === 'reset') uiConfirm('استعادة القائمة الأصلية', 'تُلغى كل إضافاتك وحذوفاتك.', 'استعادة', true).then(y => { if (y) save(null, 'استُعيدت القائمة الأصلية'); }); else { const g = GOV[+a]; if (g) openWin(g[1]); } } });
+    d.addEventListener('keydown', e => { if (e.key === 'Enter' && /^gov-[nu]$/.test(e.target.id)) { e.preventDefault(); add(); } });
     d.addEventListener('input', e => { if (e.target.id === 'gov-q') { const q = normAr(e.target.value); d.querySelectorAll('.gv').forEach(b => { b.hidden = !!q && !qHas(b.textContent, q); }); } }); };
-  const list = () => { d.classList.remove('gfull'); d.innerHTML = `<div class="h"><b>الدوائر الحكومية</b><button class="btn sm" data-gx="close" type="button">إغلاق</button></div><div class="b"><input id="gov-q" type="search" placeholder="ابحث عن جهة" aria-label="بحث"><div class="gvl">${GOV.map((g, i) => `<button type="button" class="gv" data-gx="${i}"><span>${esc(g[0])}</span><small>${esc(g[1].replace(/^https?:\/\/(www\.)?/, ''))}</small></button>`).join('')}</div></div>`; };
+  const list = () => { const can = gOk && ME && ME.role === 'admin', ed = can && gEd;
+    d.innerHTML = `<div class="h"><b>الدوائر الحكومية</b><span class="gb">${can ? `<button class="btn sm" data-gx="edit" type="button">${ed ? 'تم' : 'تعديل'}</button>` : ''}<button class="btn sm" data-gx="close" type="button">إغلاق</button></span></div><div class="b">`
+      + (ed ? `<div class="gadd"><input id="gov-n" type="text" maxlength="80" placeholder="اسم الجهة" aria-label="اسم الجهة"><input id="gov-u" type="text" inputmode="url" maxlength="300" dir="ltr" placeholder="example.gov.sa" aria-label="رابط الموقع"><button class="btn primary" data-gx="add" type="button">إضافة</button></div>` : '<input id="gov-q" type="search" placeholder="ابحث عن جهة" aria-label="بحث">')
+      + `<div class="gvl">${GOV.map((g, i) => { const t = `<span>${esc(g[0])}</span><small>${esc(host(g[1]))}</small>`; return ed ? `<div class="gv ged"><div>${t}</div><button type="button" class="btn sm" data-gx="del" data-i="${i}" aria-label="حذف ${esc(g[0])}">حذف</button></div>` : `<button type="button" class="gv" data-gx="${i}">${t}</button>`; }).join('') || '<p class="note">لا توجد جهات.</p>'}</div>${ed && GOV !== GOV0 ? '<button class="btn sm" style="margin-top:12px" data-gx="reset" type="button">استعادة القائمة الأصلية</button>' : ''}</div>`; };
   const openWin = u => { const W = Math.min(1200, screen.availWidth - 40), H = Math.min(850, screen.availHeight - 60); const w = window.open(u, 'gov_win', `popup=yes,width=${W},height=${H},left=${Math.round((screen.availWidth - W) / 2)},top=${Math.round((screen.availHeight - H) / 2)}`); if (!w) toast('منع المتصفح النافذة المنبثقة، اسمح بها للموقع ثم أعد المحاولة'); else { try { w.opener = null; } catch (x) { } } };
-  const view = i => { const g = GOV[i]; d.classList.add('gfull'); d.innerHTML = `<div class="h"><b>${esc(g[0])}</b><span class="gb"><button class="btn sm" data-gx="back" type="button">القائمة</button><button class="btn sm" data-gx="close" type="button">إغلاق</button></span></div><div class="gpane" style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center"><b style="font-size:1.1em">${esc(g[0])}</b><span class="mut" dir="ltr">${esc(g[1].replace(/^https?:\/\/(www\.)?/, ''))}</span><p class="note" style="max-width:420px;margin:0">أغلب المواقع الحكومية تمنع عرضها داخل التطبيق لأسباب أمنية، فتظهر الصفحة فارغة. افتح الموقع في نافذته، أو جرّب العرض هنا.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn primary" data-gx="ext" data-u="${esc(g[1])}" type="button">فتح الموقع</button><button class="btn" data-gx="try" data-u="${esc(g[1])}" data-t="${esc(g[0])}" type="button">جرّب العرض هنا</button></div></div>`; };
-  document.addEventListener('click', e => { if (!e.target.closest('[data-gov]')) return; e.preventDefault(); if (!d) mk(); list(); if (!d.open) d.showModal(); }); }
+  document.addEventListener('click', e => { if (!e.target.closest('[data-gov]')) return; e.preventDefault(); if (!d) mk(); gEd = false; if (gOk) list(); else { d.innerHTML = '<div class="h"><b>الدوائر الحكومية</b><button class="btn sm" data-gx="close" type="button">إغلاق</button></div><div class="b"><p class="note">جارٍ التحميل…</p></div>'; load().then(list); } if (!d.open) d.showModal(); }); }
 
 /* ---------- معاينة عرض السعر في نافذة عائمة تبقى مفتوحة أثناء التنقل بين الأقسام ---------- */
 let qpvEl = null;

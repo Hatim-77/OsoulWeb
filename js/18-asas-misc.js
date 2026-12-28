@@ -104,8 +104,8 @@ async function asDocView(type, id, no) {
     const need = {}; it.forEach(x => { if (x && x.itemNo != null) need[x.itemNo] = (need[x.itemNo] || 0) + nn(x.quantity); });
     const draw = (stk, stkErr) => {
       const neg = it.filter(x => x && stk && stk[x.itemNo] != null && need[x.itemNo] > nn(stk[x.itemNo]));
-      const negNos = new Set(neg.map(x => x.itemNo));
-      const sumLine = stkErr ? `<p class="note">تعذّر قراءة المخزون للمقارنة: ${esc(stkErr)}</p>` : !stk ? '<p class="sub">جارٍ مقارنة الكميات بالمخزون…</p>' : negNos.size ? `<p class="note" style="border-color:#7c5cff"><b>${negNos.size}</b> من الأصناف سيُباع بالسالب (الكمية المطلوبة أكبر من المتوفر في المخزون).</p>` : '<p class="sub">كل الأصناف كمياتها متوفرة في المخزون.</p>';
+      const negNos = new Set(neg.map(x => x.itemNo)), unk = stk ? Object.keys(need).filter(n => stk[n] == null).length : 0, unkT = unk ? ` تعذّرت قراءة رصيد <b>${unk}</b> من الأصناف.` : '';
+      const sumLine = stkErr ? `<p class="note">تعذّر قراءة المخزون للمقارنة: ${esc(stkErr)}</p>` : !stk ? '<p class="sub">جارٍ مقارنة الكميات بالمخزون…</p>' : negNos.size ? `<p class="note" style="border-color:#7c5cff"><b>${negNos.size}</b> من الأصناف سيُباع بالسالب (الكمية المطلوبة أكبر من المتوفر في المخزون).${unkT}</p>` : unk ? `<p class="note">${unkT}</p>` : '<p class="sub">كل الأصناف كمياتها متوفرة في المخزون.</p>';
       const nameCell = x => esc(String(x.itemName == null ? '' : x.itemName)) + (negNos.has(x.itemNo) ? `<div><span class="asb hi">بالسالب: المتوفر ${stkNf(nn(stk[x.itemNo]))} والمطلوب ${stkNf(need[x.itemNo])}</span></div>` : '');
       orDlg(nm + esc(String(h.no != null ? h.no : no || '')),
         `<p class="sub">العميل: <b>${esc(cust)}</b> · التاريخ: <b>${esc(bkDt(h.dateTime))}</b> · عدد الأصناف: <b>${r.itemsCount == null ? it.length : r.itemsCount}</b>${h.note ? '<br>ملاحظة: ' + esc(h.note) : ''}</p>
@@ -115,10 +115,10 @@ async function asDocView(type, id, no) {
     draw(null, '');
     if (!it.length) return;
     try {
-      /* كميات أصناف المستند تُقرأ مباشرة من أساس لهذه الأصناف فقط (سريع)؛ وإن لم يكن المخزون محمّلًا أو تعذّر ذلك تُقرأ بالطريقة الكاملة */
-      const stk = {}; let got = false;
-      if (AS.loaded) { const w = new Set(Object.keys(need).map(String)), L = AS.items.filter(x => w.has(String(x.itemNo))); if (L.length && L.every(x => x.itemId)) { try { await asLive(L); L.forEach(x => { stk[x.itemNo] = asAv(x); }); got = true; } catch (_) { } } }
-      if (!got) { const sr = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', itemNos: Object.keys(need), limit: 200 }) }); (Array.isArray(sr && sr.items) ? sr.items : []).forEach(x => { stk[x.itemNo] = asAv(x); }); }
+      /* أرصدة أصناف هذا المستند وحدها (ثوانٍ)؛ والقراءة الكاملة احتياط إن تعذّر ذلك */
+      const stk = {}, put = r => (Array.isArray(r && r.items) ? r.items : []).forEach(x => { stk[x.itemNo] = asAv(x); });
+      try { put(await dgCall('asas-read', { action: 'docStock', type, id: String(id) })); } catch (_) { }
+      if (!Object.keys(stk).length) put(await dgCall('asas-read', { action: 'stock', itemNos: Object.keys(need), limit: 200 }));
       if (document.getElementById('or-d') && document.getElementById('or-d').open) draw(stk, '');
     } catch (e2) { if (document.getElementById('or-d') && document.getElementById('or-d').open) draw(null, (e2 && e2.message) || ''); }
   } catch (e) { orDlg('تفاصيل المستند', `<p class="note">${esc((e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : (e && e.message) || ''))}</p>`); }
@@ -141,9 +141,8 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'ar-q') { AR.q = e.target.value; arFill(); } });
 /* تحديث تلقائي مؤقت للتجربة: كل 30 ثانية (المخزون الكبير كل 60 ثانية) ما دامت إحدى صفحتي أساس مفتوحة والتبويب ظاهر. سيحلّ محلّه المراقب الدائم في الخادم (المهمة 77) */
 function asAuto() {
-  if (document.hidden || (!asasOk() && !asasPg(page) && !((page === 'stock' || page === 'asas-stock') && asStockOk()))) return;
-  if ((page === 'asas-stock' || page === 'stock') && AS.loaded && !AS.loading && Date.now() - (AS.upd || 0) >= 60000) asRefresh(true);
-  else if (page === 'asas-recv' && RC.loaded && !RC.loading && Date.now() - (RC.upd || 0) >= 30000) rcLoad(true);
+  if (document.hidden || (!asasOk() && !asasPg(page))) return;
+  if (page === 'asas-recv' && RC.loaded && !RC.loading && Date.now() - (RC.upd || 0) >= 30000) rcLoad(true);
   else if (rcPg() && RC.loaded && !RC.loading && Date.now() - (RC.upd || 0) >= 60000) { rcLoad(true); if (RC.rec.done) rcRecLoad(true); if (RC.age.done) rcAgeLoad(true); }
   else if (page === 'asas-book' && BK.loaded && !BK.loading && Date.now() - (BK.upd || 0) >= 30000) bkLoad(true);
   else if (page === 'asas-offer' && OF.loaded && !OF.loading && Date.now() - (OF.upd || 0) >= 30000) ofLoad(true);
@@ -157,7 +156,7 @@ function viewVault() {
   if (!cloud.sess) return head + '<p class="sub">ملفاتك وصورك محفوظة وتصلك من أي جهاز.</p><button class="btn primary" id="acct-in">تسجيل الدخول</button>';
   return head + `<div class="tool"><div class="grow"><input id="v-q" type="search" placeholder="ابحث باسم ملف أو مجلد" aria-label="بحث في الملفات" value="${esc(V.q)}"></div>
     <button class="btn primary" data-vact="pick">رفع ملفات</button><button type="button" class="vdots tb" data-vact="menu" data-k="g" aria-label="خيارات الملفات" title="خيارات">${ICO.dots}</button><input type="file" id="v-in" multiple hidden></div>
-  <nav class="vcrumb" id="v-crumb" aria-label="مسار المجلد"></nav><p class="vtip">اضغط على الملف لفتحه داخل التطبيق، ومن زر ⋮ تجد: إعادة التسمية والنقل والحذف.</p><div id="v-grid"></div>`;
+  <nav class="vcrumb" id="v-crumb" aria-label="مسار المجلد"></nav><div id="v-grid"></div>`;
 }
 function vCrumb() {
   const c = $('#v-crumb'); if (!c) return;
@@ -329,7 +328,7 @@ function vMenuClose() { const m = document.getElementById('v-menu'); if (m) m.re
 function vMenu(btn) {
   vMenuClose(); const k = btn.dataset.k, card = btn.closest('.vc'), m = document.createElement('div'); m.id = 'v-menu'; m.setAttribute('role', 'menu');
   let rows = [];
-  if (k === 'g') rows = [['newf', 'مجلد جديد' + (V.path ? ' هنا' : '')], ['refresh', 'تحديث القائمة']];
+  if (k === 'g') rows = [['newf', 'مجلد جديد +'], ['refresh', 'تحديث القائمة']];
   else if (k === 'd') rows = [['openf', 'فتح'], ['newsub', 'مجلد جديد بداخله'], ['renf', 'إعادة التسمية'], ['movf', 'نقل إلى...'], ['delf', 'حذف المجلد', 1]];
   else rows = [['open', vPrev((V.items.find(x => x.id === card.dataset.id)) || {}) ? 'فتح' : 'تنزيل'], ['dl', 'تنزيل'], ['ren', 'إعادة التسمية'], ['mov', 'نقل إلى...'], ['del', 'حذف', 1]].filter((r, i, a) => !(r[0] === 'dl' && a[0][1] === 'تنزيل'));
   m.innerHTML = rows.map(r => `<button type="button" role="menuitem" data-vm="${r[0]}"${r[2] ? ' class="bad"' : ''}>${esc(r[1])}</button>`).join('');

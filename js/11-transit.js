@@ -16,7 +16,7 @@ async function inbLoad(force) {
 const inbQty = no => INB.sum[inbKey(no)] || 0;
 const inbName = no => { const k = inbKey(no), it = (typeof AS !== 'undefined' && AS.items || []).find(x => inbKey(x.itemNo) === k); return it ? (it.itemName || '') : ''; };
 const inbDate = s => { try { return new Date(s).toLocaleDateString('ar-SA-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch (e) { return ''; } };
-function inbDlg() { let d = document.getElementById('inb-d'); if (!d) { d = document.createElement('dialog'); d.id = 'inb-d'; d.style.width = 'min(860px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', inbClick); d.addEventListener('cancel', e => { e.preventDefault(); inbClose(); }); } return d; }
+function inbDlg() { let d = document.getElementById('inb-d'); if (!d) { d = document.createElement('dialog'); d.id = 'inb-d'; d.style.width = 'min(860px,calc(100% - 24px))'; document.body.appendChild(d); d.addEventListener('click', inbClick); d.addEventListener('keydown', inbKeys); d.addEventListener('cancel', e => { e.preventDefault(); inbClose(); }); } return d; }
 function inbClose() { const d = document.getElementById('inb-d'); if (d) { d.close(); d.remove(); } const n = document.getElementById('as-body'); if (n && typeof asFill === 'function') asFill(); }
 async function inbOpen() {
   const d = inbDlg(); if (!d.open) d.showModal();
@@ -41,19 +41,42 @@ function inbPick() {
     try {
       const lines = await cpFileLines(x);
       if (!lines.length) { toast('لم أجد أصنافًا في الملف'); inbDraw(); return; }
-      INB_FILE = null; INB_SRC = x; inbReview(lines.slice(0, 300).map(l => ({ no: String(l.part || '').trim(), qty: Math.max(1, Math.round(+l.qty || 1)) })).filter(l => l.no));
+      INB_FILE = null; INB_SRC = x; INB_SUP = ''; inbReview(lines.slice(0, 300).map(l => ({ no: String(l.part || '').trim(), qty: Math.max(1, Math.round(+l.qty || 1)) })).filter(l => l.no));
     } catch (e) { toast(e && e.xls ? 'صيغة xls القديمة غير مدعومة. احفظ الملف بصيغة xlsx أو PDF.' : e && e.status ? visErr(e) : 'تعذرت قراءة الملف'); inbDraw(); }
   }; f.click();
 }
-let INB_DRAFT = null, INB_FILE = null, INB_SRC = null;
+let INB_DRAFT = null, INB_FILE = null, INB_SRC = null, INB_SUP = '';
+/* اقتراحات أثناء الكتابة: أصناف المخزون (بالرقم أو الاسم بأي ترتيب) وأسماء الموردين السابقين. الأسهم وEnter للاختيار */
+const inbSug = { 'inb-mn': [], 'inb-s': [] };
+function inbFind(v) {
+  const q = normAr(v), k = inbKey(v); if (q.replace(/ /g, '').length < 2) return [];
+  const out = []; for (const x of AS.items || []) { const no = inbKey(x.itemNo), pre = k && (no.startsWith(k) || no.replace(/^[A-Z]+(?=\d)/, '').startsWith(k)); if (pre || qHas(x.itemNo + ' ' + (x.itemName || ''), q)) out.push([pre ? 0 : 1, x]); }
+  return out.sort((a, b) => a[0] - b[0]).slice(0, 8).map(o => o[1]);
+}
+function inbSugDraw(id, v) {
+  const box = document.getElementById(id + '-sg'); if (!box) return;
+  const L = inbSug[id] = v == null ? [] : id === 'inb-mn' ? inbFind(v) : [...new Set(INB.rows.map(r => r.supplier))].filter(s => v.trim() && s !== v.trim() && qHas(s, v)).slice(0, 6);
+  box.innerHTML = L.map((x, i) => `<button type="button" class="ccs${i ? '' : ' act'}" data-inb="pick" data-f="${id}" data-i="${i}">${id === 'inb-mn' ? `<span class="n">${esc(x.itemNo)}</span><span class="d">${esc(x.itemName || '')}</span><b>المتوفر ${stkNf(asAv(x) || 0)}</b>` : `<span class="d">${esc(x)}</span>`}</button>`).join('');
+}
+function inbTake(id, i) {
+  const x = inbSug[id][i], el = document.getElementById(id); if (x == null || !el) return; el.value = id === 'inb-mn' ? x.itemNo : x; if (id === 'inb-s') INB_SUP = x; inbSugDraw(id, null);
+  const nx = document.getElementById(id === 'inb-mn' ? 'inb-mq' : 'inb-mn'); if (nx) { nx.focus(); if (id === 'inb-mn') nx.select(); }
+}
+function inbKeys(e) {
+  const id = e.target.id; if (id === 'inb-mq' && e.key === 'Enter') { e.preventDefault(); return inbAdd(); }
+  if (!inbSug[id] || !['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key)) return; const bs = [...document.querySelectorAll('#' + id + '-sg .ccs')];
+  if (!bs.length) { if (e.key === 'Enter' && id === 'inb-mn') { e.preventDefault(); inbAdd(); } return; }
+  e.preventDefault(); const at = bs.findIndex(b => b.classList.contains('act'));
+  if (e.key === 'Escape') return inbSugDraw(id, null); if (e.key === 'Enter') return inbTake(id, Math.max(0, at));
+  const n = (at + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('act', i === n)); bs[n].scrollIntoView({ block: 'nearest' });
+}
 function inbReview(items) {
   INB_DRAFT = items; const d = inbDlg();
-  const sup = [...new Set(INB.rows.map(r => r.supplier))];
   d.innerHTML = `<div class="h"><b>مراجعة طلب الشراء</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" data-inb="save">اعتمد وسجّل</button><button class="btn sm" type="button" data-inb="back">رجوع</button></div></div>
-  <div class="b" style="padding:14px 18px"><label class="mut" for="inb-s">اسم المورد</label><input id="inb-s" list="inb-sl" placeholder="اكتب اسم المورد" autocomplete="off" style="width:100%;margin:4px 0 12px"><datalist id="inb-sl">${sup.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
-  <label class="mut">فاتورة الشراء (اختيارية)</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px"><span id="inb-fn" dir="auto">${INB_FILE ? esc(INB_FILE.name) : 'لم تُرفق بعد'}</span><button class="btn sm" type="button" data-inb="inv">${INB_FILE ? 'تغيير الملف' : 'إرفاق الفاتورة'}</button>${INB_SRC && INB_FILE !== INB_SRC ? '<button class="btn sm" type="button" data-inb="same">الفاتورة هي الملف المقروء</button>' : ''}</div>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px"><input id="inb-mn" dir="ltr" placeholder="رقم الصنف" autocomplete="off" style="flex:1;min-width:140px" aria-label="رقم الصنف"><input id="inb-mq" type="number" min="1" step="1" value="1" style="width:90px" aria-label="الكمية"><button class="btn sm" type="button" data-inb="add">إضافة صنف</button></div>
-  <p class="mut" style="margin:0 0 6px">${items.length ? items.length + ' صنف. صحّح الكمية أو احذف ما لا تريده قبل الاعتماد.' : 'لا أصناف بعد. أضف صنفًا واحدًا على الأقل، فلا يُسجَّل طلب فارغ.'}</p>
+  <div class="b" style="padding:14px 18px"><label class="mut" for="inb-s">اسم المورد</label><input id="inb-s" type="text" placeholder="اكتب اسم المورد" autocomplete="off" value="${esc(INB_SUP)}"><div class="ccsug" id="inb-s-sg"></div>
+  <label class="mut" style="display:block;margin-top:12px">فاتورة الشراء (اختيارية)</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px"><span id="inb-fn" dir="auto">${INB_FILE ? esc(INB_FILE.name) : 'لم تُرفق بعد'}</span><button class="btn sm" type="button" data-inb="inv">${INB_FILE ? 'تغيير الملف' : 'إرفاق الفاتورة'}</button>${INB_SRC && INB_FILE !== INB_SRC ? '<button class="btn sm" type="button" data-inb="same">الفاتورة هي الملف المقروء</button>' : ''}</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0"><input id="inb-mn" type="search" placeholder="ابحث برقم الصنف أو اسمه" autocomplete="off" style="flex:1;min-width:160px" aria-label="رقم الصنف أو اسمه"><input id="inb-mq" type="number" min="1" step="1" value="1" style="width:90px" aria-label="الكمية"><button class="btn sm" type="button" data-inb="add">إضافة صنف</button></div><div class="ccsug" id="inb-mn-sg"></div>
+  <p class="mut" style="margin:12px 0 6px">${items.length ? 'عدد الأصناف: ' + items.length : 'لا أصناف بعد.'}</p>
   <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>الاسم في أساس</th><th>الكمية</th><th></th></tr></thead><tbody>${items.map((it, i) => { const nm = inbName(it.no); return `<tr data-i="${i}"><td dir="ltr">${esc(it.no)}</td><td>${nm ? esc(nm) : '<span class="mut">غير موجود في أساس</span>'}</td><td><input type="number" min="1" step="1" value="${it.qty}" data-inb-q="${i}" style="width:90px" aria-label="الكمية"></td><td><button class="btn sm" type="button" data-inb="del" data-i="${i}" aria-label="حذف الصنف">حذف</button></td></tr>`; }).join('')}</tbody></table></div></div>`;
 }
 let inbBusy = false;
@@ -61,14 +84,16 @@ let inbBusy = false;
 function inbAdd() {
   const n = document.getElementById('inb-mn'), q = document.getElementById('inb-mq'), no = ((n && n.value) || '').trim();
   if (!no) { toast('اكتب رقم الصنف'); if (n) n.focus(); return; }
-  const s = (document.getElementById('inb-s') || {}).value || '', ex = (INB_DRAFT || []).find(x => x.no.toUpperCase() === no.toUpperCase()), qty = Math.max(1, Math.round(+(q && q.value) || 1));
+  /* رقم ناقص وله أصناف مطابقة: يختار من القائمة. والصنف الجديد غير الموجود في المخزون يُضاف كما كُتب */
+  if (inbSug['inb-mn'].length && !inbSug['inb-mn'].some(x => inbKey(x.itemNo) === inbKey(no))) { toast('اختر الصنف من القائمة'); n.focus(); return; }
+  inbSug['inb-mn'] = []; const ex = (INB_DRAFT || []).find(x => inbKey(x.no) === inbKey(no)), qty = Math.max(1, Math.round(+(q && q.value) || 1));
   if (ex) ex.qty += qty; else (INB_DRAFT = INB_DRAFT || []).push({ no, qty });
-  inbReview(INB_DRAFT); const el = document.getElementById('inb-s'); if (el) el.value = s; const nn = document.getElementById('inb-mn'); if (nn) nn.focus();
+  inbReview(INB_DRAFT); const nn = document.getElementById('inb-mn'); if (nn) nn.focus();
 }
 const inbSha = async f => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))).map(x => x.toString(16).padStart(2, '0')).join('');
 function inbPickInv() {
   let f = document.getElementById('inb-if'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'inb-if'; f.accept = 'image/*,.pdf,.xlsx,.xls,.csv'; f.hidden = true; document.body.appendChild(f); }
-  f.value = ''; f.onchange = () => { const x = f.files && f.files[0]; if (!x) return; if (x.size > 25 * 1048576) { toast('حجم الملف أكبر من 25 ميغابايت'); return; } INB_FILE = x; const s = (document.getElementById('inb-s') || {}).value || ''; inbReview(INB_DRAFT || []); const el = document.getElementById('inb-s'); if (el) el.value = s; }; f.click();
+  f.value = ''; f.onchange = () => { const x = f.files && f.files[0]; if (!x) return; if (x.size > 25 * 1048576) { toast('حجم الملف أكبر من 25 ميغابايت'); return; } INB_FILE = x; inbReview(INB_DRAFT || []); }; f.click();
 }
 /* رفع الفاتورة إلى أرشيف المستندات (R2) وتسجيلها في documents؛ الملف المكرر يُرفض */
 async function inbUpDoc(file, owner, supplier, kind, extra) {
@@ -125,15 +150,16 @@ async function inbClick(e) {
   const t = e.target.closest('[data-inb]'); if (!t) return; const a = t.dataset.inb, id = t.dataset.id;
   if (a === 'x') return inbClose();
   if (a === 'up') return inbPick();
-  if (a === 'man') { INB_DRAFT = []; INB_FILE = null; INB_SRC = null; return inbReview([]); }
+  if (a === 'man') { INB_DRAFT = []; INB_FILE = null; INB_SRC = null; INB_SUP = ''; return inbReview([]); }
   if (a === 'add') return inbAdd();
+  if (a === 'pick') return inbTake(t.dataset.f, +t.dataset.i);
   if (a === 'back') { INB_DRAFT = null; INB_FILE = null; INB_SRC = null; return inbDraw(); }
   if (a === 'inv') return inbPickInv();
-  if (a === 'same') { INB_FILE = INB_SRC; const s = (document.getElementById('inb-s') || {}).value || ''; inbReview(INB_DRAFT || []); const el = document.getElementById('inb-s'); if (el) el.value = s; return; }
+  if (a === 'same') { INB_FILE = INB_SRC; inbReview(INB_DRAFT || []); return; }
   if (a === 'view') return inbView(t.dataset.doc);
-  if (a === 'del') { const i = +t.dataset.i; const s = (document.getElementById('inb-s') || {}).value || ''; INB_DRAFT.splice(i, 1); inbReview(INB_DRAFT); const el = document.getElementById('inb-s'); if (el) el.value = s; return; }
+  if (a === 'del') { const i = +t.dataset.i; INB_DRAFT.splice(i, 1); inbReview(INB_DRAFT); return; }
   if (a === 'save') return inbSave();
   if (a === 'recv') { try { await cloud.http('/rest/v1/inbound_orders?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'received', received_at: new Date().toISOString() }) }); toast('سُجّل الاستلام. ستظهر الكمية في المخزون من أساس بعد إدخالها هناك'); await inbLoad(true); inbDraw(); } catch (er) { toast('تعذر التسجيل: ' + ((er && er.message) || '')); } return; }
   if (a === 'cancel') { const r = INB.rows.find(x => x.id === id); const reason = await rsnAsk('إلغاء طلب ' + (r ? r.supplier : ''), 'يُسحب الطلب من «في الطريق». اختر سبب الإلغاء.', RSN_INB, 'إلغاء الطلب'); if (!reason) return; try { await cloud.http('/rest/v1/inbound_orders?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'canceled', cancel_reason: reason }) }); toast('أُلغي الطلب'); await inbLoad(true); inbDraw(); } catch (er) { toast('تعذر الإلغاء: ' + ((er && er.message) || '')); } return; }
 }
-document.addEventListener('input', e => { const t = e.target; if (t && t.dataset && t.dataset.inbQ != null && INB_DRAFT && INB_DRAFT[+t.dataset.inbQ]) INB_DRAFT[+t.dataset.inbQ].qty = Math.max(1, Math.round(+t.value || 1)); });
+document.addEventListener('input', e => { const t = e.target; if (t && inbSug[t.id]) { if (t.id === 'inb-s') INB_SUP = t.value; inbSugDraw(t.id, t.value); return; } if (t && t.dataset && t.dataset.inbQ != null && INB_DRAFT && INB_DRAFT[+t.dataset.inbQ]) INB_DRAFT[+t.dataset.inbQ].qty = Math.max(1, Math.round(+t.value || 1)); });

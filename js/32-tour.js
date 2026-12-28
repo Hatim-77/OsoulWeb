@@ -5,10 +5,12 @@ const CMP=()=>GO(typeof lastCmp==='string'?lastCmp:'nissan')();
 const OPENSET=()=>{if(!document.querySelector('#set-d[open]')){const g=document.querySelector('[data-gear]');g&&g.click()}};
 const OPENADD=()=>{OPENSET();const d=document.querySelector('.addemp');if(d)d.open=true};
 const CUSTQ=()=>{const b=document.querySelector('[data-qact="qmode"][data-v="cust"]');b&&!b.classList.contains('on')&&b.click()};
+const OPENCC=()=>{if(!document.querySelector('#cc-d[open]')){const b=document.querySelector('[data-cc="open"]');b&&b.click()}};
+const OPENGOV=()=>{if(!document.querySelector('#gov-d[open]')){const b=document.querySelector('.sidebot [data-gov]');b&&b.click()}};
 const OPENORD=()=>{if(document.querySelector('dialog[open] #or-st'))return;const b=document.querySelector('[data-or="open"]');b&&b.click()};
 const TOURS={
  theme:{title:'تغيير المظهر',go:()=>{},steps:[
-  {sel:'#thm-b',t:'زر المظهر في أسفل الشريط الجانبي: يبدّل بين الداكن والفاتح.'}]},
+  {sel:'#thm-b',t:'زر المظهر بجانب الإعدادات: يبدّل بين الداكن والفاتح.'}]},
  password:{title:'تغيير كلمة المرور',go:()=>{},steps:[
   {sel:'[data-gear]',t:'افتح «الإعدادات» من هذا الزر.'},
   {sel:'#pw-open',act:OPENSET,t:'اضغط «تغيير كلمة المرور» واكتب الكلمة الجديدة مرتين.'}]},
@@ -35,7 +37,6 @@ const TOURS={
   {sel:'button:has-text("مقارنة خاصة")',t:'«مقارنة خاصة»: اختر أصنافًا بعينها وقارن أسعارها.'},
   {sel:'#pick',t:'«اختيار الملفات»: ارفع عرض مورد جديد بصيغة PDF أو Excel أو CSV.'},
   {sel:'#aibtn',t:'«قراءة بصير»: ارفع صورة أو ملف عرض، فيقرأ «بصير» أصنافه.'},
-  {sel:'#pastebtn',t:'«لصق نص»: الصق جدول أسعار منسوخًا من Excel.'},
   {sel:'#frombtn',t:'«إضافة من العروض السابقة»: أعد عرضًا محفوظًا إلى المقارنة.'},
   {sel:'#clear',t:'«إنشاء مقارنة»، وبعد رفع العروض «حفظ المقارنة»: تُحفظ في «المقارنات السابقة» وتفرغ الصفحة.'},
   {sel:'.file button:has-text("فتح العرض")',t:'«فتح العرض»: راجع عرض المورد قبل المقارنة.'},
@@ -43,15 +44,22 @@ const TOURS={
   {sel:'#catall',t:'«فتح كل الأقسام»: تفتح الفئات كلها أو تغلقها بضغطة.'},
   {sel:'input[placeholder^="ابحث باسم"]',t:'مربع البحث: اكتب اسم الصنف أو رقمه، وتكفي كلماته بأي ترتيب.'},
   {sel:'#dlbtn',t:'«تنزيل»: اختر الأقسام ثم PDF أو Excel.'}]},
- paste:{title:'لصق جدول أسعار',go:CMP,steps:[
-  {sel:'#pastebtn',t:'اضغط «لصق نص» لتلصق جدولًا منسوخًا من Excel.'},
-  {sel:'textarea',act:()=>{const b=document.querySelector('#pastebtn');b&&b.click()},t:'الصق جدول الأسعار هنا، ثم اضغط «إضافة».'}]},
  download:{title:'تنزيل النتيجة',go:CMP,steps:[
   {sel:'#dlbtn',t:'اضغط «تنزيل» بعد اكتمال المقارنة.'},
   {sel:'dialog[open] button:has-text("PDF")',act:()=>{const b=document.querySelector('#dlbtn');b&&b.click()},t:'اختر الأقسام التي تريدها، ثم PDF أو Excel.'}]},
  rename:{title:'تسمية الشركات',go:CMP,steps:[
   {sel:'input.nm',t:'اكتب اسم الشركة الحقيقي ليسهل التمييز بينها.'},
   {sel:'.tile',t:'تظهر الأسماء في المقارنة وفي ملفات التنزيل.'}]},
+ special:{title:'المقارنة الخاصة',go:CMP,steps:[
+  {sel:'[data-cc="open"]',t:'اضغط «مقارنة خاصة» لتقارن أصنافًا تختارها.'},
+  {sel:'#cc-q',act:OPENCC,t:'اكتب رقم الصنف أو اسمه واختره من القائمة.'},
+  {sel:'#cc-up',act:OPENCC,t:'«رفع الأصناف»: صورة أو PDF أو Excel، ويقرأ «بصير» الصور.'},
+  {sel:'[data-cc="offers"]',act:OPENCC,t:'«إضافة من العروض»: ابحث عن رقم في عروض كل الموردين، ويظهر الأرخص أولًا.'},
+  {sel:'#cc-bar',act:OPENCC,t:'بعد إضافة الأصناف تظهر هنا «تنزيل Excel» و«تنزيل PDF» و«حفظ المقارنة».'}]},
+ gov:{feat:'gov',title:'الدوائر الحكومية',go:()=>{},steps:[
+  {sel:'.sidebot [data-gov]',t:'اضغط «الدوائر الحكومية» لفتح القائمة.'},
+  {sel:'#gov-d .gvl',act:OPENGOV,t:'اضغط الجهة ليُفتح موقعها.'},
+  {sel:'#gov-d [data-gx="edit"]',act:OPENGOV,t:'«تعديل» (للحساب الرئيسي): أضف جهة أو احذفها لكل الموظفين.'}]},
  history:{title:'المقارنات السابقة',go:GO('history'),steps:[
   {sel:'.h-it input.nm',t:'اسم المقارنة قابل للتعديل: اكتب اسمًا تعرفها به.'},
   {sel:'.h-it button[data-cmpa="restore"]',t:'«فتح»: تعود المقارنة بعروضها إلى صفحة المقارنة للمراجعة أو التعديل، ويُحفظ ما كان مفتوحًا قبلها.'},
@@ -213,8 +221,9 @@ const HELP=[
  {g:'البداية والحساب',q:'كيف أسجّل الخروج؟',tour:'logout'},
  {g:'البداية والحساب',q:'كيف أضيف موظفًا وأحدد صلاحياته؟',tour:'staff'},
  {g:'البداية والحساب',q:'أين أجد الملفات التي صدّرتها؟',tour:'downloads'},
+ {g:'البداية والحساب',q:'كيف أعدّل قائمة الدوائر الحكومية؟',tour:'gov',feat:'gov'},
  {g:'المقارنة',q:'كيف أقارن عروض الموردين وماذا يفعل كل زر؟',tour:'compare'},
- {g:'المقارنة',q:'كيف ألصق جدول أسعار منسوخًا من Excel؟',tour:'paste'},
+ {g:'المقارنة',q:'كيف أعمل مقارنة خاصة لأصناف أختارها؟',tour:'special'},
  {g:'المقارنة',q:'كيف أنزّل نتيجة المقارنة بصيغة PDF أو Excel؟',tour:'download'},
  {g:'المقارنة',q:'كيف أسمّي الشركات بأسمائها الحقيقية؟',tour:'rename'},
  {g:'عرض سعر',q:'كيف أنشئ عرض سعر لعميلي؟',tour:'quote'},
