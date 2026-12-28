@@ -30,7 +30,7 @@ function bkFill() {
 }
 function bkTop() {
   const tot = BK.rows.reduce((s, r) => s + (+r.total || 0), 0), sts = [...new Set(BK.rows.map(r => String(r.status)))].sort();
-  return `<p class="sub">قراءة فقط من أساس. الحجز مستند مستقل لا يخصم من الكمية، ويتحول إلى فاتورة مبيعات فيتأثر المخزون عندها. آخر تحديث: ${asTm(BK.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-bk="reload">تحديث من أساس</button></p>${BK.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(BK.autoErr)}</p>` : ''}
+  return `<p class="sub">قراءة فقط من أساس. الحجز مستند مستقل لا يخصم من الكمية، ويتحول إلى فاتورة مبيعات فيتأثر المخزون عندها. آخر تحديث: ${asTm(BK.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button type="button" class="rl" data-bk="reload">تحديث</button></p>${BK.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(BK.autoErr)}</p>` : ''}
   <div class="stk-sum"><div><span>عدد الحجوزات</span><b>${BK.rows.length}</b></div><div><span>إجمالي الحجوزات (شامل الضريبة)</span><b>${stkNf(tot)}</b></div><div><span>فعّالة</span><b>${BK.rows.filter(r => r.status === 1).length}</b></div><div><span>صدرت بفاتورة</span><b>${BK.rows.filter(r => r.status === 2).length}</b></div></div>
   ${BK.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
 }
@@ -84,7 +84,7 @@ function ofFill() {
 }
 function ofTop() {
   const tot = OF.rows.reduce((s, r) => s + (+r.total || 0), 0), sts = [...new Set(OF.rows.map(r => String(r.status)))].sort();
-  return `<p class="sub">قراءة من أساس. يمكن إلغاء العرض بسبب إلزامي، فيُحفظ في «أرشيف الإلغاء» ويُحذف من أساس. آخر تحديث: ${asTm(OF.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-of="reload">تحديث من أساس</button></p>${OF.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(OF.autoErr)}</p>` : ''}
+  return `<p class="sub">قراءة من أساس. يمكن إلغاء العرض بسبب إلزامي، فيُحفظ في «أرشيف الإلغاء» ويُحذف من أساس. آخر تحديث: ${asTm(OF.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button type="button" class="rl" data-of="reload">تحديث</button></p>${OF.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(OF.autoErr)}</p>` : ''}
   <div class="stk-sum"><div><span>عدد العروض</span><b>${OF.rows.length}</b></div><div><span>إجمالي العروض (شامل الضريبة)</span><b>${stkNf(tot)}</b></div></div>
   ${OF.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
 }

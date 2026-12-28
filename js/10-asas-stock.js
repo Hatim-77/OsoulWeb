@@ -88,7 +88,7 @@ async function asLiveTick() {
 setInterval(asLiveTick, 5000);
 function asTop() {
   const tq = AS.items.reduce((s, i) => s + (+i.qty || 0), 0), tc = AS.items.reduce((s, i) => s + (+i.qty || 0) * (+i.costPrice || 0), 0), lt = AS.items.filter(i => asBad(i).some(x => x[0] === 'lt')).length, z = AS.items.filter(i => i.qty != null && +i.qty <= 0).length, hiN = AS.items.filter(i => asBad(i).some(x => x[0] === 'hi')).length;
-  return `<p class="sub">آخر تحديث: ${asTm(AS.upd)} · <button class="btn sm" data-as="reload">تحديث من أساس</button></p>${AS.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(AS.autoErr)}</p>` : ''}${AS.liveErr ? `<p class="note">تعذّر التحديث السريع للأصناف الظاهرة (يستمر التحديث الكامل): ${esc(AS.liveErr)}</p>` : ''}
+  return `<p class="sub">آخر تحديث: ${asTm(AS.upd)} · <button type="button" class="rl" data-as="reload">تحديث</button></p>${AS.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(AS.autoErr)}</p>` : ''}${AS.liveErr ? `<p class="note">تعذّر التحديث السريع للأصناف الظاهرة (يستمر التحديث الكامل): ${esc(AS.liveErr)}</p>` : ''}
   <div class="stk-sum"><div><span>عدد الأصناف</span><b>${AS.items.length}</b></div><div><span>إجمالي الكمية</span><b>${stkNf(tq)}</b></div>${asCostOk() ? `<div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div><div><span>أصناف سعرها أعلى من التكلفة بأكثر من 50%</span><b>${hiN}</b></div>` : ''}<div><span>أصناف كميتها صفر أو أقل</span><b>${z}</b></div></div>
   ${AS.count > AS.items.length ? `<p class="note">المعروض ${AS.items.length} من ${AS.count} صنفًا.</p>` : ''}
   ${AS.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;

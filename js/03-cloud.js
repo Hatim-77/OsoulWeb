@@ -72,7 +72,7 @@ const cloud = {
     let r, txt; try { r = await fetch(CLOUD.url + path, { ...opt, headers: h, ...(ac && !opt.signal ? { signal: ac.signal } : {}) }); txt = await r.text(); }
     catch (e) { if (e && e.name === 'AbortError') { const t = new Error('انتهت مهلة الاتصال'); t.status = 0; throw t; } throw e; }
     finally { clearTimeout(tk); } let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
-    if (!r.ok) { const e = new Error((j && (j.msg || j.error_description || j.message || j.error)) || ('http ' + r.status)); e.status = r.status; e.data = j; throw e; }
+    if (!r.ok) { let m = (j && (j.msg || j.error_description || j.message || j.error)) || ('http ' + r.status); if (/un-granted-permission/.test(String(m))) m = 'مستخدم النظام المحاسبي لا يملك صلاحية هذه البيانات.'; const e = new Error(m); e.status = r.status; e.data = j; throw e; }
     return j;
   },
   setSess(j) { this.sess = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email) || (this.sess && this.sess.email) || '', name: (j.user && j.user.user_metadata && j.user.user_metadata.name) || (this.sess && this.sess.name) || '', mc: (j.user && j.user.user_metadata) ? !!j.user.user_metadata.must_change : !!(this.sess && this.sess.mc), kind: (j.user && j.user.user_metadata && j.user.user_metadata.kind) || (this.sess && this.sess.kind) || '' }; lsSet(SESS_KEY, JSON.stringify(this.sess)); },
