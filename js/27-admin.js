@@ -168,7 +168,7 @@ const helpPlayer = v => { const e = helpEmbed(v.url);
 const helpVisible = () => HELP.filter(x => !x.f || coFeat(x.f));
 function helpDraw() {
   const d = document.getElementById('help-d'); if (!d) return; const q = normAr(helpQ.trim());
-  const list = helpVisible().filter(x => (!helpCat || x.c === helpCat) && (!q || normAr(x.q + ' ' + x.a).includes(q)));
+  const list = helpVisible().filter(x => (!helpCat || x.c === helpCat) && (!q || qHas(x.q + ' ' + x.a, q)));
   const cats = HELP_CATS.filter(([k]) => helpVisible().some(x => x.c === k));
   if (helpVid === null) helpLoadVid();
   const hasT = !!(window.bwTour && bwTour.help().some(h => h.tour));

@@ -18,8 +18,9 @@ const tickV = (f, n) => setInterval(() => { if (!document.hidden) f(); }, n);
 const memoS = fn => { const c = new Map(); return v => { const k = String(v ?? ''); let r = c.get(k); if (r === undefined) { r = fn(v); if (c.size > 80000) c.clear(); c.set(k, r); } return r; }; };
 const normAr = memoS(s => String(s ?? '').normalize('NFKC').toLowerCase().replace(MARKS, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/لديتر/g, 'رديتر').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim());
 /* البحث بالكلمات في كل الأقسام: يكفي أن تظهر كل كلمة يكتبها المستخدم في النص، بأي ترتيب أو تباعد، مع تسامح في الهمزات والتاء المربوطة والأرقام */
+/* «ال» التعريف لا تمنع المطابقة، ورقم الصنف يُطابَق ولو كُتب بلا شرطة أو مسافة */
 let _qhQ = null, _qhW = [];
-const qHas = (hay, q) => { if (_qhQ !== q) { _qhQ = q; _qhW = normAr(q).split(' ').filter(Boolean); } if (!_qhW.length) return true; const h = normAr(hay); return _qhW.every(w => h.includes(w)); };
+const qHas = (hay, q) => { if (_qhQ !== q) { _qhQ = q; _qhW = normAr(q).split(' ').filter(Boolean).map(w => (w.length > 3 && w.startsWith('ال') ? w.slice(2) : w)); } if (!_qhW.length) return true; const h = normAr(hay); let c = null; return _qhW.every(w => h.includes(w) || (/\d/.test(w) && (c === null ? (c = h.replace(/ /g, '')) : c).includes(w))); };
 /* يستخرج رقم الوكالة (5 خانات - 5 خانات) ولو سبقه اسم ماركة (CTR 48069-06100) أو لحقته رموز أو رقم زائد */
 const oemRaw = memoS(v => {
   const t = String(v ?? '').toUpperCase().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u2010-\u2015\u2212]/g, '-').replace(/(?<=[A-Z0-9])[.\/](?=[A-Z0-9])/g, '-');

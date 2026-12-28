@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- مخزون أساس: قراءة فقط عبر الدالة asas-read، باتصال شركة المستخدم ---------- */
-const AS = { autoErr: '', trunc: false, items: [], loaded: false, loading: false, err: '', q: '', f: 'all', lim: 200, upd: null, asOf: '', count: 0 };
+const AS = { autoErr: '', trunc: false, items: [], loaded: false, loading: false, err: '', q: '', f: 'all', lim: 200, upd: null, asOf: '', count: 0, mv: null, fullAt: 0, priceAt: 0, ref: false };
 /* الاتصال المحاسبي يُضبط لكل شركة من «بوصلة»، ويصل مع صلاحيات الحساب (ME.acct)؛ ومدير الشركة المرتبطة له كل أقسامه */
 function asasOk() { try { return !!(cloud.sess && ME.acct && ME.acct.owner); } catch (e) { return false; } }
 /* صلاحية صفحة من أقسام أساس: مدير الشركة دائمًا، والموظف بصلاحية صريحة (a_*) تمنحها لوحة الصلاحيات؛ والخادم يتحقق منها مرة ثانية */
@@ -29,7 +29,9 @@ function stkSyncFromAs() {
 async function asWait() { for (let k = 0; k < 120 && AS.loading; k++) await new Promise(r => setTimeout(r, 500)); }
 async function asLoad(silent) {
   if (AS.loading) return; AS.loading = true; if (!silent) AS.err = '';
-  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', limit: 20000 }) }); AS.items = Array.isArray(r && r.items) ? r.items : []; AS.count = (r && r.count) || AS.items.length; AS.asOf = (r && r.asOf) || ''; AS.trunc = !!(r && r.truncated); AS.upd = Date.now(); AS.loaded = true; AS.autoErr = ''; stkSyncFromAs(); }
+  /* بصمة حركة الأصناف وقت القراءة الكاملة: يقارَن بها عند «تحديث» فلا يُقرأ إلا ما تغيّر */
+  const mvP = asMoves(); AS.mv = null;
+  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', limit: 20000 }) }); AS.items = Array.isArray(r && r.items) ? r.items : []; AS.count = (r && r.count) || AS.items.length; AS.asOf = (r && r.asOf) || ''; AS.trunc = !!(r && r.truncated); AS.upd = Date.now(); AS.loaded = true; AS.autoErr = ''; AS.fullAt = AS.priceAt = Date.now(); mvP.then(m => { AS.mv = m; }); stkSyncFromAs(); }
   catch (e) { const m = e && e.status === 403 ? (asasOk() ? e.message : 'لا تملك صلاحية المخزون.') : 'تعذر جلب البيانات من أساس: ' + ((e && e.message) || ''); if (silent) AS.autoErr = m; else AS.err = m; }
   try { await inbLoad(true); } catch (e) { }
   AS.loading = false; if (page !== 'asas-stock' && page !== 'stock') return;
@@ -37,6 +39,46 @@ async function asLoad(silent) {
   const t = silent && document.getElementById('as-top');
   if (t) { t.innerHTML = asTop(); asFill(); } else { $('#hist').innerHTML = viewAsasStock(); asFill(); }
 }
+/* حركة الأصناف منذ تاريخ محدّد: رقم الصنف ← بصمة حركته. null إن تعذّرت، فيُقرأ المخزون كاملًا */
+async function asMoves(from) {
+  try { const r = await dgCall('asas-read', { action: 'stockMoves', from }); return r && r.ok && !r.truncated ? { from: r.from, sig: new Map(r.items.map(x => [String(x.itemNo), x])) } : null; }
+  catch (e) { return null; }
+}
+/* الأسعار والتكلفة من تقرير الأصناف وحده. أساس لا يوفّر «المتغير منها» فتُقرأ كلها؛ وإن اختلفت قائمة الأصناف نفسها قُرئ المخزون كاملًا */
+const AS_PRICE_KEYS = ['itemName', 'categoryName', 'costPrice', 'sellingPrice', 'wholesalePrice', 'lowestPrice'];
+async function asPrices() {
+  const r = await dgCall('asas-read', { action: 'stockPrices' });
+  if (!r || r.truncated || !Array.isArray(r.items)) return;
+  const by = new Map(AS.items.map(i => [String(i.itemNo), i]));
+  if (r.items.length !== AS.items.length || r.items.some(x => !by.has(String(x.itemNo)))) return asLoad(true);
+  let ch = false;
+  for (const x of r.items) { const i = by.get(String(x.itemNo)); for (const k of AS_PRICE_KEYS) if (i[k] !== x[k]) { i[k] = x[k]; ch = true; } }
+  AS.priceAt = Date.now(); if (ch) stkSyncFromAs();
+}
+/* «تحديث»: يقرأ الأصناف التي تغيّرت حركتها فقط (ومنها المحذوفة والمعدّلة). القراءة الكاملة حين لا يمكن ذلك: صنف جديد، أو بلا معرّف، أو تغيّرات كثيرة.
+   والتحديث التلقائي يقرأ كاملًا كل نصف ساعة لالتقاط الأسعار والتكلفة. */
+async function asRefresh(auto) {
+  if (AS.loading || AS.ref) return;
+  AS.ref = true; asPaintTop();
+  try {
+    const now = AS.mv && !(auto && Date.now() - AS.fullAt > 1800000) ? await asMoves(AS.mv.from) : null;
+    let list = null;
+    if (now) {
+      const by = new Map(AS.items.map(i => [String(i.itemNo), i]));
+      const nos = [...new Set([...now.sig.keys(), ...AS.mv.sig.keys()])].filter(n => (now.sig.get(n) || {}).sig !== (AS.mv.sig.get(n) || {}).sig);
+      list = nos.map(n => { const i = by.get(n); if (i && !i.itemId) i.itemId = (now.sig.get(n) || AS.mv.sig.get(n) || {}).itemId; return i; });
+      if (list.length > 300 || list.some(i => !i || !i.itemId)) list = null;
+    }
+    if (list) {
+      AS.upd = Date.now(); await asLive(list); await inbLoad(true); AS.mv = now; AS.autoErr = '';
+      /* الكميات تظهر أولًا ثم الأسعار. التلقائي يقرأ الأسعار عند وجود حركة (تتغير بها التكلفة) أو كل 5 دقائق */
+      if (!auto || list.length || Date.now() - AS.priceAt > 300000) { if (document.getElementById('as-body')) asFill(); await asPrices(); }
+    }
+    else await asLoad(true);
+  } catch (e) { AS.autoErr = (e && e.message) || 'خطأ'; }
+  AS.ref = false; asPaintTop(); if (document.getElementById('as-body')) asFill();
+}
+function asPaintTop() { const t = document.getElementById('as-top'); if (t) t.innerHTML = asTop(); }
 /* المتوفر للبيع = الكمية الفعلية − المحجوز (الحجز الفعّال لا يغيّر الفعلية في أساس لكنه ينقص المتوفر) */
 const asAv = i => (i && i.qty != null ? (+i.qty || 0) - (+i.booked || 0) : null);
 const asN = v => (v == null ? '<span class="mut">—</span>' : (+v === 0 ? '<span class="mut">0</span>' : '<b>' + stkNf(v) + '</b>'));
@@ -45,7 +87,7 @@ function asRows() {
   for (const i of AS.items) {
     const bad = asBad(i), lt = bad.filter(x => x[0] === 'lt');
     if (AS.f === 'under' && !lt.length) continue; if (AS.f === 'high' && !bad.some(x => x[0] === 'hi')) continue; if (AS.f === 'zero' && !(i.qty != null && +i.qty <= 0)) continue;
-    if (q && !((i.itemNo || '') + ' ' + (i.itemName || '') + ' ' + (i.categoryName || '')).toLowerCase().includes(q)) continue;
+    if (q && !qHas((i.itemNo || '') + ' ' + (i.itemName || '') + ' ' + (i.categoryName || ''), q)) continue;
     n++; if (n > AS.lim) continue; shown.push(i);
     const pr = v => (+v > 0 ? stkNf(v) : '<span class="mut">—</span>'), w = [];
     if (lt.length) w.push(`<span class="asb bad">تحت التكلفة: ${lt.map(x => x[1]).join('، ')}</span>`);
@@ -75,7 +117,7 @@ async function asLive(list) {
   AS.live = Date.now(); if (ch) stkSyncFromAs();
   return ch;
 }
-/* كل 5 ثوانٍ تُحدَّث أرصدة الأصناف الظاهرة على الشاشة فقط في صفحة المخزون (حتى 60 صنفًا) */
+/* كل 20 ثانية تُحدَّث أرصدة الأصناف الظاهرة على الشاشة فقط في صفحة المخزون (حتى 60 صنفًا) */
 async function asLiveTick() {
   if (document.hidden || AS.liveBusy || AS.loading || !AS.loaded || (page !== 'asas-stock' && page !== 'stock') || !asStockOk() || document.querySelector('dialog[open]')) return;
   const body = document.getElementById('as-body'); if (!body || !AS.shown) return;
@@ -85,10 +127,10 @@ async function asLiveTick() {
   try { const ch = await asLive(list); AS.liveErr = ''; if (ch && (page === 'asas-stock' || page === 'stock')) asFill(); } catch (e) { AS.liveErr = (e && e.message) || 'خطأ'; /* يبقى السحب الكامل الدوري */ }
   AS.liveBusy = false;
 }
-setInterval(asLiveTick, 5000);
+setInterval(asLiveTick, 20000);
 function asTop() {
   const tq = AS.items.reduce((s, i) => s + (+i.qty || 0), 0), tc = AS.items.reduce((s, i) => s + (+i.qty || 0) * (+i.costPrice || 0), 0), lt = AS.items.filter(i => asBad(i).some(x => x[0] === 'lt')).length, z = AS.items.filter(i => i.qty != null && +i.qty <= 0).length, hiN = AS.items.filter(i => asBad(i).some(x => x[0] === 'hi')).length;
-  return `<p class="sub">آخر تحديث: ${asTm(AS.upd)} · <button type="button" class="rl" data-as="reload">تحديث</button></p>${AS.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(AS.autoErr)}</p>` : ''}${AS.liveErr ? `<p class="note">تعذّر التحديث السريع للأصناف الظاهرة (يستمر التحديث الكامل): ${esc(AS.liveErr)}</p>` : ''}
+  return `<p class="sub">آخر تحديث: ${asTm(AS.upd)} · <button type="button" class="rl" data-as="reload">${AS.ref ? 'جارٍ التحديث…' : 'تحديث'}</button></p>${AS.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(AS.autoErr)}</p>` : ''}${AS.liveErr ? `<p class="note">تعذّر التحديث السريع للأصناف الظاهرة (يستمر التحديث الكامل): ${esc(AS.liveErr)}</p>` : ''}
   <div class="stk-sum"><div><span>عدد الأصناف</span><b>${AS.items.length}</b></div><div><span>إجمالي الكمية</span><b>${stkNf(tq)}</b></div>${asCostOk() ? `<div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div><div><span>أصناف سعرها أعلى من التكلفة بأكثر من 50%</span><b>${hiN}</b></div>` : ''}<div><span>أصناف كميتها صفر أو أقل</span><b>${z}</b></div></div>
   ${AS.count > AS.items.length ? `<p class="note">المعروض ${AS.items.length} من ${AS.count} صنفًا.</p>` : ''}
   ${AS.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;

@@ -57,7 +57,7 @@ function arRows() {
   const q = AR.q.trim().toLowerCase(); let n = 0, html = '';
   for (const r of AR.rows) {
     if (AR.f !== 'all' && r.doc_type !== AR.f) continue;
-    if (q && !((r.doc_no || '') + ' ' + (r.customer || '') + ' ' + (r.reason || '') + ' ' + (r.by_email || '')).toLowerCase().includes(q)) continue;
+    if (q && !qHas((r.doc_no || '') + ' ' + (r.customer || '') + ' ' + (r.reason || '') + ' ' + (r.by_email || ''), q)) continue;
     n++; const st = arSt[r.state] || ['?', '#eee', '#444'];
     html += `<tr><td>${r.doc_type === 'booking' ? 'حجز' : 'عرض سعر'}</td><td>${esc(r.doc_no || '')}</td><td>${esc(r.customer || '')}</td><td>${r.total == null ? '<span class="mut">—</span>' : stkNf(r.total)}</td><td>${esc(r.reason || '')}</td><td>${esc((r.by_email || '').split('@')[0])}</td><td>${esc(bkDt(r.created_at))}</td><td><span class="asb" style="background:${st[1]};color:${st[2]}">${st[0]}</span>${r.error ? `<div class="no">${esc(r.error)}</div>` : ''}</td><td><button class="btn sm" data-ar="view" data-id="${r.id}">التفاصيل</button></td></tr>`;
   }
@@ -142,7 +142,7 @@ document.addEventListener('input', e => { if (e.target.id === 'ar-q') { AR.q = e
 /* تحديث تلقائي مؤقت للتجربة: كل 30 ثانية (المخزون الكبير كل 60 ثانية) ما دامت إحدى صفحتي أساس مفتوحة والتبويب ظاهر. سيحلّ محلّه المراقب الدائم في الخادم (المهمة 77) */
 function asAuto() {
   if (document.hidden || (!asasOk() && !asasPg(page) && !((page === 'stock' || page === 'asas-stock') && asStockOk()))) return;
-  if ((page === 'asas-stock' || page === 'stock') && AS.loaded && !AS.loading && Date.now() - (AS.upd || 0) >= 60000) asLoad(true);
+  if ((page === 'asas-stock' || page === 'stock') && AS.loaded && !AS.loading && Date.now() - (AS.upd || 0) >= 60000) asRefresh(true);
   else if (page === 'asas-recv' && RC.loaded && !RC.loading && Date.now() - (RC.upd || 0) >= 30000) rcLoad(true);
   else if (rcPg() && RC.loaded && !RC.loading && Date.now() - (RC.upd || 0) >= 60000) { rcLoad(true); if (RC.rec.done) rcRecLoad(true); if (RC.age.done) rcAgeLoad(true); }
   else if (page === 'asas-book' && BK.loaded && !BK.loading && Date.now() - (BK.upd || 0) >= 30000) bkLoad(true);

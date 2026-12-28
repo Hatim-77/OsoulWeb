@@ -47,7 +47,7 @@ function byRows() {
     const cover = e ? 0 : rate > 0 ? eff / rate : Infinity;
     const mon = BY.ext && !e && rate > 0 && cover > BY.cover && cover <= BY.cover * 2;
     if (!((e && sold > 0) || (rate > 0 && cover <= BY.cover) || mon)) continue;
-    if (q && !(no + ' ' + (i.itemName || '')).toLowerCase().includes(q)) continue;
+    if (q && !qHas(no + ' ' + (i.itemName || ''), q)) continue;
     const st = e ? 'e' : cover <= 7 ? 'c' : mon ? 'x' : 'w';
     out.push({ no, name: i.itemName || '', qty, inb, sold, rate, cover, st, sug: Math.max(1, Math.ceil(rate * BY.target - Math.max(eff, 0))) });
   }

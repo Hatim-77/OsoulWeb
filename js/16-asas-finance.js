@@ -44,7 +44,7 @@ function rcRecHtml() {
   if (!RC.rec.done) return '';
   const q = RC.q.trim().toLowerCase();
   const LN = rcCache().lines, lnOf = x => (x.id && LN[x.id]) || [];
-  const list = RC.rec.rows.map(rcRecF).filter(x => !q || (x.who + ' ' + x.no + ' ' + lnOf(x).map(l => l.a + ' ' + l.d + ' ' + l.r).join(' ')).toLowerCase().includes(q)).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const list = RC.rec.rows.map(rcRecF).filter(x => !q || qHas(x.who + ' ' + x.no + ' ' + lnOf(x).map(l => l.a + ' ' + l.d + ' ' + l.r).join(' '), q)).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const tot = list.reduce((s, x) => s + x.amt, 0);
   const body = list.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(String(x.no))}</td><td>${esc(x.who) || '<span class="mut">—</span>'}</td><td>${stkNf(x.amt)}</td><td>${x.id ? `<button type="button" class="btn sm" data-rc="recd" data-id="${esc(String(x.id))}" data-no="${esc(String(x.no))}">التفاصيل</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">لا توجد سندات مطابقة.</td></tr>';
   return `<p class="sub" style="margin-top:20px"><b>سندات القبض</b> · ${list.length} سند · الإجمالي ${stkNf(tot)}</p>${RC.rec.err ? `<p class="note">${esc(RC.rec.err)}</p>` : ''}<p class="mut" style="margin:4px 2px">إجمالي كل سند كما في أساس؛ والسند المركّب (الذي يخصّ أكثر من عميل) يُكتب بيانه «سند مركّب · عدد العملاء»، وتفاصيل عملائه في زر «التفاصيل».</p><div class="tw"><table class="cu-t"><thead><tr><th>التاريخ</th><th>رقم السند</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
@@ -342,7 +342,7 @@ async function stmBuild(c, fresh) {
 }
 function stmList() {
   const q = STM.q.trim().toLowerCase(), all = RC.rows.slice().sort((a, b) => b.balance - a.balance);
-  const list = (q ? all.filter(c => ((c.no || '') + ' ' + (c.name || '') + ' ' + (c.mobile || '')).toLowerCase().includes(q)) : all.filter(c => c.balance > 0)).slice(0, q ? 30 : 12);
+  const list = (q ? all.filter(c => qHas((c.no || '') + ' ' + (c.name || '') + ' ' + (c.mobile || ''), q)) : all.filter(c => c.balance > 0)).slice(0, q ? 30 : 12);
   const cap = q ? `نتائج البحث (${list.length})` : 'أعلى الأرصدة على العملاء';
   if (!list.length) return `<p class="mut" style="margin:8px 2px">${q ? 'لا يوجد عميل مطابق.' : 'لا توجد أرصدة على العملاء.'}</p>`;
   return `<p class="mut" style="margin:8px 2px">${cap}</p><div class="tw"><table class="cu-t rc-sticky"><thead><tr><th>الرقم</th><th>العميل</th><th>الجوال</th><th>الرصيد</th><th>آخر دفعة</th><th></th><th></th></tr></thead><tbody>${list.map(c => { const a = RC.age.map[c.id]; return `<tr class="${String(c.id) === STM.id ? 'on' : ''}"><td>${esc(String(c.no == null ? '' : c.no))}</td><td>${esc(c.name || '')}${rcOver(c) ? '<div><span class="asb bad">تجاوز حد الائتمان</span></div>' : ''}</td><td>${esc(c.mobile || '')}</td><td class="${c.balance > 0 ? 'stk0' : ''}"><b>${stkNf(c.balance)}</b></td><td>${a && a.lastDate ? `<span dir="ltr">${esc(String(a.lastDate).slice(0, 10))}</span>${a.days != null ? '<br><span class="mut">قبل ' + a.days + ' يومًا</span>' : ''}` : `<span class="mut">${RC.age.done ? 'لا سند قبض' : '…'}</span>`}</td><td>${c.mobile && c.balance > 0 ? waBtn(c.id) : ''}</td><td><button type="button" class="stm-go" data-stm="pick" data-id="${esc(String(c.id))}">عرض الكشف</button></td></tr>`; }).join('')}</tbody></table></div>`;
@@ -770,7 +770,7 @@ function rcRows() {
   const list = RC.rows.slice().sort((a, b) => b.balance - a.balance);
   for (const c of list) {
     if (RC.f === 'due' && !(c.balance > 0)) continue; if (RC.f === 'over' && !rcOver(c)) continue; if (RC.f === 'cr' && !(c.balance < 0)) continue;
-    if (q && !((c.no || '') + ' ' + (c.name || '') + ' ' + (c.mobile || '')).toLowerCase().includes(q)) continue;
+    if (q && !qHas((c.no || '') + ' ' + (c.name || '') + ' ' + (c.mobile || ''), q)) continue;
     n++;
     html += `<tr class="${rcOver(c) ? 'as-lt' : ''}"><td>${esc(String(c.no == null ? '' : c.no))}</td><td>${esc(c.name || '')}${rcOver(c) ? '<div><span class="asb bad">تجاوز حد الائتمان</span></div>' : ''}</td><td>${esc(c.mobile || '')}</td><td>${c.limit ? stkNf(c.limit) : '<span class="mut">—</span>'}</td><td>${stkNf(c.debit)}</td><td>${stkNf(c.credit)}</td><td class="${c.balance < 0 ? '' : c.balance > 0 ? 'stk0' : ''}"><b>${stkNf(c.balance)}</b></td>${RC.age.done ? rcAgeCells(c) : ''}</tr>`;
   }

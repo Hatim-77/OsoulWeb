@@ -96,7 +96,7 @@ function tplDlg() {
   return d;
 }
 function tplList() {
-  const el = document.getElementById('tpl-l'); if (!el) return; const q = normAr(TPL.q || ''), rows = (TPL.rows || []).filter(r => !q || normAr(r.title + ' ' + r.body).includes(q));
+  const el = document.getElementById('tpl-l'); if (!el) return; const q = normAr(TPL.q || ''), rows = (TPL.rows || []).filter(r => !q || qHas(r.title + ' ' + r.body, q));
   el.innerHTML = rows.length ? rows.map(r => TPL.mode === 'pick'
     ? `<button type="button" class="tpl-i" data-tpu="${r.id}"><b>${esc(r.title)}</b><span>${esc(r.body)}</span></button>`
     : `<div class="tpl-i tpl-m"><div><b>${esc(r.title)}</b><span>${esc(r.body)}</span></div><div class="tpl-a"><button type="button" class="btn sm" data-tpe="${r.id}">تعديل</button><button type="button" class="btn sm" data-tpx="${r.id}">حذف</button></div></div>`).join('')

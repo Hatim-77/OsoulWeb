@@ -201,9 +201,9 @@ async function puBasLoad() {
 }
 const puNorm = s => String(s || '').toLowerCase().replace(/[\s\-_\/]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 function puFiltered() {
-  const q = puNorm(PU.q); if (!q) return PU.inv;
-  const hit = new Set(PU.items.filter(x => puNorm(x.part).includes(q)).map(x => x.doc));
-  return PU.inv.filter(v => puNorm(v.sup).includes(q) || puNorm(v.no).includes(q) || puNorm(v.tin).includes(q) || hit.has(v.id));
+  const q = normAr(PU.q); if (!q) return PU.inv;
+  const hit = new Set(PU.items.filter(x => qHas(x.part, q)).map(x => x.doc));
+  return PU.inv.filter(v => qHas([v.sup, v.no, v.tin].join(' '), q) || hit.has(v.id));
 }
 
 /* نوع الفاتورة: «مشتريات» هو الأصل فلا يُكرَّر، وأي نوع آخر (كالمرتجع) بشارته ولونه */

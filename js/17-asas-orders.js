@@ -17,7 +17,7 @@ function bkRows() {
   const list = BK.rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   for (const r of list) {
     if (BK.f !== 'all' && String(r.status) !== BK.f) continue;
-    if (q && !(String(r.no) + ' ' + (r.customer || '') + ' ' + (r.salesman || '')).toLowerCase().includes(q)) continue;
+    if (q && !qHas(String(r.no) + ' ' + (r.customer || '') + ' ' + (r.salesman || ''), q)) continue;
     n++; const c = bkSt(r.status);
     html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(bkNm(r.status))}</span></td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td><button class="btn sm" data-bk="view" data-id="${r.id}" data-no="${esc(String(r.no))}">عرض</button> ${r.status === 1 ? `<button class="btn sm" data-bk="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--accent)">إلغاء</button>` : ''}</td></tr>`;
   }
@@ -71,7 +71,7 @@ function ofRows() {
   const list = OF.rows.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   for (const r of list) {
     if (OF.f !== 'all' && String(r.status) !== OF.f) continue;
-    if (q && !(String(r.no) + ' ' + (r.customer || '') + ' ' + (r.salesman || '')).toLowerCase().includes(q)) continue;
+    if (q && !qHas(String(r.no) + ' ' + (r.customer || '') + ' ' + (r.salesman || ''), q)) continue;
     n++; const c = ofSt(r.status);
     html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(ofNm(r.status))}</span></td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td><button class="btn sm" data-of="view" data-id="${r.id}" data-no="${esc(String(r.no))}">عرض</button> ${String(r.status) === 'غير مدرجة' ? `<button class="btn sm" data-of="book" data-id="${r.id}" data-no="${esc(String(r.no))}">حوّل إلى حجز</button> ` : ''}${String(r.status).startsWith('مدرجة') ? '' : `<button class="btn sm" data-of="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--accent)">إلغاء</button>`}</td></tr>`;
   }

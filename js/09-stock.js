@@ -110,7 +110,7 @@ async function stkUpload(file) {
   } catch (e) { toast('تعذر رفع المخزون. تأكد من تنفيذ stock.sql وأنك المدير.'); if (b) { b.disabled = false; b.textContent = 'تحديث المخزون من ملف'; } }
 }
 function stkRows() {
-  const q = normAr(STK.q || ''), l = STK.items.filter(i => (!STK.b || i.br === STK.b) && (!q || normAr(i.part_no + ' ' + (i.name || '') + ' ' + (i.grp || '')).includes(q)));
+  const q = normAr(STK.q || ''), l = STK.items.filter(i => (!STK.b || i.br === STK.b) && (!q || qHas(i.part_no + ' ' + (i.name || '') + ' ' + (i.grp || ''), q)));
   const cost = superOk();
   return { n: l.length, html: l.slice(0, STK.lim).map(i => `<tr><td data-l="رقم الصنف"><span class="no" dir="ltr">${esc(i.part_no)}</span></td><td data-l="الاسم">${esc(i.name || '')}</td><td data-l="المجموعة">${esc((i.grp || '').split('>').pop() || '—')}</td><td data-l="الكمية"><b class="${i.qty <= 0 ? 'stk0' : i.qty <= 5 ? 'stk1' : ''}">${stkNf(i.qty)}</b></td>${cost ? `<td data-l="التكلفة">${i.cost == null ? '—' : stkNf(i.cost)}</td>` : ''}</tr>`).join(''), more: l.length > STK.lim };
 }

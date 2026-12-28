@@ -155,7 +155,7 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-as]'); if (!t) return; const a = t.dataset.as;
   if (a === 'inb') { inbOpen(); return; }
-  if (a === 'reload') { AS.loaded = false; AS.err = ''; if (page === 'asas-stock' || page === 'stock') $('#hist').innerHTML = viewAsasStock(); }
+  if (a === 'reload') { if (AS.loaded && !AS.err) { asRefresh(); return; } AS.loaded = false; AS.err = ''; if (page === 'asas-stock' || page === 'stock') $('#hist').innerHTML = viewAsasStock(); }
   else if (a === 'f') { AS.f = t.dataset.v; AS.lim = 200; document.querySelectorAll('[data-as="f"]').forEach(x => x.classList.toggle('on', x === t)); asFill(); }
   else if (a === 'more') { AS.lim += 300; asFill(); }
 });
