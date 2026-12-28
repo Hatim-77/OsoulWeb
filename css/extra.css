@@ -112,6 +112,7 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
 }
 
 /* تبويبات المشتريات: مسافة واضحة بين الأزرار وهدف لمس مريح */
+#pu-bas:not(:empty){margin:0 0 16px}#pu-bas>*{margin-block:0}
 .pu-tabs{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px}
 .pu-tab{cursor:pointer;font-family:inherit;min-height:40px;padding:8px 20px;margin:0}
 .pu-tab.on{border-color:var(--accent-fill);font-weight:700}
