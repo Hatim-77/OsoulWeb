@@ -108,7 +108,7 @@ async function asDocView(type, id, no) {
       const sumLine = stkErr ? `<p class="note">تعذّر قراءة المخزون للمقارنة: ${esc(stkErr)}</p>` : !stk ? '<p class="sub">جارٍ مقارنة الكميات بالمخزون…</p>' : negNos.size ? `<p class="note" style="border-color:#7c5cff"><b>${negNos.size}</b> من الأصناف سيُباع بالسالب (الكمية المطلوبة أكبر من المتوفر في المخزون).</p>` : '<p class="sub">كل الأصناف كمياتها متوفرة في المخزون.</p>';
       const nameCell = x => esc(String(x.itemName == null ? '' : x.itemName)) + (negNos.has(x.itemNo) ? `<div><span class="asb hi">بالسالب: المتوفر ${stkNf(nn(stk[x.itemNo]))} والمطلوب ${stkNf(need[x.itemNo])}</span></div>` : '');
       orDlg(nm + esc(String(h.no != null ? h.no : no || '')),
-        `<p class="sub">العميل: <b>${esc(cust)}</b> · التاريخ: <b>${esc(bkDt(h.dateTime))}</b> · عدد الأصناف: <b>${r.itemsCount == null ? it.length : r.itemsCount}</b>${h.note ? '<br>ملاحظة: ' + esc(h.note) : ''}<br><span class="mut">قراءة فقط من أساس.</span></p>
+        `<p class="sub">العميل: <b>${esc(cust)}</b> · التاريخ: <b>${esc(bkDt(h.dateTime))}</b> · عدد الأصناف: <b>${r.itemsCount == null ? it.length : r.itemsCount}</b>${h.note ? '<br>ملاحظة: ' + esc(h.note) : ''}</p>
         ${it.length ? sumLine : ''}
         ${it.length ? `<div class="tw"><table class="cu-t"><thead><tr>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${it.map(x => `<tr>${cols.map(c => `<td>${c[0] === 'itemName' ? nameCell(x) : cell(x[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${dtot}` : '<p class="note">لا أصناف في هذا المستند.</p>'}`);
     };
@@ -233,6 +233,7 @@ async function vView(it, url) {
     if (isPdf) {
       /* عرض صفحات الـ PDF بمكتبة pdf.js ليعمل على أندرويد وآيفون وسطح المكتب */
       const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1), native = navigator.pdfViewerEnabled === true && !ios && !/Android/i.test(navigator.userAgent);
+      if (native) d.querySelector('[data-vx=dl]').remove(); /* عارض المتصفح فيه تنزيل وطباعة، فلا يتكرر الزر. على الجوال لا شريط له فيبقى */
       if (!native && window.pdfjsLib) {
         try {
           

@@ -4,6 +4,7 @@ const GO=k=>()=>{const b=document.querySelector('#tabs [data-page="'+k+'"]');if(
 const CMP=()=>GO(typeof lastCmp==='string'?lastCmp:'nissan')();
 const OPENSET=()=>{if(!document.querySelector('#set-d[open]')){const g=document.querySelector('[data-gear]');g&&g.click()}};
 const OPENADD=()=>{OPENSET();const d=document.querySelector('.addemp');if(d)d.open=true};
+const CUSTQ=()=>{const b=document.querySelector('[data-qact="qmode"][data-v="cust"]');b&&!b.classList.contains('on')&&b.click()};
 const OPENORD=()=>{if(document.querySelector('dialog[open] #or-st'))return;const b=document.querySelector('[data-or="open"]');b&&b.click()};
 const TOURS={
  theme:{title:'تغيير المظهر',go:()=>{},steps:[
@@ -33,9 +34,10 @@ const TOURS={
   {sel:'.kseg',t:'التبويبات: اعرض عروض نيسان أو تويوتا أو الكل.'},
   {sel:'button:has-text("مقارنة خاصة")',t:'«مقارنة خاصة»: اختر أصنافًا بعينها وقارن أسعارها.'},
   {sel:'#pick',t:'«اختيار الملفات»: ارفع عرض مورد جديد بصيغة PDF أو Excel أو CSV.'},
+  {sel:'#aibtn',t:'«قراءة بصير»: ارفع صورة أو ملف عرض، فيقرأ «بصير» أصنافه.'},
   {sel:'#pastebtn',t:'«لصق نص»: الصق جدول أسعار منسوخًا من Excel.'},
   {sel:'#frombtn',t:'«إضافة من العروض السابقة»: أعد عرضًا محفوظًا إلى المقارنة.'},
-  {sel:'#clear',t:'«إزالة الكل من المقارنة»: تفرغ الشاشة وتبقى العروض محفوظة.'},
+  {sel:'#clear',t:'«إنشاء مقارنة»، وبعد رفع العروض «حفظ المقارنة»: تُحفظ في «المقارنات السابقة» وتفرغ الصفحة.'},
   {sel:'.file button:has-text("فتح العرض")',t:'«فتح العرض»: راجع عرض المورد قبل المقارنة.'},
   {sel:'.file button:has-text("حذف")',t:'«حذف»: يحذف عرض المورد نهائيًا.'},
   {sel:'#catall',t:'«فتح كل الأقسام»: تفتح الفئات كلها أو تغلقها بضغطة.'},
@@ -58,7 +60,8 @@ const TOURS={
   {sel:'.h-it button[data-open]',t:'«فتح العرض»: يُفتح العرض في صفحة «عرض سعر» للتعديل بالرقم نفسه.'},
   {sel:'.h-it button[data-mdl]',t:'«تنزيل»: يُنزَّل العرض بصيغة Excel أو PDF دون فتحه.'}]},
  quote:{title:'عرض سعر',go:GO('quote'),steps:[
-  {sel:'button.btn.primary:has-text("رفع ملف الأصناف")',t:'«رفع ملف الأصناف»: ارفع أصنافك بأسعار البيع.'},
+  {sel:'.qmode',t:'«عرض عام» قائمة أسعار، و«إنشاء عرض لعميل» عرض باسم عميل وكميات.'},
+  {sel:'[data-qact="pick"]',t:'«رفع الأصناف»: صورة أو PDF أو Excel، ويقرؤها «بصير».'},
   {sel:'select[data-qf="month"]',t:'شهر العرض: يظهر في عنوان العرض.'},
   {sel:'label:has-text("وصل حديثًا")',t:'«وصل حديثًا»: يصدر العرض باسم الأصناف التي وصلت حديثًا.'},
   {sel:'label:has-text("فصل نيسان عن تويوتا")',t:'الفصل والفئات: افصل نيسان عن تويوتا، أو ألغِ تقسيم الفئات.'},
@@ -69,6 +72,14 @@ const TOURS={
   {sel:'button:has-text("تراجع")',t:'«تراجع»: يتراجع عن آخر إضافة أو حذف.'},
   {sel:'button:has-text("معاينة منبثقة")',t:'«معاينة منبثقة»: نافذة عائمة تبقى مفتوحة أثناء تنقلك.'},
   {sel:'button.btn:has-text("تنزيل")',t:'«تنزيل»: اختر الأقسام ثم PDF أو Excel.'}]},
+ custquote:{title:'عرض لعميل واعتماده',go:GO('quote'),steps:[
+  {sel:'[data-qact="qmode"][data-v="cust"]',t:'اضغط «إنشاء عرض لعميل».'},
+  {sel:'#qc-s',act:CUSTQ,t:'اكتب اسم العميل واختره من القائمة.'},
+  {sel:'[data-qact="pick"]',act:CUSTQ,t:'«رفع طلب العميل»: صوّر طلبه أو ارفع ملفه، ويقرؤه «بصير».'},
+  {sel:'[data-qact="apv"]',act:CUSTQ,t:'«اعتمد عرض سعر»: ينشئ العرض في أساس بعد تأكيدك.'},
+  {sel:'[data-qact="apvb"]',act:CUSTQ,t:'«اعتمد حجز بضاعة»: ينشئ العرض ومعه حجز للأصناف.'}]},
+ downloads:{title:'التنزيلات',go:()=>{},steps:[
+  {sel:'#dlb',t:'«التنزيلات»: كل ملف PDF أو Excel تصدّره تجده هنا.'}]},
  manual:{title:'إضافة صنف يدويًا',go:GO('quote'),steps:[
   {sel:'button:has-text("إضافة صنف يدوياً")',t:'«إضافة صنف يدويًا»: أضف صنفًا لم يرد في ملفك.'},
   {sel:'tbody tr:first-child input',act:()=>{const b=[...document.querySelectorAll('button')].find(x=>x.innerText.includes('إضافة صنف يدوياً'));b&&b.click()},t:'يُضاف صف جديد: اكتب اسم الصنف وسعره.'}]},
@@ -76,7 +87,7 @@ const TOURS={
   {sel:'label.sw',t:'فعّل «إزالة الأسعار» لإخفائها من العرض دون حذفها.'}]},
  undo:{title:'التراجع',go:GO('quote'),steps:[
   {sel:'button:has-text("تراجع")',t:'«تراجع»: يتراجع عن آخر إضافة أو حذف.'}]},
- stock:{feat:'stock',title:'المخزون',go:GO('stock'),steps:[
+ stock:{feat:'stock',noPg:'asas-stock',title:'المخزون',go:GO('stock'),steps:[
   {sel:'.stk-sum',t:'بطاقات الملخص: عدد الأصناف وإجمالي الكمية وقيمة المخزون.'},
   {sel:'#stk-q',t:'ابحث برقم الصنف أو الاسم أو المجموعة.'},
   {sel:'.stk-bf',t:'التبويبات: اعرض أصناف نيسان أو تويوتا أو الكل.'},
@@ -129,57 +140,70 @@ const TOURS={
   {sel:'#rp-per',t:'اختر تجميع النتائج يوميًا أو شهريًا أو سنويًا.'},
   {sel:'#rp-st',t:'صفِّ حسب حالة الطلب.'},
   {sel:'#rp-body',t:'تظهر هنا النتائج، ويمكن تنزيلها.'}]},
- asstock:{asas:true,title:'المخزون من أساس',go:GO('asas-stock'),steps:[
-  {sel:'#as-top',t:'ملخص المخزون كما يأتي من أساس. يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة.'},
+ asstock:{pg:'asas-stock',title:'المخزون من أساس',go:GO('asas-stock'),steps:[
+  {sel:'#as-top',t:'ملخص المخزون كما يأتي من أساس.'},
   {sel:'#as-q',t:'ابحث برقم الصنف أو الاسم أو التصنيف.'},
   {sel:'#as-cnt',t:'عدد الأصناف المعروضة بعد البحث والتصفية.'},
   {sel:'[data-as="inb"]',t:'«بضاعة في الطريق»: طلبات الشراء من الموردين التي لم تصل بعد.'},
   {sel:'.stk-bf',t:'التصفية: كل الأصناف، أو كميتها صفر أو أقل، أو سعرها مرتفع عن التكلفة (لمن له صلاحية رؤية التكلفة).'},
-  {sel:'#as-body',t:'جدول الأصناف: الكمية والتكلفة وأدنى سعر وسعر الجملة والبيع. القراءة فقط، ولا يُغيَّر شيء في أساس من هنا.'}]},
- asbuy:{asas:true,title:'قائمة الشراء',go:GO('asas-buy'),steps:[
+  {sel:'#as-body',t:'جدول الأصناف: الكمية والتكلفة وأدنى سعر وسعر الجملة والبيع.'}]},
+ asbuy:{pg:'asas-buy',title:'قائمة الشراء',go:GO('asas-buy'),steps:[
   {sel:'#by-q',t:'ابحث برقم الصنف أو اسمه.'},
   {sel:'[data-by="ai"]',t:'«رأي بصير»: يقرأ المبيعات والكميات من أساس ويقترح ما يُشترى الآن وما يُراقب.'},
   {sel:'[data-by="export"]',t:'«عرض القائمة وتصديرها»: يجمع الأصناف التي حددتها بكمياتها، ويُنزَّل الملف من «التنزيلات».'},
   {sel:'#by-body',t:'حدّد الأصناف بالمربع، واكتب الكمية المطلوبة لكل صنف. العمود «يكفي» يبيّن كم يومًا تكفيك الكمية الحالية.'}]},
- asrecv:{asas:true,title:'ذمم العملاء',go:GO('asas-recv'),steps:[
+ asrecv:{pg:'asas-recv',title:'ذمم العملاء',go:GO('asas-recv'),steps:[
   {sel:'#rc-top',t:'إجمالي الذمم وعدد العملاء كما يأتي من أساس.'},
   {sel:'#rc-q',t:'ابحث برقم العميل أو اسمه أو جواله.'},
   {sel:'[data-rc="f"]',t:'التصفية: من عليهم رصيد، ومن تجاوزوا الحد، وأصحاب الأرصدة الدائنة، أو الكل.'},
-  {sel:'#rc-body',t:'رصيد كل عميل. القراءة فقط من أساس.'},
+  {sel:'#rc-body',t:'رصيد كل عميل.'},
   {sel:'[data-rc="reload"]',t:'«تحديث»: أعد جلب الأرقام الآن.'}]},
- asrcpt:{asas:true,title:'سندات القبض',go:GO('asas-rcpt'),steps:[
-  {sel:'#rcpt-top',t:'القراءة من أساس، وزر «تحديث» يعيد الجلب الآن.'},
+ asrcpt:{pg:'asas-rcpt',title:'سندات القبض',go:GO('asas-rcpt'),steps:[
+  {sel:'#rcpt-top',t:'زر «تحديث» يعيد الجلب الآن.'},
   {sel:'#rc-q',t:'ابحث برقم السند أو باسم العميل.'},
   {sel:'#rc-rec',t:'التحصيل بالأرقام وطرق الدفع، ثم جدول السندات.'}]},
- asfin:{asas:true,title:'التقارير المالية',go:GO('asas-fin'),steps:[
-  {sel:'#rcpt-top',t:'القراءة من أساس، وزر «تحديث الآن» يعيد الجلب.'},
+ asfin:{pg:'asas-fin',title:'التقارير المالية',go:GO('asas-fin'),steps:[
+  {sel:'#rcpt-top',t:'زر «تحديث» يعيد الجلب.'},
+  {sel:'[data-rc="bsrdig"]',t:'«ملخّص الأسبوع»: يلخّص «بصير» وضع التحصيل.'},
+  {sel:'[data-rc="bsrchat"]',t:'«اسأل بصير»: اكتب سؤالك عن العملاء والسداد.'},
+  {sel:'[data-rc="thr"]',t:'اختر مدة التأخر التي تعدّ العميل متأخرًا بعدها.'},
   {sel:'#rc-rec',t:'خطة اليوم: من نتصل به أو نراسله الآن مع السبب وتوصية بصير. ثم الإنذار المبكر، ثم العملاء الصامتون، ثم سلوك السداد.'}]},
- asstmt:{asas:true,title:'كشف الحساب',go:GO('asas-stmt'),steps:[
+ asstmt:{pg:'asas-stmt',title:'كشف الحساب',go:GO('asas-stmt'),steps:[
   {sel:'#stm-q',t:'ابحث عن العميل برقم حسابه أو اسمه أو جواله.'},
   {sel:'#stm-list',t:'القائمة تبدأ بأعلى الأرصدة. اضغط «عرض الكشف» لجلب كشف العميل من أساس.'},
-  {sel:'#stm-view',t:'قراءة سريعة للعميل، ثم الفواتير التي تجاوزت الحد وحركة الحساب. زر الواتساب يجهّز رسالة التحصيل.'}]},
- asbook:{asas:true,title:'حجز البضاعة',go:GO('asas-book'),steps:[
+  {sel:'#stm-from',t:'«من تاريخ» و«إلى تاريخ»: حدّد فترة الكشف.'},
+  {sel:'#stm-view',t:'قراءة سريعة للعميل، ثم الفواتير التي تجاوزت الحد وحركة الحساب.'},
+  {sel:'#stm-view [data-rc="wa"]',t:'زر الواتساب: يرسل صورة الكشف مع رسالة التحصيل.'}]},
+ asbook:{pg:'asas-book',title:'حجز البضاعة',go:GO('asas-book'),steps:[
   {sel:'#bk-q',t:'ابحث برقم الحجز أو باسم العميل أو المندوب.'},
   {sel:'[data-bk="f"]',t:'صفِّ الحجوزات حسب حالتها في أساس.'},
   {sel:'[data-bk="view"]',t:'«عرض»: يفتح أصناف الحجز كما هي في أساس.'},
   {sel:'[data-bk="cancel"]',t:'«إلغاء»: اختر سببًا فيُحذف الحجز من أساس نهائيًا، وتُحفظ نسخة كاملة في «أرشيف الإلغاء».'},
   {sel:'[data-bk="reload"]',t:'«تحديث»: أعد جلب الحجوزات الآن.'}]},
- asoffer:{asas:true,title:'عروض الأسعار',go:GO('asas-offer'),steps:[
+ asoffer:{pg:'asas-offer',title:'عروض العملاء',go:GO('asas-offer'),steps:[
   {sel:'#of-q',t:'ابحث برقم العرض أو باسم العميل أو المندوب.'},
   {sel:'[data-of="f"]',t:'صفِّ العروض حسب الحالة كما تأتي من أساس.'},
   {sel:'[data-of="view"]',t:'«عرض»: يفتح أصناف العرض كما هي في أساس.'},
+  {sel:'[data-of="book"]',t:'«حوّل إلى حجز»: ينشئ حجز بضاعة من هذا العرض بعد تأكيدك.'},
   {sel:'[data-of="cancel"]',t:'«إلغاء»: اختر سببًا فيُحذف العرض من أساس نهائيًا، وتُحفظ نسخة كاملة في «أرشيف الإلغاء».'},
   {sel:'[data-of="reload"]',t:'«تحديث»: أعد جلب العروض الآن.'}]},
- asarch:{asas:true,title:'أرشيف الإلغاء',go:GO('asas-arch'),steps:[
+ asarch:{pg:'asas-arch',title:'أرشيف الإلغاء',go:GO('asas-arch'),steps:[
   {sel:'#ar-q',t:'ابحث برقم المستند أو العميل أو السبب.'},
   {sel:'[data-ar="f"]',t:'صفِّ الأرشيف: الحجوزات أو عروض الأسعار.'},
   {sel:'[data-ar="view"]',t:'«عرض»: يفتح النسخة المحفوظة من المستند الملغى مع السبب ومن ألغاه ومتى.'}]},
- inputs:{asas:true,title:'المدخلات',go:GO('inputs'),steps:[
+ inputs:{pg:'inputs',title:'المدخلات',go:GO('inputs'),steps:[
   {sel:'[data-inp="cam"]',t:'«تصوير»: صوّر السند أو الفاتورة، فيحدد «بصير» نوعه ويقرأ تاريخه وطرفه ومبلغه.'},
   {sel:'[data-inp="file"]',t:'«إرفاق ملفات»: لمستند محفوظ في جهازك، ملفًا PDF أو Excel أو صورة من المعرض. أما التقاط صورة جديدة فبزر «تصوير».'},
   {sel:'[data-inp="f"]',t:'تبويبات البنود: سندات القبض وفواتير الشحن والبوليصة والبنزين والمشتريات الخدمية.'},
-  {sel:'[data-inp="view"]',t:'«عرض»: يفتح المستند الأصلي.'},
-  {sel:'[data-inp="del"]',t:'«حذف»: يحذف المدخل وملفه من البرنامج بعد اختيار السبب. لا يمسّ أساس.'}]},
+  {sel:'[data-inp="det"]',t:'«التفاصيل»: يفتح بيانات المدخل وملفه.'},
+  {sel:'[data-inp="del"]',t:'«حذف»: يحذف المدخل وملفه من البرنامج بعد اختيار السبب. لا يمسّ أساس.'},
+  {sel:'[data-inp="cam"]',t:'بعد التصوير راجع القراءة ثم «اعتمد»: سند القبض وفاتورة المشتريات يُنشآن في أساس.'}]},
+ purch:{pg:'purch',title:'المشتريات',go:GO('purch'),steps:[
+  {sel:'[data-pu="tab"][data-k="inv"]',t:'«الفواتير»: فواتير المشتريات من أساس.'},
+  {sel:'#pu-q',t:'ابحث باسم المورد أو رقم الفاتورة أو رقم القطعة.'},
+  {sel:'[data-pu="det"]',t:'«التفاصيل»: أصناف الفاتورة.'},
+  {sel:'[data-pu="tab"][data-k="sup"]',t:'«الموردون»: مشترياتك من كل مورد.'},
+  {sel:'[data-pu="tab"][data-k="pr"]',t:'«تغيّر الأسعار»: الأصناف التي تغيّر سعر شرائها.'}]},
  preview:{portal:true,title:'معاينة واجهة العميل',go:GO('customers'),steps:[
   {sel:'[data-pvw]',t:'«معاينة واجهة العميل»: ترى البوابة كما يراها عميلك دون إرسال طلبات.'}]}
 };
@@ -188,17 +212,19 @@ const HELP=[
  {g:'البداية والحساب',q:'كيف أغيّر كلمة المرور؟',tour:'password'},
  {g:'البداية والحساب',q:'كيف أسجّل الخروج؟',tour:'logout'},
  {g:'البداية والحساب',q:'كيف أضيف موظفًا وأحدد صلاحياته؟',tour:'staff'},
+ {g:'البداية والحساب',q:'أين أجد الملفات التي صدّرتها؟',tour:'downloads'},
  {g:'المقارنة',q:'كيف أقارن عروض الموردين وماذا يفعل كل زر؟',tour:'compare'},
  {g:'المقارنة',q:'كيف ألصق جدول أسعار منسوخًا من Excel؟',tour:'paste'},
  {g:'المقارنة',q:'كيف أنزّل نتيجة المقارنة بصيغة PDF أو Excel؟',tour:'download'},
  {g:'المقارنة',q:'كيف أسمّي الشركات بأسمائها الحقيقية؟',tour:'rename'},
  {g:'عرض سعر',q:'كيف أنشئ عرض سعر لعميلي؟',tour:'quote'},
+ {g:'عرض سعر',q:'كيف أعمل عرضًا لعميل وأعتمده؟',tour:'custquote',pg:'asas-offer'},
  {g:'عرض سعر',q:'كيف أضيف صنفًا لم يرد في ملفي؟',tour:'manual'},
  {g:'عرض سعر',q:'كيف أخفي الأسعار من العرض؟',tour:'hideprices'},
  {g:'عرض سعر',q:'كيف أتراجع عن حذف أو إضافة؟',tour:'undo'},
  {g:'المقارنات السابقة وعروضي',q:'أين أجد المقارنات المحفوظة؟',tour:'history'},
  {g:'المقارنات السابقة وعروضي',q:'كيف أحفظ عروضي وأراجعها؟',tour:'mine'},
- {g:'حسب الصلاحية',q:'كيف أحدّث المخزون وأعرف الأصناف المنخفضة؟',tour:'stock',feat:'stock'},
+ {g:'حسب الصلاحية',q:'كيف أحدّث المخزون وأعرف الأصناف المنخفضة؟',tour:'stock',feat:'stock',noPg:'asas-stock'},
  {g:'حسب الصلاحية',q:'كيف أنظّم ملفاتي في مجلدات؟',tour:'vault',feat:'vault'},
  {g:'بوابة الطلبات',q:'كيف أضيف عميلًا وأفتح له الدخول؟',tour:'customers',portal:true},
  {g:'بوابة الطلبات',q:'كيف أدير دليل الأصناف؟',tour:'catalog',portal:true},
@@ -208,18 +234,20 @@ const HELP=[
  {g:'بوابة الطلبات',q:'كيف أتابع المبيعات في لوحة المتابعة؟',tour:'dash',portal:true},
  {g:'بوابة الطلبات',q:'كيف أقرأ الإحصاءات؟',tour:'pstats',portal:true},
  {g:'بوابة الطلبات',q:'كيف أعاين واجهة العميل؟',tour:'preview',portal:true},
- {g:'مركز العمليات',q:'كيف أقرأ المخزون من أساس؟',tour:'asstock',asas:true},
- {g:'مركز العمليات',q:'كيف أبني قائمة الشراء؟',tour:'asbuy',asas:true},
- {g:'مركز العمليات',q:'كيف أتابع ذمم العملاء؟',tour:'asrecv',asas:true},
- {g:'مركز العمليات',q:'كيف أتابع سندات القبض والتحصيل؟',tour:'asrcpt',asas:true},
- {g:'مركز العمليات',q:'كيف أتابع العملاء الصامتين وسلوك السداد؟',tour:'asfin',asas:true},
- {g:'مركز العمليات',q:'كيف أقرأ كشف حساب عميل؟',tour:'asstmt',asas:true},
- {g:'مركز العمليات',q:'كيف أراجع حجز البضاعة وألغيه؟',tour:'asbook',asas:true},
- {g:'مركز العمليات',q:'كيف أراجع عروض الأسعار وألغيها؟',tour:'asoffer',asas:true},
- {g:'مركز العمليات',q:'أين أجد ما أُلغي؟',tour:'asarch',asas:true},
- {g:'مركز العمليات',q:'كيف أُدخل سندًا أو فاتورة بالتصوير؟',tour:'inputs',asas:true}
+ {g:'مركز العمليات',q:'كيف أقرأ المخزون من أساس؟',tour:'asstock',pg:'asas-stock'},
+ {g:'مركز العمليات',q:'كيف أبني قائمة الشراء؟',tour:'asbuy',pg:'asas-buy'},
+ {g:'مركز العمليات',q:'كيف أتابع ذمم العملاء؟',tour:'asrecv',pg:'asas-recv'},
+ {g:'مركز العمليات',q:'كيف أتابع سندات القبض والتحصيل؟',tour:'asrcpt',pg:'asas-rcpt'},
+ {g:'مركز العمليات',q:'كيف أتابع العملاء الصامتين وسلوك السداد؟',tour:'asfin',pg:'asas-fin'},
+ {g:'مركز العمليات',q:'كيف أتابع المشتريات وتغيّر أسعارها؟',tour:'purch',pg:'purch'},
+ {g:'مركز العمليات',q:'كيف أقرأ كشف حساب عميل؟',tour:'asstmt',pg:'asas-stmt'},
+ {g:'مركز العمليات',q:'كيف أراجع حجز البضاعة وألغيه؟',tour:'asbook',pg:'asas-book'},
+ {g:'مركز العمليات',q:'كيف أراجع عروض العملاء وألغيها؟',tour:'asoffer',pg:'asas-offer'},
+ {g:'مركز العمليات',q:'أين أجد ما أُلغي؟',tour:'asarch',pg:'asas-arch'},
+ {g:'مركز العمليات',q:'كيف أُدخل سندًا أو فاتورة بالتصوير؟',tour:'inputs',pg:'inputs'}
 ];
-const ok=o=>(!o.feat||typeof coFeat!=='function'||coFeat(o.feat))&&(!o.portal||(typeof portalOk==='function'&&portalOk()&&typeof superOk==='function'&&superOk()))&&(!o.admin||(typeof superOk==='function'&&superOk()))&&(!o.asas||(typeof asasOk==='function'&&asasOk()));
+const has=p=>typeof asasPg==='function'&&asasPg(p);
+const ok=o=>(!o.feat||typeof coFeat!=='function'||coFeat(o.feat))&&(!o.portal||(typeof portalOk==='function'&&portalOk()&&typeof superOk==='function'&&superOk()))&&(!o.admin||(typeof superOk==='function'&&superOk()))&&(!o.pg||has(o.pg))&&(!o.noPg||!has(o.noPg));
 const css=`#bwt-r{position:fixed;z-index:99998;border-radius:14px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.6),0 0 0 3px var(--accent-fill,#d6382f),0 0 26px 6px color-mix(in srgb,var(--accent-fill,#d6382f) 55%,transparent);transition:all .45s cubic-bezier(.4,0,.2,1)}
 #bwt-r::after{content:"";position:absolute;inset:-6px;border-radius:18px;border:2px solid var(--accent-fill,#d6382f);animation:bwp 1.4s ease-out infinite}
 @keyframes bwp{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
@@ -230,16 +258,22 @@ const css=`#bwt-r{position:fixed;z-index:99998;border-radius:14px;pointer-events
 #bwt-c .bar{display:flex;gap:4px;margin:0 0 12px;flex-wrap:wrap}#bwt-c .bar i{flex:1;min-width:8px;max-width:22px;height:4px;border-radius:2px;background:var(--line)}#bwt-c .bar i.on{background:var(--accent-fill,#d6382f)}
 #bwt-c .f{display:flex;gap:8px;width:100%}#bwt-c button{font:inherit;font-weight:800;font-size:14px;border:0;border-radius:12px;padding:9px 14px;cursor:pointer}
 #bwt-c .n{background:var(--accent-fill,#d6382f);color:#fff;flex:1}#bwt-c .p{background:var(--panel2);color:var(--ink)}#bwt-c .x{background:none;color:var(--ink2);padding:0;font-size:12px}`;
-let st=null,raf=0;
+let st=null,raf=0,seq=0;
 function q(sel){const m=sel.match(/^(.*?):has-text\("([^"]*)"\)(.*)$/);if(!m)return document.querySelector(sel);
   return [...document.querySelectorAll(m[1]||'*')].find(e=>e.offsetParent&&e.innerText&&e.innerText.includes(m[2]))||null}
 function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstChild}
 function fmt(t){return t.replace(/«([^»]*)»/g,'<b>$1</b>')}
 function place(){
   if(!st)return; const s=st.steps[st.i], e=q(s.sel); const r=st.r,c=st.c;
-  if(e){e.scrollIntoView({block:'nearest'});const b=e.getBoundingClientRect(),p=8;
+  /* على الجوال: ما كان داخل قائمة الأقسام المنزلقة تُفتح له القائمة، وغيره تُغلق */
+  if(e&&innerWidth<=820)document.body.classList.toggle('mnu-open',!!e.closest('.side'));
+  if(e){const vh=innerHeight,ch=c.offsetHeight||150;
+    /* لا يُعاد التمرير في كل إطار: مرة لكل خطوة؛ والعنصر الطويل يُرفع أعلى الشاشة ليبقى تحته مكان للبطاقة */
+    if(st.scr!==st.i+':'+Math.round(e.offsetHeight)){st.scr=st.i+':'+Math.round(e.offsetHeight);e.scrollIntoView({block:e.offsetHeight+ch+40>vh?'start':'nearest'});
+      if(innerWidth<=820&&!e.closest('.side,dialog')){const t=e.getBoundingClientRect();if(t.top<70)scrollBy(0,t.top-70);else if(t.bottom+ch+24>vh&&t.height+ch+100<vh)scrollBy(0,t.bottom+ch+24-vh)}}
+    const b=e.getBoundingClientRect(),p=8;
     Object.assign(r.style,{top:b.top-p+'px',left:b.left-p+'px',width:b.width+2*p+'px',height:b.height+2*p+'px',opacity:1});
-    const ch=c.offsetHeight||150,cw=c.offsetWidth||360;let top=b.bottom+p+16;if(top+ch>innerHeight-12)top=Math.max(12,b.top-p-16-ch);
+    const cw=c.offsetWidth||360;let top=b.bottom+p+16;if(top+ch>vh-12){top=b.top-p-16-ch;if(top<12)top=vh-ch-12}
     let left=Math.min(innerWidth-cw-16,Math.max(16,b.left+b.width/2-cw/2));c.style.top=top+'px';c.style.left=left+'px'}
   else{r.style.opacity=0;c.style.top=(innerHeight-c.offsetHeight)/2+'px';c.style.left=(innerWidth-c.offsetWidth)/2+'px'}
   raf=requestAnimationFrame(place)}
@@ -250,7 +284,7 @@ function show(i){st.i=i;const s=st.steps[i],n=st.steps.length;
   st.c.innerHTML=`<div class="h"><span>${st.title} · ${i+1} من ${n}</span><button class="x">إنهاء</button></div><p>${fmt(s.t)}</p><div class="bar">${st.steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="f">${i?'<button class="p">السابق</button>':''}<button class="n">${i==n-1?'تم':'التالي'}</button></div>`;
   st.c.querySelector('.n').onclick=()=>i==n-1?end():show(i+1);
   const p=st.c.querySelector('.p');p&&(p.onclick=()=>show(i-1));st.c.querySelector('.x').onclick=end}
-function end(){window.__bwTourOn=false;cancelAnimationFrame(raf);document.querySelectorAll('dialog[open]').forEach(d=>{if(st&&st.opened&&d.id!=='help-d')try{d.close()}catch(e){}});st&&(st.r.remove(),st.c.remove());st=null}
+function end(){seq++;document.body.classList.remove('mnu-open');window.__bwTourOn=false;cancelAnimationFrame(raf);document.querySelectorAll('dialog[open]').forEach(d=>{if(st&&st.opened&&d.id!=='help-d')try{d.close()}catch(e){}});st&&(st.r.remove(),st.c.remove());st=null}
 function start(k){
   const T=TOURS[k]; if(!T||!ok(T))return false;
   end(); if(!document.getElementById('bwt-s')){const s=document.createElement('style');s.id='bwt-s';s.textContent=css;document.head.appendChild(s)}
@@ -258,11 +292,11 @@ function start(k){
   window.__bwTourOn=true; const hb=document.getElementById('hub'); if(hb&&!hb.hidden){hb.hidden=true;document.body.style.overflow=''}
   T.go&&T.go();
   /* تنتظر الجولة اكتمال تحميل الصفحة (الطلبات والعملاء تُجلب من الخادم) قبل أن تختار خطواتها، بدل أن تحذف خطوات لم تظهر عناصرها بعد */
-  const t0=Date.now(), run=()=>{ if(!window.__bwTourOn)return;
+  const me=seq, t0=Date.now(), run=()=>{ if(!window.__bwTourOn||me!==seq)return; /* جولة أحدث تلغي المنتظرة */
     const busy=!!document.querySelector('#hist .ldr,#hist [aria-busy="true"]'), hit=T.steps.some(x=>!x.act&&q(x.sel));
     if((busy||!hit)&&Date.now()-t0<9000){setTimeout(run,300);return}
     const o=T.steps.filter(x=>x.act||q(x.sel)); if(!o.length){o.push({sel:'body',t:'لا توجد عناصر لشرحها الآن. جرّب بعد إضافة بيانات إلى هذه الصفحة.'})}
     st={...T,steps:o,r:el('<div id="bwt-r"></div>'),c:el('<div id="bwt-c"></div>')};document.body.append(st.r,st.c);show(0);place()};
   setTimeout(run,800);return true}
-window.bwTour={start,end,HELP,probe:k=>TOURS[k].steps.map(x=>[x.sel,!!q(x.sel)]),help:()=>HELP.filter(ok),list:()=>Object.keys(TOURS).filter(k=>ok(TOURS[k]))};
+window.bwTour={start,end,HELP,has,probe:k=>TOURS[k].steps.map(x=>[x.sel,!!q(x.sel)]),help:()=>HELP.filter(ok),list:()=>Object.keys(TOURS).filter(k=>ok(TOURS[k]))};
 })();

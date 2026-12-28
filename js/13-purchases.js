@@ -211,7 +211,7 @@ const puTypeChip = t => !t || /^(1|purchase|مشتريات)/i.test(String(t).tri
 function puStat(t, v) { return `<div style="flex:1 1 150px;min-width:140px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 16px"><div class="mut" style="font-size:13px">${esc(t)}</div><div style="font-size:22px;font-weight:600;margin-top:4px">${v}</div></div>`; }
 function puTop() {
   const b = PU.inv.reduce((s, v) => s + v.before, 0), t = PU.inv.reduce((s, v) => s + v.tax, 0), sn = new Set(PU.inv.map(v => v.sup)).size;
-  return `<p class="sub">قراءة فقط من أساس، من ${esc(PU.from)} حتى ${esc(PU.asOf)}. آخر تحديث: ${asTm(PU.upd)}${PU.busy ? ' · جارٍ التحديث…' : ''}</p>
+  return `${updLine(PU.upd, 'data-pu="reload"', PU.busy)}
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">${puStat('عدد الفواتير', stkNf(PU.inv.length))}${puStat('المشتريات قبل الضريبة', stkNf(b))}${puStat('الضريبة', stkNf(t))}${puStat('عدد الموردين', stkNf(sn))}</div>
   ${puBasBox()}
   ${PU.trunc ? '<p class="note">القراءة لم تكتمل، فبعض الفواتير أو الأصناف قد تكون ناقصة.</p>' : ''}`;

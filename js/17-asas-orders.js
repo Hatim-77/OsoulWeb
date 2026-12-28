@@ -30,7 +30,7 @@ function bkFill() {
 }
 function bkTop() {
   const tot = BK.rows.reduce((s, r) => s + (+r.total || 0), 0), sts = [...new Set(BK.rows.map(r => String(r.status)))].sort();
-  return `<p class="sub">قراءة فقط من أساس. الحجز مستند مستقل لا يخصم من الكمية، ويتحول إلى فاتورة مبيعات فيتأثر المخزون عندها. آخر تحديث: ${asTm(BK.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button type="button" class="rl" data-bk="reload">تحديث</button></p>${BK.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(BK.autoErr)}</p>` : ''}
+  return `${updLine(BK.upd, 'data-bk="reload"')}${BK.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(BK.autoErr)}</p>` : ''}
   <div class="stk-sum"><div><span>عدد الحجوزات</span><b>${BK.rows.length}</b></div><div><span>إجمالي الحجوزات (شامل الضريبة)</span><b>${stkNf(tot)}</b></div><div><span>فعّالة</span><b>${BK.rows.filter(r => r.status === 1).length}</b></div><div><span>صدرت بفاتورة</span><b>${BK.rows.filter(r => r.status === 2).length}</b></div></div>
   ${BK.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
 }
@@ -84,12 +84,12 @@ function ofFill() {
 }
 function ofTop() {
   const tot = OF.rows.reduce((s, r) => s + (+r.total || 0), 0), sts = [...new Set(OF.rows.map(r => String(r.status)))].sort();
-  return `<p class="sub">قراءة من أساس. يمكن إلغاء العرض بسبب إلزامي، فيُحفظ في «أرشيف الإلغاء» ويُحذف من أساس. آخر تحديث: ${asTm(OF.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button type="button" class="rl" data-of="reload">تحديث</button></p>${OF.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(OF.autoErr)}</p>` : ''}
+  return `${updLine(OF.upd, 'data-of="reload"')}${OF.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(OF.autoErr)}</p>` : ''}
   <div class="stk-sum"><div><span>عدد العروض</span><b>${OF.rows.length}</b></div><div><span>إجمالي العروض (شامل الضريبة)</span><b>${stkNf(tot)}</b></div></div>
   ${OF.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
 }
 function viewAsasOffer() {
-  const head = (asasExec() ? qvSw('asas-offer') : '') + '<h2>عروض الأسعار <span class="asb eq">تجريبي</span></h2>';
+  const head = (asasExec() ? qvSw('asas-offer') : '') + '<h2>عروض العملاء <span class="asb eq">تجريبي</span></h2>';
   if (!asasExec()) return head + '<p class="note">لا تملك صلاحية هذا القسم.</p>';
   if (OF.err) return head + `<p class="note">${esc(OF.err)}</p><button class="btn" data-of="reload">إعادة المحاولة</button>`;
   if (!OF.loaded) { ofLoad(); return head + '<p class="sub">جارٍ جلب عروض الأسعار من أساس…</p>'; }
@@ -114,7 +114,7 @@ async function ofBook(btn, id, no) {
   if (btn.disabled) return;
   if (!await uiConfirm('تحويل العرض إلى حجز', 'سيُنشأ في أساس حجز بضاعة مرتبط بعرض السعر رقم ' + no + ' بأصنافه وكمياته وأسعاره وعميله ونوع بيعه كما هي، وتنقص الكمية المحجوزة من «المتوفرة». هل تريد المتابعة؟', 'تحويل إلى حجز')) return;
   btn.disabled = true; const old = btn.textContent; btn.textContent = 'جارٍ التحويل…';
-  try { if (!APV.refsBr) { const rf = await dgCall('asas-read', { action: 'refs' }); APV.refs = rf.rows || []; APV.refsBr = rf.branchId; APV.refsAt = Date.now(); } if (!APV.refsBr) throw new Error('لم يُعرف الفرع من أساس.'); const r = await dgCall('asas-write', { action: 'booking-from-offer', requestId: apvRid(), offerPriceId: +id, branchId: String(APV.refsBr) }); BK.loaded = false; OF.loaded = false; toast('أُنشئ حجز البضاعة رقم ' + (r && r.no != null ? r.no : '') + ' من العرض ' + no); if (page === 'asas-offer') $('#hist').innerHTML = viewAsasOffer(); }
+  try { if (!APV.refsBr) { const rf = await dgCall('asas-read', { action: 'refs' }); APV.refs = rf.rows || []; APV.refsBr = rf.branchId; APV.refsAt = Date.now(); } if (!APV.refsBr) throw new Error('لم يُعرف الفرع من أساس.'); /* الموظف الافتراضي يُستعمل فقط إن كان العرض محفوظًا بلا موظف */ const def = await apvDefaults().catch(() => null); const r = await dgCall('asas-write', { action: 'booking-from-offer', requestId: apvRid(), offerPriceId: +id, branchId: String(APV.refsBr), salesmanId: def && def.sm, costCenterId: def && def.cc }); BK.loaded = false; OF.loaded = false; toast('أُنشئ حجز البضاعة رقم ' + (r && r.no != null ? r.no : '') + ' من العرض ' + no); if (page === 'asas-offer') $('#hist').innerHTML = viewAsasOffer(); }
   catch (e) { btn.disabled = false; btn.textContent = old; toast('تعذّر التحويل: ' + dgErr(e)); }
 }
 

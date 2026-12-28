@@ -65,7 +65,7 @@ function viewAsasBuy() {
   if (!BY.sold) { byLoad(); return head + '<p class="sub">جارٍ حساب سرعة البيع من أساس…</p>'; }
   const all = byRows(), n = k => all.filter(r => r.st === k).length;
   const grp = (k, lbl, arr) => `<div class="cp-vw stk-bf" role="group" aria-label="${lbl}"><span class="mut" style="padding:0 6px">${lbl}</span>${arr.map(x => `<button type="button" data-by="${k}" data-v="${x[0]}" class="${String(BY[k]) === String(x[0]) ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;
-  return head + `<p class="sub">قراءة فقط من أساس، ولا يُكتب شيء فيه. تُحسب سرعة البيع من مبيعات آخر ${BY.span} يومًا، وتُرتَّب الأصناف المنتهية أولًا ثم الأقرب نفادًا. ${BY.trunc ? 'تنبيه: توقفت قراءة المبيعات قبل نهاية التقرير فالأرقام ناقصة.' : ''}</p>
+  return head + `${BY.trunc ? '<p class="note">توقفت قراءة المبيعات قبل نهاية التقرير، فالأرقام ناقصة.</p>' : ''}
   <div class="stk-sum"><div><span>أصناف منتهية لها مبيعات</span><b class="${n('e') ? 'stk0' : ''}">${n('e')}</b></div><div><span>أصناف حرجة (تكفي 7 أيام فأقل)</span><b>${n('c')}</b></div><div><span>أصناف قاربت على النفاد</span><b>${n('w')}</b></div></div>
   ${grp('days', 'مدة قياس البيع', [[30, '30 يومًا'], [90, '90 يومًا'], [180, '180 يومًا']])}${grp('cover', 'قارب على النفاد إذا كفى', [[14, '14 يومًا'], [30, '30 يومًا'], [45, '45 يومًا']])}${grp('target', 'الكمية تغطي', [[30, '30 يومًا'], [45, '45 يومًا'], [60, '60 يومًا']])}${grp('f', 'الحالة', [['all', 'الكل'], ['e', 'منتهٍ'], ['c', 'حرج'], ['w', 'قارب على النفاد']].concat(BY.ext ? [['x', 'للمراقبة']] : []))}
   <div class="tool"><div class="grow"><input id="by-q" type="search" placeholder="ابحث برقم الصنف أو الاسم" autocomplete="off" value="${esc(BY.q)}" aria-label="بحث في قائمة الشراء"></div>
