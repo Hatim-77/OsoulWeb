@@ -73,8 +73,9 @@ function inbPickInv() {
 /* رفع الفاتورة إلى أرشيف المستندات (R2) وتسجيلها في documents؛ الملف المكرر يُرفض */
 async function inbUpDoc(file, owner, supplier, kind, extra) {
   const sha = await inbSha(file);
-  const dup = await cloud.http('/rest/v1/documents?select=id,file_name,created_at&sha256=eq.' + sha + '&limit=1');
-  if (Array.isArray(dup) && dup[0]) throw new Error('هذا الملف مرفوع سابقًا (' + (dup[0].file_name || '') + ' بتاريخ ' + inbDate(dup[0].created_at) + ')');
+  const dup = await cloud.http('/rest/v1/documents?select=id,file_name,created_at,archived_at&sha256=eq.' + sha + '&limit=1');
+  if (Array.isArray(dup) && dup[0] && dup[0].archived_at) await inpDrop(dup[0].id); /* نسخته في «المحذوفة»: يحل الجديد محلها */
+  else if (Array.isArray(dup) && dup[0]) throw new Error('هذا الملف مرفوع سابقًا (' + (dup[0].file_name || '') + ' بتاريخ ' + inbDate(dup[0].created_at) + ')');
   const d = new Date(), ext = ((file.name.match(/\.([A-Za-z0-9]{1,8})$/) || [])[0] || '').toLowerCase();
   const key = owner + '/' + d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + ext;
   const ct = file.type || 'application/octet-stream', sg = await vFn({ action: 'sign-put', bucket: 'docs', key, contentType: ct });
