@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- ذمم العملاء من أساس (تجريبي): قراءة فقط عبر الدالة asas-read، لحساب المالك فقط ---------- */
+/* ---------- ذمم العملاء من أساس: قراءة فقط عبر الدالة asas-read ---------- */
 const RC = { autoErr: '', trunc: false, rows: [], loaded: false, loading: false, err: '', q: '', f: 'due', upd: null, asOf: '', age: { busy: false, done: false, map: {}, err: '', n: 0, tot: 0 }, rec: { busy: false, done: false, rows: [], err: '', keys: '' }, take: { thr: 30, beh: { busy: false, done: false, map: {}, err: '', n: 0, tot: 0, skip: 0 }, pay: { busy: false, done: false, map: {}, err: '', n: 0, tot: 0 } } };
 /* أعمار الديون: تُقرأ من تقرير «أعمار ذمم العملاء» في أساس نفسه (قراءة فقط) بشرائح 30 يومًا */
 const RC_B = ['رصيد افتتاحي', '30 يومًا', '60 يومًا', '90 يومًا', 'أكثر من 90 يومًا', 'آخر دفعة'];
@@ -387,7 +387,7 @@ function viewAsasStmt() {
   if (!RC.loaded) { rcLoad(); return head + '<p class="sub">جارٍ جلب العملاء من أساس…</p>'; }
   if (!RC.age.done && !RC.age.busy && !RC.age.err) rcAgeLoad();
   stmProbe();
-  return head + `<p class="sub">قراءة فقط من أساس (حساب التجربة)، حتى تاريخ ${esc(RC.asOf)}. الكشف لا يُعرض إلا إذا طابق رصيده رصيد العميل في الذمم.</p><div class="tool"><div class="grow"><input id="stm-q" type="search" placeholder="ابحث برقم العميل أو اسمه أو جواله" autocomplete="off" value="${esc(STM.q)}" aria-label="بحث عن عميل"></div></div><div id="stm-list">${stmList()}</div>`;
+  return head + `<p class="sub">قراءة فقط من أساس، حتى تاريخ ${esc(RC.asOf)}. الكشف لا يُعرض إلا إذا طابق رصيده رصيد العميل في الذمم.</p><div class="tool"><div class="grow"><input id="stm-q" type="search" placeholder="ابحث برقم العميل أو اسمه أو جواله" autocomplete="off" value="${esc(STM.q)}" aria-label="بحث عن عميل"></div></div><div id="stm-list">${stmList()}</div>`;
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-stm="pick"]'); if (t) stmPick(t.dataset.id); if (e.target.closest('[data-stm="pdf"]')) stmPdf(); if (e.target.closest('[data-stm="rngclr"]')) { STM.from = STM.to = ''; stmRange(); } if (e.target.closest('[data-stm="save"]') && STM.out) { dlSaveDevice(STM.out); appDl(STM.out.blob, STM.out.name); } });
 document.addEventListener('input', e => { if (e.target.id === 'stm-q') { STM.q = e.target.value; const l = document.getElementById('stm-list'); if (l) l.innerHTML = stmList(); } });
@@ -783,13 +783,13 @@ function rcFill() {
 }
 function rcTop() {
   const due = RC.rows.filter(c => c.balance > 0), tot = due.reduce((s, c) => s + c.balance, 0), ov = RC.rows.filter(rcOver).length, cr = RC.rows.filter(c => c.balance < 0).length;
-  return `<p class="sub">قراءة فقط من أساس (حساب التجربة)، حتى تاريخ ${esc(RC.asOf)}. آخر تحديث: ${asTm(RC.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-rc="reload">تحديث من أساس</button> ${RC.age.busy ? '<span class="mut">جارٍ حساب أعمار الديون… ' + RC.age.n + ' من ' + RC.age.tot + '</span>' : ''}</p>${RC.age.err ? `<p class="note">${esc(RC.age.err)}</p>` : ''}${RC.age.done ? '<p class="note">الأعمار من تقرير «أعمار ذمم العملاء» في أساس نفسه، وشرائحه 30 يومًا.</p>' : ''}${RC.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(RC.autoErr)}</p>` : ''}
+  return `<p class="sub">قراءة فقط من أساس، حتى تاريخ ${esc(RC.asOf)}. آخر تحديث: ${asTm(RC.upd)} · يتحدّث تلقائيًا كل 30 ثانية والصفحة مفتوحة. <button class="btn sm" data-rc="reload">تحديث من أساس</button> ${RC.age.busy ? '<span class="mut">جارٍ حساب أعمار الديون… ' + RC.age.n + ' من ' + RC.age.tot + '</span>' : ''}</p>${RC.age.err ? `<p class="note">${esc(RC.age.err)}</p>` : ''}${RC.age.done ? '<p class="note">الأعمار من تقرير «أعمار ذمم العملاء» في أساس نفسه، وشرائحه 30 يومًا.</p>' : ''}${RC.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(RC.autoErr)}</p>` : ''}
   <div class="stk-sum"><div><span>عدد العملاء</span><b>${RC.rows.length}</b></div><div><span>إجمالي الذمم (على العملاء)</span><b>${stkNf(tot)}</b></div><div><span>عملاء عليهم رصيد</span><b>${due.length}</b></div><div><span>تجاوزوا حد الائتمان</span><b class="${ov ? 'stk0' : ''}">${ov}</b></div><div><span>أرصدة دائنة (لهم)</span><b>${cr}</b></div></div>
   ${RC.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
 }
 /* قسم «سندات القبض»: يجلب الذمم والسندات والأعمار تلقائيًا ثم يعرض تحليل التحصيل وجدول السندات */
 const rcptBusy = () => RC.loading || RC.rec.busy || RC.age.busy || RC.take.pay.busy || RC.take.beh.busy || RC.bas.busy;
-const rcptTop = () => `<p class="sub">قراءة فقط من أساس (حساب التجربة)، حتى تاريخ ${esc(RC.asOf)}. ${RC.rec.busy ? 'جارٍ جلب السندات… ' : ''}${RC.age.busy ? 'جارٍ حساب أعمار الديون… ' : ''}آخر تحديث: ${asTm(RC.upd)} · يتحدّث تلقائيًا كل دقيقة. <button type="button" class="btn sm" data-rc="rcref"${rcptBusy() ? ' disabled' : ''}>${rcptBusy() ? 'جارٍ التحديث…' : 'تحديث الآن'}</button></p>${RC.rec.err ? `<p class="note">${esc(RC.rec.err)}</p>` : ''}${RC.age.err ? `<p class="note">${esc(RC.age.err)}</p>` : ''}`;
+const rcptTop = () => `<p class="sub">قراءة فقط من أساس، حتى تاريخ ${esc(RC.asOf)}. ${RC.rec.busy ? 'جارٍ جلب السندات… ' : ''}${RC.age.busy ? 'جارٍ حساب أعمار الديون… ' : ''}آخر تحديث: ${asTm(RC.upd)} · يتحدّث تلقائيًا كل دقيقة. <button type="button" class="btn sm" data-rc="rcref"${rcptBusy() ? ' disabled' : ''}>${rcptBusy() ? 'جارٍ التحديث…' : 'تحديث الآن'}</button></p>${RC.rec.err ? `<p class="note">${esc(RC.rec.err)}</p>` : ''}${RC.age.err ? `<p class="note">${esc(RC.age.err)}</p>` : ''}`;
 function rcptRedraw() { const t = document.getElementById('rcpt-top'); if (t) t.innerHTML = rcptTop(); rcRecFill(); }
 function viewAsasRcpt(fol) {
   const head = `<h2>${fol ? 'التقارير المالية' : 'سندات القبض'} <span class="asb eq">تجريبي</span></h2>`;

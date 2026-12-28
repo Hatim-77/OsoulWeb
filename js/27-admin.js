@@ -15,6 +15,7 @@ const allowed = k => (k === 'stock' || k === 'vault' || k === 'gov' || k === 'ac
 const pageKey = p => (p === 'nissan' || p === 'toyota' || p === 'all') ? 'cmp' : p;
 const uidOf = () => { try { return JSON.parse(atob(cloud.sess.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch (e) { return ''; } };
 function applyPerms() {
+  document.documentElement.classList.toggle('acc-live', !!(ME.acct && ME.acct.env === 'live')); /* وسوم «تجريبي» للحساب التجريبي وحده */
   const hide = (el, k) => { if (el) el.hidden = !allowed(k); };
   document.querySelectorAll('#tabs [data-page]').forEach(b => hide(b, pageKey(b.dataset.page)));
   document.querySelectorAll('#tabs [data-gov], .sidebot [data-gov]').forEach(b => hide(b, 'gov'));
@@ -33,6 +34,8 @@ async function meLoad(force) {
   meBusy = true; coLoad();
   try { const id = uidOf(); meFor = id; meAt = Date.now(); const r = id ? await cloud.http('/rest/v1/app_users?select=role,perms,owner_id&user_id=eq.' + id) : null; const row = r && r[0];
     const nm = row ? { role: row.role || 'user', perms: row.perms || {}, owner: row.owner_id || '' } : { role: 'user', perms: {} };
+    if (row) { const acct = await cloud.http('/rest/v1/rpc/my_acct', { method: 'POST', body: '{}' }); if (acct) nm.acct = acct; }
+    if ((nm.acct || {}).id !== (ME.acct || {}).id) { AS.loaded = false; AS.items = []; STK.loaded = false; } /* تغيّر الاتصال المحاسبي: يُعاد جلب المخزون من مصدره */
     if (JSON.stringify(nm) !== JSON.stringify(ME)) { ME = nm; lsSet(ME_KEY, JSON.stringify(Object.assign({ uid: id }, ME))); if (guardPage() || true) render(); } else { try { const k = JSON.parse(lsGet(ME_KEY) || 'null'); if (!k || k.uid !== id) lsSet(ME_KEY, JSON.stringify(Object.assign({ uid: id }, ME))); } catch (e) { } applyPerms(); if (!isPortal(page) && !!portalOk() !== !!document.querySelector('#portslot .portalb')) render(); }
   } catch (e) { applyPerms(); meAt = 0; clearTimeout(meRetry); meRetry = setTimeout(() => meLoad(true), 4000); /* فشل الطلب: لا نبقى على صلاحيات قديمة، نعيد المحاولة بعد ثوانٍ */ }
   meBusy = false;

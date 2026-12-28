@@ -1,10 +1,11 @@
 'use strict';
-/* ---------- مخزون أساس (تجريبي): قراءة فقط عبر الدالة asas-read، لحساب المالك فقط ---------- */
+/* ---------- مخزون أساس: قراءة فقط عبر الدالة asas-read، باتصال شركة المستخدم ---------- */
 const AS = { autoErr: '', trunc: false, items: [], loaded: false, loading: false, err: '', q: '', f: 'all', lim: 200, upd: null, asOf: '', count: 0 };
-function asasOk() { try { return !!(cloud.sess && typeof superOk === 'function' && superOk() && /^hatimwork4@gmail\.com$/i.test(String(cloud.sess.email || ''))); } catch (e) { return false; } }
-/* صلاحية صفحة من أقسام أساس: المالك دائمًا، والموظف بصلاحية صريحة (a_*) تمنحها لوحة الصلاحيات؛ والخادم يتحقق منها مرة ثانية */
+/* الاتصال المحاسبي يُضبط لكل شركة من «بوصلة»، ويصل مع صلاحيات الحساب (ME.acct)؛ ومدير الشركة المرتبطة له كل أقسامه */
+function asasOk() { try { return !!(cloud.sess && ME.acct && ME.acct.owner); } catch (e) { return false; } }
+/* صلاحية صفحة من أقسام أساس: مدير الشركة دائمًا، والموظف بصلاحية صريحة (a_*) تمنحها لوحة الصلاحيات؛ والخادم يتحقق منها مرة ثانية */
 const ASAS_PG = { 'asas-stock': 'a_stock', 'asas-buy': 'a_buy', 'asas-recv': 'a_recv', 'asas-rcpt': 'a_rcpt', 'asas-fin': 'a_rcpt', 'asas-stmt': 'a_recv', inputs: 'a_inputs', purch: 'a_purch' }, ASAS_QV = ['asas-book', 'asas-offer', 'asas-arch'];
-const asasPm = k => !!(cloud.sess && typeof ME !== 'undefined' && ME.perms && ME.perms[k] === true);
+const asasPm = k => !!(cloud.sess && typeof ME !== 'undefined' && ME.acct && ME.perms && ME.perms[k] === true);
 const asasPg = p => asasOk() || (ASAS_QV.includes(p) ? asasPm('a_exec') : !!ASAS_PG[p] && (asasPm(ASAS_PG[p]) || (p !== 'purch' && asasPm('a_all'))));
 const asasAny = () => Object.keys(ASAS_PG).some(asasPg);
 const ASAS_OPS = ASAS_PAGES, asasOps = () => ASAS_OPS.find(asasPg);
@@ -12,13 +13,13 @@ const ASAS_OPS = ASAS_PAGES, asasOps = () => ASAS_OPS.find(asasPg);
 const asasExec = () => asasOk() || asasPm('a_exec'), asasLook = () => asasExec() || asasPm('a_lookup'), asasBas = () => asasOk() || asasPm('a_basir');
 const ASAS_TAB = { 'asas-stock': ['المخزون', 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8'], 'asas-buy': ['قائمة الشراء', 'M6 6h15l-2 9H8zM6 6L5 3H2M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01'], purch: ['المشتريات', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2M9.5 13h5'], inputs: ['المدخلات', 'M12 3v10M8 9.5l4 4 4-4M3.5 14.5h4.2l1.2 2.5h6.2l1.2-2.5h4.2V20h-17z'], 'asas-recv': ['ذمم العملاء', 'M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7'], 'asas-rcpt': ['سندات القبض', 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6'], 'asas-fin': ['التقارير المالية', 'M4 19V9M10 19V5M16 19v-7M22 19v-4'], 'asas-stmt': ['كشف الحساب', 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6'] };
 /* قائمة «مركز العمليات»: المخزون وقائمة الشراء وذمم العملاء وسندات القبض وكشف الحساب والتقارير المالية (العملاء الصامتون وسلوك السداد) والمدخلات */
-function asasTabs() { const L = ASAS_OPS.filter(asasPg); return L.length ? '<div class="portal-h asas-h">مركز العمليات (تجريبي)</div>' + L.map(p => `<button data-page="${p}" class="${page === p ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${ASAS_TAB[p][1]}"/></svg>${ASAS_TAB[p][0]}</button>`).join('') : ''; }
+function asasTabs() { const L = ASAS_OPS.filter(asasPg); return L.length ? '<div class="portal-h asas-h">مركز العمليات<span class="t-only"> (تجريبي)</span></div>' + L.map(p => `<button data-page="${p}" class="${page === p ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${ASAS_TAB[p][1]}"/></svg>${ASAS_TAB[p][0]}</button>`).join('') : ''; }
 /* حدّ التنبيه على السعر المرتفع: أعلى من التكلفة بأكثر من 50% (سيصير قابلًا للضبط من الإعدادات) */
 const AS_HI = 1.5;
 function asBad(i) { const c = +i.costPrice || 0, out = []; if (c > 0) { [['البيع', i.sellingPrice], ['الجملة', i.wholesalePrice], ['أدنى سعر', i.lowestPrice]].forEach(([n, v]) => { v = +v || 0; if (v > 0 && v < c) out.push(['lt', n]); else if (v > 0 && v === c) out.push(['eq', n]); else if (v > c * AS_HI) out.push(['hi', n]); }); } return out; }
 /* المخزون الموحّد: لحساب المالك يُبنى مخزون البرنامج (المقارنة وعرض السعر والطلبات) من أساس نفسه */
 const asCostOk = () => asasOk() || AS.items.some(i => i.costPrice != null);
-const asStockOk = () => asasOk() || (typeof stkOn === 'function' && stkOn());
+const asStockOk = () => asasOk() || (typeof ME !== 'undefined' && !!ME.acct && typeof stkOn === 'function' && stkOn());
 function stkSyncFromAs() {
   if (!asStockOk() || !AS.loaded) return;
   const b = new Date(AS.upd || Date.now()).toISOString();
@@ -29,7 +30,7 @@ async function asWait() { for (let k = 0; k < 120 && AS.loading; k++) await new 
 async function asLoad(silent) {
   if (AS.loading) return; AS.loading = true; if (!silent) AS.err = '';
   try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', limit: 20000 }) }); AS.items = Array.isArray(r && r.items) ? r.items : []; AS.count = (r && r.count) || AS.items.length; AS.asOf = (r && r.asOf) || ''; AS.trunc = !!(r && r.truncated); AS.upd = Date.now(); AS.loaded = true; AS.autoErr = ''; stkSyncFromAs(); }
-  catch (e) { const m = e && e.status === 403 ? (asasOk() ? 'هذا القسم لحساب المالك فقط.' : 'لا تملك صلاحية المخزون.') : 'تعذر جلب البيانات من أساس: ' + ((e && e.message) || ''); if (silent) AS.autoErr = m; else AS.err = m; }
+  catch (e) { const m = e && e.status === 403 ? (asasOk() ? e.message : 'لا تملك صلاحية المخزون.') : 'تعذر جلب البيانات من أساس: ' + ((e && e.message) || ''); if (silent) AS.autoErr = m; else AS.err = m; }
   try { await inbLoad(true); } catch (e) { }
   AS.loading = false; if (page !== 'asas-stock' && page !== 'stock') return;
   /* التحديث الصامت يبدّل الملخص والجدول فقط، فلا يضيع موضع البحث أو التمرير */

@@ -103,7 +103,7 @@ function inpForm() {
 }
 const inpIvl = k => (k === 'rv' ? 'رقم السند أو الحوالة' : 'رقم الفاتورة') + ' (اختياري)';
 /* البنود التي ينشئها «اعتمد» في النظام المحاسبي أيضًا، ونوع مستند كل منها هناك */
-const INP_ACCT = { pi: 'purchase_invoice', rv: 'receipt' }, inpToAsas = k => !!INP_ACCT[k] && typeof asasOk === 'function' && asasOk();
+const INP_ACCT = { pi: 'purchase_invoice', rv: 'receipt' }, inpToAsas = k => !!INP_ACCT[k] && typeof asasExec === 'function' && asasExec();
 /* ===== سند القبض في النظام المحاسبي: نقدي إلى صندوق أو تحويل إلى بنك. الصناديق والبنوك تُقرأ من أساس ولا تُثبَّت في الكود ===== */
 const RV = { refs: null, busy: false, err: '', kind: '', acc: '' };
 const rvAccs = k => ((RV.refs && RV.refs.methods) || []).filter(m => (k === 'cash') === (m.kind === 'cash')).flatMap(m => m.accounts.map(a => ({ v: m.id + ':' + a.id, name: a.name, m: m.name })));

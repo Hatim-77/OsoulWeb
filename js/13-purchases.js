@@ -126,13 +126,13 @@ async function puPvItems(goods, defWh) {
 /* تسخين مسبق: فور قراءة «بصير» للفاتورة ونحن نراجعها، نجلب المورد والأصناف من أساس (قراءة فقط) فيصير الاعتماد أسرع. لا يكتب شيئًا في أساس */
 function puWarm(r) {
   try {
-    if (typeof asasOk !== 'function' || !asasOk()) return;
+    if (typeof asasExec !== 'function' || !asasExec()) return;
     const goods = (Array.isArray(r.goods) ? r.goods : []).filter(l => l && (l.n || l.d)).map(l => ({ n: String(l.n || '').trim(), d: String(l.d || '').trim(), q: +l.q || 0, p: +l.p || 0 }));
     if (r.party) puPvSupplier(r.party).catch(() => { });
     if (goods.length) puPvItems(goods, null).catch(() => { });
   } catch (e) { }
 }
-/* إنشاء فاتورة الشراء في النظام المحاسبي (النسخة التجريبية) عند «اعتمد» في المدخلات؛ الضغط على «اعتمد» هو التأكيد الصريح. تتحقق الدالة العامة acct-write من التأكيد والإجمالي وتمنع التكرار بمفتاح ثابت للمستند، ولا يُحفظ المدخل عندنا إلا بعد نجاح الإنشاء */
+/* إنشاء فاتورة الشراء في النظام المحاسبي عند «اعتمد» في المدخلات؛ الضغط على «اعتمد» هو التأكيد الصريح. تتحقق الدالة العامة acct-write من التأكيد والإجمالي وتمنع التكرار بمفتاح ثابت للمستند، ولا يُحفظ المدخل عندنا إلا بعد نجاح الإنشاء */
 const puKey = (D, t) => { const s = JSON.stringify([D.partyId, D.partyInvoiceNo || '', D.partyInvoiceDate || '', D.isCash, t, D.lines.map(l => [l.itemId, l.quantity, l.price])]); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'pi-' + (h >>> 0).toString(36) + '-' + s.length.toString(36) + (D.partyInvoiceNo ? '-' + String(D.partyInvoiceNo).replace(/[^A-Za-z0-9]/g, '').slice(0, 20) : ''); };
 function puAsasFail(t, h) { puDlg(`<div class="h"><b>${esc(t)}</b><button type="button" class="btn sm" data-pux="1">إغلاق</button></div><div class="b" style="padding:12px 18px">${h}<p class="mut" style="margin:10px 0 0">لم يُحفظ المدخل ولم يتغيّر شيء في أساس.</p></div>`); return null; }
 function puAsasDelFail(e) {
@@ -211,7 +211,7 @@ const puTypeChip = t => !t || /^(1|purchase|مشتريات)/i.test(String(t).tri
 function puStat(t, v) { return `<div style="flex:1 1 150px;min-width:140px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 16px"><div class="mut" style="font-size:13px">${esc(t)}</div><div style="font-size:22px;font-weight:600;margin-top:4px">${v}</div></div>`; }
 function puTop() {
   const b = PU.inv.reduce((s, v) => s + v.before, 0), t = PU.inv.reduce((s, v) => s + v.tax, 0), sn = new Set(PU.inv.map(v => v.sup)).size;
-  return `<p class="sub">قراءة فقط من أساس (حساب التجربة)، من ${esc(PU.from)} حتى ${esc(PU.asOf)}. آخر تحديث: ${asTm(PU.upd)}${PU.busy ? ' · جارٍ التحديث…' : ''}</p>
+  return `<p class="sub">قراءة فقط من أساس، من ${esc(PU.from)} حتى ${esc(PU.asOf)}. آخر تحديث: ${asTm(PU.upd)}${PU.busy ? ' · جارٍ التحديث…' : ''}</p>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">${puStat('عدد الفواتير', stkNf(PU.inv.length))}${puStat('المشتريات قبل الضريبة', stkNf(b))}${puStat('الضريبة', stkNf(t))}${puStat('عدد الموردين', stkNf(sn))}</div>
   ${puBasBox()}
   ${PU.trunc ? '<p class="note">القراءة لم تكتمل، فبعض الفواتير أو الأصناف قد تكون ناقصة.</p>' : ''}`;
