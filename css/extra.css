@@ -191,7 +191,7 @@ html.nx .h-it.cmp input.nm{font-size:14.5px;box-sizing:border-box;text-overflow:
 
 /* شريط تمرير الجدول: نحيف وخارج الجدول */
 #srail-t .st{width:4px;margin-left:-2px;opacity:.55}
-#srail-t:hover .st,#srail-t.on .st{width:22px;margin-left:-11px;opacity:.95}
+#srail-t.on .st{width:22px;margin-left:-11px;opacity:.95}
 
 /* إطار الضغط والتركيز من داخل الزر: ما يخرج عنه تقصّه الحاويات (شريط التبويبات والجداول والنوافذ) فكان أحد خطوطه ينقص */
 button:not(:disabled):active,a[href]:active,summary:active,[role=button]:active,.btn:active,html:root .side .tabs button:focus-visible{outline-offset:-2px}

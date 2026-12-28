@@ -126,7 +126,7 @@ html:root .file .fm .chip.lo{display:none}
 html:root .tiles.strip .tile{background:none!important;border:0;border-radius:0;box-shadow:none;padding:12px 20px}
 .tiles.strip .tile+.tile{border-inline-start:1px solid var(--line)}
 .tiles.strip .tile .v{font-size:26px;font-weight:500;font-variant-numeric:tabular-nums}
-html:root .adv{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:14px 0 0;margin:0 0 12px}
+html:root .adv{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:4px 0 0;margin:0 0 6px}
 html:root .advc:not(.w){background:none;border:0;border-radius:0;padding:4px 0}
 html:root .tabs button.on{background:var(--panel2);color:var(--ink);box-shadow:inset -2px 0 0 var(--accent)}
 html:root .tabs button.on svg{color:var(--accent)}
