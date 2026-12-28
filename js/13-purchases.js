@@ -176,7 +176,7 @@ function puBasBox() {
   const B = PU.bas; let h = '';
   if (B.busy) h = `<div class="by-bz run" role="status">${bsrIco('read')}<div class="tx"><b>بصير يقرأ مشترياتك…</b></div></div>`;
   else if (B.err) h = `<p class="note">${esc(B.err)} <button type="button" class="btn sm" data-pu="bas">إعادة المحاولة</button></p>`;
-  else if (B.sum) h = `<button type="button" class="btn sm" data-pu="basv" style="display:inline-flex;gap:8px;align-items:center">${bsrIco('done')}رأي بصير</button>`;
+  else if (B.sum) h = `<button type="button" class="btn bsr-btn" data-pu="basv">${bsrIco('done')}رأي بصير</button>`;
   return `<div id="pu-bas">${h}</div>`;
 }
 function puBasPaint() { const e = document.getElementById('pu-bas'); if (e && puPg()) e.outerHTML = puBasBox(); if (puPg() && PU.tab !== 'inv') puRedraw(); }
