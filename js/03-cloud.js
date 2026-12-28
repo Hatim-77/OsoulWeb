@@ -68,7 +68,7 @@ const cloud = {
     const h = { apikey: CLOUD.key, 'Content-Type': 'application/json', ...(opt.headers || {}) };
     if (auth) { await this.fresh(); if (!this.sess) throw new Error('auth'); h.Authorization = 'Bearer ' + this.sess.access_token; }
     /* مهلة للطلب: بدونها يعلق الاتصال الضعيف إلى الأبد ويبقى القفل busy فتتوقف المزامنة كلها */
-    const big = opt.body && typeof opt.body !== 'string', ac = typeof AbortController !== 'undefined' ? new AbortController() : null, tk = ac && setTimeout(() => ac.abort(), big ? 180000 : 15000);
+    const big = opt.body && typeof opt.body !== 'string', ac = typeof AbortController !== 'undefined' ? new AbortController() : null, tk = ac && setTimeout(() => ac.abort(), big ? 180000 : /^\/functions\/v1\/(asas|acct)-/.test(path) ? 150000 : 15000); /* النظام المحاسبي: قراءة حساب كبير تتجاوز المهلة العادية */
     let r, txt; try { r = await fetch(CLOUD.url + path, { ...opt, headers: h, ...(ac && !opt.signal ? { signal: ac.signal } : {}) }); txt = await r.text(); }
     catch (e) { if (e && e.name === 'AbortError') { const t = new Error('انتهت مهلة الاتصال'); t.status = 0; throw t; } throw e; }
     finally { clearTimeout(tk); } let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
