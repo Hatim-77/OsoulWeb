@@ -34,6 +34,13 @@ function qTotals() {
   const qc = DLS ? qCatKeys() : null, sel = Q.items.filter(i => i.on && (!qc || (String(i.desc).trim() && DLS.has(qc.key(i))))), sub = sel.reduce((a, i) => a + (+i.qty || 0) * (+i.price || 0), 0), disc = sub * Math.min(100, Math.max(0, +Q.disc || 0)) / 100, net = sub - disc, vat = Q.vat ? net * 0.15 : 0;
   return { sel, sub, disc, net, vat, total: net + vat };
 }
+/* مجموع ورقة العميل: قبل الضريبة ثم 15% ثم الإجمالي. لا يظهر في العرض العام ولا مع إخفاء الأسعار ولا قبل تسعير كل الأصناف (كي لا يصل العميلَ مجموع ناقص) */
+const QVAT = 0.15, qR2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
+function qSum(sel) {
+  if (Q.gen || Q.np || !sel.length || sel.some(i => !(+i.price > 0))) return null;
+  const sub = qR2(sel.reduce((a, i) => a + qR2((+i.qty || 0) * +i.price), 0)), vat = qR2(sub * QVAT);
+  return [['المجموع قبل الضريبة', sub], ['ضريبة القيمة المضافة 15%', vat], ['الإجمالي شامل الضريبة', qR2(sub + vat)]];
+}
 let DLS = null; /* أقسام عرض السعر المختارة للتنزيل: null تعني كل الأقسام */
 const dlName = k => CAT_NAME[k] || (k === 'أخرى' ? 'أصناف أخرى' : k);
 const qCatKeys = () => { const sel = Q.items.filter(i => i.on && String(i.desc).trim()), cnt = {}; sel.forEach(i => { const k = catOf(i.desc); cnt[k] = (cnt[k] || 0) + 1; }); return { sel, key: i => { const k = catOf(i.desc); return cnt[k] < 2 && !CAT_NAME[k] ? 'أخرى' : k; } }; };
@@ -115,7 +122,7 @@ function qPaper() {
   const t = qTotals(), co = Q.co, hasBrand = false /* عمود الماركة ملغى من عرض السعر */, logo = document.querySelector('.brand svg').outerHTML.replaceAll('#f3f1ea', '#15181c').replaceAll('currentColor', '#15181c').replace(/<g id="os-sym"[^>]*>.*?<\/g>/, '').replace('class="logo"', 'class="qlogo"').replace('viewBox="62 0 262 84"', 'viewBox="62 0 270 84"').replace(/<g><text id="os-mark".*?<\/text><\/g>/, `<image href="${QOWN}" x="244" y="8" width="72" height="67" preserveAspectRatio="xMidYMid meet"/>`);
   /* مجموع عرض الأعمدة على يمين اسم الصنف يساوي مجموع ما على يساره، فيقع اسم الصنف في منتصف الصفحة تحت عنوان العرض ونوعه */
   const np = !!Q.np; /* إخفاء الأسعار: تُحذف أعمدة السعر والإجمالي كاملة، فلا يبقى فراغ أبيض ولا يُقطع شريط العناوين */
-  const cw = np ? (Q.gen ? [30, 70] : [24, 62, 14]) : Q.gen ? (hasBrand ? [22, 56, 10, 12] : [22, 56, 22]) : (hasBrand ? [26, 48, 8, 5, 6.5, 6.5] : [24, 52, 8, 8, 8]);
+  const cw = np ? (Q.gen ? [30, 70] : [24, 62, 14]) : Q.gen ? (hasBrand ? [22, 56, 10, 12] : [22, 56, 22]) : (hasBrand ? [26, 48, 8, 5, 6.5, 6.5] : [29.5, 41, 7.5, 11.5, 10.5]); /* «سعر الوحدة» والمبالغ الكبيرة تحتاج عمودًا يسعها في سطر واحد */
   const ncol = np ? (Q.gen ? 2 : 3) : (hasBrand ? 6 : 5) - (Q.gen ? 2 : 0), line = (i) => `<tr><td class="qno">${esc(i.no || '')}</td><td>${esc(i.desc)}</td>${hasBrand ? `<td class="qc">${esc(i.brand || '')}</td>` : ''}${Q.gen ? '' : `<td class="qc">${nf.format(+i.qty || 0)}</td>`}${np ? '' : `<td class="qn1">${+i.price > 0 ? qNum.format(+i.price) : ''}</td>${Q.gen ? '' : `<td class="qn1"><b>${+i.price > 0 ? qNum.format((+i.qty || 0) * (+i.price || 0)) : ''}</b></td>`}`}</tr>`;
   const rows0 = qSections(t.sel).map(sc => (sc.banner ? `<tr class="qb k-${sc.kind}"><td colspan="${ncol}">${sc.banner[0]}<small>${sc.banner[1]}</small></td></tr>` : '') + sc.cats.map(([nm, list]) => (nm ? `<tr class="qg"><td colspan="${ncol}">${esc(nm)}</td></tr>` : '') + list.map(i => line(i)).join('')).join('')).join('');
   let rows = rows0;
@@ -127,6 +134,7 @@ function qPaper() {
   <table class="qtb"><thead><tr><th style="width:${cw[0]}%">رقم القطعة</th><th style="width:${cw[1]}%">اسم الصنف</th>${hasBrand ? `<th class="qc" style="width:${cw[2]}%">الماركة</th>` : ''}${Q.gen ? '' : `<th class="qc" style="width:${cw[hasBrand ? 3 : 2]}%">الكمية</th>`}${np ? '' : `<th class="qn1" style="width:${cw[cw.length - (Q.gen ? 1 : 2)]}%">${Q.gen ? 'السعر' : 'سعر الوحدة'}</th>${Q.gen ? '' : `<th class="qn1" style="width:${cw[cw.length - 1]}%">الإجمالي</th>`}`}</tr></thead><tbody>${rows}</tbody></table>
   
   
+  ${(m => m ? `<div class="qtot" style="justify-content:flex-end"><table><tbody>${m.map(([l, v], k) => `<tr${k === 2 ? ' class="g"' : ''}><td>${l}</td><td>${qNum.format(v)}</td></tr>`).join('')}</tbody></table></div>` : '')(qSum(t.sel))}
   ${Q.gen ? '' : '<div class="qs"><div>المبيعات</div><div>اعتماد العميل</div></div>'}
 </td></tr></tbody><tfoot><tr><td>${qFoot()}</td></tr></tfoot></table>`;
 }
@@ -140,7 +148,7 @@ function viewQuote() {
   const mine = saved.filter(f => f.mine && !!f.cu === qCustMode()).sort((x, y) => qMineNo(y) - qMineNo(x) || (y.date || 0) - (x.date || 0)), fld = (k, l, ex = '') => `<label class="qf1"><span>${l}</span><input data-qf="${k}" value="${esc(Q[k] === 0 ? '' : Q[k])}" ${ex}></label>`, co = (k, l) => `<label class="qf1"><span>${l}</span><input data-qco="${k}" value="${esc(Q.co[k])}"></label>`;
   const cu = qCustMode();
   return `<div id="qwrap">${asasExec() ? qvSw('quote') : ''}${asasLook() ? qModeSw() : ''}<h2>${cu ? 'إنشاء عرض لعميل' : 'إنشاء عرض سعر'}</h2>${cu ? '' : '<p class="sub">أنشئ عروض الأسعار لعملائك.</p>'}
-  <div class="drop mini"><p>${cu ? 'صورة أو PDF أو Excel لطلب العميل، يقرؤه بصير بالكميات.' : 'ارفع ملف الأصناف هنا (صورة أو PDF أو Excel أو CSV)، أو اسحبه وأفلته في الصفحة.'}</p><div><button class="btn primary" data-qact="pick">${cu ? 'رفع طلب العميل' : 'رفع ملف الأصناف'}</button> ${mine.length ? `<select id="q-mine" aria-label="عروضي"><option value="">من أحد عروضي...</option>${mine.map(f => `<option value="${f.id}">${esc(qMineLbl(f))}</option>`).join('')}</select>` : ''} <button class="btn link" data-qact="new">عرض جديد</button></div></div>
+  <div class="drop mini"><p>صورة أو PDF أو Excel، يقرؤها بصير.</p><div><button class="btn primary" data-qact="pick">${bsrIco('idle')}${cu ? 'رفع طلب العميل' : 'رفع الأصناف'}</button> ${mine.length ? `<select id="q-mine" aria-label="عروضي"><option value="">من أحد عروضي...</option>${mine.map(f => `<option value="${f.id}">${esc(qMineLbl(f))}</option>`).join('')}</select>` : ''} <button class="btn link" data-qact="new">عرض جديد</button></div></div>
   <div class="qgrid">${cu ? '' : `<label class="qf1"><span>شهر العرض</span><select data-qf="month"><option value="" ${Q.month === '' ? 'selected' : ''}>بدون شهر</option>${QMON.map((m, i) => `<option value="${i}" ${String(Q.month) === String(i) ? 'selected' : ''}>${m}</option>`).join('')}</select></label><label class="qf1 qnaf"><span>نوع العرض</span><span class="qnac"><input type="checkbox" data-qf="na" ${Q.na ? 'checked' : ''}> وصل حديثًا</span></label>`}<label class="qf1 qnaf"><span>ترتيب الأصناف</span><span class="qnac"><input type="checkbox" data-qf="split" ${Q.split ? 'checked' : ''}> فصل نيسان عن تويوتا</span></label><label class="qf1 qnaf"><span>الفئات</span><span class="qnac"><input type="checkbox" data-qf="flat" ${Q.flat ? 'checked' : ''}> بدون تقسيم الفئات</span></label><label class="qf1"><span>نوع القطع</span><select data-qf="kind"><option value="" ${!Q.kind ? 'selected' : ''}>تلقائي</option>${Object.keys(QKIND).map(k => `<option value="${k}" ${Q.kind === k ? 'selected' : ''}>${QKIND[k]}</option>`).join('')}</select></label>${fld('no', 'رقم العرض (تلقائي)', 'readonly tabindex="-1" style="opacity:.7;cursor:not-allowed"')}${fld('date', 'التاريخ', 'type="date"')}${fld('valid', 'مدة الصلاحية (أيام)', 'type="number" min="0" placeholder="اتركها فارغة لعرض بلا صلاحية"')}</div>
   ${cu ? QC_BLOCK() : ''}
     <div id="q-numnote" class="qnn" hidden></div>
@@ -179,13 +187,13 @@ function qRefreshSoon() { clearTimeout(qrT); qrT = setTimeout(() => { qrT = 0; q
 const qFlush = () => { if (qrT) { clearTimeout(qrT); qrT = 0; qRefresh(); } };
 document.addEventListener('visibilitychange', () => { if (document.hidden) qFlush(); }); window.addEventListener('pagehide', qFlush);
 function qRefresh() { { const n = $('#q-dls-note'); if (n) { n.hidden = !DLS; if (DLS) n.innerHTML = 'الورقة تعرض: ' + esc([...DLS].map(dlName).join('، ')) + ' <button type="button" class="btn sm link" data-qact="dlreset">عرض كل الأقسام</button>'; } } qUndoBtn(); qFit(); { const pe = document.getElementById('qpaper'); if (pe) pe.classList.toggle('na', !!Q.na); pe.classList.toggle('np', !!Q.np); } qcSchedule(); const p = $('#qpaper'); if (p) { p.innerHTML = qPaper(); qFit(); } if (typeof qpvSync === 'function') qpvSync(); const lc = $('#q-lc'); if (lc) lc.textContent = Q.items.length + ' صنف'; const c = $('#q-count'); if (c) c.textContent = qTotals().sel.length + ' صنف في العرض من ' + Q.items.length + (qKind() ? ' · النوع: ' + QKIND[qKind()] + (Q.kind ? '' : ' (تلقائي)') : ''); const nb = document.querySelector('[data-qact=new]'); if (nb) nb.classList.toggle('dim', !Q.items.some(i => String(i.desc).trim())); const w = $('#q-warn'); if (w) { w.textContent = qWarn(); w.hidden = !w.textContent; } qSave(); }
-/* قراءة «بصير» لأصناف صورة أو PDF ممسوح. في عرض العميل يقرأ «طلب عميل»: الكمية مع كل صنف، والسعر اختياري */
+/* قراءة «بصير» لأصناف صورة أو PDF ممسوح. السعر اختياري في العرضين، والكمية تُستعمل في عرض العميل وحده */
 async function qAiRows(file) {
   const pdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name || '');
   if (pdf && file.size > 4.4e6) { toast('الملف كبير جدًا، جرّب صورة أصغر'); return null; }
   try {
     const ac = new AbortController(), tk = setTimeout(() => ac.abort(), 170000); let r;
-    try { r = await cloud.http('/functions/v1/offers-ai', { method: 'POST', signal: ac.signal, body: JSON.stringify(Object.assign(pdf ? { pdf: await cpB64(file) } : { image: await imgJpegB64(file, 1800) }, qCustMode() ? { mode: 'request' } : {})) }); } finally { clearTimeout(tk); }
+    try { r = await cloud.http('/functions/v1/offers-ai', { method: 'POST', signal: ac.signal, body: JSON.stringify(Object.assign({ mode: 'request' }, pdf ? { pdf: await cpB64(file) } : { image: await imgJpegB64(file, 1800) })) }); } finally { clearTimeout(tk); }
     const its = r && Array.isArray(r.items) ? r.items : [];
     if (!its.length) { toast('لم أجد أصنافًا في الملف، جرّب صورة أوضح'); return null; }
     return { items: its.map(x => ({ no: cleanTxt(x.no), desc: cleanTxt(x.desc) || cleanTxt(x.no), brand: cleanTxt(x.brand), qty: +x.qty, price: +x.price > 0 ? +x.price : 0 })) };
@@ -210,6 +218,6 @@ async function qImport(list) {
   }
   if (!n) qUndo.pop(); else qSortItems(Q.sortKey || 'name-asc');
   if (!Q.no) Q.no = qNewNo();
-  toast(n ? (ai ? 'قرأ بصير ' + ai + ' صنفًا، راجعها قبل الاعتماد. ' : '') + 'أُضيف ' + n + ' صنف إلى العرض' + (cu && q0 ? '، منها ' + q0 + ' بلا سعر' : '') + '. للتراجع اضغط «تراجع»' + (qWarn() ? '. ' + qWarn() : '') : 'لم أجد أصنافاً في الملف');
+  toast(n ? (ai ? 'قرأ بصير ' + ai + ' صنفًا، راجعها قبل الاعتماد. ' : '') + 'أُضيف ' + n + ' صنف إلى العرض' + (q0 ? '، منها ' + q0 + ' بلا سعر' : '') + '. للتراجع اضغط «تراجع»' + (qWarn() ? '. ' + qWarn() : '') : 'لم أجد أصنافاً في الملف');
   if (page === 'quote') render();
 }

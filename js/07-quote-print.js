@@ -116,7 +116,7 @@ function qPaginate(html) {
     const src = document.createElement('div'); src.innerHTML = html; const qpg = src.querySelector('.qpg'); if (!qpg) return [];
     const probe = document.createElement('div'); probe.style.cssText = 'width:100mm;height:1px'; tmp.appendChild(probe); const mm = probe.offsetWidth / 100; tmp.removeChild(probe);
     const isHead = r => r.classList.contains('qg') || r.classList.contains('qb'), H = qPageH(), LIM = (H - 9) * mm, rows = [...qpg.querySelector('.qtb tbody').children], pages = [];
-    const W = qPageW(), mk = (list, last) => { const pg = document.createElement('div'); pg.className = 'qpage'; if (qIOS()) pg.style.cssText = 'width:' + W + 'mm;padding:2mm 3mm 3mm'; const c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = ''; list.forEach(r => tb.appendChild(r.cloneNode(true))); const sg = c.querySelector('.qs'); if (sg && !last) sg.remove(); pg.appendChild(c); return pg; };
+    const W = qPageW(), mk = (list, last) => { const pg = document.createElement('div'); pg.className = 'qpage'; if (qIOS()) pg.style.cssText = 'width:' + W + 'mm;padding:2mm 3mm 3mm'; const c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = ''; list.forEach(r => tb.appendChild(r.cloneNode(true))); if (!last) c.querySelectorAll('.qs,.qtot').forEach(x => x.remove()); pg.appendChild(c); return pg; };
     const HS = (() => { const mp = mk([], false); tmp.appendChild(mp); const mtb = mp.querySelector('.qtb tbody'), base = mp.offsetHeight, cl = rows.map(r => mtb.appendChild(r.cloneNode(true))), h = cl.map(r => r.offsetHeight); tmp.removeChild(mp); return { base, h }; })();
     let i = 0;
     while (i < rows.length) {
@@ -184,7 +184,7 @@ function qPrintBoot() {
     var LIM = (296 - 6) * mm, rows = [].slice.call(qpg.querySelector('.qtb tbody').children), pages = [], i = 0;
     function mk(list, last) {
       var pg = document.createElement('div'); pg.className = 'qpage'; var c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = '';
-      list.forEach(function (r) { tb.appendChild(r.cloneNode(true)); }); var sg = c.querySelector('.qs'); if (sg && !last) sg.parentNode.removeChild(sg); pg.appendChild(c); return pg;
+      list.forEach(function (r) { tb.appendChild(r.cloneNode(true)); }); if (!last) [].forEach.call(c.querySelectorAll('.qs,.qtot'), function (x) { x.parentNode.removeChild(x); }); pg.appendChild(c); return pg;
     }
     while (i < rows.length) {
       var pg = mk([], false), tb = pg.querySelector('.qtb tbody'), list = []; tmp.appendChild(pg);
@@ -483,6 +483,7 @@ async function qXlsx() {
       list.forEach((i, n) => { const q = +i.qty || 0, pr = +i.price || 0; push([i.no || '', i.desc, ...(hasBrand ? [i.brand || ''] : []), ...(Q.gen ? [pr] : [q, pr, q * pr])], 'it' + (n % 2), 0); });
     });
   });
+  { const m = qSum(sel); if (m) { push(Array(nc).fill(''), 'gap', 6); m.forEach(([l, v], k) => { push([l, ...Array(nc - 2).fill(''), v], k === 2 ? 'totg' : 'tot', 20); merges.push({ s: { r: aoa.length - 1, c: 0 }, e: { r: aoa.length - 1, c: nc - 2 } }); }); } }
   push(Array(nc).fill(''), 'gap', 8);
   { const C = qcoGet(); if (C.addr) one(C.addr, 'foot', 18); if (C.rows.length) one(C.rows.map(([i, l, v]) => l + ': ' + v).join('   •   '), 'foot', 30); }
   const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!merges'] = merges;
@@ -502,12 +503,15 @@ async function qXlsx() {
     cat: { font: { name: FONT, sz: 10.5, bold: true, color: { rgb: 'A8221A' } }, fill: { fgColor: { rgb: 'F8DEDB' } }, alignment: { horizontal: 'right', vertical: 'center' }, border: { right: { style: 'thick', color: { rgb: 'C52B22' } }, bottom: thin('ECB9B4') } },
     it0: { font: { name: FONT, sz: 10, color: { rgb: '15181C' } }, fill: { fgColor: { rgb: 'FFFFFF' } }, border: { bottom: thin('E6E8EB') }, alignment: { vertical: 'center', wrapText: true } },
     it1: { font: { name: FONT, sz: 10, color: { rgb: '15181C' } }, fill: { fgColor: { rgb: 'E8EBEE' } }, border: { bottom: thin('E6E8EB') }, alignment: { vertical: 'center', wrapText: true } },
+    tot: { font: { name: FONT, sz: 10.5, bold: true, color: { rgb: '15181C' } }, border: { bottom: thin('E6E8EB') }, alignment: { horizontal: 'left', vertical: 'center' } },
+    totg: { font: { name: FONT, sz: 11.5, bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: 'C52B22' } }, alignment: { horizontal: 'left', vertical: 'center' } },
     foot: { font: { name: FONT, sz: 9, color: { rgb: '3A4047' } }, fill: { fgColor: { rgb: 'F2F3F5' } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } }
   };
   kinds.forEach(([k], r) => { const base = ST[k]; if (!base) return;
     for (let c = 0; c < nc; c++) { const ref = XLSX.utils.encode_cell({ r, c }); let cell = ws[ref]; if (!cell) cell = ws[ref] = { t: 's', v: '' };
       const sty = JSON.parse(JSON.stringify(base));
       if (k === 'it0' || k === 'it1') { if (c >= numFrom || c === 0 && false) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c === 0) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c >= numFrom && typeof cell.v === 'number') { cell.z = !Q.gen && c === numFrom ? '0' : '#,##0.00'; if (!Q.gen && c === nc - 1) sty.font = { ...sty.font, bold: true }; } }
+      if (k.startsWith('tot') && c === nc - 1) { cell.z = '#,##0.00'; sty.alignment = { ...sty.alignment, horizontal: 'center' }; }
       cell.s = sty; } });
   ws['!views'] = [{ rightToLeft: true }]; ws['!freeze'] = { xSplit: 0, ySplit: hdrRow + 1 };
   ws['!pageSetup'] = { orientation: 'portrait', paperSize: 9, fitToWidth: 1, fitToHeight: 0 }; ws['!sheetPr'] = { pageSetUpPr: { fitToPage: true } };
