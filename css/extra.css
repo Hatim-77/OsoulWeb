@@ -148,3 +148,10 @@ html.acc-live .t-only,html.acc-live h2 .asb.eq{display:none}
 /* زر «تحديث»: نص فقط بلا إطار */
 button.rl{border:0;background:none;box-shadow:none;padding:4px 6px;margin:0;min-height:0;font:inherit;font-weight:800;color:var(--accent);cursor:pointer}
 button.rl:hover{text-decoration:underline}button.rl:focus-visible{outline:2px solid var(--accent);border-radius:4px}
+/* الشريط العلوي: اسم الحساب الطويل كان يدفع الأزرار إلى سطر ثالث، فيصير أيقونة في الشاشات المتوسطة */
+@media (min-width:821px) and (max-width:1439px){
+html.nx .side #acct.mini{width:40px;height:40px;flex:none;justify-content:center;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+html.nx .side #acct.mini .nm{display:none}
+html.nx .side #acct.mini::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--usr) center/contain no-repeat;mask:var(--usr) center/contain no-repeat;--usr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-6 8-6s8 2 8 6'/%3E%3C/svg%3E")}
+}
+@media (min-width:1440px){html.nx .side #acct.mini .nm{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
