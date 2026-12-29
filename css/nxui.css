@@ -32,5 +32,7 @@ input[type=checkbox]:not(.sw input){-webkit-appearance:none;appearance:none;widt
 input[type=checkbox]:not(.sw input):checked{background:var(--accent-fill,#d6382f);border-color:var(--accent-fill,#d6382f)}
 input[type=checkbox]:not(.sw input):checked::after{content:"";position:absolute;inset-inline-start:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
 input[type=checkbox]:not(.sw input):disabled{opacity:.45;cursor:default}
-input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+/* زر مسح خانة البحث: يظهر متى كان فيها نص */
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin-inline-start:6px;cursor:pointer;background:var(--ink2);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/17px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/17px no-repeat}
 input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
