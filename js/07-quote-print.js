@@ -310,7 +310,7 @@ function qPdf() {
   qPdfFile().catch(() => null).then(r => { qPdfPrint(true, r || null); });
 }
 function qPdfPrint(quiet, pend) {
-  if (window.self !== window.top && !/github\.io$/.test(location.hostname)) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابط GitHub ثم اضغط حفظ العرض PDF.'); return; }
+  if (window.self !== window.top && !HOSTED) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابط GitHub ثم اضغط حفظ العرض PDF.'); return; }
   if (!qTotals().sel.length) { toast('أضف صنفاً واحداً على الأقل إلى العرض'); return; }
   qKeep(true);
   /* الطباعة من نسخة مخفية عن الشاشة، فلا تظهر الورقة للحظة قبل نافذة الطباعة */
@@ -407,7 +407,7 @@ function cmpPrintHtml(sel) {
   <p class="cpfn">المربع الملون في الخلية يدل على الأرخص، والفرق هو الزيادة بين أغلى سعر وأرخص سعر للصنف نفسه. الأسعار بالريال السعودي.</p>`;
 }
 function savePdf(sel) {
-  if (window.self !== window.top && !/github\.io$/.test(location.hostname)) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابط GitHub ثم اضغط حفظ PDF.'); return; }
+  if (window.self !== window.top && !HOSTED) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابط GitHub ثم اضغط حفظ PDF.'); return; }
   if (printing) return;
   const html = cmpPrintHtml(sel); if (!html) { toast('أضف ملفاً واحداً على الأقل'); return; }
   printing = true; setTimeout(() => { printing = false; }, 8000);

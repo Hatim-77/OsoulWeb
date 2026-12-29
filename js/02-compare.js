@@ -506,6 +506,7 @@ function guessCompany(rows, extra, head) {
 /* ---------- قارئ العروض الذكي: صورة أو PDF ممسوح ضوئياً يتحول إلى عرض (الدالة offers-ai على Supabase) ---------- */
 let aiBusy = false;
 async function aiRead(file) {
+  if (!bsrOn()) { toast(BSR_OFF); return; }
   const isPdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name || '');
   if (aiBusy) return; aiBusy = true; aiBtn(true);
   try {
@@ -529,7 +530,7 @@ async function aiRead(file) {
 }
 const aiBtn = on => { const b = document.querySelector('#pick b'); if (!b) return; if (on) { b.dataset.t = b.textContent; b.textContent = 'بصير يقرأ…'; } else if (b.dataset.t) b.textContent = b.dataset.t; };
 /* زر الرفع الموحّد (المقارنة وعرض السعر): الجداول وPDF النصي يقرؤها البرنامج، و«بصير» للصورة والملف الممسوح فقط */
-const upBtn = (attrs, label) => `<button type="button" class="btn bsr-btn bsr-up" ${attrs}><svg class="up" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></svg><b>${label}</b><span>${bsrIco('idle')}بصير</span></button>`;
+const upBtn = (attrs, label) => `<button type="button" class="btn bsr-btn bsr-up" ${attrs}><svg class="up" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></svg><b>${label}</b>${bsrOn() ? `<span>${bsrIco('idle')}بصير</span>` : ''}</button>`;
 async function addFiles(list, mine) { for (const f of list) await addFile(f, mine); }
 
 /* ---------- فتح عرض شركة وحدها ---------- */

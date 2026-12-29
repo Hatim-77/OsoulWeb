@@ -17,8 +17,10 @@ const CO_KEY = 'usool.co';
 const CO_DEF = { slug: '', name: 'أصول القطع', pub: 'شركة أصول القطع', business: 'تجارة قطع غيار نيسان وتويوتا بالجملة', currency: 'ريال', logo: '', accent: '#ec4a40', accentL: '#c52b22', fill: '#d6382f', brands: null, quote: {}, features: { portal: true, stock: true, reports: true, vault: true } };
 const coHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
 /* أقسام الشركة المتاحة حسب باقتها: ما لم يُغلق صراحةً فهو مفتوح */
-const CO_OPTIN = ['gov', 'acc']; /* أقسام خاصة بأصول القطع: تُغلق على غيرها ما لم تُفعَّل صراحةً */
-const coFeat = k => CO_OPTIN.includes(k) ? (CO.slug === 'osoul' || coIsDef(CO) || !!(CO.features && CO.features[k] === true)) : (!CO.features || CO.features[k] !== false);
+const CO_OPTIN = ['gov', 'acc', 'basir']; /* أقسام خاصة بأصول القطع: تُغلق على غيرها ما لم تُفعَّل صراحةً */
+const coFeat = k => CO_OPTIN.includes(k) ? (CO.slug === 'osoul' || coIsDef(CO) || !!(CO.features && (CO.features[k] === true || k === 'basir' && CO.features.acc === true))) : (!CO.features || CO.features[k] !== false);
+/* «بصير» في قراءة صور العروض: مغلق على شركات العملاء حتى يُفعَّل لها */
+const bsrOn = () => coFeat('basir'), BSR_OFF = 'قراءة الصور غير متاحة. ارفع ملف Excel أو PDF نصيًا.';
 const coIsDef = o => !o.logo && o.pub === CO_DEF.pub;
 /* تشخيص: إظهار أي خطأ برمجي للعميل في رسالة قصيرة */
 if (window.__CPM) { let _en = 0; const _sh = m => { if (_en++ > 3) return; try { toast('تعذر تنفيذ الأمر: ' + String(m || '').slice(0, 90)); } catch (_) { } }; window.addEventListener('error', e => _sh(e.message)); window.addEventListener('unhandledrejection', e => _sh(e.reason && (e.reason.message || e.reason))); }
@@ -172,7 +174,7 @@ cloud.init(); cloudTouch = () => cloud.touch();
 if (recov && cloud.sess) { try { localStorage.removeItem(IMP_KEY); } catch (_) { } cloud.logout(); }
 /* الدخول إلزامي: لا يظهر التطبيق قبل تسجيل الدخول */
 /* القفل يعمل في الموقع المنشور على GitHub فقط، أما المعاينات (مثل الأرتيفاكت) فلا تصل إلى قاعدة البيانات فلا تُقفل */
-const GATED = /\.github\.io$/.test(location.hostname);
+const GATED = HOSTED;
 const needLogin = () => GATED && cloud.on && !cloud.sess;
 let introOn = !!document.getElementById('intro');
 try { if (sessionStorage.getItem('usool-nointro') === '1') { sessionStorage.removeItem('usool-nointro'); const _n = document.getElementById('intro'); if (_n) _n.remove(); introOn = false; document.documentElement.classList.remove('cpi'); } } catch (e) { } /* بعد التبديل بين حسابك وحساب موظف لا تُعرض المقدمة */
@@ -185,7 +187,7 @@ function endIntro() {
 function gate() {
   if (introOn) return;
   if (recov) { const r = $('#reset'); if (r) { r.classList.add('gate', 'rpage'); document.documentElement.classList.add('recovmode'); if (!r.open) r.showModal(); } return; }
-  if (recovErr) { const r = $('#reset'); if (r) { r.classList.add('gate', 'rpage'); document.documentElement.classList.add('recovmode'); r.querySelector('.h b').textContent = 'تعذّر فتح الرابط'; r.querySelector('.b').innerHTML = '<p class="rp-ok">' + esc(recovErr) + '</p>'; r.querySelector('.f').innerHTML = '<button class="btn primary" id="rs-back" type="button">العودة إلى تسجيل الدخول</button>'; r.querySelector('#rs-back').onclick = () => { location.href = location.pathname + (/\.github\.io$/.test(location.hostname) ? '' : '#order'); location.reload(); }; if (!r.open) r.showModal(); } return; }
+  if (recovErr) { const r = $('#reset'); if (r) { r.classList.add('gate', 'rpage'); document.documentElement.classList.add('recovmode'); r.querySelector('.h b').textContent = 'تعذّر فتح الرابط'; r.querySelector('.b').innerHTML = '<p class="rp-ok">' + esc(recovErr) + '</p>'; r.querySelector('.f').innerHTML = '<button class="btn primary" id="rs-back" type="button">العودة إلى تسجيل الدخول</button>'; r.querySelector('#rs-back').onclick = () => { location.href = location.pathname + (HOSTED ? '' : '#order'); location.reload(); }; if (!r.open) r.showModal(); } return; }
   const d = $('#login'); if (!d) return;
   if (recovErr && !d.open) { const m = recovErr; recovErr = ''; lgMode(false); d.showModal(); $('#lg-err').textContent = m; return; }
   if (needLogin()) { d.classList.add('gate'); $('#lg-x').hidden = true; if (!d.open) { lgMode(lgNew); d.showModal(); } }
@@ -211,7 +213,7 @@ function lgMode(n) {
   lgNew = n; $('#lg-m-in').classList.toggle('on', !n); $('#lg-m-new').classList.toggle('on', n);
   $('#lg-nm-w').hidden = $('#lg-c-w').hidden = !n; $('#lg-fg').hidden = n; $('#lg-t').textContent = n ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
   $('#lg-go').textContent = n ? 'إنشاء الحساب' : 'دخول'; $('#lg-p').autocomplete = n ? 'new-password' : 'current-password'; $('#lg-err').textContent = '';
-  $('#lg-h').textContent = n ? 'سيُنشأ حساب جديد بهذا البريد. اكتب كلمة المرور مرتين للتأكد منها.' : needLogin() ? `سجّل الدخول للمتابعة إلى «${CO.name}».` : 'سجّل الدخول بالحساب نفسه على كل أجهزتك لتظهر عروضك المحفوظة في كل مكان.';
+  $('#lg-h').textContent = n ? 'سيُنشأ حساب جديد بهذا البريد. اكتب كلمة المرور مرتين للتأكد منها.' : needLogin() ? `سجّل الدخول للمتابعة إلى «${CO.pub}».` : 'سجّل الدخول بالحساب نفسه على كل أجهزتك لتظهر عروضك المحفوظة في كل مكان.';
 }
 async function doLogin() {
   const e = $('#lg-e').value.trim(), p = $('#lg-p').value, er = $('#lg-err'); er.textContent = '';

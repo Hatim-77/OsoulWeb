@@ -107,7 +107,7 @@ document.addEventListener('click', e => { const o = document.getElementById('by-
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('by-ov')) byDocClose(); });
 function byDocClose() { const o = document.getElementById('by-ov'); if (o) o.remove(); const s = document.getElementById('byp-st'); if (s) s.remove(); document.body.classList.remove('byp'); }
 function byDocPrint() {
-  if (window.self !== window.top && !/github\.io$/.test(location.hostname)) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابطه ثم اضغط طباعة.'); return; }
+  if (window.self !== window.top && !HOSTED) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابطه ثم اضغط طباعة.'); return; }
   const st = document.createElement('style'); st.id = 'byp-st'; st.textContent = '@page{size:A4 portrait;margin:10mm}@media print{body.byp>*:not(#by-ov){display:none!important}body.byp #by-ov{position:static!important;background:none!important;overflow:visible!important;padding:0!important}body.byp .by-bar{display:none!important}body.byp .bys{box-shadow:none!important;margin:0!important;max-width:none!important;border-radius:0!important}}';
   document.head.appendChild(st); document.body.classList.add('byp');
   const done = () => { document.body.classList.remove('byp'); st.remove(); window.removeEventListener('afterprint', done); };

@@ -17,7 +17,7 @@
 })();
 
 /* تسجيل خدمة العمل دون اتصال (تعمل على GitHub Pages فقط) */
-try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && /github\.io$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { })); } catch (e) { }
+try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && HOSTED) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { })); } catch (e) { }
 
 /* النظام المحاسبي: زر يفتح رابط النظام السحابي. الرابط ثابت ولا يمكن تغييره من الواجهة */
 (() => {
