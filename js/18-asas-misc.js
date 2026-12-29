@@ -47,20 +47,24 @@ function dgVal(v, k, d = 0) { v = dgUw(v); if (v && typeof v === 'object' && d <
 const dgErr = e => { const m = String((e && e.message) || ''); return esc(e && e.status === 403 && !/[\u0600-\u06FF]/.test(m) ? 'ليس لحسابك صلاحية لهذا الإجراء.' : m || 'تعذّر التنفيذ'); };
 function dgItemsOf(v, d = 0) { v = dgUw(v); if (Array.isArray(v)) return v.length && v[0] && typeof v[0] === 'object' && 'itemId' in v[0] ? v : []; if (v && typeof v === 'object' && d < 7) for (const x of Object.values(v)) { const r = dgItemsOf(x, d + 1); if (r.length) return r; } return []; }
 const AR = { err: '', rows: [], loaded: false, loading: false, q: '', f: 'all' };
+/* «ألغاه» يظهر باسم صاحب الحساب لا ببريده */
+const arWho = em => (AR.names && AR.names[String(em || '').toLowerCase()]) || String(em || '').split('@')[0];
 async function arLoad() {
   if (AR.loading) return; AR.loading = true; AR.err = '';
-  try { const r = await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'archive-list' }) }); AR.rows = Array.isArray(r && r.rows) ? r.rows : []; AR.loaded = true; }
+  try { const r = await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'archive-list' }) }); AR.rows = Array.isArray(r && r.rows) ? r.rows : []; AR.loaded = true;
+    try { AR.names = Object.fromEntries((await cloud.http('/rest/v1/app_users?select=email,name') || []).filter(u => u.email && u.name).map(u => [u.email.toLowerCase(), u.name])); } catch (e) { } }
   catch (e) { AR.err = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب الأرشيف: ' + ((e && e.message) || ''); }
   AR.loading = false; if (page !== 'asas-arch') return; $('#hist').innerHTML = viewAsasArch(); arFill();
 }
 const arSt = { deleted: ['محذوف من أساس', '#e6f4ea', '#1e6b34'], delete_failed: ['لم يُحذف من أساس', '#fde8e8', '#a32020'], pending: ['جارٍ', '#fdf1e0', '#8a5a0a'] };
 function arRows() {
   const q = AR.q.trim().toLowerCase(); let n = 0, html = '';
-  for (const r of AR.rows) {
+  const list = sortApply('ar', AR.rows, sOpts(r => Date.parse(r.created_at) || 0, sNum('total', 'الإجمالي', r => r.total), sName('by', 'اسم الموظف', r => arWho(r.by_email))), () => arFill());
+  for (const r of list) {
     if (AR.f !== 'all' && r.doc_type !== AR.f) continue;
-    if (q && !qHas((r.doc_no || '') + ' ' + (r.customer || '') + ' ' + (r.reason || '') + ' ' + (r.by_email || ''), q)) continue;
+    if (q && !qHas((r.doc_no || '') + ' ' + (r.customer || '') + ' ' + (r.reason || '') + ' ' + arWho(r.by_email) + ' ' + (r.by_email || ''), q)) continue;
     n++; const st = arSt[r.state] || ['?', '#eee', '#444'];
-    html += `<tr><td>${r.doc_type === 'booking' ? 'حجز' : 'عرض سعر'}</td><td>${esc(r.doc_no || '')}</td><td>${esc(r.customer || '')}</td><td>${r.total == null ? '<span class="mut">—</span>' : stkNf(r.total)}</td><td>${esc(r.reason || '')}</td><td>${esc((r.by_email || '').split('@')[0])}</td><td>${esc(bkDt(r.created_at))}</td><td><span class="asb" style="background:${st[1]};color:${st[2]}">${st[0]}</span>${r.error ? `<div class="no">${esc(r.error)}</div>` : ''}</td><td><button class="btn sm" data-ar="view" data-id="${r.id}">التفاصيل</button></td></tr>`;
+    html += `<tr><td>${r.doc_type === 'booking' ? 'حجز' : 'عرض سعر'}</td><td>${esc(r.doc_no || '')}</td><td>${esc(r.customer || '')}</td><td>${r.total == null ? '<span class="mut">—</span>' : stkNf(r.total)}</td><td>${esc(r.reason || '')}</td><td>${esc(arWho(r.by_email))}</td><td>${esc(bkDt(r.created_at))}</td><td><span class="asb" style="background:${st[1]};color:${st[2]}">${st[0]}</span>${r.error ? `<div class="no">${esc(r.error)}</div>` : ''}</td><td><button class="btn sm" data-ar="view" data-id="${r.id}">التفاصيل</button></td></tr>`;
   }
   return { html, n };
 }
@@ -81,7 +85,7 @@ function viewAsasArch() {
   if (AR.err) return head + `<p class="note">${esc(AR.err)}</p><button class="btn" data-ar="reload">إعادة المحاولة</button>`;
   if (!AR.loaded) { arLoad(); return head + '<p class="sub">جارٍ جلب الأرشيف…</p>'; }
   return head + `<p class="sub">كل حجز أو عرض سعر يُلغى من التطبيق يُحفظ هنا بنسخة كاملة وسبب، ثم يُحذف من أساس. <button class="btn sm" data-ar="reload">تحديث</button></p>${arTop()}
-  <div class="tool"><div class="grow"><input id="ar-q" type="search" placeholder="ابحث برقم المستند أو العميل أو السبب" autocomplete="off" value="${esc(AR.q)}" aria-label="بحث في الأرشيف"></div></div>
+  <div class="tool"><div class="grow"><input id="ar-q" type="search" placeholder="ابحث برقم المستند أو العميل أو السبب" autocomplete="off" value="${esc(AR.q)}" aria-label="بحث في الأرشيف"></div>${sortBtn('ar')}</div>
   <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['booking', 'حجوزات'], ['offer', 'عروض أسعار']].map(x => `<button type="button" data-ar="f" data-v="${x[0]}" class="${AR.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="ar-cnt"></p>
   <div class="tw"><table class="cu-t"><thead><tr><th>النوع</th><th>الرقم</th><th>العميل</th><th>الإجمالي</th><th>السبب</th><th>ألغاه</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody id="ar-body"></tbody></table></div>`;
@@ -129,7 +133,7 @@ async function arView(id) {
   try {
     const r = (await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'archive-get', id: +id }) })).row || {}, it = Array.isArray(r.items) ? r.items : [];
     const keys = it.length ? DOC_COLS.filter(c => c[0] in it[0]).map(c => c[0]) : [], kl = Object.fromEntries(DOC_COLS);
-    orDlg((r.doc_type === 'booking' ? 'حجز رقم ' : 'عرض سعر رقم ') + esc(r.doc_no || ''), `<p class="sub">العميل: <b>${esc(r.customer || '—')}</b> · الإجمالي: <b>${r.total == null ? '—' : stkNf(r.total)}</b> · السبب: <b>${esc(r.reason || '')}</b><br>ألغاه ${esc(r.by_email || '')} في ${esc(bkDt(r.created_at))}</p>
+    orDlg((r.doc_type === 'booking' ? 'حجز رقم ' : 'عرض سعر رقم ') + esc(r.doc_no || ''), `<p class="sub">العميل: <b>${esc(r.customer || '—')}</b> · الإجمالي: <b>${r.total == null ? '—' : stkNf(r.total)}</b> · السبب: <b>${esc(r.reason || '')}</b><br>ألغاه ${esc(arWho(r.by_email))} في ${esc(bkDt(r.created_at))}</p>
       ${it.length ? `<div class="tw"><table class="cu-t"><thead><tr>${keys.map(k => `<th>${esc(kl[k] || k)}</th>`).join('')}</tr></thead><tbody>${it.map(x => `<tr>${keys.map(k => `<td>${x[k] == null ? '<span class="mut">—</span>' : esc(String(x[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="note">لا أصناف محفوظة.</p>'}`);
   } catch (e) { orDlg('تفاصيل المستند الملغى', `<p class="note">${esc((e && e.message) || '')}</p>`); }
 }
@@ -156,7 +160,7 @@ function viewVault() {
   if (!cloud.on) return head + '<p class="note">المزامنة السحابية غير مفعّلة، وقسم الملفات يحتاجها لحفظ الملفات.</p>';
   if (!cloud.sess) return head + '<p class="sub">ملفاتك وصورك محفوظة وتصلك من أي جهاز.</p><button class="btn primary" id="acct-in">تسجيل الدخول</button>';
   return head + `<div class="tool"><div class="grow"><input id="v-q" type="search" placeholder="ابحث باسم ملف أو مجلد" aria-label="بحث في الملفات" value="${esc(V.q)}"></div>
-    <button class="btn primary" data-vact="pick">رفع ملفات</button><button type="button" class="vdots tb" data-vact="menu" data-k="g" aria-label="خيارات الملفات" title="خيارات">${ICO.dots}</button><input type="file" id="v-in" multiple hidden></div>
+    <button class="btn primary" data-vact="pick">رفع ملفات</button>${sortBtn('vault')}<button type="button" class="vdots tb" data-vact="menu" data-k="g" aria-label="خيارات الملفات" title="خيارات">${ICO.dots}</button><input type="file" id="v-in" multiple hidden></div>
   <nav class="vcrumb" id="v-crumb" aria-label="مسار المجلد"></nav><div id="v-grid"></div>`;
 }
 function vCrumb() {
@@ -170,7 +174,7 @@ function vGrid() {
   if (V.err) { g.innerHTML = `<p class="note" style="color:var(--bad)">${esc(V.err)}</p><button class="btn" data-vact="retry">إعادة المحاولة</button>`; return; }
   const q = normAr(V.q || '');
   const dirs = q ? vAllFolders().filter(f => qHas(vLeaf(f), q)) : vKids(V.path);
-  const files = V.items.filter(i => q ? qHas(i.name, q) : vFold(i) === V.path);
+  const files = sortApply('vault', V.items.filter(i => q ? qHas(i.name, q) : vFold(i) === V.path), sOpts(i => Date.parse(i.created_at) || 0, sName('name', 'الاسم', i => i.name), sNum('size', 'الحجم', i => i.size)), () => vGrid());
   if (!dirs.length && !files.length) { g.innerHTML = `<p class="note">${q ? 'لا توجد نتائج مطابقة.' : V.path ? 'هذا المجلد فارغ. ارفع ملفات إليه أو أنشئ مجلدًا بداخله من زر ⋮ أعلى الصفحة.' : 'قسم الملفات فارغ. اضغط «رفع ملفات» لإضافة أول ملف.'}</p>`; return; }
   g.innerHTML = '<div class="vgrid">' + dirs.map(f => {
     const n = vCount(f), sub = vKids(f).length;

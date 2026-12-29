@@ -158,8 +158,9 @@ function qWarn() {
 const qCustOf = c => ({ cust: c.name || '', custId: c.id || '', custNo: c.no || '', cash: !!c.cash, cphone: c.phone || '', caddr: c.addr || '', cvat: c.vat || '' });
 const qItemsOf = f => itemsOf(f, !!f.mine).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: f.qn && +f.qn[it.i] > 0 ? +f.qn[it.i] : 1, price: it.price }));
 function qKeep(silent) {
+  if (qCustMode() && !saved.some(x => x.mine && x.sig === 'quote:' + Q.no)) return false; /* عرض العميل لا يُضاف إلى «عروضي»؛ مكانه «عروض العملاء» بعد الاعتماد */
   const sel = Q.items.filter(i => i.on && String(i.desc || i.no || '').trim()); if (!sel.length) return false;
-  const rows = [['رقم القطعة', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', String(i.desc || '').trim() || i.no, +i.price || 0])], g = guessMap(rows), sig = 'quote:' + Q.no, name = qTitle() + (Q.na && !qForCust() ? ' - وصل حديثًا' : '') + (qCustMode() && Q.cust ? ' - ' + Q.cust : '') + ' - ' + Q.no, cu = qCustMode() ? { name: Q.cust || '', id: Q.custId || '', no: Q.custNo || '', cash: !!Q.cash, phone: Q.cphone || '', addr: Q.caddr || '', vat: Q.cvat || '' } : null, qn = [0, ...sel.map(i => Math.max(1, +i.qty || 1))];
+  const rows = [['رقم القطعة', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', String(i.desc || '').trim() || i.no, +i.price || 0])], g = guessMap(rows), sig = 'quote:' + Q.no, name = qTitle() + (qCustMode() && Q.cust ? ' - ' + Q.cust : '') + ' - ' + Q.no, cu = qCustMode() ? { name: Q.cust || '', id: Q.custId || '', no: Q.custNo || '', cash: !!Q.cash, phone: Q.cphone || '', addr: Q.caddr || '', vat: Q.cvat || '' } : null, qn = [0, ...sel.map(i => Math.max(1, +i.qty || 1))];
   let f = saved.find(x => x.sig === sig && x.mine);
   const qk = qKind();
   if (f) { f.rows = rows; f.hdr = g.hdr; f.map = g.map; f.name = name; f.date = Date.now(); f.qn = qn; f.qk = qk; f.cu = cu; f.na = !!Q.na; f.split = !!Q.split; f.flat = !!Q.flat; }
@@ -167,7 +168,7 @@ function qKeep(silent) {
   sync(); save(); return true;
 }
 /* عنوان المستند (يصبح اسم ملف الـPDF) */
-function qDocTitle() { const d = String(Q.date || '').split('-'), dd = d.length === 3 ? d[2] + '-' + d[1] + '-' + d[0] : new Date().toLocaleDateString('en-GB').replaceAll('/', '-'); return (Q.na && !qForCust() ? 'وصل حديثًا ' + dd : qTitle() + ' ' + (Q.year || new Date().getFullYear())) + (qForCust() ? ' - ' + String(Q.cust).trim() : '') + (qKind() ? ' - ' + QKIND[qKind()] : '') + ' - ' + (Q.no || ''); }
+function qDocTitle() { const d = String(Q.date || '').split('-'), dd = d.length === 3 ? d[2] + '-' + d[1] + '-' + d[0] : new Date().toLocaleDateString('en-GB').replaceAll('/', '-'); return (Q.na && !qForCust() ? 'وصل حديثًا ' + dd : qTitle() + ' ' + (Q.year || new Date().getFullYear())) + (qForCust() ? ' - ' + String(Q.cust).trim() : '') + (qKind() ? ' - ' + QKIND[qKind()] : '') + ' - ' + (qShownNo() || ''); }
 /* الجوال: الطباعة من داخل التطبيق المثبّت لا تعمل ولا تُنهي وضع الطباعة، فنفتح العرض في صفحة مستقلة جاهزة للحفظ */
 const qIsMobile = () => matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches;
 /* الطباعة على الجوال من داخل التطبيق نفسه: تُبنى صفحات A4 (الترويسة والتذييل في كل صفحة) داخل الصفحة الحالية ثم تُفتح نافذة الطباعة مباشرة */
@@ -337,7 +338,8 @@ document.addEventListener('change', e => {
   if (t.id === 'q-mine' && t.value) { const f = saved.find(x => x.id === t.value); if (f) {
     const own = /^quote:/.test(f.sig || '') ? f.sig.slice(6) : '';
     if (own) {
-      /* عرض سبق حفظه من هذه الصفحة: يُفتح للتعديل بالرقم نفسه. وما كان قيد العمل يُحفظ قبل ذلك */
+      /* عرض سبق حفظه من هذه الصفحة: يُفتح للتعديل بالرقم نفسه في وضعه (عام أو عميل)، وما كان قيد العمل في ذلك الوضع يُحفظ قبله */
+      qSwitch(f.cu ? 'cust' : 'gen');
       if (Q.no !== own) qKeep(true);
       qSnap(); Q.items = qItemsOf(f);
       Q.no = own; Q.kind = f.qk || ''; if (f.cu) Object.assign(Q, qCustOf(f.cu)); Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.q = ''; toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه'); render();
@@ -352,7 +354,7 @@ document.addEventListener('click', e => {
   else if (a === 'pdf') qPdf();
   else if (a === 'xlsx') qXlsx();
   else if (a === 'dl') dlOpen('q');
-  else if (a === 'qmode') { const v = b.dataset.v === 'cust' ? 'cust' : 'gen'; if ((Q.mode === 'cust' ? 'cust' : 'gen') === v) return; const had = Q.items.some(i => String(i.desc).trim()), ok = had && qKeep(true); Q.mode = v; Q.gen = v !== 'cust'; Q.items = []; Q.date = qToday(); Q.no = qNewNo(); Q.q = ''; qCustClear(); qSave(); render(); if (ok) toast('حُفظ العرض السابق في عروضي'); }
+  else if (a === 'qmode') { const v = b.dataset.v === 'cust' ? 'cust' : 'gen'; if ((Q.mode === 'cust' ? 'cust' : 'gen') === v) return; qSwitch(v); qSave(); render(); }
   else if (a === 'apv') apvOpen(false);
   else if (a === 'apvb') apvOpen(true);
   else if (a === 'dlreset') { DLS = null; qRefresh(); }
@@ -545,7 +547,7 @@ async function qXlsx() {
   one(Q.na && !qForCust() ? '★  وصل حديثًا  ★' : qTitle(), 'title', 24);
   if (!Q.na) one('PRICE QUOTATION', 'sub', 16);
   if (qKind()) one(QKIND[qKind()] + '  -  ' + ({ nissan: 'NISSAN', toyota: 'TOYOTA', mixed: 'NISSAN & TOYOTA' }[qKind()]), 'kd', 20);
-  one('رقم العرض: ' + (Q.no || '-') + '      التاريخ: ' + qDate(Q.date) + (+Q.valid > 0 ? '      صالح حتى: ' + qDate(qEnd()) : ''), 'meta', 22);
+  one('رقم العرض: ' + (qShownNo() || '-') + '      التاريخ: ' + qDate(Q.date) + (+Q.valid > 0 ? '      صالح حتى: ' + qDate(qEnd()) : ''), 'meta', 22);
   push(Array(nc).fill(''), 'gap', 6);
   push(['رقم القطعة', 'اسم الصنف', ...(hasBrand ? ['الماركة'] : []), ...(Q.gen ? ['السعر'] : ['الكمية', 'سعر الوحدة', 'الإجمالي'])], 'hdr', 22);
   const hdrRow = aoa.length - 1;

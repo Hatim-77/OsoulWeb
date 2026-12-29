@@ -44,10 +44,11 @@ function rcRecHtml() {
   if (!RC.rec.done) return '';
   const q = RC.q.trim().toLowerCase();
   const LN = rcCache().lines, lnOf = x => (x.id && LN[x.id]) || [];
-  const list = RC.rec.rows.map(rcRecF).filter(x => !q || qHas(x.who + ' ' + x.no + ' ' + lnOf(x).map(l => l.a + ' ' + l.d + ' ' + l.r).join(' '), q)).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const list = RC.rec.rows.map(rcRecF).filter(x => !q || qHas(x.who + ' ' + x.no + ' ' + lnOf(x).map(l => l.a + ' ' + l.d + ' ' + l.r).join(' '), q));
+  const shown = sortApply('rc', list, sOpts(x => Date.parse(x.date) || 0, sNum('amt', 'المبلغ', x => x.amt), sName('who', 'اسم العميل', x => x.who)), () => rcRecFill());
   const tot = list.reduce((s, x) => s + x.amt, 0);
-  const body = list.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(String(x.no))}</td><td>${esc(x.who) || '<span class="mut">—</span>'}</td><td>${stkNf(x.amt)}</td><td>${x.id ? `<button type="button" class="btn sm" data-rc="recd" data-id="${esc(String(x.id))}" data-no="${esc(String(x.no))}">التفاصيل</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">لا توجد سندات مطابقة.</td></tr>';
-  return `<p class="sub" style="margin-top:20px"><b>سندات القبض</b> · ${list.length} سند · الإجمالي ${stkNf(tot)}</p>${RC.rec.err ? `<p class="note">${esc(RC.rec.err)}</p>` : ''}<p class="mut" style="margin:4px 2px">إجمالي كل سند كما في أساس؛ والسند المركّب (الذي يخصّ أكثر من عميل) يُكتب بيانه «سند مركّب · عدد العملاء»، وتفاصيل عملائه في زر «التفاصيل».</p><div class="tw"><table class="cu-t"><thead><tr><th>التاريخ</th><th>رقم السند</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+  const body = shown.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(String(x.no))}</td><td>${esc(x.who) || '<span class="mut">—</span>'}</td><td>${stkNf(x.amt)}</td><td>${x.id ? `<button type="button" class="btn sm" data-rc="recd" data-id="${esc(String(x.id))}" data-no="${esc(String(x.no))}">التفاصيل</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">لا توجد سندات مطابقة.</td></tr>';
+  return `<p class="sub" style="margin-top:20px"><b>سندات القبض</b> · ${list.length} سند · الإجمالي ${stkNf(tot)} ${sortBtn('rc')}</p>${RC.rec.err ? `<p class="note">${esc(RC.rec.err)}</p>` : ''}<p class="mut" style="margin:4px 2px">إجمالي كل سند كما في أساس؛ والسند المركّب (الذي يخصّ أكثر من عميل) يُكتب بيانه «سند مركّب · عدد العملاء»، وتفاصيل عملائه في زر «التفاصيل».</p><div class="tw"><table class="cu-t"><thead><tr><th>التاريخ</th><th>رقم السند</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 /* «بصير» في سندات القبض: يرتّب أولوية التحصيل ويصوغ رسائل الواتساب من أرقام يحسبها التطبيق (لا يعرف نظامًا محاسبيًا بعينه). الدالة: basir */
 RC.bas = { busy: false, err: '', map: {}, sig: undefined };

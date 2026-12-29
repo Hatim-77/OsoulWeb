@@ -8,9 +8,10 @@
   CC.nissan = normS(v0.nissan); CC.toyota = normS(v0.toyota); CC.all = normS(v0.all);
   const ccSave = () => { try { localStorage.setItem(CCK, JSON.stringify(CC)); } catch (_) { } };
   /* المقارنة الخاصة تُحفظ في «المقارنات السابقة» بالطريقة نفسها، وتُميَّز بأنها خاصة */
+  const ccFiles = k => k === 'toyota' ? filesT : k === 'all' ? filesA : filesN;
   const ccSnap = l => {
     if (!l || !l.items.length) return; const ids = l.items.map(x => x.id), ex = cmpLive().find(c => c.priv && cmpSame((c.items || []).map(x => x.id), ids)); if (ex) return ex.no;
-    const n = cmpNext(); cmps.push({ id: uid(), no: n, priv: true, name: 'مقارنة خاصة رقم ' + n + ' — ' + KIND_AR[kind], lname: l.name, date: Date.now(), kind, items: l.items.map(x => ({ ...x })), note: '', upd: Date.now() }); cmpPut(); return n;
+    const n = cmpNext(); cmps.push({ id: uid(), no: n, priv: true, by: cmpBy(), fids: ccFiles(kind).map(f => f.id), name: 'مقارنة خاصة رقم ' + n + ' — ' + KIND_AR[kind], lname: l.name, date: Date.now(), kind, items: l.items.map(x => ({ ...x })), note: '', upd: Date.now() }); cmpPut(); return n;
   };
   window.ccOpenWith = c => {
     const k = ['nissan', 'toyota', 'all'].includes(c.kind) ? c.kind : 'nissan', st = CC[k];
@@ -39,9 +40,9 @@
     ccSave(); return { n, full };
   });
   const dbFind = q => qdbFind(q, kind === 'all' ? '' : kind === 'toyota' ? 't' : 'n');
-  const compute = () => withKind(() => {
-    const fl = files.slice(), cache = {}, allOf = ik => { if (!fl.length) return []; const kk = ik || '-'; if (!cache[kk]) { const pc = ctxPage; if (ik) ctxPage = ik; try { cache[kk] = build(); } finally { ctxPage = pc; } } return cache[kk]; };
-    const rows = L().map(it => {
+  const compute = (items = L(), src) => withKind(() => {
+    if (src) files = src; const fl = files.slice(), cache = {}, allOf = ik => { if (!fl.length) return []; const kk = ik || '-'; if (!cache[kk]) { const pc = ctxPage; if (ik) ctxPage = ik; try { cache[kk] = build(); } finally { ctxPage = pc; } } return cache[kk]; };
+    const rows = items.map(it => {
       const pc = ctxPage, ik = kind === 'all' ? ikOf(it) : null; if (ik) ctxPage = ik;
       try {
         let g = null; const all = allOf(ik), ks = it.no ? keysOf(it.no) : [];
@@ -52,6 +53,15 @@
     });
     return { fl, rows };
   });
+  /* خلاصة مقارنة خاصة محفوظة بشكل خلاصة المقارنة العامة: من العروض التي حُفظت معها، والمحفوظة قديماً بلا عروض تُحسب من الفعّالة حالياً */
+  window.ccStats = c => {
+    const k = ['toyota', 'all'].includes(c.kind) ? c.kind : 'nissan', src = c.fids ? c.fids.map(id => saved.find(f => f.id === id)).filter(Boolean) : ccFiles(k).slice();
+    if (!src.length) return null; const pk = kind; let r; kind = k; try { r = compute(c.items || [], src); } finally { kind = pk; }
+    const got = r.rows.map(x => x.g).filter(Boolean), cmp = got.filter(g => g.count >= 2), com = src.length > 1 ? got.filter(g => src.every(f => g.cells[f.id])) : [], wins = {}, tot = {};
+    cmp.forEach(g => g.best.forEach(id => { wins[id] = (wins[id] || 0) + 1; })); src.forEach(f => { tot[f.id] = com.reduce((a, g) => a + g.cells[f.id].price, 0); });
+    const mt = com.length ? Math.min(...src.map(f => tot[f.id])) : 0, top = src.slice().sort((a, b) => (wins[b.id] || 0) - (wins[a.id] || 0))[0];
+    return { fs: src, all: (c.items || []).length, cmp: cmp.length, com: com.length, wins, tot, mt, top, avg: cmp.length ? cmp.reduce((a, g) => a + g.pct, 0) / cmp.length : 0, now: !c.fids };
+  };
   const table = () => {
     const items = L(); if (!items.length) return '<p class="note">لم تُضف أصنافًا بعد.</p>';
     const { fl, rows } = compute();

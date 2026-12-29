@@ -37,6 +37,7 @@ async function meLoad(force) {
     if (row) { const acct = await cloud.http('/rest/v1/rpc/my_acct', { method: 'POST', body: '{}' }); if (acct) nm.acct = acct; }
     if ((nm.acct || {}).id !== (ME.acct || {}).id) { AS.loaded = false; AS.items = []; STK.loaded = false; } /* تغيّر الاتصال المحاسبي: يُعاد جلب المخزون من مصدره */
     if (JSON.stringify(nm) !== JSON.stringify(ME)) { ME = nm; lsSet(ME_KEY, JSON.stringify(Object.assign({ uid: id }, ME))); if (guardPage() || true) render(); } else { try { const k = JSON.parse(lsGet(ME_KEY) || 'null'); if (!k || k.uid !== id) lsSet(ME_KEY, JSON.stringify(Object.assign({ uid: id }, ME))); } catch (e) { } applyPerms(); if (!isPortal(page) && !!portalOk() !== !!document.querySelector('#portslot .portalb')) render(); }
+    if (window.nxSync) window.nxSync(); document.documentElement.classList.remove('me-wait');
   } catch (e) { applyPerms(); meAt = 0; clearTimeout(meRetry); meRetry = setTimeout(() => meLoad(true), 4000); /* فشل الطلب: لا نبقى على صلاحيات قديمة، نعيد المحاولة بعد ثوانٍ */ }
   meBusy = false;
 }

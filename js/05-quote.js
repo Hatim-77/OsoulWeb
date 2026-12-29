@@ -7,7 +7,17 @@ if (!Q.logos) Q.logos = {};
 Q.gen = true; /* عرض عام دائماً: قائمة أسعار بلا عميل ولا كميات */
 /* العميل ونوع البيع لا يبقيان من الجلسة السابقة: تبدأ صفحة عرض السعر بخانة عميل فارغة وبنوع بيع «آجل» */
 const qCustClear = () => { Q.cust = ''; Q.custId = ''; Q.custNo = ''; Q.cphone = ''; Q.caddr = ''; Q.cvat = ''; Q.asasNo = ''; Q.cash = false; };
-qCustClear(); Q.mode = 'gen';
+/* العرض العام وعرض العميل مسودتان منفصلتان: المعروضة في Q والأخرى محفوظة كاملة في Q.alt، والتبديل بينهما لا يحفظ ولا يمسح شيئًا */
+if (Q.mode !== 'cust') Q.mode = 'gen';
+const Q_OWN = ['items', 'no', 'date', 'cust', 'custId', 'custNo', 'cphone', 'caddr', 'cvat', 'asasNo', 'cash', 'kind', 'na', 'split', 'flat', 'disc', 'q'];
+let qUndoAlt = [];
+function qSwitch(v) {
+  const now = Q.mode === 'cust' ? 'cust' : 'gen'; if (now === v) return;
+  const next = Q.alt && Q.alt.mode === v ? Q.alt : null, keep = { mode: now }; Q_OWN.forEach(k => { keep[k] = Q[k]; });
+  Q.alt = keep; Q.mode = v; Q.gen = v !== 'cust'; DLS = null;
+  if (next) Q_OWN.forEach(k => { Q[k] = next[k]; }); else { Object.assign(Q, { items: [], date: qToday(), kind: '', na: false, split: false, flat: false, disc: 0, q: '' }); qCustClear(); Q.no = qNewNo(); }
+  const u = qUndo.splice(0); qUndo.push(...qUndoAlt); qUndoAlt = u;
+}
 const QMON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 if (Q.month === undefined) Q.month = String(new Date().getMonth());
 if (!Q.year) Q.year = new Date().getFullYear();
@@ -17,7 +27,8 @@ const qCustMode = () => Q.mode === 'cust';
 const QM_IC = { gen: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>', cust: '<circle cx="12" cy="8" r="3.6"/><path d="M5 21c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>' };
 const qModeSw = () => `<div class="qmode" role="group" aria-label="نوع العرض">${[['gen', 'عرض عام'], ['cust', 'إنشاء عرض لعميل']].map(([k, l]) => `<button type="button" data-qact="qmode" data-v="${k}" class="${(Q.mode === 'cust' ? 'cust' : 'gen') === k ? 'on' : ''}"><span class="qm-i"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QM_IC[k]}</svg></span><b>${l}</b><span class="qm-p" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>`).join('')}</div>`;
 const qForCust = () => qCustMode() && !!String(Q.cust || '').trim();
-const qTitle = () => 'عرض سعر' + (!qCustMode() && Q.month !== '' ? ' شهر ' + QMON[+Q.month] : '');
+/* عرض «وصل حديثًا» عنوانه اسمه وحده، بلا «سعر شهر…» */
+const qTitle = () => Q.na && !qForCust() ? 'عرض وصل حديثًا' : 'عرض سعر' + (!qCustMode() && Q.month !== '' ? ' شهر ' + QMON[+Q.month] : '');
 if (!Q.co) Q.co = { phone: '', addr: '', email: '', vat: '', cr: '' };
 const qSave = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(QKEY, JSON.stringify(Object.assign({}, Q, { q: '' }))); } catch (e) { } }, 300); }; })();
 const qNum = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -25,8 +36,11 @@ const qNum = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumF
 const qMineNo = f => +((/^quote:Q-(\d+)$/.exec(f.sig || '') || [])[1]) || 0;
 const qMineLbl = f => { const m = /^quote:(Q-\d+)$/.exec(f.sig || ''); return m ? m[1] + ' · ' + String(f.name || '').replace(new RegExp('\\s*-\\s*' + m[1] + '$'), '') : String(f.name || ''); };
 const qFmt = n => 'Q-' + String(n).padStart(4, '0'), /* الرقم التالي يتجاوز أعلى رقم محفوظ في «عروضي» (وهي مشتركة بين الأجهزة) وأعلى رقم للعرض الحالي، فيبقى التسلسل واحدًا لنيسان وتويوتا وعلى كل جهاز */
-qMaxNo = () => Math.max(+Q.seq || 0, +((/^Q-(\d+)$/.exec(Q.no || '') || [])[1]) || 0, ...(typeof saved !== 'undefined' ? saved : []).map(f => +((/^quote:Q-(\d+)$/.exec((f && f.sig) || '') || [])[1]) || 0)),
-qNewNo = () => { Q.seq = qMaxNo() + 1; return qFmt(Q.seq); };
+qMaxNo = () => Math.max(+Q.seq || 0, +((/^Q-(\d+)$/.exec(Q.no || '') || [])[1]) || 0, +((/^Q-(\d+)$/.exec((Q.alt && Q.alt.no) || '') || [])[1]) || 0, ...(typeof saved !== 'undefined' ? saved : []).map(f => +((/^quote:Q-(\d+)$/.exec((f && f.sig) || '') || [])[1]) || 0)),
+/* العدّاد للعرض العام وحده: عرض العميل لا يأخذ منه رقمًا (رقمه من النظام المحاسبي بعد «اعتمد») */
+qNewNo = () => { if (qCustMode()) return 'Q-0000'; Q.seq = qMaxNo() + 1; return qFmt(Q.seq); };
+/* الرقم الظاهر على الورقة: عرض العميل «مسودة» حتى يُعتمد، إلا ما حُفظ سابقًا في «عروضي» فيبقى برقمه */
+const qShownNo = () => !qCustMode() ? Q.no : Q.asasNo || (saved.some(f => f.mine && f.sig === 'quote:' + Q.no) ? Q.no : 'مسودة');
 if (!/^Q-\d{4,}$/.test(Q.no || '')) { Q.seq = Math.max(+Q.seq || 0, 1); Q.no = qFmt(Q.seq); } /* ترقيم متسلسل تلقائي لا يُعدَّل يدوياً */
 const qDate = d => { const m = String(d || '').match(/^(\d{4})-(\d\d)-(\d\d)$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
 const qEnd = () => { const d = new Date((Q.date || qToday()) + 'T00:00:00'); d.setDate(d.getDate() + (+Q.valid || 0)); return d.toISOString().slice(0, 10); };
@@ -143,7 +157,7 @@ function qPaper() {
   const foot = [co.addr, co.phone && 'هاتف: ' + co.phone, co.email, co.vat && 'الرقم الضريبي: ' + co.vat, co.cr && 'السجل التجاري: ' + co.cr].filter(Boolean).map(esc).join('  •  ');
   const qtB = `<div class="qt">${Q.na && !qForCust() ? '' : `<b>${esc(qTitle())}</b>`}${Q.na && !qForCust() ? '<div class="qnew"><i>★</i>وصل حديثًا<i>★</i></div>' : '<span>PRICE QUOTATION</span>'}</div>`;
   return `<table class="qpg"><thead><tr><td><div class="qh"><div class="qlg">${logo}</div>${qStrip()}</div><div class="qbar"></div>${qtB}${qKind() ? `<div class="qkd k-${qKind()}"><i></i><em>${esc(QKIND[qKind()])}<small>${{ nissan: 'NISSAN', toyota: 'TOYOTA', mixed: 'NISSAN &amp; TOYOTA' }[qKind()]}</small></em><i></i></div>` : ''}${Q.cust ? `<div class="qcu"><span>العميل: <b>${esc(Q.cust)}</b></span>${Q.custNo ? `<span>رقم العميل: ${esc(Q.custNo)}</span>` : ''}${Q.cphone ? `<span>الهاتف: ${esc(Q.cphone)}</span>` : ''}${Q.cvat ? `<span>الرقم الضريبي: ${esc(Q.cvat)}</span>` : ''}${Q.custId || Q.asasNo ? `<span>نوع البيع: ${Q.cash ? 'نقدي' : 'آجل'}</span>` : ''}${Q.asasNo ? `<span>رقم العرض: ${esc(Q.asasNo)}</span>` : ''}${Q.caddr ? `<span class="ad">العنوان: ${esc(Q.caddr)}</span>` : ''}</div>` : ''}</td></tr></thead><tbody><tr><td>
-  <div class="qmeta"><div class="qd"><p><span>رقم العرض</span><b>${esc(Q.no || '-')}</b></p><p><span>التاريخ</span><b>${qDate(Q.date)}</b></p>${+Q.valid > 0 ? `<p><span>صالح حتى</span><b>${qDate(qEnd())}</b></p>` : ''}</div></div>
+  <div class="qmeta"><div class="qd"><p><span>رقم العرض</span><b>${esc(qShownNo() || '-')}</b></p><p><span>التاريخ</span><b>${qDate(Q.date)}</b></p>${+Q.valid > 0 ? `<p><span>صالح حتى</span><b>${qDate(qEnd())}</b></p>` : ''}</div></div>
   <table class="qtb"><thead><tr><th style="width:${cw[0]}%">رقم القطعة</th><th style="width:${cw[1]}%">اسم الصنف</th>${hasBrand ? `<th class="qc" style="width:${cw[2]}%">الماركة</th>` : ''}${Q.gen ? '' : `<th class="qc" style="width:${cw[hasBrand ? 3 : 2]}%">الكمية</th>`}${np ? '' : `<th class="qn1" style="width:${cw[cw.length - (Q.gen ? 1 : 2)]}%">${Q.gen ? 'السعر' : 'سعر الوحدة'}</th>${Q.gen ? '' : `<th class="qn1" style="width:${cw[cw.length - 1]}%">الإجمالي</th>`}`}</tr></thead><tbody>${rows}</tbody></table>
   
   
