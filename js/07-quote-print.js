@@ -63,7 +63,7 @@ function qcOpen() {
   d.addEventListener('cancel', () => { d.remove(); });
   d.showModal();
 }
-document.addEventListener('input', e => { const t = e.target; if (t.dataset && (t.dataset.qi === 'no' || t.dataset.qi === 'desc') || t.id === 'q-new') qdbShow(t); });
+document.addEventListener('input', e => { const t = e.target; if (t.dataset && (t.dataset.qi === 'no' || t.dataset.qi === 'desc')) qdbShow(t); });
 document.addEventListener('keydown', e => {
   if (!qdbEl || qdbEl.hidden || e.target !== qdbInp) return;
   if (e.key === 'ArrowDown') { e.preventDefault(); qdbMove(1); } else if (e.key === 'ArrowUp') { e.preventDefault(); qdbMove(-1); }
@@ -74,21 +74,62 @@ function qAddEnd() { /* صف جديد في آخر القائمة والمؤشر 
   if (Q.fold) { Q.fold = false; const l = $('#q-list'); if (l) l.hidden = false; const fb = document.querySelector('[data-qact=fold]'); if (fb) { fb.classList.remove('shut'); fb.setAttribute('aria-expanded', 'true'); } qGrowAll(); } Q.q = ''; const si = $('#q-search'); if (si) si.value = ''; if (!Q.no) Q.no = qNewNo(); Q.items.push({ id: uid(), on: true, no: '', desc: '', brand: '', qty: 1, price: 0 });
   $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); const ins = document.querySelectorAll('#q-rows tr input[data-qi="no"]'); const f = ins[ins.length - 1]; if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); }
 }
-/* خانة الكتابة أعلى الصفحة: تضيف الصنف المختار (أو المكتوب كما هو) وتنقل المؤشر إلى كميته أو سعره */
-function qAddNew(d) {
-  const inp = $('#q-new'), key = x => String(x.no || '').toUpperCase().replace(/[^A-Z0-9]/g, '') || normAr(x.desc), has = Q.items.find(i => key(i) === key(d));
-  qdbHide(); inp.value = ''; Q.q = ''; const si = $('#q-search'); if (si) si.value = '';
-  if (has) toast('الصنف موجود في العرض'); else { qSnap(); if (!Q.no) Q.no = qNewNo(); Q.items.push({ id: uid(), on: true, no: d.no, desc: d.desc, brand: '', qty: 1, price: d.price || 0 }); }
-  $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh();
-  const id = (has || Q.items[Q.items.length - 1]).id, tr = [...document.querySelectorAll('#q-rows tr[data-id]')].find(x => x.dataset.id === id); if (!tr) return inp.focus();
-  const n = qNextIn(tr); qTo(n || inp); tr.scrollIntoView({ block: 'center' });
+/* نافذة «كتابة الأصناف»: يلصق الموظف رسالة العميل أو يكتب الأصناف، ويطابقها البرنامج سطرًا سطرًا مع قاعدة القطع والمخزون (بلا «بصير»).
+   المطابق الوحيد يُعبّأ، وما له أكثر من مطابق يُعرض للاختيار، وما لا يُعرف ينزل كما كُتب. النص يبقى إن أُغلقت النافذة */
+let QW = '';
+const QW_HI = /^(السلام|وعليكم|مرحبا|هلا|اهلا|صباح|مساء|شكرا|تحياتي|الله يعطيك|لو سمحت)/, QW_SKIP = new Set(['ابغي', 'ابغا', 'ابي', 'اريد', 'ممكن', 'عندكم', 'سعر', 'كم', 'لو', 'سمحت', 'و']);
+function qwLine(line) {
+  let t = line.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/^\s*(?:\d{1,2}\s*[-.)](?!\d)|[-•*▪])\s*/, '').trim();
+  if (!t || (QW_HI.test(normAr(t)) && !/\d/.test(t))) return null;
+  let qty = 1; const num = (t.match(/[A-Z]{0,5}\d{5}[-\s]?[A-Z0-9]{5}[A-Z\/]*/i) || [])[0] || ''; if (num) t = t.replace(num, ' ');
+  for (const re of [/(?:عدد|الكمية|الكميه|[x×*])\s*(\d{1,3})(?!\d)/i, /(?<!\d)(\d{1,3})\s*(?:حبات|حبة|حبه|طقم|[x×*])/i, /(?:^|\s)()(حبتين|حبتان)(?=\s|$)/, /(?:^|[\s:=-])(\d{1,3})\s*$/, /^(\d{1,3})\s+(?!\d)/]) {
+    const m = t.match(re); if (!m) continue; qty = m[2] ? 2 : +m[1] || 1; t = t.replace(m[0], ' '); break;
+  }
+  const desc = t.replace(/\s+/g, ' ').replace(/^[\s:=،,-]+|[\s:=،,-]+$/g, '');
+  if (!num && !desc) return null;
+  let found = [];
+  if (num) {
+    const u = num.toUpperCase().replace(/[^A-Z0-9]/g, ''), bare = u.replace(/^[A-Z]+(?=\d)/, ''), all = stkOn() ? qdbInit().concat(qdbStock().more) : qdbInit();
+    const exact = all.filter(i => i.nn === u); found = (exact.length ? exact : all.filter(i => i.ns.startsWith(bare))).slice(0, 8);
+    if (stkOn()) found = found.map(i => { const x = qdbStock().by.get(i.nn); return x ? { ...i, price: i.price || x.price, qty: x.qty } : i; });
+  } else {
+    const q = normAr(desc).split(' ').filter(w => w && !QW_SKIP.has(w)).join(' ');
+    if (q) found = qdbFind(q);
+  }
+  return { qty, no: num, desc: desc || num, found };
 }
-document.addEventListener('keydown', e => {
-  if (e.target.id !== 'q-new' || e.key !== 'Enter' || e.defaultPrevented || e.isComposing) return;
-  e.preventDefault(); const v = e.target.value.trim(); if (v) qAddNew(/[\u0600-\u06FF]/.test(v) || !/\d/.test(v) ? { no: '', desc: v } : { no: v, desc: '' });
-});
-/* Enter في أصناف العرض: الرقم أو الاسم ← الكمية ← السعر ← الصف التالي (أو صف جديد بعد الأخير). يعمل بعد معالج الاقتراحات أعلاه: إن اختير اقتراح فقد تولّى التنقل */
+function qwAdd(lines) {
+  const cu = qCustMode(); let q0 = 0; qSnap();
+  lines.forEach(l => { const d = l.pick, price = d ? d.price : 0; if (!(price > 0)) q0++; Q.items.push({ id: uid(), on: true, no: d ? d.no : l.no, desc: d ? d.desc : l.desc, brand: '', qty: cu ? l.qty : 1, price }); });
+  qSortItems(Q.sortKey || 'name-asc'); if (!Q.no) Q.no = qNewNo(); Q.fold = false; Q.q = ''; QW = '';
+  toast('أُضيف ' + lines.length + ' صنف إلى العرض' + (q0 ? '، منها ' + q0 + ' بلا سعر' : ''), 'ok');
+  if (page === 'quote') render();
+  const el = $('#q-list'); if (el) el.scrollIntoView({ block: 'center' });
+}
+function qwOpen() {
+  let d = $('#qw-d'); if (d) d.remove(); d = document.createElement('dialog'); d.id = 'qw-d';
+  d.innerHTML = `<div class="h"><b>كتابة الأصناف</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" id="qw-ok">تم</button><button class="btn sm" type="button" id="qw-no">رجوع</button></div></div><div class="b"><textarea id="qw-t" rows="10" maxlength="6000" placeholder="الصق الرسالة هنا أو اكتب كل صنف في سطر" aria-label="نص الأصناف">${esc(QW)}</textarea></div>`;
+  document.body.appendChild(d);
+  d.addEventListener('close', () => d.remove());
+  d.addEventListener('input', e => { if (e.target.id === 'qw-t') QW = e.target.value; });
+  let lines = null, ask = [];
+  d.addEventListener('click', e => {
+    if (e.target.closest('#qw-no')) return d.close();
+    if (!e.target.closest('#qw-ok')) return;
+    if (!lines) {
+      const l = QW.split('\n').map(qwLine).filter(Boolean); if (!l.length) return $('#qw-t').focus();
+      lines = l; lines.forEach(x => { if (x.found.length === 1) x.pick = x.found[0]; }); ask = lines.filter(x => x.found.length > 1);
+      if (ask.length) {
+        d.querySelector('.b').innerHTML = ask.map((x, i) => `<label class="qwc"><span>${esc(x.desc)}</span><select data-qw="${i}"><option value="">كما كُتب</option>${x.found.map((f, j) => `<option value="${j}">${esc(f.desc)} · ${esc(f.no)}${f.qty != null ? ' · المتوفر ' + stkNf(f.qty) : ''}</option>`).join('')}</select></label>`).join('');
+        return;
+      }
+    } else d.querySelectorAll('[data-qw]').forEach(s => { const x = ask[+s.dataset.qw]; x.pick = s.value === '' ? null : x.found[+s.value]; });
+    d.close(); qwAdd(lines);
+  });
+  d.showModal(); $('#qw-t').focus();
+}
 const qTo = e => { if (e) { e.focus(); e.select(); } };
+/* Enter في أصناف العرض: الرقم أو الاسم ← الكمية ← السعر ← الصف التالي (أو صف جديد بعد الأخير). يعمل بعد معالج الاقتراحات أعلاه: إن اختير اقتراح فقد تولّى التنقل */
 function qNextIn(tr, from) { const o = ['qty', 'price']; return o.slice(o.indexOf(from) + 1).map(k => tr.querySelector(`[data-qi="${k}"]`)).find(x => x && !x.disabled); }
 document.addEventListener('keydown', e => {
   const t = e.target, k = t.dataset && t.dataset.qi; if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || !k || k === 'on') return;
@@ -326,7 +367,7 @@ document.addEventListener('click', e => {
   }
   else if (a === 'fold') { return; Q.fold = !Q.fold; const l = $('#q-list'); if (l) l.hidden = Q.fold; b.classList.toggle('shut', Q.fold); b.setAttribute('aria-expanded', Q.fold ? 'false' : 'true'); b.title = Q.fold ? 'فتح القائمة' : 'طي القائمة'; if (!Q.fold) qGrowAll(); qSave(); }
   else if (a === 'addend') qAddEnd();
-  else if (a === 'add') { Q.fold = false; Q.items.unshift({ id: uid(), on: true, no: '', desc: '', brand: '', qty: 1, price: 0 }); Q.q = ''; if (!Q.no) Q.no = qNewNo(); render(); const f = $('#q-rows textarea[data-qi="desc"]'); if (f) f.focus(); }
+  else if (a === 'write') qwOpen();
   else if (a === 'autop') {
     const todo = Q.items.filter(i => !(+i.price > 0)); if (!todo.length) { toast('لا توجد أصناف بلا سعر.'); return; }
     qSnap(); const pl = stkPlan(todo.map(i => ({ no: i.no, br: i.brand === 'n' || i.brand === 't' ? i.brand : '', qty: i.qty }))); let n = 0;

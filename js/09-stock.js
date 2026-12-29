@@ -3,7 +3,14 @@
 const STK = { items: [], map: new Map(), loaded: false, loading: false, q: '', b: '', lim: 200, err: '', upd: null, tried: 0 };
 const stkOn = () => !!(cloud.sess && cloud.sess.kind !== 'customer' && typeof allowed === 'function' && allowed('stock'));
 const stkNf = n => (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
-const stkBrand = it => /تويوتا|toyota/i.test(it.cat || '') ? 't' : /نيسان|nissan/i.test(it.cat || '') ? 'n' : (/^TOY|^Y/i.test(it.cat || '') || (!it.cat && /^Y/i.test(it.part_no)) ? 't' : 'n');
+/* ماركة صنف المخزون: التصنيف إن سمّى الماركة، ثم اسم الموديل في اسم الصنف، ثم حرف Y. الخطأ هنا يدمج قطعتين، لأن نيسان تُطابق بأول ٧ خانات */
+function stkBrand(it) {
+  const cat = it.cat || '', nm = normAr(it.name || ''), t = TOY_W.test(nm), n = NIS_W.test(nm);
+  if (/تويوتا|toyota/i.test(cat)) return 't';
+  if (/نيسان|nissan/i.test(cat)) return 'n';
+  if (t !== n) return t ? 't' : 'n';
+  return /^TOY|^Y/i.test(cat) || /^Y/i.test(it.part_no) ? 't' : 'n';
+}
 function stkKeyAs(no, br) { const c = ctxPage; ctxPage = br === 't' ? 'toyota' : 'nissan'; try { return partKey(no); } finally { ctxPage = c; } }
 function stkIndex() {
   STK.map = new Map(); STK.items.forEach(it => { it.br = stkBrand(it); const k = stkKeyAs(it.part_no, it.br); if (!k) return; if (!STK.map.has(k)) STK.map.set(k, []); STK.map.get(k).push(it); });
@@ -59,14 +66,40 @@ function stkOrderLine(no, qty, status) {
   const l = stkOf(no), q = l.reduce((s, i) => s + (+i.qty || 0), 0), open = status !== 'done' && status !== 'canceled';
   if (!l.length) return '<span class="stkb none">المخزون: غير موجود</span>';
   const rest = q - (+qty || 0);
-  return `<span class="stkb ${q <= 0 ? 'none' : rest < 0 ? 'low' : 'ok'}" title="${esc(l.map(i => i.part_no + ' · ' + stkNf(i.qty)).join('\n'))}">المتاح ${stkNf(q)}${open ? ' · المتبقي بعد الطلب ' + stkNf(rest) : ''}</span>`;
+  return `<span class="stkb ${q <= 0 ? 'none' : rest < 0 ? 'low' : 'ok'}" ${stkTip(no)}>المتاح ${stkNf(q)}${open ? ' · المتبقي بعد الطلب ' + stkNf(rest) : ''}</span>`;
 }
 function stkBadge(no) {
   if (!stkOn() || !STK.loaded || !STK.items.length || !no) return '';
   const l = stkOf(no), q = l.reduce((s, i) => s + (+i.qty || 0), 0);
   if (!l.length) return '<span class="stkb none" title="لا يوجد هذا الصنف في ملف المخزون">المخزون: غير موجود</span>';
-  return `<span class="stkb ${q <= 0 ? 'none' : q <= 5 ? 'low' : 'ok'}" title="${esc(l.map(i => i.part_no + ' · ' + stkNf(i.qty)).join('\n'))}">المخزون: ${stkNf(q)}${l.length > 1 ? ' (' + l.length + ' جودات)' : ''}</span>`;
+  return `<span class="stkb ${q <= 0 ? 'none' : q <= 5 ? 'low' : 'ok'}" ${stkTip(no)}>المخزون: ${stkNf(q)}${l.length > 1 ? ' (' + l.length + ' جودات)' : ''}</span>`;
 }
+/* تفاصيل الكمية: بطاقة بتصميم البرنامج فيها كل صنف طابق الرقم (رقمه واسمه وكميته)، بالضغط أو بمرور المؤشر */
+const stkTip = no => `data-stkno="${esc(no)}" role="button" tabindex="0" aria-haspopup="dialog"`;
+let stkPopEl = null, stkPopFor = null, stkPopPin = false;
+function stkPopHide() { if (stkPopEl) stkPopEl.remove(); stkPopEl = stkPopFor = null; stkPopPin = false; }
+function stkPopShow(b) {
+  stkPopHide(); const l = stkOf(b.dataset.stkno); if (!l.length) return;
+  const p = document.createElement('div'); p.className = 'stkpop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'تفاصيل المخزون');
+  p.innerHTML = l.map(i => `<div class="r"><div><bdi dir="ltr">${esc(i.part_no)}</bdi>${i.name ? `<small>${esc(i.name)}</small>` : ''}</div><b>${stkNf(i.qty)}</b></div>`).join('');
+  (b.closest('dialog') || document.body).appendChild(p); /* داخل النافذة المفتوحة حتى لا تختفي خلفها */
+  const r = b.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+  const x = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)), y = r.bottom + 6 + h > innerHeight - 8 ? Math.max(8, r.top - h - 6) : r.bottom + 6;
+  p.style.left = x + 'px'; p.style.top = y + 'px';
+  const at = p.getBoundingClientRect(); p.style.left = (x * 2 - at.left) + 'px'; p.style.top = (y * 2 - at.top) + 'px'; /* تصحيح إن كانت النافذة نفسها مُزاحة */
+  stkPopEl = p; stkPopFor = b;
+}
+const stkAt = e => e.target.closest && e.target.closest('[data-stkno]');
+document.addEventListener('click', e => {
+  const b = stkAt(e);
+  if (!b) { if (stkPopEl && !stkPopEl.contains(e.target)) stkPopHide(); return; }
+  e.preventDefault(); e.stopPropagation(); /* لا يفعّل الصف أو الزر الذي يحويه */
+  if (stkPopFor === b && stkPopPin) stkPopHide(); else { stkPopShow(b); stkPopPin = true; }
+}, true);
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = stkAt(e); if (b && b !== stkPopFor && !stkPopPin) stkPopShow(b); });
+document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && !stkPopPin && stkPopFor && stkAt(e) === stkPopFor && !stkPopFor.contains(e.relatedTarget)) stkPopHide(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && stkPopEl) { e.preventDefault(); stkPopHide(); } else if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.stkno) { e.preventDefault(); e.target.click(); } }, true);
+window.addEventListener('scroll', () => { if (stkPopEl) stkPopHide(); }, { passive: true, capture: true });
 async function stkLoad(force) {
   if (!stkOn() || STK.loading || (STK.loaded && !force)) return;
   if (!force && STK.tried && Date.now() - STK.tried < 30000) return;

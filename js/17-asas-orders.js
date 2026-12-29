@@ -109,12 +109,18 @@ document.addEventListener('click', e => {
   else if (a === 'f') { OF.f = t.dataset.v; document.querySelectorAll('[data-of="f"]').forEach(x => x.classList.toggle('on', x === t)); ofFill(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'of-q') { OF.q = e.target.value; ofFill(); } });
+/* بعد تحويل العرض إلى حجز يُحذف العرض من أساس (بفحص إمكانية الحذف وحفظ نسخة في «أرشيف الإلغاء»). تعذّر الحذف لا يُلغي الحجز */
+async function ofDrop(offerId, bookNo) {
+  try { await dgCall('asas-docs', { action: 'cancel', type: 'offer', id: String(offerId), reason: 'حُوّل إلى حجز بضاعة رقم ' + (bookNo == null ? '' : bookNo) }); OF.loaded = false; AR.loaded = false; return true; }
+  catch (e) { console.warn('offer drop', offerId, e); return false; }
+}
 /* تحويل عرض غير مدرج إلى حجز بضاعة: يقرأ الخادم العرض من أساس ويبني منه الحجز، ولا يُنفَّذ شيء إلا بعد التأكيد */
 async function ofBook(btn, id, no) {
   if (btn.disabled) return;
-  if (!await uiConfirm('تحويل العرض إلى حجز', 'سيُنشأ في أساس حجز بضاعة مرتبط بعرض السعر رقم ' + no + ' بأصنافه وكمياته وأسعاره وعميله ونوع بيعه كما هي، وتنقص الكمية المحجوزة من «المتوفرة». هل تريد المتابعة؟', 'تحويل إلى حجز')) return;
+  if (!await uiConfirm('تحويل العرض إلى حجز', 'سيُنشأ في أساس حجز بضاعة مرتبط بعرض السعر رقم ' + no + ' بأصنافه وكمياته وأسعاره وعميله ونوع بيعه كما هي، وتنقص الكمية المحجوزة من «المتوفرة»، ثم يُحذف عرض السعر. هل تريد المتابعة؟', 'تحويل إلى حجز')) return;
+  const of = OF.rows.find(r => String(r.id) === String(id)); /* مبلغا العرض ليطابقهما الخادم */
   btn.disabled = true; const old = btn.textContent; btn.textContent = 'جارٍ التحويل…';
-  try { if (!APV.refsBr) { const rf = await dgCall('asas-read', { action: 'refs' }); APV.refs = rf.rows || []; APV.refsBr = rf.branchId; APV.refsAt = Date.now(); } if (!APV.refsBr) throw new Error('لم يُعرف الفرع من أساس.'); /* الموظف الافتراضي يُستعمل فقط إن كان العرض محفوظًا بلا موظف */ const def = await apvDefaults().catch(() => null); const r = await dgCall('asas-write', { action: 'booking-from-offer', requestId: apvRid(), offerPriceId: +id, branchId: String(APV.refsBr), salesmanId: def && def.sm, costCenterId: def && def.cc }); BK.loaded = false; OF.loaded = false; toast('أُنشئ حجز البضاعة رقم ' + (r && r.no != null ? r.no : '') + ' من العرض ' + no); if (page === 'asas-offer') $('#hist').innerHTML = viewAsasOffer(); }
+  try { if (!APV.refsBr) { const rf = await dgCall('asas-read', { action: 'refs' }); APV.refs = rf.rows || []; APV.refsBr = rf.branchId; APV.refsAt = Date.now(); } if (!APV.refsBr) throw new Error('لم يُعرف الفرع من أساس.'); /* الموظف الافتراضي يُستعمل فقط إن كان العرض محفوظًا بلا موظف */ const def = await apvDefaults().catch(() => null); const r = await dgCall('asas-write', { action: 'booking-from-offer', requestId: apvRid(), offerPriceId: +id, expectAmount: of && of.amount, expectTotal: of && of.total, branchId: String(APV.refsBr), salesmanId: def && def.sm, costCenterId: def && def.cc }); BK.loaded = false; const gone = await ofDrop(id, r && r.no); OF.loaded = false; toast('أُنشئ حجز البضاعة رقم ' + (r && r.no != null ? r.no : '') + (gone ? ' وحُذف عرض السعر ' + no : '، وتعذّر حذف عرض السعر ' + no)); if (page === 'asas-offer') $('#hist').innerHTML = viewAsasOffer(); }
   catch (e) { btn.disabled = false; btn.textContent = old; toast('تعذّر التحويل: ' + dgErr(e)); }
 }
 
@@ -172,19 +178,26 @@ function apvCost(x) {
 }
 /* هل سعر البيع في العرض يساوي التكلفة أو أقل منها؟ */
 const apvLow = x => { const c = apvCost(x); return c != null && +x.i.price <= c; };
+/* أي عرض أو حجز لعميل يُنشأ بضريبة تُضاف فوق السعر (نوعها في أساس 2)، كما في ورقة العرض؛ والحجز يشترطها */
+const APV_TAX = 2;
+const apvTaxOf = (q, price) => qR2(qR2(q * (+price || 0)) * QVAT);
+function apvSums(rows) {
+  const sub = qR2(rows.reduce((s, x) => s + qR2(x.q * (+x.i.price || 0)), 0)), vat = qR2(rows.reduce((s, x) => s + apvTaxOf(x.q, x.i.price), 0));
+  return [['المجموع قبل الضريبة', sub], ['ضريبة القيمة المضافة 15%', vat], ['الإجمالي شامل الضريبة', qR2(sub + vat)]].map(([t, v], k) => `<div style="display:flex;justify-content:space-between;gap:12px${k === 2 ? ';font-weight:700' : ''}"><span>${t}</span><span>${stkNf(v)}</span></div>`).join('');
+}
 function apvDraw() {
   const d = document.getElementById('apv-d'), S = APV.S; if (!d || !S) return;
-  const bk = S.bk, ok = S.cust && S.rows.length, tot = S.rows.reduce((s, x) => s + x.q * (+x.i.price || 0), 0);
+  const bk = S.bk, ok = S.cust && S.rows.length;
   d.querySelector('.h').innerHTML = `<b>${bk ? 'اعتماد حجز بضاعة في أساس' : 'اعتماد عرض سعر في أساس'}</b>`;
-  d.querySelector('.b').innerHTML = S.done ? `<p style="margin:0 0 6px"><span class="asb eq">تم</span> أُنشئ عرض السعر رقم <b>${esc(S.done.offerNo)}</b>${S.done.bookNo ? ` وحجز البضاعة رقم <b>${esc(S.done.bookNo)}</b>` : ''} في أساس.</p><p class="note" style="margin:6px 0 0">${S.done.bookNo ? 'الكمية المحجوزة نقصت من «المتوفرة» ولم تنقص من «الفعلية».' : 'عرض السعر لا يخصم من المخزون.'}</p><div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn primary" type="button" data-apvno>إغلاق</button><button class="btn" type="button" data-apvgo="asas-offer">فتح عروض الأسعار</button>${S.done.bookNo ? '<button class="btn" type="button" data-apvgo="asas-book">فتح حجز البضاعة</button>' : ''}</div>`
-    : `<p class="note" style="margin-top:0;color:var(--ink)">${bk ? 'سيُنشأ عرض سعر ثم حجز بضاعة مرتبط به في أساس.' : 'سيُنشأ عرض سعر في أساس. لا يخصم من المخزون.'} لا يُنفَّذ شيء إلا بضغط «اعتمد».</p>
+  d.querySelector('.b').innerHTML = S.done ? `<p style="margin:0 0 6px"><span class="asb eq">تم</span> ${S.done.dropped ? `أُنشئ حجز البضاعة رقم <b>${esc(S.done.bookNo)}</b> في أساس، وحُذف عرض السعر رقم <b>${esc(S.done.offerNo)}</b>.` : `أُنشئ عرض السعر رقم <b>${esc(S.done.offerNo)}</b>${S.done.bookNo ? ` وحجز البضاعة رقم <b>${esc(S.done.bookNo)}</b>` : ''} في أساس.${S.done.bookNo ? ' وتعذّر حذف عرض السعر.' : ''}`}</p><p class="note" style="margin:6px 0 0">${S.done.bookNo ? 'الكمية المحجوزة نقصت من «المتوفرة» ولم تنقص من «الفعلية».' : 'عرض السعر لا يخصم من المخزون.'}</p><div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn primary" type="button" data-apvno>إغلاق</button>${S.done.dropped ? '' : '<button class="btn" type="button" data-apvgo="asas-offer">فتح عروض الأسعار</button>'}${S.done.bookNo ? '<button class="btn" type="button" data-apvgo="asas-book">فتح حجز البضاعة</button>' : ''}</div>`
+    : `<p class="note" style="margin-top:0;color:var(--ink)">${bk ? 'سيُنشأ حجز بضاعة في أساس عبر عرض سعر يُحذف بعد الحجز.' : 'سيُنشأ عرض سعر في أساس. لا يخصم من المخزون.'} لا يُنفَّذ شيء إلا بضغط «اعتمد».</p>
     <h3 style="margin:10px 0 6px;font-size:15px">العميل في أساس</h3><label class="cu-f" style="margin:0 0 8px"><span>اكتب اسم العميل أو رقمه</span><input id="apv-s" data-apvs type="search" value="${esc(S.q || '')}" autocomplete="off" maxlength="80"></label><div id="apv-cl">${apvCl()}</div><p class="note" id="apv-pk" style="margin:8px 0 0" ${S.cust ? '' : 'hidden'}>العميل المختار: <b>${S.cust ? esc(S.cust.name) : ''}</b></p>
     <h3 style="margin:14px 0 6px;font-size:15px">نوع البيع</h3><div class="rt-sugs" role="radiogroup" aria-label="نوع البيع"><button type="button" class="rt-sug${S.cash ? ' on' : ''}" role="radio" aria-checked="${!!S.cash}" data-apvcash="1">نقدي</button><button type="button" class="rt-sug${S.cash ? '' : ' on'}" role="radio" aria-checked="${!S.cash}" data-apvcash="0">آجل</button></div>
     <label class="cu-f" style="margin:12px 0 0"><span>ملاحظات (اختياري)</span><textarea data-apvn rows="2" maxlength="300">${esc(S.note || '')}</textarea></label>
     <h3 style="margin:14px 0 6px;font-size:15px">الأصناف</h3>
     <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>السعر</th><th>الكمية</th></tr></thead><tbody>${S.rows.map((x, k) => `<tr><td dir="ltr" style="text-align:start">${esc(x.i.no)}${apvKey(x.i.no) === apvKey(x.r.itemNo) ? '' : `<div class="mut" dir="rtl" style="font-size:12px;text-align:left">رقمه في أساس: <bdi dir="ltr">${esc(x.r.itemNo)}</bdi></div>`}${x.r.unitName ? `<div class="mut" dir="rtl" style="font-size:12px;text-align:left">الوحدة: ${esc(x.r.unitName)}</div>` : ''}</td><td>${stkNf(x.i.price)}${apvLow(x) ? '<div><span class="asb bad">' + (+x.i.price < apvCost(x) ? 'السعر أقل من التكلفة' : 'السعر يساوي التكلفة') + '</span></div>' : ''}</td><td><input type="number" min="1" max="99999" step="1" value="${x.q}" data-apvq="${k}" class="sm" aria-label="الكمية"></td></tr>`).join('')}</tbody></table></div>
     ${S.miss.length ? `<p class="note" style="margin:8px 0 0">لن تُرسل ${S.miss.length} صنفًا:${S.miss.some(i => !i.why) ? ' غير موجودة في أساس: ' + S.miss.filter(i => !i.why).map(i => esc(i.no)).join('، ') : ''}</p>` + S.miss.filter(i => i.why).map(i => `<p class="note" style="margin:4px 0 0">${esc(i.no)} (${esc(i.why)})</p>`).join('') : ''}
-    <p style="margin:10px 0 0">الإجمالي قبل الضريبة: <b id="apv-t">${stkNf(tot)}</b></p>
+    <div id="apv-t" style="margin:10px 0 0">${apvSums(S.rows)}</div>
     ${S.err ? `<div class="note" role="alert" style="color:var(--bad);margin:10px 0 0">${S.err}</div>` : ''}
     <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" type="button" data-apvok ${ok && !S.busy ? '' : 'disabled'}>${S.busy ? 'جارٍ الإرسال…' : 'اعتمد'}</button><button class="btn" type="button" data-apvno ${S.busy ? 'disabled' : ''}>رجوع</button></div>`;
 }
@@ -198,7 +211,7 @@ async function apvOpen(bk) {
   let d = document.getElementById('apv-d'); if (d) d.remove();
   d = document.createElement('dialog'); d.id = 'apv-d'; d.style.width = 'min(560px,calc(100% - 24px))'; d.innerHTML = '<div class="h"></div><div class="b" style="padding:14px 18px"><p class="sub">جارٍ التجهيز من أساس…</p></div>';
   d.addEventListener('cancel', e => { if (APV.busy) e.preventDefault(); else { APV.S = null; } });
-  d.addEventListener('close', apvBack); d.addEventListener('click', apvClick); d.addEventListener('input', e => { const nt = e.target.closest('[data-apvn]'); if (nt && APV.S) { APV.S.note = nt.value; return; } const sq = e.target.closest('[data-apvs]'); if (sq && APV.S) { const S = APV.S; S.q = sq.value; S.picked = false; S.cust = null; clearTimeout(S.tm); if (!S.q.trim()) { S.cands = []; S.cust = null; S.loading = false; apvSync(); return; } S.loading = true; apvSync(); S.tm = setTimeout(() => apvFind(S.q), 350); return; } const q = e.target.closest('[data-apvq]'); if (!q || !APV.S) return; const x = APV.S.rows[+q.dataset.apvq]; if (x) { x.q = Math.max(1, Math.min(99999, Math.floor(+q.value) || 1)); x.i.qty = x.q; APV.qch = true; const t = d.querySelector('#apv-t'); if (t) t.textContent = stkNf(APV.S.rows.reduce((s, y) => s + y.q * (+y.i.price || 0), 0)); } });
+  d.addEventListener('close', apvBack); d.addEventListener('click', apvClick); d.addEventListener('input', e => { const nt = e.target.closest('[data-apvn]'); if (nt && APV.S) { APV.S.note = nt.value; return; } const sq = e.target.closest('[data-apvs]'); if (sq && APV.S) { const S = APV.S; S.q = sq.value; S.picked = false; S.cust = null; clearTimeout(S.tm); if (!S.q.trim()) { S.cands = []; S.cust = null; S.loading = false; apvSync(); return; } S.loading = true; apvSync(); S.tm = setTimeout(() => apvFind(S.q), 350); return; } const q = e.target.closest('[data-apvq]'); if (!q || !APV.S) return; const x = APV.S.rows[+q.dataset.apvq]; if (x) { x.q = Math.max(1, Math.min(99999, Math.floor(+q.value) || 1)); x.i.qty = x.q; APV.qch = true; const t = d.querySelector('#apv-t'); if (t) t.innerHTML = apvSums(APV.S.rows); } });
   document.body.appendChild(d); d.showModal(); d.querySelector('.h').innerHTML = `<b>${bk ? 'اعتماد حجز بضاعة في أساس' : 'اعتماد عرض سعر في أساس'}</b>`;
   const S = APV.S = { bk, cash: !!Q.cash, note: '', q: '', loading: false, rows: [], miss: [], cands: [], cust: null, err: '', busy: false, done: null, offerId: null, def: null };
   try {
@@ -260,8 +273,8 @@ async function apvSend() {
   const d = document.getElementById('apv-d'); d.querySelectorAll('[data-apvq]').forEach(x => { const r = S.rows[+x.dataset.apvq]; if (r) r.q = Math.max(1, Math.min(99999, Math.floor(+x.value) || 1)); });
   const def = S.def, wh = r => r.r.warehouseId != null ? r.r.warehouseId : def.wh;
   if (S.rows.some(r => wh(r) == null)) { S.err = 'لا يوجد مستودع لأحد الأصناف.'; apvDraw(); return; }
-  const body = { branchId: String(def.br), customerId: +S.cust.id, salesmanId: +def.sm, ...(def.cc ? { costCenterId: +def.cc } : {}), priceType: 1, isCash: !!S.cash, note: String(S.note || '').trim().slice(0, 300),
-    items: S.rows.map(r => ({ itemId: r.r.itemId, unitId: r.r.unitId, warehouseId: +wh(r), quantity: r.q, price: +r.i.price, itemNo: r.r.itemNo })) };
+  const body = { branchId: String(def.br), customerId: +S.cust.id, salesmanId: +def.sm, ...(def.cc ? { costCenterId: +def.cc } : {}), priceType: 1, taxAppliedType: APV_TAX, isCash: !!S.cash, note: String(S.note || '').trim().slice(0, 300),
+    items: S.rows.map(r => ({ itemId: r.r.itemId, unitId: r.r.unitId, warehouseId: +wh(r), quantity: r.q, price: +r.i.price, taxValue: apvTaxOf(r.q, r.i.price), itemNo: r.r.itemNo })) };
   const low = S.rows.filter(apvLow);
   if (low.length) { /* تنبيه لا يمنع: يُطلب تأكيد صريح داخل التطبيق قبل إرسال سعر لا يزيد على التكلفة */
     if (S.chk) return; S.chk = true;
@@ -272,7 +285,7 @@ async function apvSend() {
   let step = 'عرض السعر';
   try {
     if (!S.offerId) { const r1 = await dgCall('asas-write', { action: 'offer-create', requestId: apvRid(), ...body }); S.offerId = r1.id; S.offerNo = r1.no; OF.loaded = false; }
-    if (S.bk) { step = 'حجز البضاعة'; const r2 = await dgCall('asas-write', { action: 'booking-create', requestId: apvRid(), offerPriceId: S.offerId, ...body }); BK.loaded = false; S.done = { offerNo: S.offerNo, bookNo: r2.no }; }
+    if (S.bk) { step = 'حجز البضاعة'; const r2 = await dgCall('asas-write', { action: 'booking-create', requestId: apvRid(), offerPriceId: S.offerId, ...body }); BK.loaded = false; S.done = { offerNo: S.offerNo, bookNo: r2.no, dropped: await ofDrop(S.offerId, r2.no) }; }
     else S.done = { offerNo: S.offerNo };
     Q.asasNo = String(S.offerNo || ''); Q.cust = S.cust.name; Q.custId = S.cust.id; Q.custNo = S.cust.no || ''; Q.cash = !!S.cash; qSave(); qRefresh();
     toast('تم الاعتماد في أساس');

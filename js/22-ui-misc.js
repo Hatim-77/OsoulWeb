@@ -7,11 +7,13 @@
   let lastT = null;
   const vis = w => { const b = w.getBoundingClientRect(); return Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); };
   const pickTable = () => { if (lastT && document.body.contains(lastT) && lastT.scrollHeight - lastT.clientHeight >= 60 && vis(lastT) > 70) return lastT; let best = null, bv = 100; document.querySelectorAll('.tw').forEach(w => { if (w.scrollHeight - w.clientHeight < 60) return; const v = vis(w); if (v > bv) { bv = v; best = w; } }); return (lastT = best); };
+  /* على الكمبيوتر شريط واحد في كل مرة: إذا ظهر جدول له شريطه فهو وحده، وإلا تراكب الشريطان في الهامش الضيق. pickTable لا يختار إلا جدولًا ظاهرًا منه ما يكفي لشريطه */
+  const tableRailOn = () => innerWidth > 760 && !!pickTable();
   const mk = (id, left, title, pickT, min, fit) => {
     const r = document.createElement('div'); r.className = 'srail'; r.id = id; r.style.left = left; r.title = title; r.hidden = true; r.setAttribute('aria-hidden', 'true'); r.innerHTML = '<span class="st"></span>'; document.body.appendChild(r);
     const th = r.firstChild; let tg = null, drag = false, tm = 0, goal = null, step = 0, lim = Infinity, grab = 0;
     const upd = () => {
-      if (!drag && goal === null) tg = pickT(); const rg = tg ? rngOf(tg) : 0, off = !tg || (id === 'srail-t' && innerWidth <= 760) || rg < (typeof min === 'function' ? min() : min) || !!document.querySelector('dialog[open]') || !!document.getElementById('cp-ov');
+      if (!drag && goal === null) tg = pickT(); const rg = tg ? rngOf(tg) : 0, off = !tg || (id === 'srail-t' && innerWidth <= 760) || rg < (typeof min === 'function' ? min() : min) || (id === 'srail-p' && !drag && tableRailOn()) || !!document.querySelector('dialog[open]') || !!document.getElementById('cp-ov');
       if (!off && fit) { const b = tg.getBoundingClientRect(), t0 = Math.max(b.top, 8) + 6, b0 = Math.min(b.bottom, innerHeight - (innerWidth <= 760 ? 125 : 20)) - 6; if (b0 - t0 < 60) { r.hidden = true; return; } r.style.top = t0 + 'px'; r.style.bottom = 'auto'; r.style.height = (b0 - t0) + 'px'; r.style.left = Math.max(b.left - 20, 6) + 'px'; /* بجانب حافة الجدول من الخارج، فلا يغطي العمود الأخير */ }
       if (!off && id === 'srail-p' && innerWidth > 760) { /* شريط الصفحة يبدأ تحت الشريط العلوي (خط القسم) لا من أعلى الشاشة */
         const sd = document.querySelector('html.nx .side'), sb = sd ? sd.getBoundingClientRect() : null;
@@ -36,6 +38,31 @@
   const ups = [mk('srail-p', '0px', 'الصفحة', pg, () => isPortal(page) ? 100 : 500), mk('srail-t', '28px', 'الأصناف', pickTable, 60, true), mk('srail-c', '0px', 'الصفحة', () => document.body.classList.contains('cpmode') ? document.getElementById('cp') : null, 300)];
   let raf = 0; const all = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; ups.forEach(f => f()); }); };
   window.addEventListener('scroll', all, { passive: true, capture: true }); window.addEventListener('resize', all); tickV(all, 700); all();
+}
+
+/* ---------- السحب الأفقي للجداول باللمس: من أي عمود عدا الأول (الصنف)، ويقف على بداية أقرب عمود ---------- */
+{
+  let w = null, id = 0, x0 = 0, sl0 = 0, on = false, px = 0, pt = 0, v = 0, anim = 0;
+  const stop = () => { cancelAnimationFrame(anim); anim = 0; };
+  /* موضع التمرير الذي تبدأ فيه إحدى الأعمدة بعد العمود الثابت، إن كان قريبًا وعرضه يسع الشاشة */
+  const snap = to => {
+    const b = w.getBoundingClientRect(), hs = [...w.querySelectorAll('thead th')]; if (hs.length < 3) return to;
+    const f = getComputedStyle(hs[0]).position === 'sticky' ? hs[0].getBoundingClientRect().width : 0, rtl = getComputedStyle(w).direction === 'rtl', edge = rtl ? b.right - f : b.left + f; let best = to, d = 1e9;
+    hs.slice(1).forEach(h => { const r = h.getBoundingClientRect(); if (!r.width || r.width > b.width - f) return; const t = w.scrollLeft + (rtl ? r.right : r.left) - edge, k = Math.abs(t - to); if (k < d && k <= r.width / 2 + 1) { d = k; best = t; } });
+    return best;
+  };
+  const glide = (el, to) => { const a = el.scrollLeft, t0 = performance.now(), go = t => { const k = Math.min(1, (t - t0) / 260); el.scrollLeft = a + (to - a) * (1 - Math.pow(1 - k, 3)); anim = k < 1 ? requestAnimationFrame(go) : 0; }; stop(); anim = requestAnimationFrame(go); };
+  document.addEventListener('pointerdown', e => {
+    stop(); w = null; if (e.pointerType !== 'touch' || !e.isPrimary) return; const t = e.target.closest && e.target.closest('.tw'); if (!t || t.scrollWidth - t.clientWidth < 2) return;
+    const c = e.target.closest('td,th'); if (c && c.cellIndex === 0 && getComputedStyle(c).position === 'sticky') return;
+    w = t; id = e.pointerId; on = false; x0 = px = e.clientX; pt = e.timeStamp; sl0 = t.scrollLeft; v = 0;
+  }, { passive: true });
+  document.addEventListener('pointermove', e => {
+    if (!w || e.pointerId !== id) return; const dx = e.clientX - x0; if (!on) { if (Math.abs(dx) < 6) return; on = true; x0 = e.clientX; px = x0; pt = e.timeStamp; return; }
+    const dt = e.timeStamp - pt; if (dt > 0) v = v * 0.6 + (e.clientX - px) / dt * 0.4; px = e.clientX; pt = e.timeStamp; w.scrollLeft = sl0 - dx;
+  }, { passive: true });
+  document.addEventListener('pointerup', e => { if (!w || e.pointerId !== id) return; if (on) glide(w, snap(w.scrollLeft - (e.timeStamp - pt > 80 ? 0 : v * 160))); w = null; }, { passive: true });
+  document.addEventListener('pointercancel', e => { if (e.pointerId === id) w = null; }, { passive: true }); /* تولّى المتصفح التمرير العمودي */
 }
 
 /* ---------- الدوائر الحكومية: قائمة مواقع تُفتح داخل التطبيق ---------- */
