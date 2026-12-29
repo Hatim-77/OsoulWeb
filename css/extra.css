@@ -195,33 +195,13 @@ html.nx .h-it.cmp input.nm{font-size:14.5px;box-sizing:border-box;text-overflow:
 
 /* إطار الضغط والتركيز من داخل الزر: ما يخرج عنه تقصّه الحاويات (شريط التبويبات والجداول والنوافذ) فكان أحد خطوطه ينقص */
 button:not(:disabled):active,a[href]:active,summary:active,[role=button]:active,.btn:active,html:root .side .tabs button:focus-visible{outline-offset:-2px}
-
-/* ---------- صفحة عرض السعر على الشاشات العريضة: عرض أوسع وخط وخانات أكبر ليقرأها الموظف بوضوح ---------- */
+/* ---------- تكبيرة خفيفة موحّدة لكل الصفحات على شاشات الكمبيوتر: البطاقات والخطوط الصغيرة أوضح والجوانب أضيق. المقاس من هنا فقط ---------- */
 @media screen and (min-width:1101px){
-  html.nx .main:has(>#hist>#qwrap){max-width:1760px;padding-inline:24px!important}
-  html.nx #qwrap{font-size:17px}
-  html.nx .main #qwrap .btn{font-size:16.5px;min-height:46px;padding:9px 20px}
-  html.nx .main #qwrap .btn.sm{font-size:15px;min-height:38px;padding:6px 14px}
-  html.nx .main #qwrap .drop p,html.nx #qwrap .mut,html.nx #qwrap label:not(.btn){font-size:16px}
-  html.nx #qwrap .qf1,html.nx #qwrap .qf1>span{font-size:16px}
-  html.nx .main #qwrap .qf1 input:not([type=checkbox]),html.nx .main #qwrap .qf1 select,html.nx .main #qwrap #q-search{font-size:18px;min-height:48px}
-  html.nx #qwrap .qfold b{font-size:19px}
-  html.nx #qwrap .qfold .qcnt{font-size:16px}
-  html.nx #qwrap .qtw{max-height:max(560px,70vh)}
-  html.nx #qwrap .qed{font-size:18px}
-  html.nx #qwrap .qed th{font-size:16px;padding:10px 8px}
-  html.nx #qwrap .qed td{padding:7px 8px}
-  html.nx .main #qwrap .qed input:not([type=checkbox]),html.nx .main #qwrap .qed textarea{font-size:19px;min-height:50px;padding-block:10px}
-  html.nx .main #qwrap .qed input[type=checkbox]{width:24px;height:24px}
-  html.nx .main #qwrap .qed input.sm{width:96px}
-  html.nx .main #qwrap .btn.qsort{width:54px;padding:0}
-  html.nx #qwrap .rt-sug{font-size:16.5px;min-height:42px;padding:8px 22px}
-  html.nx .main #qwrap .qnac{font-size:16px;min-height:46px}
-  html.nx #qwrap .qnac input{width:20px;height:20px}
-  html.nx .main #qwrap .qed .btn.link{font-size:16px}
+  html.nx{--ui-zoom:1.06}
+  html.nx .main{zoom:var(--ui-zoom);max-width:1340px;padding-inline:22px}
+  html.nx #hub>*{zoom:var(--ui-zoom)}
+  /* قائمة أصناف العرض: اسم الصنف يأخذ المساحة ولا يُقص */
   html.nx #qwrap .qed{width:100%}
-  html.nx #qwrap .qed th:nth-child(3){width:40%}
-  html.nx .main #qwrap .qed textarea{width:100%;min-width:240px;white-space:pre-wrap!important;line-height:1.5}
-  html.nx .main #qwrap .qed input[data-qi=no]{width:170px}
-  html.nx #qwrap #qc-pk,html.nx #qwrap #qc-sug{font-size:16px}
+  html.nx #qwrap .qed th:nth-child(3){width:38%}
+  html.nx .main #qwrap .qed textarea{width:100%;min-width:200px;white-space:pre-wrap!important}
 }
