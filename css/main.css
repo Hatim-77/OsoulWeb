@@ -1084,6 +1084,7 @@ html.nx .main input:not([type=checkbox]):not([type=radio]):not([type=range]):not
 html.nx .main .btn:not(.primary):not(.link){background:var(--panel2);border:1.5px solid var(--line);color:var(--ink);font-weight:700}
 html.nx .main .btn:not(.primary):not(.link):hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel2))}
 /* الحد المنقّط محجوز للأفعال الحسّاسة والتحذيرية فقط */
+[data-purge],html.nx .main .btn[data-purge]{min-width:76px;white-space:nowrap;text-align:center;justify-content:center}
 html.nx .main .btn[data-del],html.nx .main .btn[data-purge],html.nx .main .btn[data-purgeall],html.nx .main .btn[data-rmall],html.nx .main .btn.rm,html.nx .main .btn.danger:not(.primary){background:transparent;border:1.5px dashed var(--accent);color:var(--accent)}
 html.nx .main .btn[data-del]:hover,html.nx .main .btn[data-purge]:hover,html.nx .main .btn[data-purgeall]:hover,html.nx .main .btn[data-rmall]:hover,html.nx .main .btn.rm:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 html.nx .main .btn.primary{font-weight:900}
