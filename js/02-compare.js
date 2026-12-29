@@ -150,7 +150,7 @@ function viewMine() {
   const fil = all.length ? `<div class="vfold" id="mine-fil">` + [['all', 'الكل', all.length], ['nissan', 'نيسان', cnt.nissan], ['toyota', 'تويوتا', cnt.toyota], ['mixed', 'نيسان وتويوتا معًا', cnt.mixed]].map(([k, l, n]) => `<button type="button" class="vf${mineF === k ? ' on' : ''}" data-mf="${k}">${l}<span class="n">${n}</span></button>`).join('') + '</div>' : '';
   return `<h2>عروضي</h2><p class="sub">عروض الأسعار التي أنشأتها لعملائك.</p>
   ${delAllBtn('mine', all.length)}${fil}
-  ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it"><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.cu && f.cu.name ? `<span class="chip">${esc(f.cu.name)}</span> ` : ''}${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm" data-mdl="${f.id}">تنزيل</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد الحذف' : 'حذف'}</button></div></div>`).join('') + '</div>' : `<p class="note">${all.length ? 'لا توجد عروض في قسم «' + QKIND[mineF] + '» بعد.' : 'لا توجد عروض بعد. أضف أول عرض لشركتك.'}</p>`}`;
+  ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it"><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.cu && f.cu.name ? `<span class="chip">${esc(f.cu.name)}</span> ` : ''}${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm" data-mdl="${f.id}">تنزيل</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد' : 'حذف'}</button></div></div>`).join('') + '</div>' : `<p class="note">${all.length ? 'لا توجد عروض في قسم «' + QKIND[mineF] + '» بعد.' : 'لا توجد عروض بعد. أضف أول عرض لشركتك.'}</p>`}`;
 }
 /* التحميل: شعار OS باهت ونابض بدل الهياكل الرمادية */
 const OSM = '<svg viewBox="18 38 124 84" aria-hidden="true"><circle class="lo" cx="60" cy="80" r="24" fill="none" stroke="currentColor" stroke-width="11" pathLength="1"/><path class="ls" d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#d63a33" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>';
@@ -277,7 +277,7 @@ function viewFiles() {
     const on = f.active !== false, n = itemsOf(f).length, bad = f.map.price < 0 || (f.map.desc < 0 && f.map.no < 0);
     const cols = Math.max(0, ...f.rows.slice(0, 30).map(r => r.length)), hr = f.hdr >= 0 ? f.rows[f.hdr] || [] : [];
     const opt = sel => `<option value="-1">— لا يوجد —</option>` + Array.from({ length: cols }, (_, c) => `<option value="${c}" ${sel === c ? 'selected' : ''}>${c + 1}${String(hr[c] ?? '').trim() ? ' · ' + esc(String(hr[c]).slice(0, 22)) : ''}</option>`).join('');
-    return `<div class="file${on ? '' : ' off'}" style="--c:${on ? colorOf(f) : '#6b7075'}"><div class="fh"><span class="no">${on ? i + 1 : '–'}</span><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم الشركة"><button class="btn sm op" data-open="${f.id}">فتح العرض</button>${on ? `<button class="btn sm rm" data-del="${f.id}" title="إزالة من المقارنة" aria-label="إزالة من المقارنة">إزالة من المقارنة</button>` : `<button class="btn sm rm" data-toggle="${f.id}">إضافة للمقارنة</button>`}<button class="btn sm link" data-purge="${f.id}" title="حذف العرض نهائيًا">${armed === f.id ? 'تأكيد الحذف' : 'حذف'}</button></div>
+    return `<div class="file${on ? '' : ' off'}" style="--c:${on ? colorOf(f) : '#6b7075'}"><div class="fh"><span class="no">${on ? i + 1 : '–'}</span><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم الشركة"><button class="btn sm op" data-open="${f.id}">فتح العرض</button>${on ? `<button class="btn sm rm" data-del="${f.id}" title="إزالة من المقارنة" aria-label="إزالة من المقارنة">إزالة من المقارنة</button>` : `<button class="btn sm rm" data-toggle="${f.id}">إضافة للمقارنة</button>`}<button class="btn sm link" data-purge="${f.id}" title="حذف العرض نهائيًا">${armed === f.id ? 'تأكيد' : 'حذف'}</button></div>
     <div class="fm"><span class="cnt"><b>${n}</b> صنف</span> ${on ? '<span class="chip lo">في المقارنة</span>' : '<span class="chip">خارج المقارنة</span>'}${bad ? '<span class="warn">لم أتعرف على الأعمدة، اخترها من «تصحيح الأعمدة»</span>' : ''}</div>
     ${bad ? `<details open><summary>تصحيح الأعمدة</summary><div class="cols">${[['price', 'السعر'], ['desc', 'اسم الصنف'], ['no', 'رقم الصنف'], ['brand', 'الماركة']].map(([k, t]) => `<div><label>${t}</label><select data-col="${f.id}:${k}">${opt(f.map[k])}</select></div>`).join('')}
     <div><label>صف العناوين</label><select data-hdr="${f.id}"><option value="-1" ${f.hdr < 0 ? 'selected' : ''}>بلا عناوين</option>${Array.from({ length: Math.min(10, f.rows.length) }, (_, r) => `<option value="${r}" ${f.hdr === r ? 'selected' : ''}>الصف ${r + 1}</option>`).join('')}</select></div></div></details>` : ''}</div>`;
@@ -390,8 +390,8 @@ function render() {
   ctxPage = page; ui = page === 'mine' ? uiM : page === 'toyota' ? uiT : page === 'all' ? uiA : uiN; files = page === 'mine' ? filesM : page === 'toyota' ? filesT : page === 'all' ? filesA : filesN;
   const a = document.activeElement, keep = a && a.id === 'q' ? [a.selectionStart, a.selectionEnd] : null;
   const dz = !isCmp(page) ? '' : !files.length
-    ? `<div class="drop" id="drop"><h2>ارفع ملفات عروض ${KIND_AR[page]}</h2><p>مقارنة أسعار الشركات الموردة صنفًا بصنف، من ملفات PDF أو Excel أو CSV.</p><button class="btn primary" id="pick">اختيار الملفات</button> <button class="btn bsr-btn" id="aibtn" title="بصير يقرأ صورة أو PDF ممسوحاً ضوئياً">${bsrIco('idle')}قراءة بصير</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button><p class="note">الصور وملفات PDF الممسوحة ضوئيًا تُقرأ في «بصير» فقط.</p></div>`
-    : `<div class="drop mini" id="drop"><p>أضف ملفاً آخر لإضافة شركة لمقارنة ${KIND_AR[page]}.</p><div><button class="btn primary" id="pick">إضافة ملفات</button> <button class="btn bsr-btn" id="aibtn" title="بصير يقرأ صورة أو PDF ممسوحاً ضوئياً">${bsrIco('idle')}قراءة بصير</button> <button class="btn" id="frombtn">إضافة من العروض السابقة</button> </div></div>`;
+    ? `<div class="drop" id="drop"><h2>ارفع ملفات عروض ${KIND_AR[page]}</h2><p>مقارنة أسعار الشركات الموردة صنفًا بصنف، من ملفات PDF أو Excel أو CSV أو صور.</p>${upBtn('id="pick"', 'رفع العروض')} <button class="btn" id="frombtn">إضافة من العروض السابقة</button></div>`
+    : `<div class="drop mini" id="drop"><p>أضف ملفاً آخر لإضافة شركة لمقارنة ${KIND_AR[page]}.</p><div>${upBtn('id="pick"', 'إضافة عروض')} <button class="btn" id="frombtn">إضافة من العروض السابقة</button> </div></div>`;
   /* زرّا الإنشاء ببطاقتين على نمط «عرض عام / إنشاء عرض لعميل»؛ وبعد رفع العروض يصير الثاني «حفظ المقارنة» */
   const cmpNewSw = has => `<div class="qmode cmpnew" role="group" aria-label="المقارنات">${[['data-cc="open"', 'مقارنة خاصة', '<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>', 0], ['id="clear"', has ? 'حفظ المقارنة' : 'إنشاء مقارنة', has ? '<path d="M5 3h11l3 3v15H5zM8 3v6h7M8 21v-7h8v7"/>' : '<path d="M12 4v16M8 20h8M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/>', 1]].map(([attr, l, ic, main]) => `<button type="button" ${attr} class="${main ? 'on' : ''}"><span class="qm-i"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></span><b>${l}</b>${main && has ? '' : `<span class="qm-p" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>`}</button>`).join('')}</div>`;
   const cn = isCmp(page) ? cmpNow() : null;
@@ -427,7 +427,7 @@ async function fileToRows(file) {
     const buf = await file.arrayBuffer(); let rows, extra = [], head = [];
     if (/\.pdf$/i.test(nm)) {
       try { rows = await pdfToRows(buf); head = rows.head || []; extra = rows.meta || []; } catch (e) { toast(e.message === 'nopdf' ? 'تعذر تحميل قارئ PDF. تأكد من الاتصال بالإنترنت.' : 'تعذرت قراءة ملف PDF: ' + nm); return null; }
-      if (!rows.length) { toast('لم أجد أسعاراً نصية في ' + nm + '. الملف على الأرجح صورة ممسوحة ضوئياً ولا يمكن قراءته هنا.'); return null; }
+      if (!rows.length) { file.scan = true; toast('لم أجد أسعاراً نصية في ' + nm + '. الملف على الأرجح صورة ممسوحة ضوئياً ولا يمكن قراءته هنا.'); return null; }
     } else if (/\.(xlsx|xls|xlsm)$/i.test(nm)) {
       if (typeof XLSX === 'undefined') { toast('تعذر تحميل مكتبة Excel. احفظ الملف بصيغة CSV وارفعه.'); return null; }
       const wb = XLSX.read(buf, { type: 'array' }); let best = [], bn = -1;
@@ -441,7 +441,9 @@ async function fileToRows(file) {
   } catch (e) { toast('تعذرت قراءة الملف: ' + nm); return null; }
 }
 async function addFile(file, mine) {
-  const nm = file.name || 'شركة', base = nm.replace(/\.[^.]+$/, ''), r = await fileToRows(file); if (!r) return;
+  const nm = file.name || 'شركة', base = nm.replace(/\.[^.]+$/, ''), img = /^image\//.test(file.type || '') || /\.(jpe?g|png|webp|heic)$/i.test(nm);
+  if (img && !mine) return aiRead(file);
+  const r = await fileToRows(file); if (!r) { if (file.scan && !mine) await aiRead(file); return; }
   const { rows, extra, head } = r;
   const id = addRows(rows, mine ? (base || 'عرضي') : (guessCompany(rows, extra, head) || 'شركة ' + (saved.length + 1)), rows.sig, mine);
   if (id) { const inp = document.querySelector('input[data-name="' + id + '"]'); if (inp) { inp.focus(); inp.select(); } if (!mine) kindCheck(id, base); }
@@ -460,7 +462,7 @@ function kindCheck(id, base) {
   const dg = $('#kw'); if (!dg.open) dg.showModal();
 }
 $('#lo-no').addEventListener('click', () => $('#lo').close());
-$('#lo-go').addEventListener('click', () => { $('#lo').close(); cloud.logout(); });
+$('#lo-go').addEventListener('click', async () => { $('#lo').close(); try { await cloud.flush(); } catch (e) { } cloud.logout(); });
 $('#kw-ok').addEventListener('click', () => $('#kw').close());
 $('#kw-x').addEventListener('click', () => { const i = saved.findIndex(x => x.id === kwId); $('#kw').close(); if (i >= 0) { saved.splice(i, 1); sync(); save(); render(); toast('أُلغي رفع العرض'); } });
 $('#kw-mv').addEventListener('click', e => { const f = saved.find(x => x.id === kwId), k = e.currentTarget.dataset.k; $('#kw').close();
@@ -517,7 +519,9 @@ async function aiRead(file) {
     toast(st === 429 ? 'تعذرت القراءة الآن. حاول لاحقًا.' : st === 404 ? 'خدمة بصير غير مفعّلة بعد.' : st === 413 ? 'الملف كبير جدًا، جرّب صورة أصغر.' : st === 403 ? 'هذه الخدمة للموظفين فقط.' : code === 'credits' ? 'تعذرت القراءة: رصيد OpenRouter غير كافٍ.' : 'تعذرت قراءة الملف. حاول مرة أخرى بصورة أوضح.');
   } finally { aiBusy = false; aiBtn(false); }
 }
-const aiBtn = on => { const b = document.getElementById('aibtn'); if (b) b.innerHTML = bsrIco(on ? 'read' : 'idle') + (on ? 'بصير يقرأ…' : 'قراءة بصير'); };
+const aiBtn = on => { const b = document.querySelector('#pick b'); if (!b) return; if (on) { b.dataset.t = b.textContent; b.textContent = 'بصير يقرأ…'; } else if (b.dataset.t) b.textContent = b.dataset.t; };
+/* زر الرفع الموحّد (المقارنة وعرض السعر): الجداول وPDF النصي يقرؤها البرنامج، و«بصير» للصورة والملف الممسوح فقط */
+const upBtn = (attrs, label) => `<button type="button" class="btn bsr-btn bsr-up" ${attrs}><svg class="up" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/></svg><b>${label}</b><span>${bsrIco('idle')}بصير</span></button>`;
 async function addFiles(list, mine) { for (const f of list) await addFile(f, mine); }
 
 /* ---------- فتح عرض شركة وحدها ---------- */

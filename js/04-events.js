@@ -27,8 +27,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.mf) { mineF = t.dataset.mf; render(); }
   else if (t.dataset.open) openOffer(t.dataset.open);
   else if (t.dataset.page) { page = t.dataset.page; try { location.hash = page; } catch (x) { } render(); window.scrollTo(0, 0); }
-  else if (t.id === 'pick') $('#file-in').click();
-  else if (t.id === 'aibtn') { if (aiBusy) { toast('جارٍ قراءة ملف، انتظر انتهاءه'); } else $('#ai-in').click(); }
+  else if (t.id === 'pick') { if (aiBusy) toast('جارٍ قراءة ملف، انتظر انتهاءه'); else $('#file-in').click(); }
   else if (t.id === 'pick-mine') $('#file-mine').click();
   else if (t.id === 'frombtn') hpOpen();
   else if (t.dataset.hpadd) { const f = saved.find(x => x.id === t.dataset.hpadd); if (f) { f.active = true; sync(); save(); render(); hpOpen(); toast('أُضيف «' + f.name + '» إلى المقارنة'); } }
@@ -84,7 +83,6 @@ window.addEventListener('pagehide', flushName);
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'file-in') { addFiles([...t.files]); t.value = ''; }
-  else if (t.id === 'ai-in') { const f = t.files && t.files[0]; t.value = ''; if (f) aiRead(f); }
   else if (t.id === 'file-mine') { addFiles([...t.files], true); t.value = ''; }
   else if (t.id === 'sort') { ui.sort = t.value; refreshResults(); }
   else if (t.id === 'single') { ui.single = t.checked; refreshResults(); }

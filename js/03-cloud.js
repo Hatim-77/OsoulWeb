@@ -104,10 +104,24 @@ const cloud = {
   async run() {
     if (!this.on || !this.sess || this.sess.kind === 'customer') return; if (this.busy) { this.again = true; return; }
     this.busy = true; this.state = 'wait'; renderAcct();
-    try { const ch = await this.pull(); await this.push(); this.state = 'ok'; this.rt = 0; if (ch) { sync(); store.set(JSON.stringify(saved)); const a = document.activeElement; if (!(a && a.closest && a.closest('.file')) && !document.querySelector('dialog[open]')) render(); } }
+    try { if (await this.guard()) return; /* تُعاد تحميل الصفحة، فيبقى القفل */ const ch = await this.pull(); await this.push(); this.state = 'ok'; this.rt = 0; if (ch) { sync(); store.set(JSON.stringify(saved)); const a = document.activeElement; if (!(a && a.closest && a.closest('.file')) && !document.querySelector('dialog[open]')) render(); } }
     catch (e) { this.state = this.sess ? 'bad' : 'expired'; this.err = String((e && e.message) || e).slice(0, 160) + (e && e.status ? ' (' + e.status + ')' : '');  /* الطلب المعلّق لا يصل الخادم أحيانًا: نعيد المحاولة بعد ثوانٍ (حتى مرتين) بدل انتظار الدورة التالية بعد دقيقة */ if (this.sess && (!e || !e.status || e.status >= 500) && (this.rt = (this.rt || 0) + 1) <= 2) { clearTimeout(this.rtT); this.rtT = setTimeout(() => this.run(), 3000); } }
     this.busy = false; renderAcct(); meLoad(); if (this.again) { this.again = false; this.touch(); }
   },
+  /* قبل أي مزامنة: لمن البيانات المحفوظة على هذا الجهاز؟ لا تُرفع بيانات شركة إلى حساب شركة أخرى */
+  async guard() {
+    const tk = this.sess.access_token;
+    if (!this._own || this._own.tk !== tk) { const id = await this.http('/rest/v1/rpc/data_owner', { method: 'POST', body: '{}' }); if (typeof id !== 'string' || !id) throw new Error('تعذر التحقق من الحساب'); this._own = { tk, id }; }
+    const cur = this._own.id, prev = lsGet('usool-owner');
+    if (prev === cur) return false;
+    if (prev) lsSet('usool-switch', JSON.stringify({ from: prev, to: cur })); else lsSet('usool-first', cur);
+    lsSet('usool-owner', cur);
+    if (!prev) return false;
+    try { sessionStorage.setItem('usool-nointro', '1'); } catch (e) { }
+    location.reload(); return true;
+  },
+  /* رفع ما لم يُرفع قبل تسجيل الخروج (بمهلة) */
+  async flush() { const end = Date.now() + 8000; this.run(); while (this.busy && Date.now() < end) await new Promise(r => setTimeout(r, 100)); },
   strOf(f) { const { rows, ci, ...r } = f; /* ci لون العرض ويُحسب محليًا، فلا يُعدّ تعديلًا */ r.upd = 0; r._n = rows ? rows.length : 0; return JSON.stringify(r); },
   async pull() {
     /* نجلب أولًا رقم التحديث فقط، ثم نحمّل العروض التي تغيّرت وحدها: أسرع كثيرًا مع كثرة العروض */

@@ -10,7 +10,10 @@ function dlDb() {
 }
 async function dlPut(x) { const db = await dlDb(); if (!db) return; return new Promise(r => { try { const t = db.transaction('f', 'readwrite'); t.objectStore('f').put(x); t.oncomplete = t.onerror = () => r(); } catch (e) { r(); } }); }
 async function dlDel(id) { const db = await dlDb(); if (!db) return; return new Promise(r => { try { const t = db.transaction('f', 'readwrite'); t.objectStore('f').delete(id); t.oncomplete = t.onerror = () => r(); } catch (e) { r(); } }); }
-async function dlAll() { const db = await dlDb(); if (!db) return []; return new Promise(r => { try { const q = db.transaction('f').objectStore('f').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]); } catch (e) { r([]); } }); }
+async function dlRead() { const db = await dlDb(); if (!db) return []; return new Promise(r => { try { const q = db.transaction('f').objectStore('f').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]); } catch (e) { r([]); } }); }
+/* «التنزيلات» لكل شركة وحدها على الجهاز نفسه؛ ما حُفظ قبل هذا الفرز يتبع أول شركة استعملت الجهاز */
+const dlOwn = () => lsGet('usool-owner') || '';
+async function dlAll() { const own = dlOwn(), first = lsGet('usool-first') || ''; return (await dlRead()).filter(x => !own || (x.own || first) === own); }
 function dlSaveDevice(x) { const l = document.createElement('a'); l.href = URL.createObjectURL(x.blob); l.download = x.name; l.setAttribute('data-dlx', '1'); document.body.appendChild(l); l.click(); setTimeout(() => { l.remove(); URL.revokeObjectURL(l.href); }, 4000); }
 async function dlInit() {
   if (!DL.ready) DL.ready = (async () => { DL.items = (await dlAll()).sort((a, b) => b.t - a.t); await dlArchive(); dlBadge(); })();
@@ -18,7 +21,7 @@ async function dlInit() {
 }
 async function appDl(blob, name, opt) {
   await dlInit();
-  const x = { id: Date.now() * 1000 + Math.floor(Math.random() * 1000), name, blob, size: blob.size, t: Date.now(), isNew: true };
+  const x = { id: Date.now() * 1000 + Math.floor(Math.random() * 1000), name, blob, size: blob.size, t: Date.now(), isNew: true, own: dlOwn() };
   DL.items.unshift(x); await dlPut(x); dlBadge(true); if (document.getElementById('dl-pop')) dlDraw();
   /* ملفات Excel وPDF: تُحفظ في «التنزيلات» وتُنزَّل على الجهاز مباشرة (باختيار المستخدم)، وزر «حفظ على الجهاز» في الإشعار احتياط إن منع المتصفح التنزيل التلقائي */
   if (/\.(xlsx?|pdf)$/i.test(name) && !(opt && opt.noDev)) { toast('الملف جاهز: ' + name, 'ok'); try { dlSaveDevice(x); } catch (e) { } }
@@ -32,10 +35,10 @@ async function dlArchive() {
   const g = {}; old.forEach(x => { const d = new Date(x.t), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); (g[k] = g[k] || []).push(x); });
   for (const k of Object.keys(g)) {
     try {
-      const id = 'a-' + k; let ar = DL.items.find(x => x.id === id), zip = ar ? await JSZip.loadAsync(ar.blob) : new JSZip(), n = ar ? ar.count : 0, orig = ar ? ar.orig : 0;
+      const own = dlOwn(), id = 'a-' + k + (own && own !== lsGet('usool-first') ? '-' + own : ''); let ar = DL.items.find(x => x.id === id), zip = ar ? await JSZip.loadAsync(ar.blob) : new JSZip(), n = ar ? ar.count : 0, orig = ar ? ar.orig : 0;
       for (const x of g[k]) { let nm = x.name; if (zip.file(nm)) nm = nm.replace(/(\.[^.]+)?$/, '-' + x.id + '$1'); zip.file(nm, x.blob); n++; orig += x.size; }
       const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 9 } });
-      const na = { id, arch: true, name: 'أرشيف-' + k + '.zip', blob, size: blob.size, t: Math.max(...g[k].map(x => x.t)), count: n, orig };
+      const na = { id, own, arch: true, name: 'أرشيف-' + k + '.zip', blob, size: blob.size, t: Math.max(...g[k].map(x => x.t)), count: n, orig };
       await dlPut(na); for (const x of g[k]) await dlDel(x.id);
       DL.items = DL.items.filter(x => x.id !== id && !g[k].includes(x)); DL.items.push(na);
     } catch (e) { /* يُعاد المحاولة في المرة القادمة */ }

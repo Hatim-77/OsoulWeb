@@ -1,4 +1,16 @@
 'use strict';
+/* دخل هذا الجهازَ حساب شركة مختلفة (يطلبه cloud.guard): قبل قراءة أي شيء تُزال بيانات الشركة السابقة المحفوظة في السحابة،
+   وما لا يوجد إلا على الجهاز يُحفظ جانباً باسم شركته ويعود برجوعها */
+(() => { try {
+  const sw = JSON.parse(localStorage.getItem('usool-switch') || 'null'); if (!sw) return;
+  ['usool-simple-v1', 'usool-names-v1', 'usool-cmps-v1', 'usool-synced-v1', 'usool.me'].forEach(k => localStorage.removeItem(k));
+  ['usool-quote-v1', 'usool-cc', 'usool-vextra', 'usool-vhide', 'usool-cu-tp'].forEach(k => {
+    const v = localStorage.getItem(k), r = localStorage.getItem(k + '@' + sw.to);
+    localStorage.removeItem(k); if (v != null) localStorage.setItem(k + '@' + sw.from, v);
+    if (r != null) { localStorage.removeItem(k + '@' + sw.to); localStorage.setItem(k, r); }
+  });
+  localStorage.removeItem('usool-switch');
+} catch (e) { } })();
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
@@ -274,3 +286,16 @@ async function pdfToRows(buf) {
   const rows = rowsFromCells(lines); rows.head = head; rows.meta = meta; rows.sig = (rows.sig || '') + '#' + normAr(String(meta[1] || '')); return rows;
 }
 
+/* الأرقام العربية تتحول إلى إنجليزية وقت الكتابة واللصق في كل الخانات (عدا كلمة المرور). خانة type=number ترفض العربية فتُعترض قبل دخولها */
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const AR = /[٠-٩۰-۹٫]/, en = s => s.replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) & 15).replace(/٫/g, '.');
+  window.addEventListener('beforeinput', e => {
+    const t = e.target, d = e.data || (e.dataTransfer && e.dataTransfer.getData('text/plain')) || '';
+    if (t.type !== 'number' || !AR.test(d)) return;
+    e.preventDefault(); const v = en(d).trim(); if (!document.execCommand('insertText', false, v)) { t.value += v; t.dispatchEvent(new Event('input', { bubbles: true })); }
+  }, true);
+  window.addEventListener('input', e => {
+    const t = e.target; if (!/^(text|search|tel|textarea)$/.test(t.type) || !AR.test(t.value)) return;
+    const a = t.selectionStart, b = t.selectionEnd; t.value = en(t.value); if (a != null) t.setSelectionRange(a, b);
+  }, true);
+}

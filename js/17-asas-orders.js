@@ -144,19 +144,21 @@ const apvKey = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9\u
 const apvRid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^\w-]/g, '').slice(0, 40).padEnd(16, '0');
 const apvFresh = t => t && Date.now() - t < 600000;
 async function apvDefaults() {
-  if (APV.def) return APV.def;
-  try { const d = JSON.parse(localStorage.getItem('apv-def')); if (d && d.sm) return (APV.def = d); } catch (e) { }
-  /* الموظف ومركز التكلفة والمستودع: من أحدث عروض أساس (نجرّب حتى 6 عروض إلى أن نجد عرضًا يحملها). الفرع من تقرير الأصناف */
-  const o = await dgCall('asas-read', { action: 'offers' }), rows = (o.offers || []).filter(x => x.id).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6);
-  if (!rows.length) throw new Error('لا يوجد عرض سعر سابق في أساس نأخذ منه الموظف ومركز التكلفة والمستودع.');
-  for (const row of rows) {
-    let d; try { const r = await dgCall('asas-read', { action: 'get', path: `/offerPrice/${row.id}/orignal-data-with-details-and-specific-show-data`, sample: 10 }); d = r && r.body && r.body.data; } catch (e) { continue; }
-    if (!d) continue; const its = dgItemsOf(d), g = k => dgVal(d, k), sm = g('salesmanId');
-    if (!sm) continue;
-    const def = { sm, cc: g('costCenterId'), wh: its[0] && its[0].warehouseId }; APV.def = def; try { localStorage.setItem('apv-def', JSON.stringify(def)); } catch (e) { }
-    return def;
+  if (APV.def && apvFresh(APV.defAt)) return APV.def;
+  try { localStorage.removeItem('apv-def'); } catch (e) { } /* نسخة قديمة كانت تحمل مستودع حساب آخر */
+  /* الموظف ومركز التكلفة والمستودع: من أحدث حجوزات أساس أولًا (أساس لا يقبل الحجز إلا على مستودع صحيح للصنف، أما العرض فيقبل أي مستودع)، ثم من العروض إن لم يوجد حجز. لا يُحفظ على الجهاز */
+  let err;
+  for (const [action, root] of [['bookings', 'internalBooked'], ['offers', 'offerPrice']]) {
+    let rows = [];
+    try { const o = await dgCall('asas-read', { action }); rows = (o[action] || []).filter(x => x.id).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6); } catch (e) { err = e; continue; }
+    for (const row of rows) {
+      let d; try { const r = await dgCall('asas-read', { action: 'get', path: `/${root}/${row.id}/orignal-data-with-details-and-specific-show-data`, sample: 10 }); d = r && r.body && r.body.data; } catch (e) { continue; }
+      if (!d) continue; const its = dgItemsOf(d), sm = dgVal(d, 'salesmanId'), wh = its[0] && its[0].warehouseId;
+      if (!sm || !wh) continue;
+      APV.defAt = Date.now(); return (APV.def = { sm, cc: dgVal(d, 'costCenterId'), wh });
+    }
   }
-  throw new Error('لم أجد في آخر العروض عرضًا يحمل الموظف.');
+  throw err || new Error('لم أجد في أساس حجزًا أو عرضًا سابقًا يحمل الموظف والمستودع.');
 }
 function apvCl() {
   const S = APV.S; if (!S) return '';
