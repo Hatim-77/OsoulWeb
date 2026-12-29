@@ -553,7 +553,7 @@ async function qXlsx() {
   one(Q.na && !qForCust() ? '★  وصل حديثًا  ★' : qTitle(), 'title', 24);
   if (!Q.na) one('PRICE QUOTATION', 'sub', 16);
   if (qKind()) one(QKIND[qKind()] + '  -  ' + ({ nissan: 'NISSAN', toyota: 'TOYOTA', mixed: 'NISSAN & TOYOTA' }[qKind()]), 'kd', 20);
-  one('رقم العرض: ' + (qShownNo() || '-') + '      التاريخ: ' + qDate(Q.date) + (+Q.valid > 0 ? '      صالح حتى: ' + qDate(qEnd()) : ''), 'meta', 22);
+  one(qNoLbl() + ': ' + (qShownNo() || '-') + '      التاريخ: ' + qDate(Q.date) + (+Q.valid > 0 ? '      صالح حتى: ' + qDate(qEnd()) : ''), 'meta', 22);
   push(Array(nc).fill(''), 'gap', 6);
   push(['رقم القطعة', 'اسم الصنف', ...(hasBrand ? ['الماركة'] : []), ...vc('الكمية', 'السعر', QV_COLS)], 'hdr', 22);
   const hdrRow = aoa.length - 1;

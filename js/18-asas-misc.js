@@ -48,7 +48,7 @@ const qWaDlg = () => document.getElementById('qwa-d');
 const qWaOk = n => n.startsWith('966') ? /^9665\d{8}$/.test(n) : /^\d{11,15}$/.test(n);
 /* بطاقة أساس قد تحمل رقمين في خانة واحدة: يؤخذ أول رقم صالح */
 const qWaFirst = l => l.flatMap(v => String(v || '').split(/[\/،,;|]|\s-\s/)).map(rcWaNum).find(qWaOk) || '';
-const qWaTxt = () => { const no = qShownNo(), co = coIsDef(CO) ? byCoName().split('  -  ')[0] : basirCtx().name; return `السلام عليكم${QWA.name ? ' ' + QWA.name : ''}\nمرفق لكم عرض السعر${no && no !== 'مسودة' ? ' رقم ' + no : ''}.\n${co}`.trim(); };
+const qWaTxt = () => { const no = qShownNo(), co = coIsDef(CO) ? byCoName().split('  -  ')[0] : basirCtx().name; return `السلام عليكم${QWA.name ? ' ' + QWA.name : ''}\nمرفق لكم عرض السعر${no && no !== 'مسودة' ? (qNoLbl() === 'رقم الحجز' ? '، رقم الحجز ' : ' رقم ') + no : ''}.\n${co}`.trim(); };
 function qWaText() { const old = QWA.auto; QWA.auto = qWaTxt(); if (QWA.text === old || !QWA.text) QWA.text = QWA.auto; const t = document.getElementById('qwa-t'); if (t) t.value = QWA.text; }
 const qWaNumHtml = () => { const n = rcWaNum(QWA.num); return QWA.note ? esc(QWA.note) : !n ? '' : qWaOk(n) ? 'يُرسل إلى: <b dir="ltr">+' + esc(n) + '</b>' : 'الرقم غير صحيح.'; };
 const qWaBtns = () => `<button type="button" class="btn primary" data-qwa="go"${qWaOk(rcWaNum(QWA.num)) ? '' : ' disabled'}>${WA_ICO} فتح المحادثة</button>`;

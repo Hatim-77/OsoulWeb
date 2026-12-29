@@ -40,7 +40,9 @@ qMaxNo = () => Math.max(+Q.seq || 0, +((/^Q-(\d+)$/.exec(Q.no || '') || [])[1]) 
 /* العدّاد للعرض العام وحده: عرض العميل لا يأخذ منه رقمًا (رقمه من النظام المحاسبي بعد «اعتمد») */
 qNewNo = () => { if (qCustMode()) return 'Q-0000'; Q.seq = qMaxNo() + 1; return qFmt(Q.seq); };
 /* الرقم الظاهر على الورقة: عرض العميل «مسودة» حتى يُعتمد، إلا ما حُفظ سابقًا في «عروضي» فيبقى برقمه */
-const qShownNo = () => !qCustMode() ? Q.no : Q.asasNo || (saved.some(f => f.mine && f.sig === 'quote:' + Q.no) ? Q.no : 'مسودة');
+/* الحجز المباشر بلا عرض: يظهر رقم الحجز مكان رقم العرض، وبعنوانه */
+const qNoLbl = () => qCustMode() && !Q.asasNo && Q.bookNo ? 'رقم الحجز' : 'رقم العرض';
+const qShownNo = () => !qCustMode() ? Q.no : Q.asasNo || Q.bookNo || (saved.some(f => f.mine && f.sig === 'quote:' + Q.no) ? Q.no : 'مسودة');
 if (!/^Q-\d{4,}$/.test(Q.no || '')) { Q.seq = Math.max(+Q.seq || 0, 1); Q.no = qFmt(Q.seq); } /* ترقيم متسلسل تلقائي لا يُعدَّل يدوياً */
 const qDate = d => { const m = String(d || '').match(/^(\d{4})-(\d\d)-(\d\d)$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
 const qEnd = () => { const d = new Date((Q.date || qToday()) + 'T00:00:00'); d.setDate(d.getDate() + (+Q.valid || 0)); return d.toISOString().slice(0, 10); };
@@ -162,7 +164,7 @@ function qPaper() {
   const foot = [co.addr, co.phone && 'هاتف: ' + co.phone, co.email, co.vat && 'الرقم الضريبي: ' + co.vat, co.cr && 'السجل التجاري: ' + co.cr].filter(Boolean).map(esc).join('  •  ');
   const qtB = `<div class="qt">${Q.na && !qForCust() ? '' : `<b>${esc(qTitle())}</b>`}${Q.na && !qForCust() ? '<div class="qnew"><i>★</i>وصل حديثًا<i>★</i></div>' : '<span>PRICE QUOTATION</span>'}</div>`;
   return `<table class="qpg"><thead><tr><td><div class="qh"><div class="qlg">${logo}</div>${qStrip()}</div><div class="qbar"></div>${qtB}${qKind() ? `<div class="qkd k-${qKind()}"><i></i><em>${esc(QKIND[qKind()])}<small>${{ nissan: 'NISSAN', toyota: 'TOYOTA', mixed: 'NISSAN &amp; TOYOTA' }[qKind()]}</small></em><i></i></div>` : ''}</td></tr></thead><tbody><tr><td>
-  <div class="qmeta"><div>${qMeta([Q.cust && ['العميل', Q.cust, 'nm'], ['رقم العرض', qShownNo() || '-'], ['التاريخ', qDate(Q.date)], +Q.valid > 0 && ['صالح حتى', qDate(qEnd())]])}${Q.cust ? qMeta([Q.custNo && ['رقم العميل', Q.custNo], Q.cphone && ['الهاتف', Q.cphone], Q.cvat && ['الرقم الضريبي', Q.cvat], (Q.custId || Q.asasNo) && ['نوع البيع', Q.cash ? 'نقدي' : 'آجل']]) : ''}</div></div>
+  <div class="qmeta"><div>${qMeta([Q.cust && ['العميل', Q.cust, 'nm'], [qNoLbl(), qShownNo() || '-'], ['التاريخ', qDate(Q.date)], +Q.valid > 0 && ['صالح حتى', qDate(qEnd())]])}${Q.cust ? qMeta([Q.custNo && ['رقم العميل', Q.custNo], Q.cphone && ['الهاتف', Q.cphone], Q.cvat && ['الرقم الضريبي', Q.cvat], (Q.custId || Q.asasNo) && ['نوع البيع', Q.cash ? 'نقدي' : 'آجل']]) : ''}</div></div>
   <table class="qtb"><thead><tr><th style="width:${noW}%">رقم القطعة</th><th style="width:${nmW}%">اسم الصنف</th>${cols.map(c => `<th class="${c[2]}" style="width:${c[1]}%">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
   
   

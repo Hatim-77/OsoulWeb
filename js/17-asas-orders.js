@@ -122,7 +122,8 @@ async function ofBook(btn, id, no) {
 
 /* ===== ربط العرض بحجزه: رقم الحجز يظهر بجانب عرضه، ولا يُنشأ العرض نفسه مرتين. تقرير الحجوزات لا يذكر العرض، فيُقرأ رقمه من كل حجز مرة واحدة ويُحفظ في السحابة (الربط لا يتغير) ===== */
 const OBL = { m: new Map(), init: null, busy: false, done: false }; /* m: معرّف الحجز ← معرّف عرضه */
-const oblSet = (bid, oid) => { if (!bid || !oid) return; OBL.m.set(String(bid), String(oid)); acx.put('bko:' + bid, +oid); };
+/* 0 = حجز مباشر بلا عرض: يُحفظ أيضًا فلا يُقرأ الحجز مرة أخرى */
+const oblSet = (bid, oid) => { if (!bid || oid == null) return; OBL.m.set(String(bid), String(oid)); acx.put('bko:' + bid, +oid); };
 const ofBooked = r => String(r.status).startsWith('مدرجة');
 const obOf = oid => BK.rows.find(b => OBL.m.get(String(b.id)) === String(oid));
 /* تجهيز الربط المحفوظ وقائمة الحجوزات */
@@ -158,10 +159,15 @@ async function ofFresh() {
 }
 /* العرض المفتوح (أو المسودة الأخرى) المرتبط بمستند في أساس: يُحدَّث عند الحجز أو الإلغاء */
 function qLinkSet(k, no, v) { [Q, Q.alt].forEach(q => { if (q && no != null && String(q[k] || '') === String(no)) Object.assign(q, v); }); qSave(); if (page === 'quote') qRefresh(); }
-const qApvBtns = () => !Q.asasNo ? '<button class="btn" data-qact="apv" title="ينشئ عرض سعر في أساس من الأصناف المحدّدة">اعتمد عرض سعر</button><button class="btn" data-qact="apvb" title="ينشئ عرض سعر وحجز بضاعة مرتبطًا به في أساس">اعتمد حجز بضاعة</button>'
-  : `<span class="qdone"><span>عرض رقم <b>${esc(Q.asasNo)}</b></span>${Q.bookNo ? `<span class="bkno">حجز رقم ${esc(Q.bookNo)}</span>` : ''}</span>${Q.bookNo ? '' : '<button class="btn" data-qact="apvb" title="ينشئ حجز بضاعة مرتبطًا بهذا العرض في أساس">حوّل إلى حجز</button>'}`;
+const qApvBtns = () => !Q.asasNo && !Q.bookNo ? '<button class="btn" data-qact="apv" title="ينشئ عرض سعر في أساس من الأصناف المحدّدة">اعتمد عرض سعر</button><button class="btn" data-qact="apvb" title="ينشئ حجز بضاعة في أساس مباشرة، بلا عرض سعر">اعتمد حجز بضاعة</button>'
+  : `<span class="qdone">${Q.asasNo ? `<span>عرض رقم <b>${esc(Q.asasNo)}</b></span>` : ''}${Q.bookNo ? `<span class="bkno">حجز رقم ${esc(Q.bookNo)}</span>` : ''}</span>${Q.bookNo ? '' : '<button class="btn" data-qact="apvb" title="ينشئ حجز بضاعة مرتبطًا بهذا العرض في أساس">حوّل إلى حجز</button>'}`;
 /* عرض سبق اعتماده: يُحجز مرة واحدة ولا يُنشأ ثانية. تُعاد true إن جاز إنشاء عرض جديد */
 async function apvGuard(bk) {
+  if (!Q.asasNo && Q.bookNo) { /* حجز مباشر */
+    const n = Q.bookNo; try { while (BK.loading) await new Promise(r => setTimeout(r, 150)); await bkLoad(true); if (BK.autoErr) throw new Error(BK.autoErr); } catch (e) { toast('تعذّر التحقق من الحجز رقم ' + n + '، فلم يُنشأ شيء.'); return false; }
+    if (!BK.trunc && !BK.rows.some(r => String(r.no) === String(n))) { qLinkSet('bookNo', n, { bookNo: '' }); return true; }
+    await uiConfirm('سبق حجز هذه الأصناف', 'أُنشئ لها حجز رقم ' + n + '. لحجز آخر اضغط «عرض جديد».', 'حسنًا'); return false;
+  }
   if (!Q.asasNo) return true;
   const no = Q.asasNo; let o; toast('جارٍ التحقق من العرض في أساس…');
   try { o = (await ofFresh()).find(r => String(r.no) === String(no)); if (!o && OF.trunc) throw new Error('قائمة العروض ناقصة'); } catch (e) { toast('تعذّر التحقق من العرض رقم ' + no + '، فلم يُنشأ شيء.'); return false; }
@@ -170,15 +176,15 @@ async function apvGuard(bk) {
   if (bk) await ofBook({}, o.id, o.no); else await uiConfirm('سبق إنشاء هذا العرض', 'أُنشئ العرض برقم ' + no + '. لعرض آخر اضغط «عرض جديد».', 'حسنًا');
   return false;
 }
-/* عرض مطابق في أساس: العميل نفسه والإجمالي نفسه ثم الأصناف والكميات والأسعار نفسها. العرض المفتوح يُعدّ مكررًا دائمًا، والمحجوز في يومه فقط (قد يكرر العميل طلبه لاحقًا) */
-async function apvDup(S) {
-  let l; try { l = await ofFresh(); } catch (e) { return null; }
+/* عرض مطابق في أساس: العميل نفسه والإجمالي نفسه ثم الأصناف والكميات والأسعار نفسها. العرض المفتوح يُعدّ مكررًا دائمًا، والمحجوز في يومه فقط (قد يكرر العميل طلبه لاحقًا). bk: يُبحث في الحجوزات الفعّالة لليوم نفسه */
+async function apvDup(S, bk) {
+  let l; try { if (bk) { while (BK.loading) await new Promise(r => setTimeout(r, 150)); await bkLoad(true); l = BK.rows; } else l = await ofFresh(); } catch (e) { return null; }
   const nm = normAr(S.cust.name), sub = qR2(S.rows.reduce((s, x) => s + qR2(x.q * (+x.i.price || 0)), 0)), tot = qR2(sub + S.rows.reduce((s, x) => s + apvTaxOf(x.q, x.i.price), 0)), day = new Date().toDateString();
   const key = (i, q, pr) => [+i, +q, qR2(+pr)].join('|'), mine = new Set(S.rows.map(x => key(x.r.itemId, x.q, x.i.price)));
   /* الدالة تُرجع أول 10 أصناف وعدد الأصناف كلها: يكفي مع تطابق الإجمالي */
   const cnt = v => { if (!v || typeof v !== 'object') return 0; if (v._first && v._first[0] && 'itemId' in v._first[0]) return v._count; for (const x of Object.values(v)) { const n = cnt(x); if (n) return n; } return 0; };
-  const c = l.filter(r => normAr(r.customer || '') === nm && Math.abs(r.total - tot) < 0.05 && String(r.status) !== 'ملغاة' && (!ofBooked(r) || new Date(r.date).toDateString() === day)).slice(0, 5);
-  for (const r of c) { try { const d = await dgCall('asas-read', { action: 'get', path: `/offerPrice/${r.id}/orignal-data-with-details-and-specific-show-data`, sample: 10 }), v = d && d.body && d.body.data, its = dgItemsOf(v); if (its.length && (cnt(v) || its.length) === S.rows.length && its.every(x => mine.has(key(x.itemId, x.quantity, x.price)))) return r; } catch (e) { } }
+  const c = l.filter(r => normAr(r.customer || '') === nm && Math.abs(r.total - tot) < 0.05 && (bk ? r.status === 1 && new Date(r.date).toDateString() === day : String(r.status) !== 'ملغاة' && (!ofBooked(r) || new Date(r.date).toDateString() === day))).slice(0, 5);
+  for (const r of c) { try { const d = await dgCall('asas-read', { action: 'get', path: `/${bk ? 'internalBooked' : 'offerPrice'}/${r.id}/orignal-data-with-details-and-specific-show-data`, sample: 10 }), v = d && d.body && d.body.data, its = dgItemsOf(v); if (its.length && (cnt(v) || its.length) === S.rows.length && its.every(x => mine.has(key(x.itemId, x.quantity, x.price)))) return r; } catch (e) { } }
   return null;
 }
 /* ---------- إلغاء الحجز أو عرض السعر في أساس مع سبب إلزامي وأرشفة (الدالة asas-docs؛ للمالك فقط) ---------- */
@@ -214,7 +220,7 @@ async function docCancel(type, id, no) {
   } catch (e) { toast('تعذّر الإلغاء: ' + ((e && e.message) || '')); }
   finally { docBusy = false; }
 }
-/* ===== «اعتمد»: إنشاء عرض سعر (أو عرض سعر ثم حجز بضاعة) في أساس من صفحة «إنشاء عرض سعر». لا يُنفَّذ شيء في أساس إلا بضغط الموظف «اعتمد» في الحوار. العميل من أساس ولا يُنشأ عميل جديد، ونوع السعر 1 فقط ===== */
+/* ===== «اعتمد»: إنشاء عرض سعر، أو حجز بضاعة مباشر بلا عرض، في أساس من صفحة «إنشاء عرض سعر». لا يُنفَّذ شيء في أساس إلا بضغط الموظف «اعتمد» في الحوار. العميل من أساس ولا يُنشأ عميل جديد، ونوع السعر 1 فقط ===== */
 const APV = { refs: null, refsAt: 0, def: null, busy: false, S: null };
 const apvKey = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9\u0660-\u0669]/g, '');
 const apvRid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^\w-]/g, '').slice(0, 40).padEnd(16, '0');
@@ -267,8 +273,8 @@ function apvDraw() {
   const d = document.getElementById('apv-d'), S = APV.S; if (!d || !S) return;
   const bk = S.bk, ok = S.cust && S.rows.length;
   d.querySelector('.h').innerHTML = `<b>${bk ? 'اعتماد حجز بضاعة في أساس' : 'اعتماد عرض سعر في أساس'}</b>`;
-  d.querySelector('.b').innerHTML = S.done ? `<p style="margin:0 0 6px"><span class="asb eq">تم</span> أُنشئ عرض السعر رقم <b>${esc(S.done.offerNo)}</b>${S.done.bookNo ? ` وحجز البضاعة رقم <b>${esc(S.done.bookNo)}</b>` : ''} في أساس.</p><p class="note" style="margin:6px 0 0">${S.done.bookNo ? 'الكمية المحجوزة نقصت من «المتوفرة» ولم تنقص من «الفعلية».' : 'عرض السعر لا يخصم من المخزون.'}</p><div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn primary" type="button" data-apvno>إغلاق</button><button class="btn" type="button" data-apvgo="asas-offer">فتح عروض الأسعار</button>${S.done.bookNo ? '<button class="btn" type="button" data-apvgo="asas-book">فتح حجز البضاعة</button>' : ''}</div>`
-    : `<p class="note" style="margin-top:0;color:var(--ink)">${bk ? 'سيُنشأ في أساس عرض سعر ثم حجز بضاعة مربوط به.' : 'سيُنشأ عرض سعر في أساس. لا يخصم من المخزون.'} لا يُنفَّذ شيء إلا بضغط «اعتمد».</p>
+  d.querySelector('.b').innerHTML = S.done ? `<p style="margin:0 0 6px"><span class="asb eq">تم</span> أُنشئ ${S.done.bookNo ? 'حجز البضاعة' : 'عرض السعر'} رقم <b>${esc(S.done.bookNo || S.done.offerNo)}</b> في أساس.</p><p class="note" style="margin:6px 0 0">${S.done.bookNo ? 'الكمية المحجوزة نقصت من «المتوفرة» ولم تنقص من «الفعلية».' : 'عرض السعر لا يخصم من المخزون.'}</p><div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn primary" type="button" data-apvno>إغلاق</button>${S.done.bookNo ? '<button class="btn" type="button" data-apvgo="asas-book">فتح حجز البضاعة</button>' : '<button class="btn" type="button" data-apvgo="asas-offer">فتح عروض الأسعار</button>'}</div>`
+    : `<p class="note" style="margin-top:0;color:var(--ink)">${bk ? 'سيُنشأ في أساس حجز بضاعة مباشرة، بلا عرض سعر.' : 'سيُنشأ عرض سعر في أساس. لا يخصم من المخزون.'} لا يُنفَّذ شيء إلا بضغط «اعتمد».</p>
     <h3 style="margin:10px 0 6px;font-size:15px">العميل في أساس</h3><label class="cu-f" style="margin:0 0 8px"><span>اكتب اسم العميل أو رقمه</span><input id="apv-s" data-apvs type="search" value="${esc(S.q || '')}" autocomplete="off" maxlength="80"></label><div id="apv-cl">${apvCl()}</div><p class="note" id="apv-pk" style="margin:8px 0 0" ${S.cust ? '' : 'hidden'}>العميل المختار: <b>${S.cust ? esc(S.cust.name) : ''}</b></p>
     <h3 style="margin:14px 0 6px;font-size:15px">نوع البيع</h3><div class="rt-sugs" role="radiogroup" aria-label="نوع البيع"><button type="button" class="rt-sug${S.cash ? ' on' : ''}" role="radio" aria-checked="${!!S.cash}" data-apvcash="1">نقدي</button><button type="button" class="rt-sug${S.cash ? '' : ' on'}" role="radio" aria-checked="${!S.cash}" data-apvcash="0">آجل</button></div>
     <label class="cu-f" style="margin:12px 0 0"><span>ملاحظات (اختياري)</span><textarea data-apvn rows="2" maxlength="300">${esc(S.note || '')}</textarea></label>
@@ -292,7 +298,7 @@ async function apvOpen(bk) {
   d.addEventListener('cancel', e => { if (APV.busy) e.preventDefault(); else { APV.S = null; } });
   d.addEventListener('close', apvBack); d.addEventListener('click', apvClick); d.addEventListener('input', e => { const nt = e.target.closest('[data-apvn]'); if (nt && APV.S) { APV.S.note = nt.value; return; } const sq = e.target.closest('[data-apvs]'); if (sq && APV.S) { const S = APV.S; S.q = sq.value; S.picked = false; S.cust = null; clearTimeout(S.tm); if (!S.q.trim()) { S.cands = []; S.cust = null; S.loading = false; apvSync(); return; } S.loading = true; apvSync(); S.tm = setTimeout(() => apvFind(S.q), 350); return; } const q = e.target.closest('[data-apvq]'); if (!q || !APV.S) return; const x = APV.S.rows[+q.dataset.apvq]; if (x) { x.q = Math.max(1, Math.min(99999, Math.floor(+q.value) || 1)); x.i.qty = x.q; APV.qch = true; const t = d.querySelector('#apv-t'); if (t) t.innerHTML = apvSums(APV.S.rows); } });
   document.body.appendChild(d); d.showModal(); d.querySelector('.h').innerHTML = `<b>${bk ? 'اعتماد حجز بضاعة في أساس' : 'اعتماد عرض سعر في أساس'}</b>`;
-  const S = APV.S = { bk, cash: !!Q.cash, note: '', q: '', loading: false, rows: [], miss: [], cands: [], cust: null, err: '', busy: false, done: null, offerId: null, def: null };
+  const S = APV.S = { bk, cash: !!Q.cash, note: '', q: '', loading: false, rows: [], miss: [], cands: [], cust: null, err: '', busy: false, done: null, def: null };
   try {
     /* نحمّل مخزون البرنامج أولًا لنعرف أرقام أساس المحتملة لكل صنف، ثم نطلب من أساس معرّفات هذه الأرقام وحدها */
     if (!STK.loaded && typeof stkLoad === 'function') { try { await stkLoad(); } catch (e) { } }
@@ -361,17 +367,16 @@ async function apvSend() {
     S.chk = false; if (!go) return;
   }
   S.busy = true; APV.busy = true; S.err = ''; apvDraw();
-  let step = 'عرض السعر';
+  const step = S.bk ? 'حجز البضاعة' : 'عرض السعر';
   try {
-    if (!S.offerId) { const dup = await apvDup(S); if (dup) throw Object.assign(new Error('dup'), { dup, bk: await obFind(dup).catch(() => null) }); }
-    if (!S.offerId) { const r1 = await dgCall('asas-write', { action: 'offer-create', requestId: apvRid(), ...body }); S.offerId = r1.id; S.offerNo = r1.no; OF.loaded = false; }
-    if (S.bk) { step = 'حجز البضاعة'; const r2 = await dgCall('asas-write', { action: 'booking-create', requestId: apvRid(), offerPriceId: S.offerId, ...body }); BK.loaded = false; oblSet(r2.id, S.offerId); S.done = { offerNo: S.offerNo, bookNo: r2.no }; }
-    else S.done = { offerNo: S.offerNo };
-    Q.asasNo = String(S.offerNo || ''); Q.bookNo = String(S.done.bookNo || ''); Q.cust = S.cust.name; Q.custId = S.cust.id; Q.custNo = S.cust.no || ''; Q.cash = !!S.cash; qSave(); qRefresh();
+    const dup = await apvDup(S, S.bk); if (dup) throw Object.assign(new Error('dup'), { dup, bk: S.bk ? null : await obFind(dup).catch(() => null) });
+    const r = await dgCall('asas-write', { action: S.bk ? 'booking-create' : 'offer-create', requestId: apvRid(), ...body });
+    if (S.bk) { BK.loaded = false; oblSet(r.id, 0); S.done = { bookNo: r.no }; } else { OF.loaded = false; S.done = { offerNo: r.no }; }
+    Q.asasNo = String(S.done.offerNo || ''); Q.bookNo = String(S.done.bookNo || ''); Q.cust = S.cust.name; Q.custId = S.cust.id; Q.custNo = S.cust.no || ''; Q.cash = !!S.cash; qSave(); qRefresh();
     toast('تم الاعتماد في أساس');
   } catch (e) {
-    const b = e.bk; if (S.offerId) { Q.asasNo = String(S.offerNo || ''); qSave(); qRefresh(); } /* العرض أُنشئ وتعثّر حجزه: يبقى مرتبطًا بهذه الورقة فلا يُنشأ ثانية */
-    S.err = e.dup ? `هذا العرض موجود في أساس برقم <b>${esc(String(e.dup.no))}</b>${b ? ` وله حجز رقم <b>${esc(String(b.no))}</b>` : ''}، فلم يُنشأ عرض مكرر.` : (S.offerId ? 'أُنشئ عرض السعر رقم ' + esc(S.offerNo) + ' لكن تعذّر إنشاء الحجز، ويمكنك المحاولة مرة أخرى فلا يتكرر العرض. ' : 'تعذّر إنشاء ' + step + '. ') + dgErr(e) + (e && e.data && e.status !== 403 ? `<details><summary class="mut">التفاصيل</summary><pre dir="ltr" style="text-align:left;white-space:pre-wrap">${esc(JSON.stringify(e.data, null, 2))}</pre></details>` : '');
+    const b = e.bk;
+    S.err = e.dup && S.bk ? `لهذه الأصناف حجز اليوم رقم <b>${esc(String(e.dup.no))}</b> للعميل نفسه، فلم يُنشأ حجز مكرر.` : e.dup ? `هذا العرض موجود في أساس برقم <b>${esc(String(e.dup.no))}</b>${b ? ` وله حجز رقم <b>${esc(String(b.no))}</b>` : ''}، فلم يُنشأ عرض مكرر.` : 'تعذّر إنشاء ' + step + '. ' + dgErr(e) + (e && e.data && e.status !== 403 ? `<details><summary class="mut">التفاصيل</summary><pre dir="ltr" style="text-align:left;white-space:pre-wrap">${esc(JSON.stringify(e.data, null, 2))}</pre></details>` : '');
   }
   S.busy = false; APV.busy = false; const qs = [...d.querySelectorAll('[data-apvq]')].map(x => x.value); apvDraw(); d.querySelectorAll('[data-apvq]').forEach((x, k) => { x.value = qs[k]; });
   if (S.err) { const ok = d.querySelector('[data-apvok]'); if (ok) ok.scrollIntoView({ block: 'end' }); }
