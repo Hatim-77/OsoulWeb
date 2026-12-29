@@ -30,13 +30,14 @@ function pdfCloneClean(d, keepAll) {
 }
 /* html2canvas ينسخ الصفحة كلها لكل ورقة؛ نستثني ما لا علاقة له بالورقة المطلوبة (بقية الأوراق وواجهة التطبيق) فيتناسب الوقت مع الورقة نفسها لا مع عدد الأوراق */
 const pdfSkip = node => el => { try { if (el === node || el.contains(node) || node.contains(el)) return false; const p = el.parentElement; return p === document.body || p === node.parentElement; } catch (e) { return false; } };
+/* التقاط ورقة A4 واحدة. دقة أقل قليلًا فيسرع الالتقاط والملف أصغر، والنص يبقى واضحًا */
+const pdfShot = n => html2canvas(n, { scale: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1.6 : 1.8, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, windowWidth: 1400, ignoreElements: pdfSkip(n), onclone: d => pdfCloneClean(d) });
 async function appPdfPages(nodes, name, defer, land) {
   const PW = land ? 297 : 210, PH = land ? 210 : 297;
   await pdfLibs(); const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: land ? 'landscape' : 'portrait', compress: true });
-  const psc = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1.6 : 1.8; /* دقة أقل قليلًا فيسرع الالتقاط والملف أصغر، والنص يبقى واضحًا */
   /* على الكمبيوتر تُلتقط ورقتان معًا (الجوال ورقة واحدة حفاظًا على الذاكرة)، وتُضاف إلى الملف بترتيبها */
   const par = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1 : 2;
-  const shot = async n => { const cv = await html2canvas(n, { scale: psc, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, windowWidth: 1400, ignoreElements: pdfSkip(n), onclone: d => pdfCloneClean(d) }); return { u: cv.toDataURL('image/jpeg', 0.88), h: Math.min(PH, cv.height * PW / cv.width) }; };
+  const shot = async n => { const cv = await pdfShot(n); return { u: cv.toDataURL('image/jpeg', 0.88), h: Math.min(PH, cv.height * PW / cv.width) }; };
   for (let i = 0; i < nodes.length; i += par) {
     const cv0 = document.getElementById('qpdf-cover'); if (cv0) cv0.textContent = 'جارٍ تجهيز ملف PDF... صفحة ' + Math.min(i + par, nodes.length) + ' من ' + nodes.length;
     await new Promise(r => setTimeout(r, 0));
@@ -73,16 +74,21 @@ async function byPdf() {
   try { await appPdfEl(el, 'قائمة-الشراء-' + byDateS().replace(/[\/\s]/g, '-') + '.pdf'); } catch (e) { toast('تعذر حفظ PDF في التنزيلات، تُفتح الطباعة فقط.'); }
   byDocPrint();
 }
-async function qPdfFile() {
+/* أوراق العرض A4 مخفية عن الشاشة تحت غطاء، تُمرَّر إلى fn ثم تُزال. يستعملها PDF وصور واتساب */
+async function qWithPages(msg, fn) {
   const pages = qPaginate(qPaper()); if (!pages.length) throw new Error('pages');
   const st = qPrintStyle();
   const host = document.createElement('div'); host.id = 'qpdf-host'; host.className = 'qpaper'; host.style.cssText = 'position:absolute;left:-99999px;top:0;width:' + qPageW() + 'mm;padding:0;background:none;box-shadow:none;max-width:none;--qw:' + qPageW() + 'mm'; host.innerHTML = qDataImgs(pages.join(''));
   document.body.appendChild(host); document.body.classList.add('pq');
   /* غطاء بتصميم البرنامج أثناء التجهيز، حتى لا تظهر الورقة على الشاشة */
-  const cov = document.createElement('div'); cov.id = 'qpdf-cover'; cov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:var(--panel,#fff);color:var(--ink,#111);font:700 15px Cairo,Arial,sans-serif;direction:rtl'; cov.textContent = 'جارٍ تجهيز ملف PDF...'; document.body.appendChild(cov);
-  try { await Promise.all([...host.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => { }) : 0)); await new Promise(r => setTimeout(r, 120)); const nodes = [...host.querySelectorAll('.qpage')]; if (!nodes.length) throw new Error('pages'); return await appPdfPages(nodes, qDocTitle().replace(/[\\/:*?"<>|]/g, '-') + '.pdf', true); }
+  const cov = document.createElement('div'); cov.id = 'qpdf-cover'; cov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:var(--panel,#fff);color:var(--ink,#111);font:700 15px Cairo,Arial,sans-serif;direction:rtl'; cov.textContent = msg; document.body.appendChild(cov);
+  try { await Promise.all([...host.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => { }) : 0)); await new Promise(r => setTimeout(r, 120)); const nodes = [...host.querySelectorAll('.qpage')]; if (!nodes.length) throw new Error('pages'); return await fn(nodes, cov); }
   finally { host.remove(); st.remove(); cov.remove(); document.body.classList.remove('pq'); if (typeof qFit === 'function') qFit(); }
 }
+const qPdfPages = nodes => appPdfPages(nodes, qDocTitle().replace(/[\\/:*?"<>|]/g, '-') + '.pdf', true);
+const qPdfFile = () => qWithPages('جارٍ تجهيز ملف PDF...', qPdfPages);
+/* ملف الإرسال عبر واتساب: صورة إن كان العرض ورقة واحدة (تُلصق مباشرة)، وPDF واحد إن زاد، لأن المتصفح لا ينسخ إلا صورة واحدة */
+const qSendFile = () => qWithPages('جارٍ تجهيز العرض...', async nodes => { if (nodes.length > 1) return { ...(await qPdfPages(nodes)), pages: nodes.length }; await pdfLibs(); const cv = await pdfShot(nodes[0]); return { img: await new Promise(r => cv.toBlob(r, 'image/png')) }; });
 function byDocRows() { const all = byShown(), pick = all.filter(r => BY.sel[r.no]); return pick.length ? pick : all; }
 const byDateS = () => new Date().toLocaleDateString('en-GB');
 function byCoName() { try { return coIsDef(CO) ? 'شركة أصول القطع  -  OSOUL PARTS CO.' : (CO.pub || ''); } catch (e) { return 'شركة أصول القطع'; } }

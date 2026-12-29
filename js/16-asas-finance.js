@@ -80,7 +80,8 @@ async function rcBasLoad() {
   } catch (e) { B.err = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : e && e.code === 'credits' ? 'رصيد خدمة بصير غير كافٍ.' : 'تعذرت استشارة بصير: ' + ((e && e.message) || ''); }
   B.busy = false; fill();
 }
-const rcWaNum = m => { let d = String(m || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = ((CO && CO.cc) || '966') + d.slice(1); return d; };
+const waCc = () => String((CO && CO.cc) || '966');
+const rcWaNum = m => { let d = String(m || '').replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = waCc() + d.slice(1); else if (d && d.length <= 9) d = waCc() + d; return d; };
 /* ترتيب نص الواتساب: بلا كلمة «السيد»، تحية في سطر، ثم سطر لكل جملة، والتوقيع في سطر أخير (بلا تعديل في دالة بصير) */
 const rcWaFmt = t => String(t || '').replace(/\r/g, '').replace(/(^|\s)السيد\s*\/?\s*(?=\S)/g, '$1').replace(/^(السلام عليكم[^،\n]{0,40}،)\s*/, '$1\n').replace(/([.؟!])[ \t]+/g, '$1\n').replace(/\n{2,}/g, '\n').trim();
 /* قوالب رسائل التحصيل: يحرّرها المالك وتُحفظ في السحابة، ويركّبها التطبيق بالكود من أرقام العميل الفعلية (فلا تتغير الأرقام ولا تُستدعى دالة بصير للصياغة).
@@ -134,10 +135,14 @@ async function waPrep(c) {
   } catch (e) { if (WAS.id === String(c.id)) { WAS.err = 'تعذر تجهيز صورة الكشف: ' + ((e && e.message) || ''); WAS.img = false; } }
   if (WAS.id === String(c.id)) { WAS.busy = false; const d = document.getElementById('rcd-d'); if (d && d.open && d.querySelector('#wa-t')) { WAS.text = d.querySelector('#wa-t').value; rcRecDlg(waDlgHtml()); } }
 }
+/* نسخ صورة إلى الحافظة، ثم فتح محادثة الرقم. مشترك بين كشف الحساب وعرض السعر */
+async function waCopy(blob, ok) { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast(ok); return true; } catch (e) { toast('تعذر نسخ الصورة تلقائيًا.'); return false; } }
+function waOpen(n, text, blob, ok) {
+  const p = blob ? waCopy(blob, ok) : Promise.resolve(false);
+  window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); return p;
+}
 function waGo() {
-  const url = 'https://wa.me/' + WAS.n + '?text=' + encodeURIComponent(WAS.text);
-  if (WAS.img && WAS.blob && waCan()) { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': WAS.blob })]).then(() => toast('نُسخ الكشف. اضغط Ctrl+V في خانة الكتابة لإلصاقه ثم أرسل.'), () => toast('تعذر نسخ الكشف تلقائيًا.')); } catch (e) { } }
-  window.open(url, '_blank', 'noopener');
+  waOpen(WAS.n, WAS.text, WAS.img && WAS.blob, 'نُسخ الكشف. اضغط Ctrl+V في خانة الكتابة لإلصاقه ثم أرسل.');
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-wa]'); if (t && t.dataset.wa === 'go') { const x = document.getElementById('wa-t'); if (x) WAS.text = x.value; waGo(); } });
 document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-wa="img"]')) { const x = document.getElementById('wa-t'); if (x) WAS.text = x.value; WAS.img = e.target.checked; rcRecDlg(waDlgHtml()); } });

@@ -155,12 +155,12 @@ function qWarn() {
 }
 /* حفظ العرض في «عروضي»: يُحدَّث نفس العرض إن حُفظ من قبل بالرقم نفسه */
 /* أصناف عرض محفوظ للتعديل: الكمية من qn (بترتيب الصفوف)، والعروض الأقدم منها بلا كميات فتبدأ بـ 1. وأصناف عروضنا بلا سعر تبقى */
-const qCustOf = c => ({ cust: c.name || '', custId: c.id || '', custNo: c.no || '', cash: !!c.cash, cphone: c.phone || '', caddr: c.addr || '', cvat: c.vat || '' });
+const qCustOf = c => ({ cust: c.name || '', custId: c.id || '', custNo: c.no || '', cash: !!c.cash, cphone: c.phone || '', caddr: c.addr || '', cvat: c.vat || '', asasNo: c.asas || '', bookNo: c.book || '', nq: !!c.nq });
 const qItemsOf = f => itemsOf(f, !!f.mine).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: f.qn && +f.qn[it.i] > 0 ? +f.qn[it.i] : 1, price: it.price }));
 function qKeep(silent) {
   if (qCustMode() && !saved.some(x => x.mine && x.sig === 'quote:' + Q.no)) return false; /* عرض العميل لا يُضاف إلى «عروضي»؛ مكانه «عروض العملاء» بعد الاعتماد */
   const sel = Q.items.filter(i => i.on && String(i.desc || i.no || '').trim()); if (!sel.length) return false;
-  const rows = [['رقم القطعة', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', String(i.desc || '').trim() || i.no, +i.price || 0])], g = guessMap(rows), sig = 'quote:' + Q.no, name = qTitle() + (qCustMode() && Q.cust ? ' - ' + Q.cust : '') + ' - ' + Q.no, cu = qCustMode() ? { name: Q.cust || '', id: Q.custId || '', no: Q.custNo || '', cash: !!Q.cash, phone: Q.cphone || '', addr: Q.caddr || '', vat: Q.cvat || '' } : null, qn = [0, ...sel.map(i => Math.max(1, +i.qty || 1))];
+  const rows = [['رقم القطعة', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', String(i.desc || '').trim() || i.no, +i.price || 0])], g = guessMap(rows), sig = 'quote:' + Q.no, name = qTitle() + (qCustMode() && Q.cust ? ' - ' + Q.cust : '') + ' - ' + Q.no, cu = qCustMode() ? { name: Q.cust || '', id: Q.custId || '', no: Q.custNo || '', cash: !!Q.cash, phone: Q.cphone || '', addr: Q.caddr || '', vat: Q.cvat || '', asas: Q.asasNo || '', book: Q.bookNo || '', nq: !!Q.nq } : null, qn = [0, ...sel.map(i => Math.max(1, +i.qty || 1))];
   let f = saved.find(x => x.sig === sig && x.mine);
   const qk = qKind();
   if (f) { f.rows = rows; f.hdr = g.hdr; f.map = g.map; f.name = name; f.date = Date.now(); f.qn = qn; f.qk = qk; f.cu = cu; f.na = !!Q.na; f.split = !!Q.split; f.flat = !!Q.flat; }
@@ -190,11 +190,11 @@ function qPaginate(html) {
     const src = document.createElement('div'); src.innerHTML = html; const qpg = src.querySelector('.qpg'); if (!qpg) return [];
     const probe = document.createElement('div'); probe.style.cssText = 'width:100mm;height:1px'; tmp.appendChild(probe); const mm = probe.offsetWidth / 100; tmp.removeChild(probe);
     const isHead = r => r.classList.contains('qg') || r.classList.contains('qb'), H = qPageH(), LIM = (H - 9) * mm, rows = [...qpg.querySelector('.qtb tbody').children], pages = [];
-    const W = qPageW(), mk = (list, last) => { const pg = document.createElement('div'); pg.className = 'qpage'; if (qIOS()) pg.style.cssText = 'width:' + W + 'mm;padding:2mm 3mm 3mm'; const c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = ''; list.forEach(r => tb.appendChild(r.cloneNode(true))); if (!last) c.querySelectorAll('.qtot').forEach(x => x.remove()); pg.appendChild(c); return pg; };
+    const W = qPageW(), mk = (list, last, first) => { /* مربع بيانات العرض في الصفحة الأولى فقط */ const pg = document.createElement('div'); pg.className = 'qpage'; if (qIOS()) pg.style.cssText = 'width:' + W + 'mm;padding:2mm 3mm 3mm'; const c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = ''; list.forEach(r => tb.appendChild(r.cloneNode(true))); if (!last) c.querySelectorAll('.qtot').forEach(x => x.remove()); if (!first) c.querySelectorAll('.qmeta').forEach(x => x.remove()); pg.appendChild(c); return pg; };
     const HS = (() => { const mp = mk([], false); tmp.appendChild(mp); const mtb = mp.querySelector('.qtb tbody'), base = mp.offsetHeight, cl = rows.map(r => mtb.appendChild(r.cloneNode(true))), h = cl.map(r => r.offsetHeight); tmp.removeChild(mp); return { base, h }; })();
     let i = 0;
     while (i < rows.length) {
-      const pg = mk([], false), tb = pg.querySelector('.qtb tbody'), list = []; tmp.appendChild(pg);
+      const pg = mk([], false, !i), tb = pg.querySelector('.qtb tbody'), list = []; tmp.appendChild(pg);
       /* التقدير من ارتفاعات الصفوف المقيسة مرة واحدة، ثم تحقق فعلي من الصفحة بعدد قليل من القياسات بدل قياس بعد كل صف */
       let acc = HS.base, j = i; while (j < rows.length && (j === i || acc + HS.h[j] <= LIM)) { acc += HS.h[j]; j++; }
       const els = []; for (let k = i; k < j; k++) { const r = rows[k].cloneNode(true); tb.appendChild(r); els.push(r); list.push(rows[k]); }
@@ -207,12 +207,12 @@ function qPaginate(html) {
     }
     if (!pages.length) pages.push([]);
     for (let g = 0; g < 50; g++) {
-      const li = pages.length - 1, lp = mk(pages[li], true); tmp.appendChild(lp); const ov = lp.offsetHeight > LIM; tmp.removeChild(lp);
+      const li = pages.length - 1, lp = mk(pages[li], true, !li); tmp.appendChild(lp); const ov = lp.offsetHeight > LIM; tmp.removeChild(lp);
       if (!ov || pages[li].length < 2) break;
       const mv = [pages[li].pop()]; while (pages[li].length > 1 && isHead(pages[li][pages[li].length - 1])) mv.unshift(pages[li].pop()); pages.push(mv);
     }
     return pages.map((l, k) => {
-      const last = k === pages.length - 1, pg = mk(l, last);
+      const last = k === pages.length - 1, pg = mk(l, last, !k);
       if (!last) { /* توزيع المتبقي من ارتفاع الصفحة على صفوف الأصناف لتمتلئ الصفحة حتى نهايتها بلا فراغ قبل الشريط السفلي */
         tmp.appendChild(pg); const extra = LIM - pg.offsetHeight, trs = [...pg.querySelectorAll('.qtb tbody tr')].filter(r => !isHead(r));
         if (extra > 0 && trs.length) { const per = Math.min(extra / trs.length, 16), hs = trs.map(r => r.offsetHeight); trs.forEach((r, j) => { r.style.height = (hs[j] + per).toFixed(1) + 'px'; }); }
@@ -256,25 +256,25 @@ function qPrintBoot() {
     var tmp = document.createElement('div'); tmp.className = 'qpaper'; tmp.style.cssText = 'position:absolute;left:-99999px;top:0;width:210mm;padding:0;background:none;box-shadow:none;max-width:none'; document.body.appendChild(tmp);
     var probe = document.createElement('div'); probe.style.cssText = 'width:100mm;height:1px'; tmp.appendChild(probe); var mm = probe.offsetWidth / 100; tmp.removeChild(probe);
     var LIM = (296 - 6) * mm, rows = [].slice.call(qpg.querySelector('.qtb tbody').children), pages = [], i = 0;
-    function mk(list, last) {
+    function mk(list, last, first) {
       var pg = document.createElement('div'); pg.className = 'qpage'; var c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = '';
-      list.forEach(function (r) { tb.appendChild(r.cloneNode(true)); }); if (!last) [].forEach.call(c.querySelectorAll('.qtot'), function (x) { x.parentNode.removeChild(x); }); pg.appendChild(c); return pg;
+      list.forEach(function (r) { tb.appendChild(r.cloneNode(true)); }); if (!last) [].forEach.call(c.querySelectorAll('.qtot'), function (x) { x.parentNode.removeChild(x); }); if (!first) [].forEach.call(c.querySelectorAll('.qmeta'), function (x) { x.parentNode.removeChild(x); }); pg.appendChild(c); return pg;
     }
     while (i < rows.length) {
-      var pg = mk([], false), tb = pg.querySelector('.qtb tbody'), list = []; tmp.appendChild(pg);
+      var pg = mk([], false, !i), tb = pg.querySelector('.qtb tbody'), list = []; tmp.appendChild(pg);
       while (i < rows.length) { var r = rows[i].cloneNode(true); tb.appendChild(r); if (pg.offsetHeight > LIM && list.length) { tb.removeChild(r); break; } list.push(rows[i]); i++; }
       while (list.length > 1 && isHead(list[list.length - 1])) { list.pop(); i--; }
       tmp.removeChild(pg); pages.push(list);
     }
     if (!pages.length) pages.push([]);
     for (var g = 0; g < 50; g++) {
-      var li = pages.length - 1, lp = mk(pages[li], true); tmp.appendChild(lp); var ov = lp.offsetHeight > LIM; tmp.removeChild(lp);
+      var li = pages.length - 1, lp = mk(pages[li], true, !li); tmp.appendChild(lp); var ov = lp.offsetHeight > LIM; tmp.removeChild(lp);
       if (!ov || pages[li].length < 2) break;
       var mv = [pages[li].pop()]; while (pages[li].length > 1 && isHead(pages[li][pages[li].length - 1])) mv.unshift(pages[li].pop()); pages.push(mv);
     }
     host.innerHTML = '';
     pages.forEach(function (l, k) {
-      var pg = mk(l, k === pages.length - 1); pg.className = 'qpage fin'; var n = document.createElement('div'); n.className = 'pn'; n.textContent = 'صفحة ' + (k + 1) + ' من ' + pages.length; pg.appendChild(n); host.appendChild(pg);
+      var pg = mk(l, k === pages.length - 1, !k); pg.className = 'qpage fin'; var n = document.createElement('div'); n.className = 'pn'; n.textContent = 'صفحة ' + (k + 1) + ' من ' + pages.length; pg.appendChild(n); host.appendChild(pg);
     });
     document.body.removeChild(tmp); fit();
   }
@@ -354,6 +354,7 @@ document.addEventListener('click', e => {
   else if (a === 'pdf') qPdf();
   else if (a === 'xlsx') qXlsx();
   else if (a === 'dl') dlOpen('q');
+  else if (a === 'wa' || a === 'wan') qWaOpen(a === 'wan');
   else if (a === 'qmode') { const v = b.dataset.v === 'cust' ? 'cust' : 'gen'; if ((Q.mode === 'cust' ? 'cust' : 'gen') === v) return; qSwitch(v); qSave(); render(); }
   else if (a === 'apv') apvOpen(false);
   else if (a === 'apvb') apvOpen(true);
@@ -379,6 +380,7 @@ document.addEventListener('click', e => {
   }
   else if (a === 'all' || a === 'none') { const q = normAr(Q.q || ''); Q.items.forEach(i => { if (!q || qHas(i.desc + ' ' + i.no, q)) i.on = a === 'all'; }); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); }
   else if (a === 'numfill') qcOpen();
+  else if (a === 'noqty') { Q.nq = !Q.nq; qSave(); qRefresh(); toast(Q.nq ? 'أُزيلت الكمية من العرض' : 'عادت الكمية إلى العرض'); }
   else if (a === 'zero') { Q.np = !Q.np; qSave(); qNpApply(); toast(Q.np ? 'أُزيلت الأسعار من العرض' : 'عادت الأسعار إلى العرض'); }
   else if (a === 'clear') { if (!Q.items.length) { toast('لا توجد أصناف لحذفها'); return; } if (b.dataset.armed) { qSnap(); const ok = qKeep(true), no = Q.no; Q.items = []; Q.q = ''; qCustClear(); if (ok) { Q.no = qNewNo(); Q.date = qToday(); } render(); toast(ok ? 'حُذفت كل الأصناف وحُفظ العرض ' + no + ' في عروضي، ورقم العرض الجديد ' + Q.no : 'حُذفت كل الأصناف'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى لحذف ' + Q.items.length + ' صنف'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'حذف كل الأصناف'; }, 3000); } }
   else if (a === 'del') {
@@ -394,10 +396,10 @@ let printing = false;
 function cmpPrintHtml(sel) {
   if (!files.length) return '';
   ui.dls = sel || null; let aoa; try { aoa = exportTable(); } finally { ui.dls = null; }
-  const { all } = resultsData(), { cmp, wins, tf, top, avg } = cmpStats(all), L = aoa.lead, many = files.length > 1, nC = files.length + (many ? 2 : 0) + 2;
-  const th = files.map(f => `<th class="cpv" style="--c:${colorOf(f)}">${esc(fileHead(f))}</th>`).join('') + (many ? '<th>الفرق</th><th>الأرخص عند</th>' : '');
-  const row = (g, ix) => `<tr><td class="cpn">${ix}</td><td class="cpd">${esc(g.desc)}${g.no ? `<small>${esc(g.no)}</small>` : ''}</td>${files.map(f => { const c = g.cells[f.id]; if (!c) return '<td class="cpp">—</td>'; const best = many && g.count > 1 && c.price === g.min; return `<td class="cpp${best ? ' cpb' : ''}" style="--c:${colorOf(f)}">${nf.format(c.price)}</td>`; }).join('')}${many ? `<td class="cpf">${g.count > 1 ? nf.format(g.diff) + `<small>${g.pct.toFixed(0)}%</small>` : '—'}</td><td class="cpw">${g.count > 1 ? g.best.map(id => { const f = files.find(x => x.id === id); return f ? `<i style="--c:${colorOf(f)}"></i>${esc(f.name)}` : ''; }).join(' ') : ''}</td>` : ''}</tr>`;
-  const secs = []; for (let i = 2; i < aoa.length; i++) { const k = L === 2 ? aoa[i][0] : '', g = aoa.gs[i], last = secs[secs.length - 1]; if (last && last.k === k) last.l.push(g); else secs.push({ k, l: [g] }); }
+  const { all } = resultsData(), { cmp, wins, tf, top, avg } = cmpStats(all), sl = aoa.sell, many = files.length > 1, sells = no => sl ? sellOf(no).map(l => `<td class="cpp cpsl">${l.length ? l.map(x => `<div>${qNum.format(x.price)}${x.lbl ? `<small>${esc(x.lbl)}</small>` : ''}</div>`).join('') : '—'}</td>`).join('') : '';
+  const th = (sl ? '<th>بيع SA</th><th>بيع ياباني</th>' : '') + files.map(f => `<th class="cpv" style="--c:${colorOf(f)}">${esc(fileHead(f))}</th>`).join('') + (many ? '<th>الفرق</th><th>الأرخص عند</th>' : '');
+  const row = (g, ix) => `<tr><td class="cpn">${ix}</td><td class="cpd">${esc(g.desc)}${g.no ? `<small>${esc(g.no)}</small>` : ''}</td>${sells(g.no)}${files.map(f => { const c = g.cells[f.id]; if (!c) return '<td class="cpp">—</td>'; const best = many && g.count > 1 && c.price === g.min; return `<td class="cpp${best ? ' cpb' : ''}" style="--c:${colorOf(f)}">${nf.format(c.price)}</td>`; }).join('')}${many ? `<td class="cpf">${g.count > 1 ? nf.format(g.diff) + `<small>${g.pct.toFixed(0)}%</small>` : '—'}</td><td class="cpw">${g.count > 1 ? g.best.map(id => { const f = files.find(x => x.id === id); return f ? `<i style="--c:${colorOf(f)}"></i>${esc(f.name)}` : ''; }).join(' ') : ''}</td>` : ''}</tr>`;
+  const secs = []; for (let i = 2; i < aoa.length; i++) { const k = aoa.sec ? aoa[i][0] : '', g = aoa.gs[i], last = secs[secs.length - 1]; if (last && last.k === k) last.l.push(g); else secs.push({ k, l: [g] }); }
   const body = secs.map(s => `<section class="cps">${s.k ? `<h3>${esc(s.k)}<span>${s.l.length} صنف</span></h3>` : ''}<table class="cpt"><thead><tr><th class="cpn">#</th><th class="cpd">الصنف</th>${th}</tr></thead><tbody>${s.l.map((g, i) => row(g, i + 1)).join('')}</tbody></table></section>`).join('');
   const lg = files.map(f => `<span class="cpl" style="--c:${colorOf(f)}"><i></i>${esc(f.name)}<b>${(wins[f.id] || 0)}</b></span>`).join('');
   const logo = (document.querySelector('.side .brand') || {}).innerHTML || '';
@@ -431,7 +433,7 @@ const xlInk = hex => { const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i
 function downloadXlsx() {
   if (!window.XLSX) { toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت.'); return; }
   const aoa = exportTable(), ws = XLSX.utils.aoa_to_sheet(aoa), n = files.length, L0 = aoa.lead, lastC = L0 + n + 2, FONT = 'Cairo', thin = c => ({ style: 'thin', color: { rgb: c } });
-  const w = L0 === 2 ? [{ wch: 18 }, { wch: 22 }] : [{ wch: 24 }]; for (let i = 0; i < n; i++) w.push({ wch: 15 }); w.push({ wch: 10 }, { wch: 12 }, { wch: 26 });
+  const w = aoa.sec ? [{ wch: 18 }, { wch: 22 }] : [{ wch: 24 }], isSell = c => aoa.sell && c >= L0 - 2 && c < L0; if (aoa.sell) w.push({ wch: 14 }, { wch: 14 }); for (let i = 0; i < n; i++) w.push({ wch: 15 }); w.push({ wch: 10 }, { wch: 12 }, { wch: 26 });
   ws['!cols'] = w; ws['!autofilter'] = { ref: XLSX.utils.encode_range({ r: 1, c: 0 }, { r: aoa.length - 1, c: lastC }) }; ws['!freeze'] = { xSplit: 0, ySplit: 2 };
     ws['!rows'] = [{ hpt: 24 }, { hpt: 20 }];
   const put = (r, c, sty, z) => { const ref = XLSX.utils.encode_cell({ r, c }); let x = ws[ref]; if (!x) x = ws[ref] = { t: 's', v: '' }; x.s = sty; if (z && typeof x.v === 'number') x.z = z; };
@@ -456,8 +458,9 @@ function downloadXlsx() {
         else if (cell) sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '15181C' } };
       }
       if (c === lastC) sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '0B6B2A' } };
-      if (c < L0) sty.alignment = { ...cen, horizontal: c === 0 && L0 === 2 ? 'right' : 'center' };
-      put(r, c, sty, isPrice || c === lastC - 2 ? '#,##0.00' : (c === lastC - 1 ? '0.0' : undefined));
+      if (c < L0) sty.alignment = { ...cen, horizontal: c === 0 && aoa.sec ? 'right' : 'center' };
+      if (isSell(c)) { sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '15181C' } }; sty.fill = { fgColor: { rgb: 'FBF1F0' } }; }
+      put(r, c, sty, isPrice || isSell(c) || c === lastC - 2 ? '#,##0.00' : (c === lastC - 1 ? '0.0' : undefined));
     }
   }
   ws['!views'] = [{ rightToLeft: true }];
@@ -533,11 +536,14 @@ async function qHdrImg() {
   finally { if (host) host.remove(); if (st) st.remove(); document.body.classList.remove('pq'); }
 }
 async function qXlsx() {
+  const noQ = qNoQty(), np = !!Q.np; /* السعر المُزال من الورقة لا يُكتب في الملف أيضًا */
+  /* أعمدة ما بعد الاسم: الكمية ثم السعر ثم مبالغ الصنف الثلاثة، بحسب ما أُزيل */
+  const vc = (q, p, t) => [...(noQ ? [] : [q]), ...(np ? [] : [p, ...(noQ ? [] : t)])];
   if (!window.XLSX) { toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت.'); return; }
   const { sel } = qTotals(); if (!sel.length) { toast('أضف صنفاً واحداً على الأقل إلى العرض'); return; }
   /* تصميم الملف كورقة العرض: عنوان أحمر، شريط بيانات رمادي، رأس جدول أسود، شريط نيسان (أسود) وتويوتا (أحمر)، أقسام وردية، وصفوف متبادلة اللون */
-  const hasBrand = false /* عمود الماركة ملغى من عرض السعر */, nc = 2 + (hasBrand ? 1 : 0) + (Q.gen ? 1 : 3), aoa = [], merges = [], kinds = [];
-  const COLW = [24, 60, ...(hasBrand ? [16] : []), ...(Q.gen ? [13] : [10, 13, 13])], totPx = COLW.reduce((a, c) => a + Math.round(c * 7 + 5), 0);
+  const hasBrand = false /* عمود الماركة ملغى من عرض السعر */, nc = 2 + (hasBrand ? 1 : 0) + vc(1, 1, QV_COLS).length, aoa = [], merges = [], kinds = [];
+  const COLW = [24, 60, ...(hasBrand ? [16] : []), ...vc(10, 13, [13, 12, 14])], totPx = COLW.reduce((a, c) => a + Math.round(c * 7 + 5), 0);
   const HD = await qHdrImg(), hdH = HD ? Math.round((totPx - 20) * HD.h / HD.w) : 0;
   const FONT = 'Cairo', thin = c => ({ style: 'thin', color: { rgb: c } });
   const push = (row, kind, h) => { aoa.push(row); kinds.push([kind, h || 0]); };
@@ -549,13 +555,13 @@ async function qXlsx() {
   if (qKind()) one(QKIND[qKind()] + '  -  ' + ({ nissan: 'NISSAN', toyota: 'TOYOTA', mixed: 'NISSAN & TOYOTA' }[qKind()]), 'kd', 20);
   one('رقم العرض: ' + (qShownNo() || '-') + '      التاريخ: ' + qDate(Q.date) + (+Q.valid > 0 ? '      صالح حتى: ' + qDate(qEnd()) : ''), 'meta', 22);
   push(Array(nc).fill(''), 'gap', 6);
-  push(['رقم القطعة', 'اسم الصنف', ...(hasBrand ? ['الماركة'] : []), ...(Q.gen ? ['السعر'] : ['الكمية', 'سعر الوحدة', 'الإجمالي'])], 'hdr', 22);
+  push(['رقم القطعة', 'اسم الصنف', ...(hasBrand ? ['الماركة'] : []), ...vc('الكمية', 'السعر', QV_COLS)], 'hdr', 22);
   const hdrRow = aoa.length - 1;
   qSections(sel).forEach(sc => {
     if (sc.banner) one(sc.banner[0] + '   ' + sc.banner[1], 'b-' + sc.kind, 22);
     sc.cats.forEach(([nm, list]) => {
       if (nm) one(nm, 'cat', 18);
-      list.forEach((i, n) => { const q = +i.qty || 0, pr = +i.price || 0; push([i.no || '', i.desc, ...(hasBrand ? [i.brand || ''] : []), ...(Q.gen ? [pr] : [q, pr, q * pr])], 'it' + (n % 2), 0); });
+      list.forEach((i, n) => { const q = +i.qty || 0, pr = +i.price || 0; push([i.no || '', i.desc, ...(hasBrand ? [i.brand || ''] : []), ...vc(q, pr || '', qAmt(i) || ['', '', ''])], 'it' + (n % 2), 0); });
     });
   });
   { const m = qSum(sel); if (m) { push(Array(nc).fill(''), 'gap', 6); m.forEach(([l, v], k) => { push([l, ...Array(nc - 2).fill(''), v], k === 2 ? 'totg' : 'tot', 20); merges.push({ s: { r: aoa.length - 1, c: 0 }, e: { r: aoa.length - 1, c: nc - 2 } }); }); } }
@@ -585,7 +591,7 @@ async function qXlsx() {
   kinds.forEach(([k], r) => { const base = ST[k]; if (!base) return;
     for (let c = 0; c < nc; c++) { const ref = XLSX.utils.encode_cell({ r, c }); let cell = ws[ref]; if (!cell) cell = ws[ref] = { t: 's', v: '' };
       const sty = JSON.parse(JSON.stringify(base));
-      if (k === 'it0' || k === 'it1') { if (c >= numFrom || c === 0 && false) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c === 0) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c >= numFrom && typeof cell.v === 'number') { cell.z = !Q.gen && c === numFrom ? '0' : '#,##0.00'; if (!Q.gen && c === nc - 1) sty.font = { ...sty.font, bold: true }; } }
+      if (k === 'it0' || k === 'it1') { if (c >= numFrom || c === 0 && false) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c === 0) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c >= numFrom && typeof cell.v === 'number') { cell.z = !noQ && c === numFrom ? '0' : '#,##0.00'; if (!noQ && !np && c === nc - 1) sty.font = { ...sty.font, bold: true }; } }
       if (k.startsWith('tot') && c === nc - 1) { cell.z = '#,##0.00'; sty.alignment = { ...sty.alignment, horizontal: 'center' }; }
       cell.s = sty; } });
   ws['!views'] = [{ rightToLeft: true }]; ws['!freeze'] = { xSplit: 0, ySplit: hdrRow + 1 };

@@ -309,14 +309,15 @@ const sTxt = (a, b) => (!a) - (!b) || String(a || '').localeCompare(String(b || 
 const sOpts = (date, ...more) => [['new', 'الأحدث', (a, b) => date(b) - date(a)], ['old', 'الأقدم', (a, b) => date(a) - date(b)], ...more];
 const sNum = (id, label, get) => [id, label, (a, b) => (+get(b) || 0) - (+get(a) || 0)], sName = (id, label, get) => [id, label, (a, b) => sTxt(get(a), get(b))];
 const SORTS = {};
-function sortApply(key, list, opts, redraw) { SORTS[key] = { opts, redraw }; const o = opts.find(x => x[0] === SORT[key]) || opts[0]; return list.slice().sort(o[2]); }
-const sortBtn = key => `<button type="button" class="btn sm srt" data-srt="${key}" aria-label="ترتيب" title="ترتيب"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M8 4L4 8M8 4l4 4M16 4v16M16 20l-4-4M16 20l4-4"/></svg></button>`;
+function sortApply(key, list, opts, redraw) { SORTS[key] = { opts, redraw }; const o = sCur(key); queueMicrotask(() => document.querySelectorAll(`[data-srt="${key}"] .srt-t`).forEach(t => { t.textContent = o[1]; })); return list.slice().sort(o[2]); }
+const sCur = key => SORTS[key] && (SORTS[key].opts.find(x => x[0] === SORT[key]) || SORTS[key].opts[0]);
+const sortBtn = key => `<button type="button" class="btn sm srt" data-srt="${key}" aria-label="ترتيب" title="ترتيب"><span class="srt-t">${(sCur(key) || [0, 'ترتيب'])[1]}</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M8 4L4 8M8 4l4 4M16 4v16M16 20l-4-4M16 20l4-4"/></svg></button>`;
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-srt]'); if (!b) return;
   const key = b.dataset.srt, S = SORTS[key]; if (!S) return;
   let d = document.getElementById('srt-d');
   if (!d) { d = document.createElement('dialog'); d.id = 'srt-d'; d.style.width = 'min(300px,calc(100% - 48px))'; document.body.appendChild(d); }
-  const cur = S.opts.some(o => o[0] === SORT[key]) ? SORT[key] : S.opts[0][0];
+  const cur = sCur(key)[0];
   d.innerHTML = `<div class="h"><b>ترتيب</b><button type="button" class="btn sm" data-srtx="1">إغلاق</button></div><div class="b srt-l">${S.opts.map(o => `<button type="button" class="btn${o[0] === cur ? ' primary' : ''}" data-srtv="${o[0]}">${o[1]}</button>`).join('')}</div>`;
   d.onclick = ev => { const v = ev.target.closest('[data-srtv]'); if (v) { SORT[key] = v.dataset.srtv; d.close(); S.redraw(); } else if (ev.target === d || ev.target.closest('[data-srtx]')) d.close(); };
   d.showModal();

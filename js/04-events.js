@@ -96,12 +96,13 @@ document.addEventListener('change', e => {
 function exportTable() {
   const { rows } = resultsData();
   /* بلا أسماء أصناف: الرقم هو المرجع. الترتيب: القسم ثم رقم الصنف (الأرقام قبل الحروف) */
-  const flat = !!ui.flat && !ui.dls, lead = flat ? 1 : 2, head1 = [...Array(lead).fill(''), ...files.map(f => f.name), '', '', ''], head2 = [...(flat ? [] : ['القسم']), 'رقم الصنف', ...files.map(() => 'السعر'), 'الفرق', 'نسبة الفرق %', 'الأرخص عند'];
+  const flat = !!ui.flat && !ui.dls, sell = sellOn(), sec = !flat, lead = (sec ? 2 : 1) + (sell ? 2 : 0), head1 = [...Array(lead).fill(''), ...files.map(f => f.name), '', '', ''], head2 = [...(flat ? [] : ['القسم']), 'رقم الصنف', ...(sell ? ['SA', 'ياباني'] : []), ...files.map(() => 'السعر'), 'الفرق', 'نسبة الفرق %', 'الأرخص عند'];
   const aoa = [head1, head2]; aoa.gs = [null, null]; const nk = g => partKey(g.no), pc = new Intl.Collator('en', { numeric: false, sensitivity: 'base' });
   const cmp = (a, b) => { const x = nk(a), y = nk(b); if (!x !== !y) return x ? -1 : 1; const dx = /^\d/.test(x), dy = /^\d/.test(y); if (dx !== dy) return dx ? -1 : 1; return pc.compare(x, y); };
-  const put = (k, g) => { aoa.gs.push(g); aoa.push([...(flat ? [] : [dlName(k)]), g.no || '', ...files.map(f => { const x = g.cells[f.id]; return x ? x.price : ''; }), g.count > 1 ? g.diff : '', g.count > 1 ? +g.pct.toFixed(1) : '', g.count > 1 ? g.best.map(id => (files.find(f => f.id === id) || {}).name || '').join('، ') : '']); };
+  const put = (k, g) => { aoa.gs.push(g); aoa.push([...(flat ? [] : [dlName(k)]), g.no || '', ...(sell ? sellVals(g.no) : []), ...files.map(f => { const x = g.cells[f.id]; return x ? x.price : ''; }), g.count > 1 ? g.diff : '', g.count > 1 ? +g.pct.toFixed(1) : '', g.count > 1 ? g.best.map(id => (files.find(f => f.id === id) || {}).name || '').join('، ') : '']); };
   if (flat) [...rows].sort(cmp).forEach(g => put('', g)); /* العرض بلا أقسام: قائمة واحدة مرتبة بالرقم وبلا عمود القسم */
   else groupCats(rows).filter(([k]) => !ui.dls || ui.dls.has(k)).sort((a, b) => (a[0] === 'أخرى') - (b[0] === 'أخرى') || dlName(a[0]).localeCompare(dlName(b[0]), 'ar')).forEach(([k, list]) => [...list].sort(cmp).forEach(g => put(k, g)));
-  aoa.lead = lead;
+  if (sell) head1[lead - 2] = head1[lead - 1] = 'سعر البيع';
+  aoa.lead = lead; aoa.sec = sec; aoa.sell = sell; /* lead: الأعمدة قبل الموردين، sec: فيها عمود القسم، sell: فيها عمودا البيع */
   return aoa;
 }

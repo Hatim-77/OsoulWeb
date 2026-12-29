@@ -368,9 +368,9 @@ function viewResults() {
     }).join('');
     const cls = g.pct >= 30 ? 'hi' : (g.pct >= 10 ? 'mid' : 'lo');
     const names = g.best.map(id => files.find(f => f.id === id)).filter(Boolean).map(f => `<span class="bn" style="--c:${colorOf(f)}"><span class="dot"></span>${esc(f.name)}</span>`).join('');
-    return `<tr><td><div title="${esc(g.desc)}"><span class="sn">${ix + 1}</span>${esc(g.desc)}</div>${g.no ? `<div class="no"${g.nos && g.nos.size > 1 ? ` title="${esc([...g.nos].join(' | '))}"` : ''}>${esc(g.no)}</div>` : ''}${stkBadge(g.no)}${pwAlt(g)}</td>${cells}${files.length > 1 ? `<td class="diff">${g.count > 1 ? `<b>${nf.format(g.diff)}</b> <span class="chip ${cls}">${g.pct.toFixed(0)}%</span>` : '<span class="mut">—</span>'}</td><td>${g.count > 1 ? names : '<span class="mut">—</span>'}</td>` : ''}</tr>`;
+    return `<tr><td><div title="${esc(g.desc)}"><span class="sn">${ix + 1}</span>${esc(g.desc)}</div>${g.no ? `<div class="no"${g.nos && g.nos.size > 1 ? ` title="${esc([...g.nos].join(' | '))}"` : ''}>${esc(g.no)}</div>` : ''}${stkBadge(g.no)}${pwAlt(g)}</td>${sellCells(g.no)}${cells}${files.length > 1 ? `<td class="diff">${g.count > 1 ? `<b>${nf.format(g.diff)}</b> <span class="chip ${cls}">${g.pct.toFixed(0)}%</span>` : '<span class="mut">—</span>'}</td><td>${g.count > 1 ? names : '<span class="mut">—</span>'}</td>` : ''}</tr>`;
   };
-  const thead = `<thead><tr><th>الصنف</th>${head}${files.length > 1 ? '<th>الفرق</th><th>الأرخص عند</th>' : ''}</tr></thead>`;
+  const thead = `<thead><tr><th>الصنف</th>${sellHead()}${head}${files.length > 1 ? '<th>الفرق</th><th>الأرخص عند</th>' : ''}</tr></thead>`;
   /* تجميع الأصناف في أقسام: قسم لكل نوع، مغلق افتراضياً */
   const FLAT = 'قائمة المقارنة (كل الأصناف)', order = ui.flat ? (rows.length ? [[FLAT, groupCats(rows).flatMap(([, l]) => l)]] : []) : groupCats(rows);
   const searching = !!ui.q.trim();
@@ -418,14 +418,17 @@ const REST = { tok: 0, map: new Map(), row: null };
 function fillRest(tok) {
   if (tok !== REST.tok) return;
   let more = false;
+  /* تُضاف الصفوف القريبة مما يظهر على الشاشة فقط، والباقي عند النزول إليه: إضافة آلاف الصفوف دفعة بعد دفعة تُبطئ التمرير */
   document.querySelectorAll('#res tbody[data-rest]').forEach(tb => {
-    const list = REST.map.get(tb.dataset.rest); if (!list) return;
+    const list = REST.map.get(tb.dataset.rest); if (!list || tb.getBoundingClientRect().bottom > innerHeight * 4) return;
     const from = tb.rows.length; if (from >= list.length) { tb.removeAttribute('data-rest'); return; }
     tb.insertAdjacentHTML('beforeend', list.slice(from, from + 120).map((g, k) => REST.row(g, from + k)).join(''));
     if (from + 120 >= list.length) tb.removeAttribute('data-rest'); else more = true;
   });
   if (more) setTimeout(fillRest, 16, tok);
 }
+let restT = 0;
+document.addEventListener('scroll', () => { if (!restT && REST.map.size) restT = setTimeout(() => { restT = 0; fillRest(REST.tok); }, 60); }, { passive: true, capture: true });
 function refreshResults() { const r = $('#res'); if (r) r.innerHTML = viewResults(); const q = $('#q'); }
 
 /* ---------- إضافة الملفات ---------- */

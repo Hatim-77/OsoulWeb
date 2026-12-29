@@ -76,12 +76,43 @@ function stkBadge(no) {
 }
 /* تفاصيل الكمية: بطاقة بتصميم البرنامج فيها كل صنف طابق الرقم (رقمه واسمه وكميته)، بالضغط أو بمرور المؤشر */
 const stkTip = no => `data-stkno="${esc(no)}" role="button" tabindex="0" aria-haspopup="dialog"`;
-let stkPopEl = null, stkPopFor = null, stkPopPin = false;
-function stkPopHide() { if (stkPopEl) stkPopEl.remove(); stkPopEl = stkPopFor = null; stkPopPin = false; }
+let stkPopEl = null, stkPopFor = null, stkPopPin = false, stkPopT = 0;
+/* داخل أصناف العرض: كل جودة زر يضعها مكان الصنف في نفس السطر وبنفس الكمية، و«تراجع» يعيد السابق */
+const stkNo = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+/* سعر الجودة نفسها: سعر بيعها في النظام المحاسبي أولًا، ثم المعروف لنفس رقمها في قاعدة القطع. صفر = غير معروف */
+let stkDb = null; /* فهرس قاعدة القطع برقمها: يُبنى مرة واحدة حتى لا يُبحث فيها خطيًا مع كل صف */
+function stkSell(x) { const nn = stkNo(x.part_no), a = qdbStock().by.get(nn); if (a && a.price) return +a.price; const l = qdbInit(); if (!stkDb || stkDb.src !== l) { stkDb = { src: l, map: new Map() }; l.forEach(i => { if (i.price > 0 && !stkDb.map.has(i.nn)) stkDb.map.set(i.nn, +i.price); }); } return stkDb.map.get(nn) || 0; }
+/* عمودا سعر البيع في جداول المقارنة (بعد اسم الصنف): SA لساكا، ثم ياباني (وأي جودة أخرى تُسمّى تحت سعرها). لا يظهران إن لم يُحمَّل المخزون */
+const sellOn = () => stkOn() && STK.loaded && STK.items.length > 0;
+const sellHead = () => sellOn() ? '<th class="sell" title="سعر بيع ساكا">SA</th><th class="sell" title="سعر البيع للجودة الأخرى">ياباني</th>' : '';
+/* أسعار البيع لرقم: [ساكا، غيرها]. مصدر واحد للجدول وExcel والطباعة */
+function sellOf(no) {
+  const g = [[], []];
+  stkOf(no).forEach(i => {
+    const price = stkSell(i); if (!price) return;
+    const o = originOf({ desc: i.name || '', no: i.part_no }), k = o.startsWith('ساكا') ? 0 : 1, og = o.replace(/^ساكا\s*/, '').replace(/#/g, '').trim(), lbl = k === 1 && og === 'ياباني' ? '' : og;
+    const same = g[k].find(x => x.price === price && x.lbl === lbl); /* نفس الجودة بنفس السعر سطر واحد */
+    if (same) same.no += ' · ' + i.part_no; else g[k].push({ price, lbl, no: i.part_no });
+  });
+  return g;
+}
+const sellCells = no => !sellOn() ? '' : sellOf(no).map(l => `<td class="sell">${l.length ? l.map(x => `<div title="${esc(x.no)}"><b>${qNum.format(x.price)}</b>${x.lbl ? `<small>${esc(x.lbl)}</small>` : ''}</div>`).join('') : '<span class="mut">—</span>'}</td>`).join('');
+/* خانتا Excel: رقم إن كان السعر واحدًا بلا وصف، ونص إن تعددت الجودات */
+const sellVals = no => sellOf(no).map(l => !l.length ? '' : l.length === 1 && !l[0].lbl ? l[0].price : l.map(x => qNum.format(x.price) + (x.lbl ? ' ' + x.lbl : '')).join('\n'));
+function stkPopUse(rowId, x) {
+  const it = Q.items.find(i => String(i.id) === rowId); if (!it || Q.items.some(i => stkNo(i.no) === stkNo(x.part_no))) return;
+  const nn = stkNo(x.part_no), hit = qdbInit().find(d => d.nn === nn);
+  qSnap(); Object.assign(it, { no: x.part_no, desc: x.name || (hit && hit.desc) || it.desc, price: stkSell(x), on: true /* لا يبقى سعر الجودة السابقة */ });
+  stkPopHide(); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); toast('استُبدلت الجودة. للتراجع اضغط «تراجع»');
+}
+function stkPopHide() { clearTimeout(stkPopT); if (stkPopEl) stkPopEl.remove(); stkPopEl = stkPopFor = null; stkPopPin = false; }
 function stkPopShow(b) {
   stkPopHide(); const l = stkOf(b.dataset.stkno); if (!l.length) return;
   const p = document.createElement('div'); p.className = 'stkpop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'تفاصيل المخزون');
-  p.innerHTML = l.map(i => `<div class="r"><div><bdi dir="ltr">${esc(i.part_no)}</bdi>${i.name ? `<small>${esc(i.name)}</small>` : ''}</div><b>${stkNf(i.qty)}</b></div>`).join('');
+  const tr = b.closest('#q-rows tr[data-id]'), has = tr ? new Set(Q.items.map(i => stkNo(i.no))) : null, row = tr && Q.items.find(i => String(i.id) === tr.dataset.id), cur = row ? stkNo(row.no) : '';
+  p.innerHTML = l.map((i, k) => { const t = tr ? 'button' : 'div', inQ = has && has.has(stkNo(i.part_no)); return `<${t} class="r"${tr ? ` type="button" data-k="${k}"${inQ ? ' disabled' : ''}` : ''}><div><bdi dir="ltr">${esc(i.part_no)}</bdi>${i.name ? `<small>${esc(i.name)}</small>` : ''}</div>${tr ? `<em>المتوفر<b>${stkNf(i.qty)}</b></em><em>السعر<b>${stkSell(i) ? qNum.format(stkSell(i)) : '—'}</b></em>` : `<b>${stkNf(i.qty)}</b>`}${tr ? `<span>${stkNo(i.part_no) === cur ? 'الحالي' : inQ ? 'في العرض' : 'اختيار'}</span>` : ''}</${t}>`; }).join('');
+  if (tr) p.addEventListener('click', e => { const r = e.target.closest('[data-k]'); if (r) stkPopUse(tr.dataset.id, l[+r.dataset.k]); });
+  p.addEventListener('pointerenter', () => clearTimeout(stkPopT)); p.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !stkPopPin) stkPopLater(); });
   (b.closest('dialog') || document.body).appendChild(p); /* داخل النافذة المفتوحة حتى لا تختفي خلفها */
   const r = b.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
   const x = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)), y = r.bottom + 6 + h > innerHeight - 8 ? Math.max(8, r.top - h - 6) : r.bottom + 6;
@@ -96,10 +127,11 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation(); /* لا يفعّل الصف أو الزر الذي يحويه */
   if (stkPopFor === b && stkPopPin) stkPopHide(); else { stkPopShow(b); stkPopPin = true; }
 }, true);
-document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = stkAt(e); if (b && b !== stkPopFor && !stkPopPin) stkPopShow(b); });
-document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && !stkPopPin && stkPopFor && stkAt(e) === stkPopFor && !stkPopFor.contains(e.relatedTarget)) stkPopHide(); });
+const stkPopLater = () => { clearTimeout(stkPopT); stkPopT = setTimeout(stkPopHide, 280); }; /* مهلة قصيرة ليصل المؤشر من الشارة إلى البطاقة */
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = stkAt(e); if (!b) return; clearTimeout(stkPopT); if (b !== stkPopFor && !stkPopPin) stkPopShow(b); });
+document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && !stkPopPin && stkPopFor && stkAt(e) === stkPopFor && !stkPopFor.contains(e.relatedTarget)) stkPopLater(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && stkPopEl) { e.preventDefault(); stkPopHide(); } else if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.stkno) { e.preventDefault(); e.target.click(); } }, true);
-window.addEventListener('scroll', () => { if (stkPopEl) stkPopHide(); }, { passive: true, capture: true });
+window.addEventListener('scroll', e => { if (stkPopEl && e.target !== stkPopEl) stkPopHide(); }, { passive: true, capture: true });
 async function stkLoad(force) {
   if (!stkOn() || STK.loading || (STK.loaded && !force)) return;
   if (!force && STK.tried && Date.now() - STK.tried < 30000) return;
