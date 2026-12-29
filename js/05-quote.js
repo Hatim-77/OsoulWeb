@@ -4,11 +4,11 @@ const QKEY = 'usool-quote-v1', QTERMS = 'الأسعار بالريال السع�
 const qToday = () => new Date().toISOString().slice(0, 10);
 let Q = (() => { let v = null; try { v = JSON.parse(localStorage.getItem(QKEY)); } catch (e) { } return Object.assign({ seq: 0, no: '', date: qToday(), valid: 7, cust: '', phone: '', cvat: '', notes: QTERMS, vat: true, gen: false, logos: {}, disc: 0, sortKey: 'name-asc', items: [], q: '', co: { phone: '', addr: '', email: '', vat: '', cr: '' } }, v || {}); })();
 if (!Q.logos) Q.logos = {};
-Q.gen = true; /* عرض عام دائماً: قائمة أسعار بلا عميل ولا كميات */
 /* العميل ونوع البيع لا يبقيان من الجلسة السابقة: تبدأ صفحة عرض السعر بخانة عميل فارغة وبنوع بيع «آجل» */
 const qCustClear = () => { Q.cust = ''; Q.custId = ''; Q.custNo = ''; Q.cphone = ''; Q.caddr = ''; Q.cvat = ''; Q.asasNo = ''; Q.cash = false; };
 /* العرض العام وعرض العميل مسودتان منفصلتان: المعروضة في Q والأخرى محفوظة كاملة في Q.alt، والتبديل بينهما لا يحفظ ولا يمسح شيئًا */
 if (Q.mode !== 'cust') Q.mode = 'gen';
+Q.gen = Q.mode !== 'cust'; /* العرض العام قائمة أسعار بلا كميات، وعرض العميل بكمياته */
 const Q_OWN = ['items', 'no', 'date', 'cust', 'custId', 'custNo', 'cphone', 'caddr', 'cvat', 'asasNo', 'cash', 'kind', 'na', 'split', 'flat', 'disc', 'q'];
 let qUndoAlt = [];
 function qSwitch(v) {

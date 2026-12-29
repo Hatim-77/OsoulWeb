@@ -123,16 +123,34 @@ async function ofBook(btn, id, no) {
 /* ---------- إلغاء الحجز أو عرض السعر في أساس مع سبب إلزامي وأرشفة (الدالة asas-docs؛ للمالك فقط) ---------- */
 const RSN_DOC = ['العميل ألغى الطلب', 'العميل وجد سعرًا أفضل', 'العميل لم يستلم في الموعد', 'البضاعة غير متوفرة', 'خطأ في الصنف أو الكمية', 'تكرار المستند'];
 let docBusy = false;
+const docDel = (type, id, reason) => cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'cancel', type, id: String(id), reason }) });
+/* إلغاء الحجز يُلغي عرض السعر المرتبط معه: يُقرأ رقمه قبل الحذف، فبعده لا يمكن قراءة الحجز */
+async function bookingOfferId(id) {
+  const r = await dgCall('asas-read', { action: 'get', path: `/internalBooked/${id}/orignal-data-with-details-and-specific-show-data`, sample: 1 }), d = r && r.body && r.body.data;
+  if (!d) throw new Error('no booking data');
+  return dgVal(d, 'offerPriceId') || 0;
+}
 async function docCancel(type, id, no) {
-  if (docBusy) return; const nm = type === 'booking' ? 'الحجز' : 'عرض السعر';
-  const reason = await rsnAsk('إلغاء ' + nm + ' رقم ' + no, 'سيُحذف ' + nm + ' من أساس نهائيًا، وتُحفظ نسخة كاملة منه في «أرشيف الإلغاء» مع السبب. اختر سبب الإلغاء.', RSN_DOC, 'إلغاء وحذف من أساس');
-  if (!reason) return; docBusy = true; toast('جارٍ الإلغاء والحذف من أساس…');
+  if (docBusy) return; docBusy = true;
+  const bk = type === 'booking', nm = bk ? 'الحجز' : 'عرض السعر';
   try {
-    await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'cancel', type, id: String(id), reason }) });
-    toast('تم إلغاء ' + nm + ' وحُذف من أساس وحُفظ في الأرشيف'); AR.loaded = false;
-    if (type === 'booking') { BK.loaded = false; if (page === 'asas-book') $('#hist').innerHTML = viewAsasBook(); } else { OF.loaded = false; if (page === 'asas-offer') $('#hist').innerHTML = viewAsasOffer(); }
+    let offerId = 0;
+    if (bk) {
+      toast('جارٍ التحقق من عرض السعر المرتبط…');
+      try { offerId = await bookingOfferId(id); } catch (e) { toast('تعذّرت قراءة عرض السعر المرتبط، فلم يُلغَ شيء.'); return; }
+    }
+    const reason = await rsnAsk('إلغاء ' + nm + ' رقم ' + no, offerId ? 'سيُحذف الحجز وعرض السعر المرتبط به من أساس نهائيًا. اختر سبب الإلغاء.' : 'سيُحذف ' + nm + ' من أساس نهائيًا، وتُحفظ نسخة كاملة منه في «أرشيف الإلغاء» مع السبب. اختر سبب الإلغاء.', RSN_DOC, 'إلغاء وحذف من أساس');
+    if (!reason) return;
+    toast('جارٍ الإلغاء والحذف من أساس…');
+    await docDel(type, id, reason);
+    let left = '';
+    if (offerId) { try { await docDel('offer', offerId, reason); } catch (e) { left = (e && e.message) || 'تعذّر التنفيذ'; } }
+    AR.loaded = false; if (bk) BK.loaded = false; if (!bk || offerId) OF.loaded = false;
+    if (bk && page === 'asas-book') $('#hist').innerHTML = viewAsasBook(); else if (page === 'asas-offer') $('#hist').innerHTML = viewAsasOffer();
+    if (left) await uiConfirm('أُلغي الحجز ولم يُلغَ عرض السعر', left, 'حسنًا');
+    else toast(offerId ? 'أُلغي الحجز وعرض السعر وحُفظا في الأرشيف' : 'تم إلغاء ' + nm + ' وحُذف من أساس وحُفظ في الأرشيف');
   } catch (e) { toast('تعذّر الإلغاء: ' + ((e && e.message) || '')); }
-  docBusy = false;
+  finally { docBusy = false; }
 }
 /* ===== «اعتمد»: إنشاء عرض سعر (أو عرض سعر ثم حجز بضاعة) في أساس من صفحة «إنشاء عرض سعر». لا يُنفَّذ شيء في أساس إلا بضغط الموظف «اعتمد» في الحوار. العميل من أساس ولا يُنشأ عميل جديد، ونوع السعر 1 فقط ===== */
 const APV = { refs: null, refsAt: 0, def: null, busy: false, S: null };
