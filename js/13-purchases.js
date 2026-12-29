@@ -153,7 +153,7 @@ async function puAsasPush(g, amt) {
     /* الإجمالي يُحسب هنا بالقاعدة نفسها في الخادم (الضريبة لكل سطر مقرّبة لخانتين)، والخادم يرفض الإنشاء إن لم يطابقه، فلا حاجة إلى طلب معاينة منفصل يؤخّر الاعتماد */
     const r2 = v => Math.round(v * 100) / 100, bf = D.lines.reduce((a, l) => a + l.quantity * l.price, 0), tx = D.lines.reduce((a, l) => a + r2(l.quantity * l.price * vr / 100), 0);
     const T = { beforeTax: r2(bf), tax: r2(tx), total: r2(bf + tx) }, df = Math.abs(amt - T.total);
-    if (!(T.total > 0) || df > 0.05) return puAsasFail('تعذّر الاعتماد: الإجمالي لا يطابق', `<p class="note">إجمالي الأصناف بعد الضريبة <b>${stkNf(T.total || 0)}</b> يختلف عن إجمالي الفاتورة المُدخل <b>${stkNf(amt)}</b> بمقدار ${stkNf(df)}. راجع الأسعار: يجب أن تكون قبل الضريبة.</p>`);
+    if (!(T.total > 0) || df > 0.05) return puAsasFail('تعذّر الاعتماد: الإجمالي لا يطابق', `<p class="note">إجمالي الأصناف <b>${stkNf(T.total || 0)}</b> يختلف عن إجمالي الفاتورة المُدخل <b>${stkNf(amt)}</b> بمقدار ${stkNf(df)}. راجع الأسعار: يجب أن تكون قبل الضريبة.</p>`);
     const key = puKey(D, T.total);
     if (INP.asas && INP.asas.key === key) return INP.asas.res; /* أُنشئت في أساس وتعذّر الحفظ عندنا: لا إنشاء ثانٍ */
     puDlg('<div class="b" style="padding:18px"><p class="mut" role="status" style="margin:0">جارٍ إنشاء الفاتورة في أساس…</p></div>');

@@ -106,12 +106,13 @@ function dgVal(v, k, d = 0) { v = dgUw(v); if (v && typeof v === 'object' && d <
 /* الرفض 403: سبب الخادم إن كان عربيًا (مثل «الكتابة غير مفعّلة»)، وإلا فنقص صلاحية */
 const dgErr = e => { const m = String((e && e.message) || ''); return esc(e && e.status === 403 && !/[\u0600-\u06FF]/.test(m) ? 'ليس لحسابك صلاحية لهذا الإجراء.' : m || 'تعذّر التنفيذ'); };
 function dgItemsOf(v, d = 0) { v = dgUw(v); if (Array.isArray(v)) return v.length && v[0] && typeof v[0] === 'object' && 'itemId' in v[0] ? v : []; if (v && typeof v === 'object' && d < 7) for (const x of Object.values(v)) { const r = dgItemsOf(x, d + 1); if (r.length) return r; } return []; }
-const AR = { err: '', rows: [], loaded: false, loading: false, q: '', f: 'all' };
+/* أرشيف الإلغاء للحجوزات وحدها؛ عروض الأسعار تُحذف بلا أرشفة */
+const AR = { err: '', rows: [], loaded: false, loading: false, q: '' };
 /* «ألغاه» يظهر باسم صاحب الحساب لا ببريده */
 const arWho = em => (AR.names && AR.names[String(em || '').toLowerCase()]) || String(em || '').split('@')[0];
 async function arLoad() {
   if (AR.loading) return; AR.loading = true; AR.err = '';
-  try { const r = await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'archive-list' }) }); AR.rows = Array.isArray(r && r.rows) ? r.rows : []; AR.loaded = true;
+  try { const r = await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'archive-list' }) }); AR.rows = (Array.isArray(r && r.rows) ? r.rows : []).filter(x => x.doc_type === 'booking'); AR.loaded = true;
     try { AR.names = Object.fromEntries((await cloud.http('/rest/v1/app_users?select=email,name') || []).filter(u => u.email && u.name).map(u => [u.email.toLowerCase(), u.name])); } catch (e) { } }
   catch (e) { AR.err = e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : 'تعذر جلب الأرشيف: ' + ((e && e.message) || ''); }
   AR.loading = false; if (page !== 'asas-arch') return; $('#hist').innerHTML = viewAsasArch(); arFill();
@@ -121,22 +122,21 @@ function arRows() {
   const q = AR.q.trim().toLowerCase(); let n = 0, html = '';
   const list = sortApply('ar', AR.rows, sOpts(r => Date.parse(r.created_at) || 0, sNum('total', 'الإجمالي', r => r.total), sName('by', 'اسم الموظف', r => arWho(r.by_email))), () => arFill());
   for (const r of list) {
-    if (AR.f !== 'all' && r.doc_type !== AR.f) continue;
     if (q && !qHas((r.doc_no || '') + ' ' + (r.customer || '') + ' ' + (r.reason || '') + ' ' + arWho(r.by_email) + ' ' + (r.by_email || ''), q)) continue;
     n++; const st = arSt[r.state] || ['?', '#eee', '#444'];
-    html += `<tr><td>${r.doc_type === 'booking' ? 'حجز' : 'عرض سعر'}</td><td>${esc(r.doc_no || '')}</td><td>${esc(r.customer || '')}</td><td>${r.total == null ? '<span class="mut">—</span>' : stkNf(r.total)}</td><td>${esc(r.reason || '')}</td><td>${esc(arWho(r.by_email))}</td><td>${esc(bkDt(r.created_at))}</td><td><span class="asb" style="background:${st[1]};color:${st[2]}">${st[0]}</span>${r.error ? `<div class="no">${esc(r.error)}</div>` : ''}</td><td><button class="btn sm" data-ar="view" data-id="${r.id}">التفاصيل</button></td></tr>`;
+    html += `<tr><td>${esc(r.doc_no || '')}</td><td>${esc(r.customer || '')}</td><td>${r.total == null ? '<span class="mut">—</span>' : stkNf(r.total)}</td><td>${esc(r.reason || '')}</td><td>${esc(arWho(r.by_email))}</td><td>${esc(bkDt(r.created_at))}</td><td><span class="asb" style="background:${st[1]};color:${st[2]}">${st[0]}</span>${r.error ? `<div class="no">${esc(r.error)}</div>` : ''}</td><td><button class="btn sm" data-ar="view" data-id="${r.id}">التفاصيل</button></td></tr>`;
   }
   return { html, n };
 }
 function arFill() {
   const t = document.getElementById('ar-body'); if (!t) return; const r = arRows();
-  t.innerHTML = r.html || '<tr><td colspan="9" class="mut">لا توجد سجلات مطابقة.</td></tr>';
+  t.innerHTML = r.html || '<tr><td colspan="8" class="mut">لا توجد سجلات مطابقة.</td></tr>';
   const c = document.getElementById('ar-cnt'); if (c) c.textContent = r.n + ' سجل';
 }
 function arTop() {
   const ok = AR.rows.filter(r => r.state === 'deleted'), by = {}; ok.forEach(r => { by[r.reason] = (by[r.reason] || 0) + 1; });
   const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = top.length ? top[0][1] : 1, val = ok.reduce((s, r) => s + (+r.total || 0), 0);
-  return `<div class="stk-sum"><div><span>المستندات الملغاة</span><b>${ok.length}</b></div><div><span>حجوزات</span><b>${ok.filter(r => r.doc_type === 'booking').length}</b></div><div><span>عروض أسعار</span><b>${ok.filter(r => r.doc_type === 'offer').length}</b></div><div><span>قيمتها (شاملة الضريبة)</span><b>${stkNf(val)}</b></div><div><span>لم تُحذف من أساس</span><b class="${AR.rows.some(r => r.state === 'delete_failed') ? 'stk0' : ''}">${AR.rows.filter(r => r.state === 'delete_failed').length}</b></div></div>
+  return `<div class="stk-sum"><div><span>الحجوزات الملغاة</span><b>${ok.length}</b></div><div><span>إجمالي قيمتها</span><b>${stkNf(val)}</b></div><div><span>لم تُحذف من أساس</span><b class="${AR.rows.some(r => r.state === 'delete_failed') ? 'stk0' : ''}">${AR.rows.filter(r => r.state === 'delete_failed').length}</b></div></div>
   ${top.length ? `<h3 style="margin:14px 0 6px">أكثر أسباب الإلغاء</h3><div>${top.map(([k, v]) => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="min-width:190px">${esc(k)}</span><i style="display:block;height:10px;border-radius:5px;background:var(--accent-fill);width:${Math.max(6, Math.round(v / mx * 220))}px"></i><b>${v}</b></div>`).join('')}</div>` : ''}`;
 }
 function viewAsasArch() {
@@ -144,11 +144,10 @@ function viewAsasArch() {
   if (!asasExec()) return head + '<p class="note">لا تملك صلاحية هذا القسم.</p>';
   if (AR.err) return head + `<p class="note">${esc(AR.err)}</p><button class="btn" data-ar="reload">إعادة المحاولة</button>`;
   if (!AR.loaded) { arLoad(); return head + '<p class="sub">جارٍ جلب الأرشيف…</p>'; }
-  return head + `<p class="sub">كل حجز أو عرض سعر يُلغى من التطبيق يُحفظ هنا بنسخة كاملة وسبب، ثم يُحذف من أساس. <button class="btn sm" data-ar="reload">تحديث</button></p>${arTop()}
-  <div class="tool"><div class="grow"><input id="ar-q" type="search" placeholder="ابحث برقم المستند أو العميل أو السبب" autocomplete="off" value="${esc(AR.q)}" aria-label="بحث في الأرشيف"></div>${sortBtn('ar')}</div>
-  <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['booking', 'حجوزات'], ['offer', 'عروض أسعار']].map(x => `<button type="button" data-ar="f" data-v="${x[0]}" class="${AR.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  return head + `<p class="sub"><button class="btn sm" data-ar="reload">تحديث</button></p>${arTop()}
+  <div class="tool"><div class="grow"><input id="ar-q" type="search" placeholder="ابحث برقم الحجز أو العميل أو السبب" autocomplete="off" value="${esc(AR.q)}" aria-label="بحث في الأرشيف"></div>${sortBtn('ar')}</div>
   <p class="mut" style="margin:8px 2px" id="ar-cnt"></p>
-  <div class="tw"><table class="cu-t"><thead><tr><th>النوع</th><th>الرقم</th><th>العميل</th><th>الإجمالي</th><th>السبب</th><th>ألغاه</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody id="ar-body"></tbody></table></div>`;
+  <div class="tw"><table class="cu-t"><thead><tr><th>الرقم</th><th>العميل</th><th>الإجمالي</th><th>السبب</th><th>ألغاه</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody id="ar-body"></tbody></table></div>`;
 }
 const DOC_COLS = [['itemNo', 'رقم الصنف'], ['itemName', 'الاسم'], ['warehouseName', 'المستودع'], ['unitName', 'الوحدة'], ['quantity', 'الكمية'], ['price', 'السعر'], ['discount', 'الخصم'], ['taxValue', 'الضريبة']];
 async function asDocView(type, id, no) {
@@ -161,7 +160,7 @@ async function asDocView(type, id, no) {
     const cust = (h.customer && h.customer.name) || h.customerName || row.customer || '—';
     const nn = v => (v == null ? 0 : +v || 0), tax = it.reduce((q, x) => q + nn(x.taxValue), 0);
     const tot = h.amountTotal != null ? nn(h.amountTotal) : it.reduce((q, x) => q + nn(x.price) * nn(x.quantity) - nn(x.discount), 0) + tax, pre = tot - tax;
-    const dtot = `<div class="stk-sum" style="margin-top:12px"><div><span>الإجمالي قبل الضريبة</span><b>${stkNf(pre)}</b></div><div><span>إجمالي الضريبة</span><b>${stkNf(tax)}</b></div><div><span>الإجمالي مع الضريبة</span><b>${stkNf(tot)}</b></div></div>`;
+    const dtot = `<div class="stk-sum" style="margin-top:12px"><div><span>المجموع قبل الضريبة</span><b>${stkNf(pre)}</b></div><div><span>إجمالي الضريبة</span><b>${stkNf(tax)}</b></div><div><span>الإجمالي</span><b>${stkNf(tot)}</b></div></div>`;
     let cols = DOC_COLS.filter(c => it.some(x => x && x[c[0]] != null));
     if (!cols.length && it.length) cols = Object.keys(it[0]).filter(k => it[0][k] === null || typeof it[0][k] !== 'object').slice(0, 8).map(k => [k, k]);
     const cell = v => v == null ? '<span class="mut">—</span>' : esc(typeof v === 'number' ? stkNf(v) : String(v));
@@ -189,18 +188,17 @@ async function asDocView(type, id, no) {
   } catch (e) { orDlg('تفاصيل المستند', `<p class="note">${esc((e && e.status === 403 ? 'هذا القسم لحساب المالك فقط.' : (e && e.message) || ''))}</p>`); }
 }
 async function arView(id) {
-  orDlg('تفاصيل المستند الملغى', '<p class="sub">جارٍ التحميل…</p>');
+  orDlg('تفاصيل الحجز الملغى', '<p class="sub">جارٍ التحميل…</p>');
   try {
     const r = (await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'archive-get', id: +id }) })).row || {}, it = Array.isArray(r.items) ? r.items : [];
     const keys = it.length ? DOC_COLS.filter(c => c[0] in it[0]).map(c => c[0]) : [], kl = Object.fromEntries(DOC_COLS);
-    orDlg((r.doc_type === 'booking' ? 'حجز رقم ' : 'عرض سعر رقم ') + esc(r.doc_no || ''), `<p class="sub">العميل: <b>${esc(r.customer || '—')}</b> · الإجمالي: <b>${r.total == null ? '—' : stkNf(r.total)}</b> · السبب: <b>${esc(r.reason || '')}</b><br>ألغاه ${esc(arWho(r.by_email))} في ${esc(bkDt(r.created_at))}</p>
+    orDlg('حجز رقم ' + esc(r.doc_no || ''), `<p class="sub">العميل: <b>${esc(r.customer || '—')}</b> · الإجمالي: <b>${r.total == null ? '—' : stkNf(r.total)}</b> · السبب: <b>${esc(r.reason || '')}</b><br>ألغاه ${esc(arWho(r.by_email))} في ${esc(bkDt(r.created_at))}</p>
       ${it.length ? `<div class="tw"><table class="cu-t"><thead><tr>${keys.map(k => `<th>${esc(kl[k] || k)}</th>`).join('')}</tr></thead><tbody>${it.map(x => `<tr>${keys.map(k => `<td>${x[k] == null ? '<span class="mut">—</span>' : esc(String(x[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="note">لا أصناف محفوظة.</p>'}`);
-  } catch (e) { orDlg('تفاصيل المستند الملغى', `<p class="note">${esc((e && e.message) || '')}</p>`); }
+  } catch (e) { orDlg('تفاصيل الحجز الملغى', `<p class="note">${esc((e && e.message) || '')}</p>`); }
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-ar]'); if (!t) return; const a = t.dataset.ar;
   if (a === 'reload') { AR.loaded = false; AR.err = ''; if (page === 'asas-arch') $('#hist').innerHTML = viewAsasArch(); }
-  else if (a === 'f') { AR.f = t.dataset.v; document.querySelectorAll('[data-ar="f"]').forEach(x => x.classList.toggle('on', x === t)); arFill(); }
   else if (a === 'view') arView(t.dataset.id);
 });
 document.addEventListener('input', e => { if (e.target.id === 'ar-q') { AR.q = e.target.value; arFill(); } });

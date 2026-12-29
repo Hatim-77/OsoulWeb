@@ -396,8 +396,8 @@ let printing = false;
 function cmpPrintHtml(sel) {
   if (!files.length) return '';
   ui.dls = sel || null; let aoa; try { aoa = exportTable(); } finally { ui.dls = null; }
-  const { all } = resultsData(), { cmp, wins, tf, top, avg } = cmpStats(all), sl = aoa.sell, many = files.length > 1, sells = no => sl ? sellOf(no).map(l => `<td class="cpp cpsl">${l.length ? l.map(x => `<div>${qNum.format(x.price)}${x.lbl ? `<small>${esc(x.lbl)}</small>` : ''}</div>`).join('') : '—'}</td>`).join('') : '';
-  const th = (sl ? '<th>بيع SA</th><th>بيع ياباني</th>' : '') + files.map(f => `<th class="cpv" style="--c:${colorOf(f)}">${esc(fileHead(f))}</th>`).join('') + (many ? '<th>الفرق</th><th>الأرخص عند</th>' : '');
+  const { all } = resultsData(), { cmp, wins, tf, top, avg } = cmpStats(all), sl = aoa.sell, many = files.length > 1, sells = no => sl ? sellOf(no).map(l => `<td class="cpp cpsl">${sellTxt(l)}</td>`).join('') : '';
+  const th = (sl ? SELL_COLS.map(x => `<th>بيع ${x}</th>`).join('') : '') + files.map(f => `<th class="cpv" style="--c:${colorOf(f)}">${esc(fileHead(f))}</th>`).join('') + (many ? '<th>الفرق</th><th>الأرخص عند</th>' : '');
   const row = (g, ix) => `<tr><td class="cpn">${ix}</td><td class="cpd">${esc(g.desc)}${g.no ? `<small>${esc(g.no)}</small>` : ''}</td>${sells(g.no)}${files.map(f => { const c = g.cells[f.id]; if (!c) return '<td class="cpp">—</td>'; const best = many && g.count > 1 && c.price === g.min; return `<td class="cpp${best ? ' cpb' : ''}" style="--c:${colorOf(f)}">${nf.format(c.price)}</td>`; }).join('')}${many ? `<td class="cpf">${g.count > 1 ? nf.format(g.diff) + `<small>${g.pct.toFixed(0)}%</small>` : '—'}</td><td class="cpw">${g.count > 1 ? g.best.map(id => { const f = files.find(x => x.id === id); return f ? `<i style="--c:${colorOf(f)}"></i>${esc(f.name)}` : ''; }).join(' ') : ''}</td>` : ''}</tr>`;
   const secs = []; for (let i = 2; i < aoa.length; i++) { const k = aoa.sec ? aoa[i][0] : '', g = aoa.gs[i], last = secs[secs.length - 1]; if (last && last.k === k) last.l.push(g); else secs.push({ k, l: [g] }); }
   const body = secs.map(s => `<section class="cps">${s.k ? `<h3>${esc(s.k)}<span>${s.l.length} صنف</span></h3>` : ''}<table class="cpt"><thead><tr><th class="cpn">#</th><th class="cpd">الصنف</th>${th}</tr></thead><tbody>${s.l.map((g, i) => row(g, i + 1)).join('')}</tbody></table></section>`).join('');
@@ -460,7 +460,7 @@ function downloadXlsx() {
       if (c === lastC) sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '0B6B2A' } };
       if (c < L0) sty.alignment = { ...cen, horizontal: c === 0 && aoa.sec ? 'right' : 'center' };
       if (isSell(c)) { sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '15181C' } }; sty.fill = { fgColor: { rgb: 'FBF1F0' } }; }
-      put(r, c, sty, isPrice || isSell(c) || c === lastC - 2 ? '#,##0.00' : (c === lastC - 1 ? '0.0' : undefined));
+      put(r, c, sty, isPrice || c === lastC - 2 ? '#,##0.00' : (c === lastC - 1 ? '0.0' : undefined));
     }
   }
   ws['!views'] = [{ rightToLeft: true }];
@@ -538,7 +538,7 @@ async function qHdrImg() {
 async function qXlsx() {
   const noQ = qNoQty(), np = !!Q.np; /* السعر المُزال من الورقة لا يُكتب في الملف أيضًا */
   /* أعمدة ما بعد الاسم: الكمية ثم السعر ثم مبالغ الصنف الثلاثة، بحسب ما أُزيل */
-  const vc = (q, p, t) => [...(noQ ? [] : [q]), ...(np ? [] : [p, ...(noQ ? [] : t)])];
+  const vc = (q, p, t) => [...(noQ ? [] : [q]), ...(np ? [] : [p, ...(noQ ? t.slice(1) : t)])]; /* بلا كمية: ضريبة الحبة وسعرها مع الضريبة */
   if (!window.XLSX) { toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت.'); return; }
   const { sel } = qTotals(); if (!sel.length) { toast('أضف صنفاً واحداً على الأقل إلى العرض'); return; }
   /* تصميم الملف كورقة العرض: عنوان أحمر، شريط بيانات رمادي، رأس جدول أسود، شريط نيسان (أسود) وتويوتا (أحمر)، أقسام وردية، وصفوف متبادلة اللون */
@@ -561,7 +561,7 @@ async function qXlsx() {
     if (sc.banner) one(sc.banner[0] + '   ' + sc.banner[1], 'b-' + sc.kind, 22);
     sc.cats.forEach(([nm, list]) => {
       if (nm) one(nm, 'cat', 18);
-      list.forEach((i, n) => { const q = +i.qty || 0, pr = +i.price || 0; push([i.no || '', i.desc, ...(hasBrand ? [i.brand || ''] : []), ...vc(q, pr || '', qAmt(i) || ['', '', ''])], 'it' + (n % 2), 0); });
+      list.forEach((i, n) => { const q = +i.qty || 0, pr = +i.price || 0; push([i.no || '', i.desc, ...(hasBrand ? [i.brand || ''] : []), ...vc(q, pr || '', qAmt(i, noQ) || ['', '', ''])], 'it' + (n % 2), 0); });
     });
   });
   { const m = qSum(sel); if (m) { push(Array(nc).fill(''), 'gap', 6); m.forEach(([l, v], k) => { push([l, ...Array(nc - 2).fill(''), v], k === 2 ? 'totg' : 'tot', 20); merges.push({ s: { r: aoa.length - 1, c: 0 }, e: { r: aoa.length - 1, c: nc - 2 } }); }); } }
@@ -591,7 +591,7 @@ async function qXlsx() {
   kinds.forEach(([k], r) => { const base = ST[k]; if (!base) return;
     for (let c = 0; c < nc; c++) { const ref = XLSX.utils.encode_cell({ r, c }); let cell = ws[ref]; if (!cell) cell = ws[ref] = { t: 's', v: '' };
       const sty = JSON.parse(JSON.stringify(base));
-      if (k === 'it0' || k === 'it1') { if (c >= numFrom || c === 0 && false) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c === 0) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c >= numFrom && typeof cell.v === 'number') { cell.z = !noQ && c === numFrom ? '0' : '#,##0.00'; if (!noQ && !np && c === nc - 1) sty.font = { ...sty.font, bold: true }; } }
+      if (k === 'it0' || k === 'it1') { if (c >= numFrom || c === 0 && false) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c === 0) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c >= numFrom && typeof cell.v === 'number') { cell.z = !noQ && c === numFrom ? '0' : '#,##0.00'; if (!np && c === nc - 1) sty.font = { ...sty.font, bold: true }; } }
       if (k.startsWith('tot') && c === nc - 1) { cell.z = '#,##0.00'; sty.alignment = { ...sty.alignment, horizontal: 'center' }; }
       cell.s = sty; } });
   ws['!views'] = [{ rightToLeft: true }]; ws['!freeze'] = { xSplit: 0, ySplit: hdrRow + 1 };

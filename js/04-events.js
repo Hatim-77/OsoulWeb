@@ -96,7 +96,7 @@ document.addEventListener('change', e => {
 function exportTable() {
   const { rows } = resultsData();
   /* بلا أسماء أصناف: الرقم هو المرجع. الترتيب: القسم ثم رقم الصنف (الأرقام قبل الحروف) */
-  const flat = !!ui.flat && !ui.dls, sell = sellOn(), sec = !flat, lead = (sec ? 2 : 1) + (sell ? 2 : 0), head1 = [...Array(lead).fill(''), ...files.map(f => f.name), '', '', ''], head2 = [...(flat ? [] : ['القسم']), 'رقم الصنف', ...(sell ? ['SA', 'ياباني'] : []), ...files.map(() => 'السعر'), 'الفرق', 'نسبة الفرق %', 'الأرخص عند'];
+  const flat = !!ui.flat && !ui.dls, sell = sellOn(), sec = !flat, lead = (sec ? 2 : 1) + (sell ? 2 : 0), head1 = [...Array(lead).fill(''), ...files.map(f => f.name), '', '', ''], head2 = [...(flat ? [] : ['القسم']), 'رقم الصنف', ...(sell ? SELL_COLS : []), ...files.map(() => 'السعر'), 'الفرق', 'نسبة الفرق %', 'الأرخص عند'];
   const aoa = [head1, head2]; aoa.gs = [null, null]; const nk = g => partKey(g.no), pc = new Intl.Collator('en', { numeric: false, sensitivity: 'base' });
   const cmp = (a, b) => { const x = nk(a), y = nk(b); if (!x !== !y) return x ? -1 : 1; const dx = /^\d/.test(x), dy = /^\d/.test(y); if (dx !== dy) return dx ? -1 : 1; return pc.compare(x, y); };
   const put = (k, g) => { aoa.gs.push(g); aoa.push([...(flat ? [] : [dlName(k)]), g.no || '', ...(sell ? sellVals(g.no) : []), ...files.map(f => { const x = g.cells[f.id]; return x ? x.price : ''; }), g.count > 1 ? g.diff : '', g.count > 1 ? +g.pct.toFixed(1) : '', g.count > 1 ? g.best.map(id => (files.find(f => f.id === id) || {}).name || '').join('، ') : '']); };

@@ -86,7 +86,7 @@
   const commitRn = () => { if (!renaming) return; const r = $('#cc-rn'); renaming = false; if (r && r.value.trim()) { cur().name = r.value.trim().slice(0, 40); ccSave(); } const t = $('#cc-tabs'); if (t) t.innerHTML = tabsHtml(); const b = $('#cc-bar'); if (b) b.innerHTML = barHtml(); };
   const exportXl = () => {
     const { fl, rows } = compute(); if (!rows.length) { toast('القائمة فارغة'); return; }
-    const multi = fl.length > 1, sell = sellOn(), F0 = sell ? 5 : 3, hd = ['#', 'الصنف', 'الرقم', ...(sell ? ['بيع SA', 'بيع ياباني'] : []), ...fl.map(f => f.name), ...(multi ? ['الفرق', 'الأرخص عند'] : [])], aoa = [hd];
+    const multi = fl.length > 1, sell = sellOn(), F0 = sell ? 5 : 3, hd = ['#', 'الصنف', 'الرقم', ...(sell ? SELL_COLS.map(x => 'بيع ' + x) : []), ...fl.map(f => f.name), ...(multi ? ['الفرق', 'الأرخص عند'] : [])], aoa = [hd];
     rows.forEach(({ it, g }, i) => aoa.push([i + 1, it.desc, it.no, ...(sell ? sellVals(it.no) : []), ...fl.map(f => { const c = g && g.cells[f.id]; return c ? c.price : ''; }), ...(multi ? [g && g.count > 1 ? g.diff : '', g && g.count > 1 && g.best ? g.best.map(id => (fl.find(f => f.id === id) || {}).name).filter(Boolean).join('، ') : ''] : [])]));
     if (multi) { const com = rows.filter(r => r.g && fl.every(f => r.g.cells[f.id])); if (com.length) aoa.push(['', 'المجموع (أصناف عند كل الشركات: ' + com.length + ')', ...Array(F0 - 2).fill(''), ...fl.map(f => com.reduce((a, r) => a + r.g.cells[f.id].price, 0)), '', '']); }
     const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 5 }, { wch: 44 }, { wch: 18 }, ...(sell ? [{ wch: 14 }, { wch: 14 }] : []), ...fl.map(() => ({ wch: 16 })), ...(multi ? [{ wch: 10 }, { wch: 22 }] : [])];
@@ -103,7 +103,7 @@
           if (co && g) { const cell = g.cells[fl[k].id]; if (cell && multi && g.count > 1 && cell.price === g.min) { sty.fill = { fgColor: { rgb: 'C9F2D4' } }; sty.font = { name: FONT, sz: 10.5, bold: true, color: { rgb: '0B6B2A' } }; } else if (cell && multi && g.count > 1 && cell.price === g.max) { sty.fill = { fgColor: { rgb: 'FAD4D4' } }; sty.font = { name: FONT, sz: 10, color: { rgb: '9B1C1C' } }; } }
           if (multi && c === nc - 1 && !isTot) sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '0B6B2A' } };
           const isSell = sell && !isTot && (c === 3 || c === 4); if (isSell) { sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '15181C' } }; sty.fill = { fgColor: { rgb: 'FBF1F0' } }; }
-          put(r, c, sty, co || isSell || (multi && c === nc - 2) ? '#,##0.00' : undefined);
+          put(r, c, sty, co || (multi && c === nc - 2) ? '#,##0.00' : undefined);
         }
       }
       ws['!views'] = [{ rightToLeft: true }]; ws['!freeze'] = { xSplit: 0, ySplit: 1 };
@@ -123,8 +123,8 @@
       await docTablePdf({
         title: 'مقارنة خاصة — ' + cur().name, meta: 'التاريخ: ' + byDateS() + ' • ' + KIND_AR[kind] + ' • عدد الأصناف: ' + rows.length + ' • الموردون: ' + fl.length, land,
         cols: [...base, ...fl.map(() => left / (fl.length || 1)), ...tail],
-        head: `<tr><th>#</th><th>الصنف</th><th>الرقم</th>${sell ? '<th>بيع SA</th><th>بيع ياباني</th>' : ''}${fl.map((f, k) => `<th${bg(cols[k], 'white-space:normal;overflow-wrap:anywhere;color:#' + xlInk(cols[k]) + '!important')}>${esc(f.name)}</th>`).join('')}${multi ? '<th>الفرق</th><th>الأرخص عند</th>' : ''}</tr>`,
-        rows: rows.map(({ it, g }, i) => `<tr><td>${i + 1}</td><td class="r">${esc(it.desc)}</td><td class="n" dir="ltr">${esc(it.no)}</td>${sell ? sellVals(it.no).map(v => `<td${bg('FBF1F0', 'font-weight:700;white-space:pre-line')}>${typeof v === 'number' ? qNum.format(v) : esc(v || '—')}</td>`).join('') : ''}${fl.map((f, k) => cell(g, f, k)).join('')}${multi ? `<td>${g && g.count > 1 ? nf.format(g.diff) : ''}</td><td>${g && g.count > 1 && g.best ? esc(g.best.map(nm).filter(Boolean).join('، ')) : ''}</td>` : ''}</tr>`),
+        head: `<tr><th>#</th><th>الصنف</th><th>الرقم</th>${sell ? SELL_COLS.map(x => `<th>بيع ${x}</th>`).join('') : ''}${fl.map((f, k) => `<th${bg(cols[k], 'white-space:normal;overflow-wrap:anywhere;color:#' + xlInk(cols[k]) + '!important')}>${esc(f.name)}</th>`).join('')}${multi ? '<th>الفرق</th><th>الأرخص عند</th>' : ''}</tr>`,
+        rows: rows.map(({ it, g }, i) => `<tr><td>${i + 1}</td><td class="r">${esc(it.desc)}</td><td class="n" dir="ltr">${esc(it.no)}</td>${sell ? sellOf(it.no).map(l => `<td${bg('FBF1F0', 'font-weight:700')}>${sellTxt(l)}</td>`).join('') : ''}${fl.map((f, k) => cell(g, f, k)).join('')}${multi ? `<td>${g && g.count > 1 ? nf.format(g.diff) : ''}</td><td>${g && g.count > 1 && g.best ? esc(g.best.map(nm).filter(Boolean).join('، ')) : ''}</td>` : ''}</tr>`),
         foot: com.length ? `<tr class="tot"><td></td><td class="r" colspan="${2 + nS}">المجموع (أصناف عند كل الشركات: ${com.length})</td>${fl.map(f => `<td>${nf.format(com.reduce((a, r) => a + r.g.cells[f.id].price, 0))}</td>`).join('')}<td></td><td></td></tr>` : ''
       }, ('مقارنة-خاصة-' + KIND_AR[kind] + '-' + cur().name).replace(/[\\/:*?"<>|]/g, '-') + '.pdf');
     } catch (e) { toast('تعذر إنشاء ملف PDF'); } finally { pdfBusy = false; }

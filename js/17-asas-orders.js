@@ -31,7 +31,7 @@ function bkFill() {
 function bkTop() {
   const tot = BK.rows.reduce((s, r) => s + (+r.total || 0), 0), sts = [...new Set(BK.rows.map(r => String(r.status)))].sort();
   return `${updLine(BK.upd, 'data-bk="reload"')}${BK.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(BK.autoErr)}</p>` : ''}
-  <div class="stk-sum"><div><span>عدد الحجوزات</span><b>${BK.rows.length}</b></div><div><span>إجمالي الحجوزات (شامل الضريبة)</span><b>${stkNf(tot)}</b></div><div><span>فعّالة</span><b>${BK.rows.filter(r => r.status === 1).length}</b></div><div><span>صدرت بفاتورة</span><b>${BK.rows.filter(r => r.status === 2).length}</b></div></div>
+  <div class="stk-sum"><div><span>عدد الحجوزات</span><b>${BK.rows.length}</b></div><div><span>إجمالي الحجوزات</span><b>${stkNf(tot)}</b></div><div><span>فعّالة</span><b>${BK.rows.filter(r => r.status === 1).length}</b></div><div><span>صدرت بفاتورة</span><b>${BK.rows.filter(r => r.status === 2).length}</b></div></div>
   ${BK.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
 }
 function viewAsasBook() {
@@ -73,7 +73,7 @@ function ofRows() {
     if (OF.f !== 'all' && String(r.status) !== OF.f) continue;
     if (q && !qHas(String(r.no) + ' ' + ((obOf(r.id) || {}).no || '') + ' ' + (r.customer || '') + ' ' + (r.salesman || ''), q)) continue;
     n++; const c = ofSt(r.status);
-    html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(ofNm(r.status))}</span></td><td>${ofBkCell(r)}</td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td><button class="btn sm" data-of="view" data-id="${r.id}" data-no="${esc(String(r.no))}">عرض</button> ${String(r.status) === 'غير مدرجة' ? `<button class="btn sm" data-of="book" data-id="${r.id}" data-no="${esc(String(r.no))}">حوّل إلى حجز</button> ` : ''}${String(r.status).startsWith('مدرجة') ? '' : `<button class="btn sm" data-of="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--accent)">إلغاء</button>`}</td></tr>`;
+    html += `<tr><td>${esc(String(r.no == null ? '' : r.no))}</td><td>${esc(r.customer || '')}</td><td>${esc(r.salesman || '') || '<span class="mut">—</span>'}</td><td>${esc(bkDt(r.date))}</td><td>${r.cash ? 'نقدي' : 'آجل'}</td><td><span class="asb" style="background:${c[0]};color:${c[1]}">${esc(ofNm(r.status))}</span></td><td>${ofBkCell(r)}</td><td>${stkNf(r.amount)}</td><td>${stkNf(r.tax)}</td><td><b>${stkNf(r.total)}</b></td><td><button class="btn sm" data-of="view" data-id="${r.id}" data-no="${esc(String(r.no))}">عرض</button> ${String(r.status) === 'غير مدرجة' ? `<button class="btn sm" data-of="book" data-id="${r.id}" data-no="${esc(String(r.no))}">حوّل إلى حجز</button> ` : ''}${String(r.status).startsWith('مدرجة') ? '' : `<button class="btn sm" data-of="cancel" data-id="${r.id}" data-no="${esc(String(r.no))}" style="color:var(--accent)">حذف</button>`}</td></tr>`;
   }
   return { html, n };
 }
@@ -85,7 +85,7 @@ function ofFill() {
 function ofTop() {
   const tot = OF.rows.reduce((s, r) => s + (+r.total || 0), 0), sts = [...new Set(OF.rows.map(r => String(r.status)))].sort();
   return `${updLine(OF.upd, 'data-of="reload"')}${OF.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(OF.autoErr)}</p>` : ''}
-  <div class="stk-sum"><div><span>عدد العروض</span><b>${OF.rows.length}</b></div><div><span>إجمالي العروض (شامل الضريبة)</span><b>${stkNf(tot)}</b></div></div>
+  <div class="stk-sum"><div><span>عدد العروض</span><b>${OF.rows.length}</b></div><div><span>إجمالي العروض</span><b>${stkNf(tot)}</b></div></div>
   ${OF.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
 }
 function viewAsasOffer() {
@@ -187,7 +187,7 @@ async function apvDup(S, bk) {
   for (const r of c) { try { const d = await dgCall('asas-read', { action: 'get', path: `/${bk ? 'internalBooked' : 'offerPrice'}/${r.id}/orignal-data-with-details-and-specific-show-data`, sample: 10 }), v = d && d.body && d.body.data, its = dgItemsOf(v); if (its.length && (cnt(v) || its.length) === S.rows.length && its.every(x => mine.has(key(x.itemId, x.quantity, x.price)))) return r; } catch (e) { } }
   return null;
 }
-/* ---------- إلغاء الحجز أو عرض السعر في أساس مع سبب إلزامي وأرشفة (الدالة asas-docs؛ للمالك فقط) ---------- */
+/* ---------- إلغاء الحجز (بسبب إلزامي وأرشفة) أو حذف عرض السعر (بتأكيد وبلا أرشفة) في أساس عبر الدالة asas-docs ---------- */
 const RSN_DOC = ['العميل ألغى الطلب', 'العميل وجد سعرًا أفضل', 'العميل لم يستلم في الموعد', 'البضاعة غير متوفرة', 'خطأ في الصنف أو الكمية', 'تكرار المستند'];
 let docBusy = false;
 const docDel = (type, id, reason) => cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'cancel', type, id: String(id), reason }) });
@@ -199,25 +199,25 @@ async function bookingOfferId(id) {
 }
 async function docCancel(type, id, no) {
   if (docBusy) return; docBusy = true;
-  const bk = type === 'booking', nm = bk ? 'الحجز' : 'عرض السعر';
+  const bk = type === 'booking';
   try {
     let offerId = 0;
     if (bk) {
       toast('جارٍ التحقق من عرض السعر المرتبط…');
       try { offerId = await bookingOfferId(id); } catch (e) { toast('تعذّرت قراءة عرض السعر المرتبط، فلم يُلغَ شيء.'); return; }
     }
-    const reason = await rsnAsk('إلغاء ' + nm + ' رقم ' + no, offerId ? 'سيُحذف الحجز وعرض السعر المرتبط به من أساس نهائيًا. اختر سبب الإلغاء.' : 'سيُحذف ' + nm + ' من أساس نهائيًا، وتُحفظ نسخة كاملة منه في «أرشيف الإلغاء» مع السبب. اختر سبب الإلغاء.', RSN_DOC, 'إلغاء وحذف من أساس');
-    if (!reason) return;
-    toast('جارٍ الإلغاء والحذف من أساس…');
+    const reason = bk ? await rsnAsk('إلغاء الحجز رقم ' + no, 'سيُحذف الحجز' + (offerId ? ' وعرض السعر المرتبط به' : '') + ' من أساس نهائيًا. اختر سبب الإلغاء.', RSN_DOC, 'إلغاء وحذف من أساس') : '';
+    if (bk ? !reason : !await uiConfirm('حذف عرض السعر رقم ' + no, 'سيُحذف من أساس نهائيًا ولا يمكن استرجاعه.', 'حذف', true)) return;
+    toast('جارٍ الحذف من أساس…');
     await docDel(type, id, reason);
     let left = '';
-    if (offerId) { try { await docDel('offer', offerId, reason); } catch (e) { left = (e && e.message) || 'تعذّر التنفيذ'; } }
+    if (offerId) { try { await docDel('offer', offerId); } catch (e) { left = (e && e.message) || 'تعذّر التنفيذ'; } }
     if (bk) qLinkSet('bookNo', no, { bookNo: '', ...(offerId && !left ? { asasNo: '' } : {}) }); else qLinkSet('asasNo', no, { asasNo: '', bookNo: '' });
-    AR.loaded = false; if (bk) BK.loaded = false; if (!bk || offerId) OF.loaded = false;
+    if (bk) AR.loaded = BK.loaded = false; if (!bk || offerId) OF.loaded = false;
     if (bk && page === 'asas-book') $('#hist').innerHTML = viewAsasBook(); else if (page === 'asas-offer') $('#hist').innerHTML = viewAsasOffer();
     if (left) await uiConfirm('أُلغي الحجز ولم يُلغَ عرض السعر', left, 'حسنًا');
-    else toast(offerId ? 'أُلغي الحجز وعرض السعر وحُفظا في الأرشيف' : 'تم إلغاء ' + nm + ' وحُذف من أساس وحُفظ في الأرشيف');
-  } catch (e) { toast('تعذّر الإلغاء: ' + ((e && e.message) || '')); }
+    else toast(offerId ? 'أُلغي الحجز وحُذف عرض السعر المرتبط به' : bk ? 'أُلغي الحجز وحُفظ في الأرشيف' : 'حُذف عرض السعر من أساس');
+  } catch (e) { toast('تعذّر الحذف: ' + ((e && e.message) || '')); }
   finally { docBusy = false; }
 }
 /* ===== «اعتمد»: إنشاء عرض سعر، أو حجز بضاعة مباشر بلا عرض، في أساس من صفحة «إنشاء عرض سعر». لا يُنفَّذ شيء في أساس إلا بضغط الموظف «اعتمد» في الحوار. العميل من أساس ولا يُنشأ عميل جديد، ونوع السعر 1 فقط ===== */
@@ -267,7 +267,7 @@ const APV_TAX = 2;
 const apvTaxOf = (q, price) => qR2(qR2(q * (+price || 0)) * QVAT);
 function apvSums(rows) {
   const sub = qR2(rows.reduce((s, x) => s + qR2(x.q * (+x.i.price || 0)), 0)), vat = qR2(rows.reduce((s, x) => s + apvTaxOf(x.q, x.i.price), 0));
-  return [['المجموع قبل الضريبة', sub], ['ضريبة القيمة المضافة 15%', vat], ['الإجمالي شامل الضريبة', qR2(sub + vat)]].map(([t, v], k) => `<div style="display:flex;justify-content:space-between;gap:12px${k === 2 ? ';font-weight:700' : ''}"><span>${t}</span><span>${stkNf(v)}</span></div>`).join('');
+  return [['المجموع قبل الضريبة', sub], ['ضريبة القيمة المضافة 15%', vat], ['الإجمالي', qR2(sub + vat)]].map(([t, v], k) => `<div style="display:flex;justify-content:space-between;gap:12px${k === 2 ? ';font-weight:700' : ''}"><span>${t}</span><span>${stkNf(v)}</span></div>`).join('');
 }
 function apvDraw() {
   const d = document.getElementById('apv-d'), S = APV.S; if (!d || !S) return;

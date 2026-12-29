@@ -82,23 +82,28 @@ const stkNo = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 /* سعر الجودة نفسها: سعر بيعها في النظام المحاسبي أولًا، ثم المعروف لنفس رقمها في قاعدة القطع. صفر = غير معروف */
 let stkDb = null; /* فهرس قاعدة القطع برقمها: يُبنى مرة واحدة حتى لا يُبحث فيها خطيًا مع كل صف */
 function stkSell(x) { const nn = stkNo(x.part_no), a = qdbStock().by.get(nn); if (a && a.price) return +a.price; const l = qdbInit(); if (!stkDb || stkDb.src !== l) { stkDb = { src: l, map: new Map() }; l.forEach(i => { if (i.price > 0 && !stkDb.map.has(i.nn)) stkDb.map.set(i.nn, +i.price); }); } return stkDb.map.get(nn) || 0; }
-/* عمودا سعر البيع في جداول المقارنة (بعد اسم الصنف): SA لساكا، ثم ياباني (وأي جودة أخرى تُسمّى تحت سعرها). لا يظهران إن لم يُحمَّل المخزون */
+/* عمودا سعر البيع في جداول المقارنة (بعد اسم الصنف): SA لساكا ومنه «ساكا ياباني»، ثم بقية الجودات ويُكتب نوع كل منها تحت سعره. لا يظهران إن لم يُحمَّل المخزون */
+const SELL_COLS = ['SA', 'أخرى'];
 const sellOn = () => stkOn() && STK.loaded && STK.items.length > 0;
-const sellHead = () => sellOn() ? '<th class="sell" title="سعر بيع ساكا">SA</th><th class="sell" title="سعر البيع للجودة الأخرى">ياباني</th>' : '';
+const sellHead = () => sellOn() ? `<th class="sell" title="سعر بيع ساكا">${SELL_COLS[0]}</th><th class="sell" title="سعر بيع بقية الجودات">${SELL_COLS[1]}</th>` : '';
 /* أسعار البيع لرقم: [ساكا، غيرها]. مصدر واحد للجدول وExcel والطباعة */
 function sellOf(no) {
   const g = [[], []];
   stkOf(no).forEach(i => {
     const price = stkSell(i); if (!price) return;
-    const o = originOf({ desc: i.name || '', no: i.part_no }), k = o.startsWith('ساكا') ? 0 : 1, og = o.replace(/^ساكا\s*/, '').replace(/#/g, '').trim(), lbl = k === 1 && og === 'ياباني' ? '' : og;
+    const o = originOf({ desc: i.name || '', no: i.part_no }), k = o.startsWith('ساكا') ? 0 : 1, /* «ساكا ياباني» هو ساكا نفسه */
+      og = o.replace(/^ساكا\s*/, '').replace(/#JAPAN|#/g, '').trim(), lbl = k ? og : og.replace('ياباني', '').trim();
     const same = g[k].find(x => x.price === price && x.lbl === lbl); /* نفس الجودة بنفس السعر سطر واحد */
     if (same) same.no += ' · ' + i.part_no; else g[k].push({ price, lbl, no: i.part_no });
   });
+  g[1].sort((a, b) => (b.lbl === 'ياباني') - (a.lbl === 'ياباني')); /* الياباني أولًا */
   return g;
 }
 const sellCells = no => !sellOn() ? '' : sellOf(no).map(l => `<td class="sell">${l.length ? l.map(x => `<div title="${esc(x.no)}"><b>${qNum.format(x.price)}</b>${x.lbl ? `<small>${esc(x.lbl)}</small>` : ''}</div>`).join('') : '<span class="mut">—</span>'}</td>`).join('');
-/* خانتا Excel: رقم إن كان السعر واحدًا بلا وصف، ونص إن تعددت الجودات */
-const sellVals = no => sellOf(no).map(l => !l.length ? '' : l.length === 1 && !l[0].lbl ? l[0].price : l.map(x => qNum.format(x.price) + (x.lbl ? ' ' + x.lbl : '')).join('\n'));
+/* السعر ونوعه لملفات الطباعة وPDF */
+const sellTxt = l => l.length ? l.map(x => `<div>${qNum.format(x.price)}${x.lbl ? `<small style="display:block">${esc(x.lbl)}</small>` : ''}</div>`).join('') : '—';
+/* خانتا Excel: السعر الواحد يبقى رقمًا يُحسب عليه ونوعه في تنسيق الخلية، ونص إن تعددت الأسعار */
+const sellVals = no => sellOf(no).map(l => !l.length ? '' : l.length === 1 ? { t: 'n', v: l[0].price, z: '#,##0.00' + (l[0].lbl ? ` "${l[0].lbl.replace(/"/g, '')}"` : '') } : l.map(x => qNum.format(x.price) + (x.lbl ? ' ' + x.lbl : '')).join('\n'));
 function stkPopUse(rowId, x) {
   const it = Q.items.find(i => String(i.id) === rowId); if (!it || Q.items.some(i => stkNo(i.no) === stkNo(x.part_no))) return;
   const nn = stkNo(x.part_no), hit = qdbInit().find(d => d.nn === nn);
