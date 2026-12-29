@@ -115,7 +115,7 @@ td.p.has{cursor:pointer}
 
 .qpg{width:100%;border-collapse:collapse;border:0;background:none}.qpaper .qpg>thead>tr>td,.qpaper .qpg>tbody>tr>td,.qpaper .qpg>tfoot>tr>td{padding:0!important;border:0!important;background:none!important;display:table-cell;white-space:normal;width:auto!important}.qpg>thead{display:table-header-group}.qpg>tfoot{display:table-footer-group}
 .qnac{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);font-size:14px;cursor:pointer}.qnac input{width:auto;accent-color:#c9a227}
-.qcu{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:8px 0 0;padding:7px 12px;border:1px solid #d9d9d9;border-radius:8px;font-size:12px;color:#15181c;background:#fafafa}.qcu b{font-weight:900}#qc-sug{margin-top:6px}.qpg thead .qt{margin-top:12px}.qpg thead .qt+.qkd{margin-top:8px}
+.qd+.qd{border-top:1px solid #dfe2e6;margin-top:3px;padding-top:3px}.qd p{flex:none}.qd p.nm{flex:0 1 auto;min-width:0;font-size:12px}.qd p span{white-space:nowrap}#qc-sug{margin-top:6px}.qpg thead .qt{margin-top:12px}.qpg thead .qt+.qkd{margin-top:8px}
 .qnew{display:inline-flex;align-items:center;gap:12px;margin-top:2px;padding:3px 26px;border-radius:20px;background:linear-gradient(90deg,#a8221a,#c52b22);color:#fff;font-size:14px;font-weight:800;letter-spacing:0;direction:rtl}.qnew i{font-style:normal;color:#fff;letter-spacing:0;font-size:10px}
 .qft{margin-top:18px;border-top:2px solid #c52b22;background:#f4f5f7;border-radius:0 0 6px 6px;padding:5px 10px 5px;break-inside:avoid}
 .qfg{display:flex;flex-direction:column;gap:4px}
@@ -1222,14 +1222,15 @@ html.nx .hb-t,html.nx .hb-top{border-radius:24px 24px 24px 6px}
 .qed .qv{text-align:center;font-variant-numeric:tabular-nums}.qed.np .qv{display:none!important}
 [data-stkno]{cursor:pointer}
 .stkpop{position:fixed;z-index:9999;width:max-content;min-width:200px;max-width:min(320px,calc(100vw - 16px));max-height:50vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);padding:4px 0;font-size:14px;text-align:start;white-space:normal}
-.stkpop .r{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:8px 14px}.stkpop .r+.r{border-top:1px solid var(--line)}.stkpop small{display:block;font-size:12px;color:var(--ink2)}.stkpop b{font-size:17px;font-variant-numeric:tabular-nums}
+.stkpop .r{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:8px 14px}.stkpop .r+.r{border-top:1px solid var(--line)}
+.stkpop button.r{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer}.stkpop button.r>div{flex:1}.stkpop button.r em{font-style:normal;font-size:11.5px;color:var(--ink2);text-align:center;min-width:54px}.stkpop button.r em b{display:block;color:var(--ink);white-space:nowrap}.stkpop:has(button.r){max-width:min(440px,calc(100vw - 16px))}.stkpop button.r span{font-size:13px;font-weight:700;color:var(--accent);min-width:48px}.stkpop button.r:hover:not(:disabled),.stkpop button.r:focus-visible{background:var(--panel2)}.stkpop button.r:disabled{cursor:default}.stkpop button.r:disabled span{color:var(--ink2)}.stkpop small{display:block;font-size:12px;color:var(--ink2)}.stkpop b{font-size:17px;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.qed td .qno .stkb[data-stkno]{width:max-content;max-width:none;white-space:nowrap}}
 /* زر الرفع الذي يقرؤه بصير: سهم الرفع ثم الاسم ثم شارة بصير */
 .btn.bsr-up{display:inline-flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;padding-inline:16px 8px;border:1.5px solid var(--bsr)!important;font-size:15.5px;vertical-align:middle}
 .bsr-up b{font-weight:800}.bsr-up>.up{color:var(--bsr2);flex:none}
 .bsr-up span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;background:var(--bsr);color:#fff;font-size:13px;font-weight:700}
 .bsr-up span svg.bsr{margin:0!important;width:17px!important;height:17px!important}.bsr-up span .bsr .bw{stroke:#fff}
-.qcu .ad{flex-basis:100%;text-align:center}
+
 
 /* انتظار صلاحيات الحساب قبل أول عرض */
 html.me-wait body{visibility:hidden}
@@ -1237,9 +1238,21 @@ html.me-wait::after{content:"";position:fixed;top:calc(50% - 17px);left:calc(50%
 @keyframes me-spin{to{transform:rotate(360deg)}}
 
 /* أيقونة الترتيب وقائمته */
-.srt{display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:38px;padding:0;flex:0 0 auto}
+.srt{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:40px;height:38px;padding:0 10px;flex:0 0 auto;white-space:nowrap}
 .srt-l{display:flex;flex-direction:column;gap:8px;padding:12px 16px}
 /* بجانب خانة البحث تبقى الأيقونة صغيرة في السطر نفسه حتى على الجوال */
 .tool:has(>.srt){flex-wrap:nowrap;align-items:center}
 .tool:has(>.srt)>.grow{flex:1 1 auto;min-width:0;width:auto}
-html .tool>button.srt.srt{width:44px;min-width:44px;max-width:44px;flex:0 0 44px;margin:0}
+html .tool>button.srt.srt{width:auto;min-width:44px;flex:0 0 auto;margin:0}
+/* عمودا سعر البيع في المقارنة */
+th.sell{min-width:66px;text-align:center;white-space:normal}td.sell{text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent)}td.sell>div+div{margin-top:4px}td.sell b{display:block;font-variant-numeric:tabular-nums}td.sell small{display:block;font-size:11px;color:var(--ink2)}
+/* نافذة إرسال عرض السعر عبر واتساب */
+#qwa-d{width:min(560px,calc(100% - 24px))}#qwa-d .b{display:flex;flex-direction:column;gap:12px}#qwa-d .b>*{margin:0}#qwa-d .b #qwa-s:empty,#qwa-d .b #qwa-n:empty{display:none}#qwa-d .qf1{width:100%}#qwa-d textarea{width:100%;font:inherit;line-height:1.8}#qwa-d .f{flex-wrap:wrap}#qwa-d kbd{border:1px solid var(--line);border-radius:5px;padding:1px 7px}
+/* رقم الحجز المرتبط بعرض السعر */
+.bkno{font:inherit;font-size:13px;font-weight:700;line-height:1.6;white-space:nowrap;padding:3px 12px;border-radius:99px;border:1px solid #1f7a83;background:#1f7a83;color:#fff}button.bkno{cursor:pointer}button.bkno:hover{background:#18636b}
+#q-apv{display:contents}.qdone{flex:1.6 0 auto;display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:12px}
+/* العميل ونوع البيع في سطر واحد */
+.qcrow{grid-template-columns:minmax(0,520px) auto!important;justify-content:start;align-items:start;gap:10px 28px}.qcrow .rt-sugs{flex-wrap:nowrap}@media (max-width:700px){.qcrow{grid-template-columns:minmax(0,1fr)!important}}
+/* زر واتساب أيقونة فقط */
+.qpdfrow .btn.qwaic{flex:0 0 48px;width:48px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}.qwaic svg{flex:none;width:24px;height:24px;vertical-align:0!important}
+.qtb td.qnt{font-weight:700}.qpaper .qtb td.qn1,.qpaper .qtb th.qn1{padding-inline:4px;white-space:nowrap}

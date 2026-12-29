@@ -79,6 +79,7 @@ td>button.btn.sm[data-of=cancel],td>button.btn.sm[data-bk=cancel]{color:var(--ac
     #cprint .cpt td.cpp.cpb{background:color-mix(in srgb,var(--c) 22%,#fff);font-weight:700;box-shadow:inset 3px 0 0 var(--c)!important}
   #cprint .cpt td.cpf small{display:block;color:#666;font-size:9px}
   #cprint .cpt td.cpw{font-weight:700}
+  #cprint .cpt td.cpsl{font-weight:700}#cprint .cpt td.cpsl small{display:block;color:#666;font-size:9px;font-weight:400}
   #cprint .cpt tbody tr:nth-child(even) td:not(.cpb){background:#f8f9fa}
   #cprint .cpfn{margin:8px 0 0;color:#666;font-size:9.5px}
 }
