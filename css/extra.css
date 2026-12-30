@@ -123,7 +123,7 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
 @media(max-width:760px){.qed tbody tr{grid-template-columns:auto repeat(2,minmax(0,1fr));align-items:center;gap:0 10px;padding:8px 4px}.qed tbody td{border:0!important;box-shadow:none;padding-block:0!important}
 .qed tbody td:nth-child(1){grid-area:1/1}.qed tbody td:nth-child(2){grid-area:1/2/auto/-1;width:auto!important;min-width:0;padding-inline:0!important}.qed tbody td:nth-child(3){grid-area:2/2/auto/-1}.qed tbody td.qdel{grid-area:3/1}
 .qed tbody td input[data-qi]:not([type=checkbox]),.qed tbody td textarea{min-height:36px;padding:5px 2px;border-bottom-width:1px}.qed td .qno{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}
-.qed td .qno input[data-qi=no]{flex:1 1 0;width:0;min-width:0}.qed td .qno .stkb{flex:none;margin:0;font-size:11px;white-space:nowrap}
+.qed td .qno input[data-qi=no]{flex:1 1 0;width:0;min-width:0}.qed td .qno input[data-qi=no]{text-align:right}.qed td .qno .stkb{order:-1;flex:none;margin:0;font-size:11px;white-space:nowrap}
 .qed tbody td.qin{grid-row:3;display:flex;align-items:center;gap:8px}.qed tbody td.qin:nth-child(4){grid-column:2}.qed tbody td:nth-child(3)+td.qin:nth-last-child(2){grid-column:2/-1}.qed tbody td.qin:before,.qed tbody td.qv:before{content:attr(data-l);flex:none;font-size:12px;font-weight:400;color:var(--ink2)}.qed tbody td.qin input{width:100%;min-width:0}.qed.np tbody td.qin[data-l="السعر"]{opacity:.6}
 .qed tbody td.qv{display:none}.qed tbody td.qv:nth-last-child(2){grid-area:4/2/auto/-1;display:flex;align-items:center;gap:8px;width:auto!important;padding-inline:0!important;font-weight:700;line-height:1.9;font-variant-numeric:tabular-nums}.qed tbody td.qv:before{font-size:11px}}
 @media(max-width:380px){.qed td .qno input[data-qi=no]{font-size:11.5px}}
@@ -212,3 +212,15 @@ button:not(:disabled):active,a[href]:active,summary:active,[role=button]:active,
   html.nx #qwrap .qed th:nth-child(3){width:38%}
   html.nx .main #qwrap .qed textarea{width:100%;min-width:200px;white-space:pre-wrap!important}
 }
+/* المخزون على الجوال: البحث في سطر كامل، والأزرار تحته */
+@media(max-width:760px){.tool.as-tool{flex-wrap:wrap}.tool.as-tool>.grow{flex:1 0 100%}.tool.as-tool>.btn{flex:1 1 0}}
+/* مراجعة فاتورة المبيعات */
+#iv-d{width:min(640px,calc(100vw - 16px))}
+.iv-h{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.iv-h span{font-size:13px;color:var(--ink2)}
+.iv-w{margin:0 0 6px;padding:6px 10px;border-radius:8px;background:#fdf1e0;color:#7a4c06;font-weight:700;font-size:13px}
+.iv-t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}.iv-t th,.iv-t td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center;vertical-align:top}
+.iv-t th:first-child,.iv-t td:first-child{text-align:start;overflow-wrap:anywhere}.iv-t td small{display:block;font-size:11.5px;color:var(--ink2)}
+.iv-t tr.low td{background:rgba(214,58,51,.12)}
+.iv-s{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:6px 16px;margin:12px 0 0}.iv-s dt{color:var(--ink2)}.iv-s dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
+/* على الجوال: رقم الصنف واسمه في سطر كامل، وأرقامه تحته بعناوينها */
+@media(max-width:520px){.iv-t thead{display:none}.iv-t,.iv-t tbody{display:block}.iv-t tr{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);padding:6px 0}.iv-t td{border:0;padding:2px 4px}.iv-t td.it{grid-column:1/-1;width:auto!important;max-width:none!important;justify-self:stretch;border:0!important}.iv-t td[data-l]:before{content:attr(data-l);display:block;font-size:11px;color:var(--ink2)}.iv-t tr.low{background:rgba(214,58,51,.12)}.iv-t tr.low td{background:none}}
