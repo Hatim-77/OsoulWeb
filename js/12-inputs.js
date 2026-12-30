@@ -95,12 +95,12 @@ function inpForm() {
   <div class="b" style="padding:14px 18px;display:grid;gap:10px">${msg}<p class="mut" id="inp-as" hidden style="margin:0"></p><p class="mut" dir="auto" style="margin:0">${INP.file ? esc(INP.file.name || 'صورة') : 'لم يُرفق ملف'}${INP.file ? '' : ' <button class="btn sm" type="button" data-inp="pick">إرفاق الملف</button>'}</p>
   <label class="mut" for="inp-k">البند</label><select id="inp-k" data-inp-sel style="width:100%"><option value="" ${r.item ? 'hidden' : 'selected'} disabled>اختر البند</option>${INP_IT.map(x => `<option value="${x.k}" ${x.k === r.item ? 'selected' : ''}>${x.t}</option>`).join('')}</select>
   <label class="mut" for="inp-d2">التاريخ</label><input id="inp-d2" type="date" value="${esc(r.date || new Date().toISOString().slice(0, 10))}" style="width:100%">
-  <label class="mut" for="inp-p" id="inp-pl">${esc(it.party)}</label><input id="inp-p" placeholder="${esc(it.ph)}" value="${esc(r.party || '')}" autocomplete="off" style="width:100%"><div id="inp-cs"></div><p id="inp-cpk" class="mut" style="margin:0"></p>
+  <label class="mut" for="inp-p" id="inp-pl">${esc(it.party)}</label><input type="text" id="inp-p" placeholder="${esc(it.ph)}" value="${esc(r.party || '')}" autocomplete="off" style="width:100%"><div id="inp-cs"></div><p id="inp-cpk" class="mut" style="margin:0"></p>
   <div id="inp-ln"></div>
-  <label class="mut" for="inp-a" id="inp-al">${inpGoods(it.k) ? 'الإجمالي (كما في الفاتورة)' : inpTaxOf(it.k) ? 'الإجمالي (مجموع الأسطر)' : 'المبلغ'}</label><input id="inp-a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amount || ''}" placeholder="0.00" style="width:100%"><div id="inp-tx"></div>
-  <div id="inp-rb"></div><label class="mut" for="inp-iv" id="inp-ivl">${inpIvl(it.k)}</label><input id="inp-iv" value="${esc(r.inv || '')}" maxlength="40" dir="ltr" autocomplete="off" style="width:100%;text-align:right">
+  <label class="mut" for="inp-a" id="inp-al">${inpGoods(it.k) ? 'الإجمالي (كما في الفاتورة)' : inpTaxOf(it.k) ? 'الإجمالي (مجموع الأسطر)' : 'المبلغ'}</label><input id="inp-a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amount || ''}" placeholder="0.00" style="width:100%"><p id="inp-bal" class="mut" role="status" hidden style="margin:0"></p><div id="inp-tx"></div>
+  <div id="inp-rb"></div><label class="mut" for="inp-iv" id="inp-ivl">${inpIvl(it.k)}</label><input type="text" id="inp-iv" value="${esc(r.inv || '')}" maxlength="40" dir="ltr" autocomplete="off" style="width:100%;text-align:right">
   <div id="inp-ac-w" data-v="${esc(r.acct || '')}" data-ai="${r.acct && r.ai ? 1 : ''}"></div>
-  <label class="mut" for="inp-n">ملاحظة (اختياري)</label><input id="inp-n" value="${esc(r.note || '')}" maxlength="200" style="width:100%"></div>`;
+  <label class="mut" for="inp-n">ملاحظة (اختياري)</label><input type="text" id="inp-n" value="${esc(r.note || '')}" maxlength="200" style="width:100%"></div>`;
   inpLnDraw(r, it.k); inpTaxDraw(r); accLoad().then(() => { inpAccDraw(); inpLnSugg(); }); inpAccDraw(); inpCustDraw(r.item === 'rv' && !INP.cust && r.party);
 }
 const inpIvl = k => (k === 'rv' ? 'رقم السند أو الحوالة' : 'رقم الفاتورة') + ' (اختياري)';
@@ -134,6 +134,22 @@ function rvDraw() {
   w.innerHTML = `<div style="display:grid;gap:10px"><div><label class="mut">طريقة الدفع</label><span style="display:flex;gap:6px">${[['cash', 'نقدي'], ['transfer', 'تحويل']].map(x => `<button type="button" class="btn sm ${x[0] === RV.kind ? 'primary' : ''}" data-inp="rvk" data-v="${x[0]}" aria-pressed="${x[0] === RV.kind}">${x[1]}</button>`).join('')}</span></div>
   ${RV.err ? `<p class="note" style="margin:0">${esc(RV.err)} <button type="button" class="btn sm" data-inp="rvr">إعادة المحاولة</button></p>` : !RV.kind ? '' : !RV.refs ? '<p class="mut" role="status" style="margin:0">جارٍ قراءة الحسابات من أساس…</p>' : L.length ? `<div><label class="mut" for="inp-ra">${RV.kind === 'cash' ? 'الصندوق' : 'البنك'}</label><select id="inp-ra" style="width:100%"><option value="" ${RV.acc ? 'hidden' : 'selected'} disabled>اختر ${RV.kind === 'cash' ? 'الصندوق' : 'البنك'}</option>${L.map(a => `<option value="${a.v}" ${a.v === RV.acc ? 'selected' : ''}>${esc(a.name || a.m)}</option>`).join('')}</select></div>` : `<p class="note" style="margin:0">لا يوجد ${RV.kind === 'cash' ? 'صندوق' : 'حساب بنكي'} مرتبط بالفرع في أساس.</p>`}</div>`;
 }
+/* ما على العميل في أساس وما يبقى بعد السند، ويتغير مع المبلغ. الزيادة تنبيه لا يمنع. من لا يملك صلاحية الذمم لا يظهر له */
+const rvBalOk = () => RC.loaded && RC.upd > (RV.stale || 0) && Date.now() - RC.upd < 60000;
+async function rvBalLoad() {
+  if (RV.balBusy || !INP.cust || rvBalOk()) return; RV.balBusy = true;
+  for (let k = 0; k < 60 && RC.loading; k++) await new Promise(r => setTimeout(r, 250));
+  if (!rvBalOk()) await rcLoad(true); RV.balBusy = false; RV.balFail = rvBalOk() ? 0 : Date.now(); rvBal(true);
+}
+function rvBal(done) {
+  const el = document.getElementById('inp-bal'), d = inpDlg(); if (!el) return; const v = id => (d.querySelector(id) || {}).value, set = h => { el.hidden = !h; el.innerHTML = h; };
+  if (v('#inp-k') !== 'rv' || !INP.cust || !(asasPg('asas-recv') || asasPg('asas-rcpt'))) return set('');
+  /* بعد قراءة فاشلة لا تُعاد مع كل رقم يُكتب، بل بعد نصف دقيقة */
+  if (!rvBalOk()) { if (done || Date.now() - (RV.balFail || 0) < 30000) return set(/^هذا القسم/.test(RC.autoErr) ? '' : 'تعذّرت قراءة رصيد العميل من أساس'); rvBalLoad(); return set('جارٍ قراءة رصيد العميل من أساس…'); }
+  const c = RC.rows.find(x => String(x.id) === String(INP.cust.id)); if (!c) return set('');
+  const n = x => '<b><bdi dir="ltr">' + stkNf(x) + '</bdi></b>', b = Math.round((+c.balance || 0) * 100) / 100, a = Math.round((+v('#inp-a') || 0) * 100) / 100, left = Math.round((b - a) * 100) / 100;
+  set((b > 0 ? 'عليه ' + n(b) : b < 0 ? 'له ' + n(-b) : 'لا مستحقات عليه') + (!(a > 0) ? '' : ' · ' + (left > 0 ? 'يبقى ' + n(left) : left === 0 ? '<span class="asb ok">سُدّد كاملًا</span>' : `<span class="asb eq">زيادة <bdi dir="ltr">${stkNf(Math.min(a, -left))}</bdi></span>`)));
+}
 /* ما ينقص السند قبل الاعتماد (نص قصير)، أو فارغ */
 const rvMissing = () => !INP.cust ? 'اختر العميل من قائمة أساس' : !RV.kind ? 'اختر طريقة الدفع' : !RV.acc ? (RV.kind === 'cash' ? 'اختر الصندوق' : 'اختر البنك') : '';
 async function rvPush(g, amt) {
@@ -145,7 +161,7 @@ async function rvPush(g, amt) {
     if (ne) return puAsasFail('حساب العميل غير معروف في أساس', `<p class="note">${esc(ne)}</p>`); doc.partyAccountId = +cu.acc;
     const r = await acctCall({ action: 'create', confirm: true, expectTotal: T, docKey: key, doc }), x = (r && r.result) || {};
     if (!x.id) return puAsasFail('تعذّر تأكيد الإنشاء في أساس', '<p class="note">لم يصل رقم السند. تحقق من سندات القبض في أساس قبل أي إعادة.</p>');
-    const res = { id: x.id, no: x.no, entryNo: x.entryNo, total: x.total ?? T, kind: 'receipt' }; INP.asas = { key, res };
+    const res = { id: x.id, no: x.no, entryNo: x.entryNo, total: x.total ?? T, kind: 'receipt' }; INP.asas = { key, res }; RV.stale = Date.now();
     try { await rvAttach(x.id); } catch (_) { res.noImg = true; }
     const d = document.getElementById('pu-d'); if (d) d.close(); return res;
   } catch (e) {
@@ -167,7 +183,7 @@ async function rvGone(ids) { const r = await acctCall({ action: 'check', branchI
 let _inpCt = 0;
 function inpCustDraw(auto) {
   const d = inpDlg(), sg = d.querySelector('#inp-cs'), pk = d.querySelector('#inp-cpk'), p = d.querySelector('#inp-p'), k = (d.querySelector('#inp-k') || {}).value || '';
-  if (!sg || !pk || !p) return; clearTimeout(_inpCt);
+  if (!sg || !pk || !p) return; clearTimeout(_inpCt); rvBal();
   if (k !== 'rv') { sg.innerHTML = ''; pk.textContent = ''; return; }
   if (INP.cust) { sg.innerHTML = ''; pk.textContent = 'مرتبط بعميل أساس رقمه: ' + (INP.cust.no || INP.cust.id); return; }
   const q = (typeof auto === 'string' ? auto : p.value).trim();
@@ -191,7 +207,7 @@ function inpTaxDraw(r) {
   const sg = (id, a, v, items) => `<input id="${id}" type="hidden" value="${v}"><span style="display:flex;gap:6px">${items.map(x => `<button type="button" class="btn sm ${x[0] === v ? 'primary' : ''}" data-inp="${a}" data-v="${x[0]}" aria-pressed="${x[0] === v}">${x[1]}</button>`).join('')}</span>`;
   w.innerHTML = `<div style="display:grid;gap:10px;margin-top:10px"><div><label class="mut">نوع الفاتورة</label>${sg('inp-pay', 'pay', pay, [['cash', 'نقدي'], ['credit', 'آجل']])}</div>
   <div><label class="mut">ضريبة القيمة المضافة</label>${sg('inp-vr', 'vr', vr, [['15', Math.round(INP_VAT * 100) + '%'], ['0', 'معفاة']])}</div>
-  <div><label class="mut" for="inp-vn">الرقم الضريبي للمورد (اختياري)</label><input id="inp-vn" inputmode="numeric" maxlength="15" dir="ltr" autocomplete="off" value="${esc(vn)}" style="width:100%;text-align:right"></div>
+  <div><label class="mut" for="inp-vn">الرقم الضريبي للمورد (اختياري)</label><input type="text" id="inp-vn" inputmode="numeric" maxlength="15" dir="ltr" autocomplete="off" value="${esc(vn)}" style="width:100%;text-align:right"></div>
   <p id="inp-tt" class="mut" style="margin:0"></p></div>`; inpTaxSum();
 }
 function inpTaxSum() {
@@ -208,7 +224,7 @@ function inpLnDraw(r, k) {
   if (!inpTaxOf(k)) { w.innerHTML = ''; return; }
   let ls = r && Array.isArray(r.lines) && r.lines.length ? r.lines : inpLnRead(); if (!ls.length) ls = [{ d: '', a: r && r.amount ? r.amount : (a && a.value) || '', ac: (r && r.acct) || '' }];
   w.innerHTML = `<label class="mut">أسطر الفاتورة</label><div style="display:grid;gap:8px;margin-top:4px">${ls.map((l, i) => `<div class="inp-lr" style="border:0.5px solid var(--border);border-radius:10px;padding:8px;display:grid;gap:6px">
-    <div style="display:flex;gap:6px"><input class="ld" placeholder="البيان (اختياري)" value="${esc(l.d || '')}" maxlength="120">${ls.length > 1 ? `<button type="button" class="btn sm" data-inp="ldel" data-i="${i}">حذف السطر</button>` : ''}</div>
+    <div style="display:flex;gap:6px"><input type="text" class="ld" placeholder="البيان (اختياري)" value="${esc(l.d || '')}" maxlength="120">${ls.length > 1 ? `<button type="button" class="btn sm" data-inp="ldel" data-i="${i}">حذف السطر</button>` : ''}</div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:6px"><input class="lac" type="hidden" id="inp-la-${i}" value="${esc(l.ac || '')}"><button type="button" class="btn" data-inp="lacc" data-i="${i}" style="display:flex;justify-content:space-between;gap:8px;text-align:start;min-width:0"><span class="lat" style="overflow:hidden;text-overflow:ellipsis">${l.ac ? esc(l.ac) : 'اختر الحساب'}</span><span class="mut">▾</span></button><input class="la" type="number" inputmode="decimal" min="0" step="0.01" placeholder="الإجمالي" value="${esc(l.a)}"></div></div>`).join('')}</div>${ls.length < INP_MAXLN ? '<button type="button" class="btn sm" data-inp="ladd" style="margin-top:6px">إضافة سطر</button>' : ''}`;
   inpLnSum(); inpLnSugg();
 }
@@ -217,7 +233,7 @@ function inpPlRead() { return [...inpDlg().querySelectorAll('.inp-pr')].map(r =>
 function inpPlDraw(r) {
   const d = inpDlg(), w = d.querySelector('#inp-ln'); if (!w) return;
   let ls = r && Array.isArray(r.goods) && r.goods.length ? r.goods : r && Array.isArray(r.lines) && r.lines.length && r.lines[0] && 'q' in r.lines[0] ? r.lines : inpPlRead(); if (!ls.length) ls = [{ n: '', d: '', q: '', p: '' }];
-  const inp = (c, ph, v, ex) => `<input class="${c}" placeholder="${ph}" value="${esc(v)}" ${ex || ''}>`;
+  const inp = (c, ph, v, ex) => `<input type="text" class="${c}" placeholder="${ph}" value="${esc(v)}" ${ex || ''}>`;
   w.innerHTML = `<label class="mut">الأصناف</label><div class="ipl-w">${ls.map((l, i) => `<div class="inp-pr">
     <div class="ipl-a">${inp('pn', 'رقم الصنف', l.n || '', 'maxlength="40" dir="ltr" style="text-align:right"')}${inp('pd', 'البيان', l.d || '', 'maxlength="120"')}${ls.length > 1 ? `<button type="button" class="btn sm" data-inp="ldel" data-i="${i}">حذف</button>` : ''}</div>
     <div class="ipl-b">${inp('pq', 'الكمية', l.q === '' || l.q == null ? '' : l.q, 'type="number" inputmode="decimal" min="0" step="any"')}${inp('pp', 'السعر', l.p === '' || l.p == null ? '' : l.p, 'type="number" inputmode="decimal" min="0" step="0.01"')}<span class="mut pt"></span></div></div>`).join('')}
@@ -389,7 +405,7 @@ async function inpDelete(id) {
   } catch (e) { toast('تعذّر الحذف: ' + ((e && e.message) || '')); }
   inpDelBusy = false;
 }
-document.addEventListener('input', e => { const s = e.target; if (s && s.classList && s.classList.contains('la') && s.closest('#inp-d')) { inpLnSum(); return; } if (s && s.classList && (s.classList.contains('pq') || s.classList.contains('pp')) && s.closest('#inp-d')) { inpPlSum(); return; } if (s && s.id === 'inp-a' && s.closest('#inp-d')) { if (inpGoods((document.getElementById('inp-k') || {}).value)) { s.dataset.man = '1'; inpPlSum(); } else inpTaxSum(); return; } if (!s || s.id !== 'inp-p' || !s.closest('#inp-d')) return; INP.cust = null; INP.cl = []; inpCustDraw(); });
+document.addEventListener('input', e => { const s = e.target; if (s && s.classList && s.classList.contains('la') && s.closest('#inp-d')) { inpLnSum(); return; } if (s && s.classList && (s.classList.contains('pq') || s.classList.contains('pp')) && s.closest('#inp-d')) { inpPlSum(); return; } if (s && s.id === 'inp-a' && s.closest('#inp-d')) { if (inpGoods((document.getElementById('inp-k') || {}).value)) { s.dataset.man = '1'; inpPlSum(); } else { inpTaxSum(); rvBal(); } return; } if (!s || s.id !== 'inp-p' || !s.closest('#inp-d')) return; INP.cust = null; INP.cl = []; inpCustDraw(); });
 document.addEventListener('change', e => { const s = e.target; if (s && s.id === 'inp-ra') { RV.acc = s.value; return; } if (s && s.id === 'inp-k') { if (s.value !== 'rv') INP.cust = null; const il = document.getElementById('inp-ivl'); if (il) il.textContent = inpIvl(s.value); inpCustDraw(); inpTaxDraw({ item: s.value }); { const al = document.getElementById('inp-al'); if (al) al.textContent = inpGoods(s.value) ? 'الإجمالي (كما في الفاتورة)' : inpTaxOf(s.value) ? 'الإجمالي (مجموع الأسطر)' : 'المبلغ'; inpLnDraw(null, s.value); } const it = inpIt(s.value), l = document.getElementById('inp-pl'), p = document.getElementById('inp-p'); if (l) l.textContent = it.party; if (p) p.placeholder = it.ph; const w = document.getElementById('inp-ac-w'); if (w) { w.dataset.v = ''; const i = document.getElementById('inp-ac'); if (i) i.value = ''; inpAccDraw(); } } });
 async function inpOpenDoc(id) { return inbView(id); }
 /* تفاصيل المدخل: بيانات الفاتورة وأصنافها (أو أسطر حساباتها)، وزر «عرض» في الأعلى يفتح صورة المستند. بلا جداول كي تُقرأ على الجوال كما على الحاسوب */

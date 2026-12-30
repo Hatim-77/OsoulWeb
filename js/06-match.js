@@ -111,17 +111,34 @@ function mtParse(text, ask) {
 /* جودة الصنف كما كُتبت (originOf: من النص أو لاحقة الرقم). «ساكا ياباني» ساكا. فارغة إن لم تُكتب */
 const mtNo = no => String(no || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const mtQual = (no, text) => { const o = originOf({ no, desc: text }).trim(); return o.startsWith('ساكا') ? 'ساكا' : o; };
-/* علامة الجودة المختصرة كما تُكتب بخط اليد بجانب الصنف: SA وSAC وSACAA ساكا، وJP ياباني */
-const MT_MARK = [['ساكا', /(^|[^\p{L}\d])s\W?a\W?(?:c[acoeu]{0,4})?(?=$|[^\p{L}\d])/iu], ['ياباني', /(^|[^\p{L}\d])jpn?(?=$|[^\p{L}\d])/iu]];
-const MT_NOSA = /[\s_-]*SA(?:C|CC|CA|CAA+)?\s*$/i;
+/* علامة الجودة المختصرة كما تُكتب بخط اليد بجانب الصنف: SA وSAC وSACAA ساكا، وJP ياباني. وقد يُقرأ من SACAA آخرها فقط (caa) */
+const MT_MARK = [['ساكا', /(^|[^\p{L}\d])(?:s\W?a\W?(?:c[acoeu]{0,4})?|a?caa+)(?=$|[^\p{L}\d])/iu], ['ياباني', /(^|[^\p{L}\d])jpn?(?=$|[^\p{L}\d])/iu]];
+const MT_NOSA = /[\s_-]*(?:SA(?:C|CC|CA|CAA+)?|(?<=[\s_-])A?CAA+)\s*$/i;
+/* علامة لا يعرفها البرنامج (مثل sasa التي تقلّد ساكا): لا تُهمل ولا تُعامل كأن الجودة غير مكتوبة؛ يُقدَّم ساكا ويُسأل الموظف.
+   أسماء التقليد المعروفة تُلتقط من الاسم أيضًا (الرسالة المكتوبة لا عمود جودة فيها)، وأسماء السيارات والجهات ليست علامة */
+/* علامات تقلّد ساكا أو تأتي بديلًا عنها: يُقدَّم ساكا ويظهر للموظف ما طلبه العميل. القائمة محددة، وما سواها يُقرأ كالمعتاد */
+const MT_FAKE = /(^|[^\p{L}])(sasa+|ساسا|gmb)(?=$|[^\p{L}])/iu;
+function mtOdd(l) {
+  for (const f of ['no', 'desc', 'brand']) {
+    const m = String(l[f] || '').match(f === 'no' ? /([\s_-]*)(sasa+|ساسا)\s*$/i : MT_FAKE); if (!m) continue;
+    const rest = f === 'no' ? l.no.slice(0, m.index) : l[f].replace(MT_FAKE, '$1').replace(/\s+/g, ' ').trim();
+    if (f === 'no') { if (l.desc === l.no) l.desc = rest; l.no = rest; } else if (f === 'desc') l.desc = rest || l.no; else l.brand = m[2];
+    if (!l.brand) l.brand = m[2]; return m[2];
+  }
+  return '';
+}
 /* الجودة المطلوبة في سطر طلب: q الجودة، وsoft أنها لم تُكتب فتُعامل كياباني بلا ساكا. وتُزال العلامة من الرقم والاسم */
 function mtWant(l) {
   let q = '';
+  /* الملتصقة بالرقم (…G01SASA) تُفصل قبل أن تُقرأ آخرها SA */
+  const glued = /sasa+\s*$|ساسا\s*$/i.test(l.no || '') ? mtOdd(l) : '';
   if (MT_NOSA.test(l.no) && mtNo(String(l.no).replace(MT_NOSA, '')).replace(/^[A-Z]+(?=\d)/, '').length >= 10) { if (l.desc === l.no) l.desc = l.no.replace(MT_NOSA, ''); l.no = l.no.replace(MT_NOSA, ''); q = 'ساكا'; }
   /* بخط اليد فوق رقم التسلسل المطبوع تُقرأ العلامة مخلوطة به (S1acaa) أو بحرف مشابه (sicaa) */
-  if (/^s[acoeuil]{1,6}$/i.test(String(l.brand || '').replace(/[\d\W_]/g, '')) && !/\p{Script=Arabic}/u.test(l.brand)) l.brand = 'SACAA';
+  if (/^(?:s[acoeuil]{1,6}|a?c+aa+|ac+a)$/i.test(String(l.brand || '').replace(/[\d\W_]/g, '')) && !/\p{Script=Arabic}/u.test(l.brand)) l.brand = 'SACAA';
   for (const [k, re] of MT_MARK) for (const f of ['desc', 'brand']) if (re.test(l[f] || '')) { q = q || k; l[f] = l[f].replace(re, '$1').trim(); }
-  if (!l.desc) l.desc = l.no; q = q || mtQual(l.no, l.desc + ' ' + (l.brand || '')); return q ? { q } : { q: 'ياباني', soft: true };
+  if (!l.desc) l.desc = l.no;
+  const odd = glued || (!q && mtOdd(l)); if (odd) return { q: 'ساكا', odd };
+  q = q || mtQual(l.no, l.desc + ' ' + (l.brand || '')); return q ? { q } : { q: 'ياباني', soft: true };
 }
 /* 2 الجودة نفسها، 1 صنف بلا جودة مكتوبة وطلب بلا جودة، 0 غير ذلك */
 const mtQOk = (it, w) => { const q = mtQual(it.no, it.desc); return q === w.q ? 2 : w.soft && !q ? 1 : 0; };

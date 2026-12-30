@@ -68,10 +68,23 @@ const QV_COLS = ['المجموع', 'الضريبة', 'الإجمالي'];
 /* unit: مبالغ الحبة الواحدة، لعرض بلا كميات */
 const qAmt = (i, unit) => { if (!(+i.price > 0)) return null; const sub = qR2((+i.qty > 0 && !unit ? +i.qty : 1) * +i.price), vat = qR2(sub * QVAT); return [sub, vat, qR2(sub + vat)]; };
 const qLine = i => (qAmt(i) || ['—', '—', '—']).map(v => typeof v === 'number' ? qNum.format(v) : v);
+/* المطلوب من كل صنف مخزون في العرض: مجموع الأسطر المحددة لأن الصنف قد يتكرر بسعرين */
+function qNeed() {
+  const m = new Map(); if (!qListQty() || !stkOn() || !STK.loaded) return m;
+  Q.items.forEach(i => { const it = i.on && stkOne(i.no); if (it) m.set(it, (m.get(it) || 0) + (+i.qty > 0 ? +i.qty : 1)); }); return m;
+}
+/* شارة المخزون في صف العرض: المتوفر كالمعتاد، وإن زاد المطلوب على المتاح «المتاح 11 من 60». تنبيه لا يمنع */
+function qStk(i, need) {
+  if (!i.on || !qListQty()) return stkBadge(i.no);
+  /* رقم بلا جودة: يُقارن بمجموع جوداته */
+  /* والمطلوب بجودة معينة لا يُحسب له مخزون جودة أخرى */
+  const it = stkOne(i.no), all = it ? [it] : stkOf(i.no), q = it ? '' : mtQual(i.no, i.desc + ' ' + (i.ask || i.brand || '')), L = q ? all.filter(x => [q, ''].includes(mtQual(x.part_no, x.name || ''))) : all, n = it ? need.get(it) : +i.qty > 0 ? +i.qty : 1, a = L.reduce((t, x) => t + (+x.qty || 0), 0);
+  return stkOn() && all.length && n > a ? `<span class="stkb short" ${stkTip(i.no)}>المتاح <bdi dir="ltr">${stkNf(a)}</bdi> من ${stkNf(n)}</span>` : stkBadge(i.no);
+}
 function qLines() {
   const t = document.querySelector('#q-list table'); if (!t) return; t.classList.toggle('np', !!Q.np);
-  const byId = new Map(Q.items.map(i => [String(i.id), i]));
-  t.querySelectorAll('tr[data-id]').forEach(tr => { const i = byId.get(tr.dataset.id); if (i) { const v = qLine(i); tr.querySelectorAll('td.qv').forEach((td, k) => { td.textContent = v[k]; }); } });
+  const byId = new Map(Q.items.map(i => [String(i.id), i])), need = qNeed();
+  t.querySelectorAll('tr[data-id]').forEach(tr => { const i = byId.get(tr.dataset.id); if (i) { const v = qLine(i); tr.querySelectorAll('td.qv').forEach((td, k) => { td.textContent = v[k]; }); const s = tr.querySelector('.qstk'), h = qStk(i, need); if (s && s.dataset.h !== h) { s.innerHTML = h; s.dataset.h = h; } } });
 }
 let DLS = null; /* أقسام عرض السعر المختارة للتنزيل: null تعني كل الأقسام */
 const dlName = k => CAT_NAME[k] || (k === 'أخرى' ? 'أصناف أخرى' : k);
@@ -133,6 +146,19 @@ function qFoot() {
   const r = C.rows.map(([i, l, v]) => cell(i, l, esc(v)));
   return `<div class="qft"><div class="qfg"><div class="qfr">${C.addr ? cell('pin', '', esc(C.addr), '') : ''}${r.slice(0, 3).join('')}</div><div class="qfr">${r.slice(3).join('')}</div></div></div>`;
 }
+/* نوع الصنف (نيسان / تويوتا): رقمه أولًا (J نيسان وY تويوتا)، ثم الرقم نفسه في دليل الأصناف، ثم شكل رقم نيسان، ثم الموديل المكتوب في الاسم */
+let _qmk = null;
+function qMakeMap() {
+  const all = qdbInit(); if (_qmk && _qmk.n === all.length) return _qmk.m;
+  const m = new Map(); all.forEach(i => { const k = /^J/.test(i.no) ? 'nissan' : /^Y/.test(i.no) ? 'toyota' : ''; if (k) m.set(mtBase(i), k); });
+  _qmk = { n: all.length, m }; return m;
+}
+function qMake(i) {
+  const n = mtNo(i.no); if (/^Y[0-9A-Z]/.test(n)) return 'toyota'; if (/^J[0-9A-Z]/.test(n)) return 'nissan';
+  const b = n.replace(/^[A-Z]+(?=\d{5})/, '').slice(0, 10), k = b.length >= 9 && qMakeMap().get(b); if (k) return k;
+  const x = normAr(String(i.desc || '')), t = TOY_W.test(x), s = NIS_W.test(x); if (t !== s) return t ? 'toyota' : 'nissan';
+  return /^\d{5}(\d{2}[A-Z]\d[A-Z0-9]|[A-Z]{2}\d{2}[A-Z])$/.test(b) ? 'nissan' : '';
+}
 /* بنية الورقة: أقسام (نيسان / تويوتا) ثم مجموعات الأنواع، وهي مشتركة بين معاينة PDF وملف Excel ليتطابقا */
 function qSections(sel) {
   const cnt = {}; sel.forEach(i => { const k = catOf(i.desc); cnt[k] = (cnt[k] || 0) + 1; });
@@ -142,11 +168,9 @@ function qSections(sel) {
     return [...grp.entries()].sort((x, y) => (x[0] === 'أخرى') - (y[0] === 'أخرى')).map(([k, list]) => [CAT_NAME[k] || k, list]);
   };
   if (!Q.split) return [{ banner: null, cats: groupsOf(sel) }];
-  /* لا أصناف عامة: الرقم أولًا (Y تويوتا، J نيسان)، ثم الاسم (الموديل)، وما بقي يتبع نوع العرض أو الأغلبية */
+  /* لا أصناف عامة: ما لا يُعرف نوعه يتبع نوع العرض أو الأغلبية */
   const part = { nissan: [], toyota: [] }, rest = [];
-  sel.forEach(i => { const x = normAr(String(i.desc || '')), tn = TOY_W.test(x), nn = NIS_W.test(x), pn = String(i.no || '').trim().toUpperCase();
-    const k = /^Y[0-9A-Z]/.test(pn) ? 'toyota' : /^J[0-9A-Z]/.test(pn) ? 'nissan' : nn && !tn ? 'nissan' : tn && !nn ? 'toyota' : '';
-    if (k) part[k].push(i); else rest.push(i); });
+  sel.forEach(i => { const k = qMake(i); if (k) part[k].push(i); else rest.push(i); });
   const dflt = (Q.kind === 'nissan' || Q.kind === 'toyota') ? Q.kind : (part.toyota.length > part.nissan.length ? 'toyota' : 'nissan');
   rest.forEach(i => part[dflt].push(i));
   const hd = { nissan: ['نيسان', 'NISSAN'], toyota: ['تويوتا', 'TOYOTA'] };
@@ -176,8 +200,8 @@ function qPaper() {
 </td></tr></tbody><tfoot><tr><td>${qFoot()}</td></tr></tfoot></table>`;
 }
 function qRows() {
-  const q = normAr(Q.q || ''), LIM = 300, all = Q.items.filter(i => !q || qHas(i.desc + ' ' + i.no, q));
-  return all.slice(0, LIM).map(i => `<tr data-id="${i.id}"><td><input type="checkbox" data-qi="on" ${i.on ? 'checked' : ''} aria-label="تضمين"></td><td><div class="qno"><input data-qi="no" value="${esc(i.no)}" dir="ltr">${stkBadge(i.no)}</div></td><td><textarea data-qi="desc" rows="1" spellcheck="false">${esc(i.desc)}</textarea></td>${!qListQty() ? '' : `<td class="qin" data-l="الكمية"><input data-qi="qty" type="number" min="1" step="1" value="${+i.qty > 0 ? i.qty : 1}" class="sm" aria-label="الكمية"></td>`}<td class="qin" data-l="السعر"><input data-qi="price" type="number" min="0" step="0.01" value="${+i.price > 0 && !Q.np ? i.price : ''}" class="sm"${Q.np ? ' disabled placeholder="مخفي"' : ''}></td>${!qListQty() ? '' : qLine(i).map((v, k) => `<td class="qv" data-l="${QV_COLS[k]}">${v}</td>`).join('')}<td class="qdel"><button class="btn sm link" data-qact="del">حذف</button></td></tr>`).join('') + (all.length > LIM ? `<tr><td colspan="${qListQty() ? 9 : 5}" class="mut">يُعرض أول ${LIM} من ${all.length} صنف. استخدم البحث للوصول لبقية الأصناف.</td></tr>` : '') || '<tr><td colspan="${qListQty() ? 9 : 5}" class="mut">لا توجد أصناف. ارفع ملفاً أو أضف صنفاً يدوياً.</td></tr>';
+  const q = normAr(Q.q || ''), LIM = 300, all = Q.items.filter(i => !q || qHas(i.desc + ' ' + i.no, q)), need = qNeed();
+  return all.slice(0, LIM).map(i => `<tr data-id="${i.id}"><td><input type="checkbox" data-qi="on" ${i.on ? 'checked' : ''} aria-label="تضمين"></td><td><div class="qno"><input data-qi="no" value="${esc(i.no)}" dir="ltr"><span class="qstk">${qStk(i, need)}</span></div></td><td><textarea data-qi="desc" rows="1" spellcheck="false">${esc(i.desc)}</textarea>${i.ask ? `<div class="qask">طلب: <bdi>${esc(i.ask)}</bdi></div>` : ''}</td>${!qListQty() ? '' : `<td class="qin" data-l="الكمية"><input data-qi="qty" type="number" min="1" step="1" value="${+i.qty > 0 ? i.qty : 1}" class="sm" aria-label="الكمية"></td>`}<td class="qin" data-l="السعر"><input data-qi="price" type="number" min="0" step="0.01" value="${+i.price > 0 && !Q.np ? i.price : ''}" class="sm"${Q.np ? ' disabled placeholder="مخفي"' : ''}></td>${!qListQty() ? '' : qLine(i).map((v, k) => `<td class="qv" data-l="${QV_COLS[k]}">${v}</td>`).join('')}<td class="qdel"><button class="btn sm link" data-qact="del">حذف</button></td></tr>`).join('') + (all.length > LIM ? `<tr><td colspan="${qListQty() ? 9 : 5}" class="mut">يُعرض أول ${LIM} من ${all.length} صنف. استخدم البحث للوصول لبقية الأصناف.</td></tr>` : '') || '<tr><td colspan="${qListQty() ? 9 : 5}" class="mut">لا توجد أصناف. ارفع ملفاً أو أضف صنفاً يدوياً.</td></tr>';
 }
 const QV_PAGES = [['quote', 'إنشاء عرض سعر'], ['asas-offer', 'عروض العملاء'], ['asas-book', 'حجز بضاعة'], ['asas-arch', 'أرشيف الإلغاء']], qvOn = p => QV_PAGES.some(x => x[0] === p);
 const qvSw = cur => `<div class="cp-vw stk-bf" role="group" aria-label="القسم" style="margin:0 0 12px">${QV_PAGES.map(x => `<button type="button" data-page="${x[0]}" class="${cur === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;

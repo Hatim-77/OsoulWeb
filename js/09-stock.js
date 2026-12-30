@@ -13,7 +13,7 @@ function stkBrand(it) {
 }
 function stkKeyAs(no, br) { const c = ctxPage; ctxPage = br === 't' ? 'toyota' : 'nissan'; try { return partKey(no); } finally { ctxPage = c; } }
 function stkIndex() {
-  STK.map = new Map(); STK.items.forEach(it => { it.br = stkBrand(it); const k = stkKeyAs(it.part_no, it.br); if (!k) return; if (!STK.map.has(k)) STK.map.set(k, []); STK.map.get(k).push(it); });
+  STK.one = new Map(STK.items.map(it => [mtNo(it.part_no), it])); STK.map = new Map(); STK.items.forEach(it => { it.br = stkBrand(it); const k = stkKeyAs(it.part_no, it.br); if (!k) return; if (!STK.map.has(k)) STK.map.set(k, []); STK.map.get(k).push(it); });
   STK.upd = STK.items.reduce((m, i) => i.batch > m ? i.batch : m, '') || null;
 }
 /* يعيد أصناف المخزون المطابقة لرقم قطعة (قد يوجد أكثر من جودة: ياباني، ساكا…) */
@@ -21,6 +21,11 @@ function stkOf(no) {
   if (!STK.loaded || !no) return [];
   const a = STK.map.get(stkKeyAs(no, 'n')) || [], b = STK.map.get(stkKeyAs(no, 't')) || [];
   return [...new Set([...a, ...b])];
+}
+/* الصنف نفسه برقمه كاملًا؛ وإن كُتب بلا حرف الماركة أو لاحقة الجودة فالصنف الوحيد الذي يحمله، وإلا null */
+function stkOne(no) {
+  if (!STK.loaded || !no) return null; const n = mtNo(no), it = STK.one.get(n); if (it || n.length < 10) return it || null;
+  const L = stkOf(no).filter(x => /^[A-Z]{0,2}\|([A-Z]{2,})?$/.test(mtNo(x.part_no).replace(n, '|'))); return L.length === 1 ? L[0] : null;
 }
 const PRC = { n: 0, t: 0, min: 10, loaded: false };
 /* سعر السوق: أقل سعر لنفس القطعة بين عروض الموردين المفعّلة في المقارنة (دون «عروضي») */

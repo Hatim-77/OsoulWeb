@@ -269,6 +269,22 @@ function apvSums(rows) {
   const sub = qR2(rows.reduce((s, x) => s + qR2(x.q * (+x.i.price || 0)), 0)), vat = qR2(rows.reduce((s, x) => s + apvTaxOf(x.q, x.i.price), 0));
   return [['المجموع قبل الضريبة', sub], ['ضريبة القيمة المضافة 15%', vat], ['الإجمالي', qR2(sub + vat)]].map(([t, v], k) => `<div style="display:flex;justify-content:space-between;gap:12px${k === 2 ? ';font-weight:700' : ''}"><span>${t}</span><span>${stkNf(v)}</span></div>`).join('');
 }
+/* المتاح لكل صنف كما في أساس لحظة فتح النافذة (الفعلي ناقص المحجوز). تنبيه لا يمنع الاعتماد. الصنف المكرر في أكثر من سطر يُقارن بمجموع كمياته */
+async function apvStock(S) {
+  const ids = [...new Set(S.rows.map(x => x.r.itemId))], part = []; for (let k = 0; k < ids.length; k += 60) part.push(ids.slice(k, k + 60)); if (!part.length) return;
+  try { const R = await Promise.all(part.map(itemIds => dgCall('asas-read', { action: 'stockItems', itemIds }))); S.av = new Map(R.flatMap(o => o.items || []).filter(x => x.qty != null).map(x => [apvKey(x.itemNo), (+x.qty || 0) - (+x.booked || 0)])); }
+  catch (e) { S.avErr = true; }
+  if (APV.S === S) apvAvSync();
+}
+function apvAv(x) {
+  const S = APV.S, k = apvKey(x.r.itemNo), a = S.av && S.av.get(k); if (a === undefined) return '';
+  return S.rows.reduce((t, y) => t + (apvKey(y.r.itemNo) === k ? y.q : 0), 0) > a ? `<span class="asb eq">المتاح <bdi dir="ltr">${stkNf(a)}</bdi></span>` : '';
+}
+const apvAvNote = S => S.av || !S.rows.length ? '' : S.avErr ? 'تعذّرت قراءة المتاح من أساس' : 'جارٍ قراءة المتاح من أساس…';
+function apvAvSync() {
+  const d = document.getElementById('apv-d'), S = APV.S; if (!d || !S) return;
+  d.querySelectorAll('[data-apvav]').forEach(e => { e.innerHTML = apvAv(S.rows[+e.dataset.apvav]); }); const n = d.querySelector('#apv-avn'); if (n) { n.textContent = apvAvNote(S); n.hidden = !n.textContent; }
+}
 function apvDraw() {
   const d = document.getElementById('apv-d'), S = APV.S; if (!d || !S) return;
   const bk = S.bk, ok = S.cust && S.rows.length;
@@ -279,7 +295,7 @@ function apvDraw() {
     <h3 style="margin:14px 0 6px;font-size:15px">نوع البيع</h3><div class="rt-sugs" role="radiogroup" aria-label="نوع البيع"><button type="button" class="rt-sug${S.cash ? ' on' : ''}" role="radio" aria-checked="${!!S.cash}" data-apvcash="1">نقدي</button><button type="button" class="rt-sug${S.cash ? '' : ' on'}" role="radio" aria-checked="${!S.cash}" data-apvcash="0">آجل</button></div>
     <label class="cu-f" style="margin:12px 0 0"><span>ملاحظات (اختياري)</span><textarea data-apvn rows="2" maxlength="300">${esc(S.note || '')}</textarea></label>
     <h3 style="margin:14px 0 6px;font-size:15px">الأصناف</h3>
-    <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>السعر</th><th>الكمية</th></tr></thead><tbody>${S.rows.map((x, k) => `<tr><td dir="ltr" style="text-align:start">${esc(x.i.no)}${apvKey(x.i.no) === apvKey(x.r.itemNo) ? '' : `<div class="mut" dir="rtl" style="font-size:12px;text-align:left">رقمه في أساس: <bdi dir="ltr">${esc(x.r.itemNo)}</bdi></div>`}${x.r.unitName ? `<div class="mut" dir="rtl" style="font-size:12px;text-align:left">الوحدة: ${esc(x.r.unitName)}</div>` : ''}</td><td>${stkNf(x.i.price)}${apvLow(x) ? '<div><span class="asb bad">' + (+x.i.price < apvCost(x) ? 'السعر أقل من التكلفة' : 'السعر يساوي التكلفة') + '</span></div>' : ''}</td><td><input type="number" min="1" max="99999" step="1" value="${x.q}" data-apvq="${k}" class="sm" aria-label="الكمية"></td></tr>`).join('')}</tbody></table></div>
+    <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>السعر</th><th>الكمية</th></tr></thead><tbody>${S.rows.map((x, k) => `<tr><td dir="ltr" style="text-align:start">${esc(x.i.no)}<div class="mut" dir="auto" style="font-size:12px;text-align:left">${esc(x.i.desc || '')}</div>${apvKey(x.i.no) === apvKey(x.r.itemNo) ? '' : `<div class="mut" dir="rtl" style="font-size:12px;text-align:left">رقمه في أساس: <bdi dir="ltr">${esc(x.r.itemNo)}</bdi></div>`}${x.r.unitName ? `<div class="mut" dir="rtl" style="font-size:12px;text-align:left">الوحدة: ${esc(x.r.unitName)}</div>` : ''}</td><td>${stkNf(x.i.price)}${apvLow(x) ? '<div><span class="asb bad">' + (+x.i.price < apvCost(x) ? 'السعر أقل من التكلفة' : 'السعر يساوي التكلفة') + '</span></div>' : ''}</td><td><div><input type="number" min="1" max="99999" step="1" value="${x.q}" data-apvq="${k}" class="sm" aria-label="الكمية"><div data-apvav="${k}" role="status">${apvAv(x)}</div></div></td></tr>`).join('')}</tbody></table></div><p class="note" id="apv-avn" style="margin:8px 0 0" ${apvAvNote(S) ? '' : 'hidden'}>${apvAvNote(S)}</p>
     ${S.miss.length ? `<p class="note" style="margin:8px 0 0">لن تُرسل ${S.miss.length} صنفًا:${S.miss.some(i => !i.why) ? ' غير موجودة في أساس: ' + S.miss.filter(i => !i.why).map(i => esc(i.no)).join('، ') : ''}</p>` + S.miss.filter(i => i.why).map(i => `<p class="note" style="margin:4px 0 0">${esc(i.no)} (${esc(i.why)})</p>`).join('') : ''}
     <div id="apv-t" style="margin:10px 0 0">${apvSums(S.rows)}</div>
     ${S.err ? `<div class="note" role="alert" style="color:var(--bad);margin:10px 0 0">${S.err}</div>` : ''}
@@ -297,7 +313,7 @@ async function apvOpen(bk) {
   let d = document.getElementById('apv-d'); if (d) d.remove();
   d = document.createElement('dialog'); d.id = 'apv-d'; d.style.width = 'min(560px,calc(100% - 24px))'; d.innerHTML = '<div class="h"></div><div class="b" style="padding:14px 18px"><p class="sub">جارٍ التجهيز من أساس…</p></div>';
   d.addEventListener('cancel', e => { if (APV.busy) e.preventDefault(); else { APV.S = null; } });
-  d.addEventListener('close', apvBack); d.addEventListener('click', apvClick); d.addEventListener('input', e => { const nt = e.target.closest('[data-apvn]'); if (nt && APV.S) { APV.S.note = nt.value; return; } const sq = e.target.closest('[data-apvs]'); if (sq && APV.S) { const S = APV.S; S.q = sq.value; S.picked = false; S.cust = null; clearTimeout(S.tm); if (!S.q.trim()) { S.cands = []; S.cust = null; S.loading = false; apvSync(); return; } S.loading = true; apvSync(); S.tm = setTimeout(() => apvFind(S.q), 350); return; } const q = e.target.closest('[data-apvq]'); if (!q || !APV.S) return; const x = APV.S.rows[+q.dataset.apvq]; if (x) { x.q = Math.max(1, Math.min(99999, Math.floor(+q.value) || 1)); x.i.qty = x.q; APV.qch = true; const t = d.querySelector('#apv-t'); if (t) t.innerHTML = apvSums(APV.S.rows); } });
+  d.addEventListener('close', apvBack); d.addEventListener('click', apvClick); d.addEventListener('input', e => { const nt = e.target.closest('[data-apvn]'); if (nt && APV.S) { APV.S.note = nt.value; return; } const sq = e.target.closest('[data-apvs]'); if (sq && APV.S) { const S = APV.S; S.q = sq.value; S.picked = false; S.cust = null; clearTimeout(S.tm); if (!S.q.trim()) { S.cands = []; S.cust = null; S.loading = false; apvSync(); return; } S.loading = true; apvSync(); S.tm = setTimeout(() => apvFind(S.q), 350); return; } const q = e.target.closest('[data-apvq]'); if (!q || !APV.S) return; const x = APV.S.rows[+q.dataset.apvq]; if (x) { x.q = Math.max(1, Math.min(99999, Math.floor(+q.value) || 1)); x.i.qty = x.q; APV.qch = true; const t = d.querySelector('#apv-t'); if (t) t.innerHTML = apvSums(APV.S.rows); apvAvSync(); } });
   document.body.appendChild(d); d.showModal(); d.querySelector('.h').innerHTML = `<b>${bk ? 'اعتماد حجز بضاعة في أساس' : 'اعتماد عرض سعر في أساس'}</b>`;
   const S = APV.S = { bk, cash: !!Q.cash, note: '', q: '', loading: false, rows: [], miss: [], cands: [], cust: null, err: '', busy: false, done: null, def: null };
   try {
@@ -308,6 +324,7 @@ async function apvOpen(bk) {
     const [def, rfr] = await Promise.all([apvDefaults(), apvFresh(APV.refsAt) && APV.refs ? { rows: APV.refs, branchId: APV.refsBr } : dgCall('asas-read', { action: 'refs' })]);
     const rf = rfr.rows || []; S.keys = (rfr.sampleKeys || []).join(', '); APV.refs = rf; APV.refsBr = rfr.branchId; APV.refsAt = Date.now();
     S.def = { ...def, br: def.br || APV.refsBr }; S.q = String(Q.cust || ''); if (Q.custId) { S.cust = { id: Q.custId, name: Q.cust, no: Q.custNo }; S.picked = true; } if (!S.def.br) throw new Error('لم يُعرف الفرع من أساس.');
+    Q.items.filter(i => i.on && !String(i.no || '').trim() && String(i.desc || '').trim()).forEach(i => S.miss.push({ no: i.desc, why: 'بلا رقم صنف' }));
     const by = new Map(); rf.forEach(r => { const k = apvKey(r.itemNo); if (k && !by.has(k)) by.set(k, r); });
     const pick = [];
     sel.forEach(i => {
@@ -336,7 +353,7 @@ async function apvOpen(bk) {
     });
     if (!S.rows.length) S.err = 'لا يوجد في أساس أي من الأصناف المحدّدة.';
   } catch (e) { S.err = dgErr(e); }
-  apvDraw(); if (S.q.trim()) apvFind(S.q);
+  apvDraw(); apvStock(S); if (S.q.trim()) apvFind(S.q);
 }
 async function apvFind(q) {
   const S = APV.S; if (!S) return; S.loading = true; apvSync();
