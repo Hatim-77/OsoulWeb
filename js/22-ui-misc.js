@@ -1,24 +1,25 @@
-/* ---------- شريطا التمرير الجانبيان: واحد للصفحة وواحد للجدول المفتوح أمامك، يصغران عند ابتعاد المؤشر ---------- */
+/* ---------- أشرطة التمرير الجانبية: واحد للصفحة ثابت في الهامش، وواحد بجانب كل جدول ظاهر يتمرر من داخله ---------- */
 {
   const pg = () => document.scrollingElement || document.documentElement;
   const rngOf = t => t === pg() ? t.scrollHeight - innerHeight : t.scrollHeight - t.clientHeight;
   const posOf = t => t === pg() ? (window.scrollY || t.scrollTop) : t.scrollTop;
   const put = (t, v) => { if (t === pg()) window.scrollTo({ top: v, behavior: 'instant' }); else t.scrollTop = v; };
-  let lastT = null;
-  const vis = w => { const b = w.getBoundingClientRect(); return Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); };
-  const pickTable = () => { if (lastT && document.body.contains(lastT) && lastT.scrollHeight - lastT.clientHeight >= 60 && vis(lastT) > 70) return lastT; let best = null, bv = 100; document.querySelectorAll('.tw').forEach(w => { if (w.scrollHeight - w.clientHeight < 60) return; const v = vis(w); if (v > bv) { bv = v; best = w; } }); return (lastT = best); };
-  /* على الكمبيوتر شريط واحد في كل مرة: إذا ظهر جدول له شريطه فهو وحده، وإلا تراكب الشريطان في الهامش الضيق. pickTable لا يختار إلا جدولًا ظاهرًا منه ما يكفي لشريطه */
-  const tableRailOn = () => innerWidth > 760 && !!pickTable();
+  const wide = () => innerWidth > 760;
+  /* أسفل الشريط العلوي: لا يركب عليه أي شريط */
+  const topOf = () => { const d = document.querySelector('html.nx .side'), b = d && d.getBoundingClientRect(); return b && b.width > innerWidth * 0.6 && b.bottom > 0 ? Math.round(b.bottom) + 8 : 10; };
+  /* الجزء الظاهر من الجدول بين الشريط العلوي وأسفل الشاشة */
+  const span = w => { const b = w.getBoundingClientRect(), t = Math.max(b.top + 6, topOf()); return { t, h: Math.min(b.bottom - 6, innerHeight - 16) - t, x: b.left }; };
+  const tables = () => wide() ? [...document.querySelectorAll('.tw')].filter(w => w.scrollHeight - w.clientHeight >= 60 && w.offsetParent && /auto|scroll/.test(getComputedStyle(w).overflowY) && !w.closest('dialog') && span(w).h >= 80) : [];
   const mk = (id, left, title, pickT, min, fit) => {
-    const r = document.createElement('div'); r.className = 'srail'; r.id = id; r.style.left = left; r.title = title; r.hidden = true; r.setAttribute('aria-hidden', 'true'); r.innerHTML = '<span class="st"></span>'; document.body.appendChild(r);
+    const r = document.createElement('div'); r.className = 'srail' + (fit ? ' tb' : ''); if (id) r.id = id; r.style.left = left; r.title = title; r.hidden = true; r.setAttribute('aria-hidden', 'true'); r.innerHTML = '<span class="st"></span>'; document.body.appendChild(r);
     const th = r.firstChild; let tg = null, drag = false, tm = 0, goal = null, step = 0, lim = Infinity, grab = 0;
     const upd = () => {
-      if (!drag && goal === null) tg = pickT(); const rg = tg ? rngOf(tg) : 0, off = !tg || (id === 'srail-t' && innerWidth <= 760) || rg < (typeof min === 'function' ? min() : min) || (id === 'srail-p' && !drag && tableRailOn()) || !!document.querySelector('dialog[open]') || !!document.getElementById('cp-ov');
-      if (!off && fit) { const b = tg.getBoundingClientRect(), t0 = Math.max(b.top, 8) + 6, b0 = Math.min(b.bottom, innerHeight - (innerWidth <= 760 ? 125 : 20)) - 6; if (b0 - t0 < 60) { r.hidden = true; return; } r.style.top = t0 + 'px'; r.style.bottom = 'auto'; r.style.height = (b0 - t0) + 'px'; r.style.left = Math.max(b.left - 20, 6) + 'px'; /* بجانب حافة الجدول من الخارج، فلا يغطي العمود الأخير */ }
-      if (!off && id === 'srail-p' && innerWidth > 760) { /* شريط الصفحة يبدأ تحت الشريط العلوي (خط القسم) لا من أعلى الشاشة */
-        const sd = document.querySelector('html.nx .side'), sb = sd ? sd.getBoundingClientRect() : null;
-        r.style.top = (sb && sb.width > innerWidth * 0.6 && sb.bottom > 0 ? Math.round(sb.bottom) + 8 : 10) + 'px'; }
+      if (!drag && goal === null) tg = pickT(); const rg = tg ? rngOf(tg) : 0, off = !tg || rg < (typeof min === 'function' ? min() : min) || !!document.querySelector('dialog[open]') || !!document.getElementById('cp-ov');
+      if (!off && fit) { const v = span(tg); r.style.top = v.t + 'px'; r.style.height = Math.max(0, v.h) + 'px'; r.style.bottom = 'auto'; r.style.left = Math.max(v.x - 21, 20) + 'px'; }
+      if (!off && id === 'srail-p' && wide()) r.style.top = topOf() + 'px';
       if (r.hidden !== off) r.hidden = off; if (off) return;
+      /* طول المقبض بقدر الظاهر من المحتوى */
+      if (wide()) { const H = r.clientHeight; th.style.height = Math.round(Math.max(44, Math.min(H * .8, H * (1 - rg / (rg + (fit ? tg.clientHeight : innerHeight)))))) + 'px'; } else th.style.height = '';
       th.style.transform = 'translateY(' + Math.max(0, Math.min(1, (goal === null ? posOf(tg) : goal) / rg)) * (r.clientHeight - th.offsetHeight) + 'px)';
     };
     /* السحب: المقبض يتبع الإصبع فورًا، والصفحة تلحقه مرة في كل إطار. وفي اللمس تُحدّ الخطوة بأقل من نصف الشاشة، فقفزة أكبر منها تسبق رسم الآيفون للمحتوى فيظهر فارغًا */
@@ -35,8 +36,8 @@
     document.addEventListener('touchstart', e => { if (!drag && goal !== null && !r.contains(e.target)) { cancelAnimationFrame(step); step = 0; goal = null; } }, { passive: true });
     return upd;
   };
-  const ups = [mk('srail-p', '0px', 'الصفحة', pg, () => isPortal(page) ? 100 : 500), mk('srail-t', '28px', 'الأصناف', pickTable, 60, true), mk('srail-c', '0px', 'الصفحة', () => document.body.classList.contains('cpmode') ? document.getElementById('cp') : null, 300)];
-  let raf = 0; const all = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; ups.forEach(f => f()); }); };
+  const ups = [mk('srail-p', '0px', 'الصفحة', pg, () => isPortal(page) ? 100 : 500), mk('srail-c', '0px', 'الصفحة', () => document.body.classList.contains('cpmode') ? document.getElementById('cp') : null, 300)];
+  let raf = 0, seen = [], tbs = []; const all = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; seen = tables(); while (tbs.length < seen.length) { const i = tbs.length; tbs.push(mk('', '0px', 'الأصناف', () => seen[i], 60, true)); } ups.concat(tbs).forEach(f => f()); }); };
   window.addEventListener('scroll', all, { passive: true, capture: true }); window.addEventListener('resize', all); tickV(all, 700); all();
 }
 

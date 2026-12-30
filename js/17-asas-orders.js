@@ -288,6 +288,7 @@ function apvDraw() {
 async function apvOpen(bk) {
   if (!asasExec() || APV.busy || APV.chk) return;
   APV.chk = true; try { if (!await apvGuard(bk)) return; } finally { APV.chk = false; }
+  { const was = JSON.parse(JSON.stringify(Q.items)), n = qMergeDup(); if (n) { const now = Q.items; Q.items = was; qSnap(); Q.items = now; qSave(); render(); toast('جُمعت كميات الأصناف المكررة (' + n + ')'); } } /* قبل الإرسال إلى أساس */
   const sel = Q.items.filter(i => i.on && String(i.no || '').trim());
   if (!sel.length) { toast('حدّد أصنافًا في العرض أولًا'); return; }
   if (!String(Q.cust || '').trim() && !Q.custId) { toast('اختر العميل من عملاء أساس أولًا'); const ci = document.getElementById('qc-s'); if (ci) { ci.scrollIntoView({ block: 'center' }); ci.focus(); } return; }

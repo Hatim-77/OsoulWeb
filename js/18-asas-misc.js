@@ -41,22 +41,33 @@ async function qcDetails(c) {
     if (pk) pk.textContent = 'العميل المختار من أساس، رقمه: ' + (c.no || c.id) + (ks.length ? ' · الهاتف: ' + (Q.cphone || '—') + ' · الرقم الضريبي: ' + (Q.cvat || '—') + (Q.cvat && Q.caddr ? '' : ' · الحقول المُرجعة: ' + ks.concat(r.other || []).join('، ')) : (r.tried && r.tried.some(t => t.status === 200) ? ' · لا توجد في أساس تفاصيل مسجلة لهذا العميل (هاتف أو عنوان أو رقم ضريبي)' : ' · لم تُجلب تفاصيل البطاقة' + (r.tried && r.tried.length ? ' (' + r.tried.map(t => t.path + ' [' + t.status + ']').join(' ; ') + ')' : '')));
   } catch (e) { if (pk) pk.textContent += ' · تعذّر جلب تفاصيل البطاقة: ' + dgErr(e); }
 }
+/* المكتبات والخط يُحمَّلان عند اقتراب المؤشر من أزرار الملف، فلا ينتظرهما أول ضغط */
+['pointerover', 'pointerdown'].forEach(n => document.addEventListener(n, e => { if (e.target.closest && e.target.closest('[data-qact="wa"],[data-qact="wan"],[data-qact="dl"]')) ptLibs().catch(() => { }); }, { passive: true }));
 /* ===== إرسال عرض السعر عبر واتساب: يُرفع ملف PDF ويُوضع رابطه في نص الرسالة. وإن تعذّر الرفع: ورقة واحدة تُنسخ صورةً ويلصقها الموظف بـ Ctrl+V، وأكثر من ورقة تنزل ملف PDF واحدًا يُرفق في المحادثة. الرقم من بطاقة العميل في أساس أو يُكتب يدويًا ===== */
 const QWA = { man: false, name: '', num: '', text: '', auto: '', file: null, sent: false, note: '', cands: [], tm: 0 };
 const qWaDlg = () => document.getElementById('qwa-d');
 /* رابط العرض: اسم الملف عشوائي لا يُخمَّن، وتفتحه صفحة q.html. يبقى 30 يومًا ثم يحذفه جهاز مرسله عند أول إرسال لاحق */
 const QLK = { bucket: 'quotes', days: 30 };
 const qLkDel = names => cloud.http('/storage/v1/object/' + QLK.bucket, { method: 'DELETE', body: JSON.stringify({ prefixes: names }) }).catch(() => { });
-async function qLkPut(blob) {
+function qLkNew() {
   const id = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 26), no = String(qShownNo() || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 20), key = id + (no ? '-' + no : '');
-  await cloud.http('/storage/v1/object/' + QLK.bucket + '/' + key + '.pdf', { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'x-upsert': 'false' }, body: blob });
   return { key, url: new URL('q.html', location.href.split('#')[0]).href.split('?')[0] + '#' + key };
 }
 async function qLkSweep() {
   try { const l = await cloud.http('/storage/v1/object/list/' + QLK.bucket, { method: 'POST', body: JSON.stringify({ prefix: '', limit: 100, sortBy: { column: 'created_at', order: 'asc' } }) }), old = (l || []).filter(x => Date.now() - Date.parse(x.created_at) > QLK.days * 864e5).map(x => x.name); if (old.length) await qLkDel(old); } catch (e) { }
 }
-async function qWaFile() {
-  try { const f = await qPdfFile(); return { link: await qLkPut(f.blob) }; } catch (e) { return qSendFile(); }
+const qLkPut = (key, blob) => cloud.http('/storage/v1/object/' + QLK.bucket + '/' + key + '.pdf', { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'x-upsert': 'false' }, body: blob });
+/* تجهيز واحد في كل مرة. النافذة مفتوحة والرابط في الرسالة، وهنا يُجهَّز الملف ويُرفع خلفها ثم يعمل زر الإرسال. وإن تعذّر الرفع يعود الإرسال إلى الصورة أو الملف */
+async function qWaPrep(f) { const before = QWA.job; let done; QWA.job = new Promise(r => { done = r; }); await before; try { await qWaBuild(f); } finally { done(); } }
+async function qWaBuild(f) {
+  const live = () => QWA.file === f, step = s => { f.step = s; if (live()) qWaSync(); };
+  await new Promise(r => setTimeout(r, 60)); if (!live()) return; /* لتظهر النافذة قبل بدء العمل */
+  try { const p = await qPdfFile(''); if (!live()) return; step('جارٍ الرفع…'); await qLkPut(f.link.key, p.blob); if (live()) step(''); else qLkDel([f.link.key + '.pdf']); }
+  catch (e) {
+    if (!live()) return; let b = null; try { b = await qSendFile(); } catch (x) { }
+    if (!live()) return; if (!b) { toast('تعذر تجهيز العرض. تأكد من الاتصال بالإنترنت.'); qWaDlg().close(); return; }
+    QWA.file = b; QWA.text = QWA.text.replace(f.link.url, '').replace(/\n{2,}/g, '\n'); QWA.auto = QWA.auto.replace(f.link.url, '').replace(/\n{2,}/g, '\n'); qWaText(); qWaDraw();
+  }
 }
 /* الرقم الدولي من 11 إلى 15 خانة، ورقم الجوال السعودي 12 خانة تبدأ بـ 9665 */
 const qWaOk = n => n.startsWith('966') ? /^9665\d{8}$/.test(n) : /^\d{11,15}$/.test(n);
@@ -65,8 +76,8 @@ const qWaFirst = l => l.flatMap(v => String(v || '').split(/[\/،,;|]|\s-\s/)).m
 const qWaTxt = () => { const lk = QWA.file && QWA.file.link, no = qShownNo(), co = coIsDef(CO) ? byCoName().split('  -  ')[0] : basirCtx().name; return `السلام عليكم${QWA.name ? ' ' + QWA.name : ''}\n${lk ? '' : 'مرفق لكم '}عرض السعر${no && no !== 'مسودة' ? (qNoLbl() === 'رقم الحجز' ? '، رقم الحجز ' : ' رقم ') + no : ''}${lk ? ':\n' + lk.url : '.'}\n${co}`.trim(); };
 function qWaText() { const old = QWA.auto; QWA.auto = qWaTxt(); if (QWA.text === old || !QWA.text) QWA.text = QWA.auto; const t = document.getElementById('qwa-t'); if (t) t.value = QWA.text; }
 const qWaNumHtml = () => { const n = rcWaNum(QWA.num); return QWA.note ? esc(QWA.note) : !n ? '' : qWaOk(n) ? 'يُرسل إلى: <b dir="ltr">+' + esc(n) + '</b>' : 'الرقم غير صحيح.'; };
-const qWaBtns = () => `<button type="button" class="btn primary" data-qwa="go"${qWaOk(rcWaNum(QWA.num)) ? '' : ' disabled'}>${WA_ICO} فتح المحادثة</button>`;
-function qWaSync() { const d = qWaDlg(); if (!d) return; d.querySelector('#qwa-n').innerHTML = qWaNumHtml(); d.querySelector('.f').innerHTML = qWaBtns(); }
+const qWaBtns = () => `<button type="button" class="btn primary" data-qwa="go"${qWaOk(rcWaNum(QWA.num)) && !QWA.file.step ? '' : ' disabled'}>${WA_ICO} ${QWA.file.step || 'فتح المحادثة'}</button>`;
+function qWaSync() { const d = qWaDlg(); if (!d || !QWA.file) return; d.querySelector('#qwa-n').innerHTML = qWaNumHtml(); d.querySelector('.f').innerHTML = qWaBtns(); }
 function qWaDraw() {
   const d = qWaDlg(), look = asasLook(); if (!d) return;
   d.innerHTML = `<div class="h"><b>${WA_ICO} إرسال عرض السعر</b><button type="button" class="btn sm" data-qwa="x">إغلاق</button></div><div class="b">
@@ -83,13 +94,15 @@ async function qWaCard(id, alt) {
   try { const f = (await dgCall('asas-read', { action: 'customer', id })).fields || {}, ks = Object.keys(f).filter(k => !/fax/i.test(k)), by = re => ks.filter(k => re.test(k)).map(k => f[k]); l = [...by(/whats/i), ...by(/mobile/i), ...by(/phone|tel/i)]; } catch (e) { }
   if (QWA.tk !== tk) return; QWA.num = qWaFirst(l) || QWA.num; QWA.note = QWA.num ? '' : 'لا يوجد رقم جوال لهذا العميل. اكتبه يدويًا.'; put();
 }
-async function qWaOpen(man) {
-  if (QWA.busy) return; if (!qTotals().sel.length) { toast('أضف صنفًا واحدًا على الأقل إلى العرض'); return; }
-  QWA.busy = true; Object.assign(QWA, { man, name: man ? '' : String(Q.cust || '').trim(), num: man ? '' : qWaFirst([Q.cphone]), text: '', auto: '', file: null, sent: false, note: '', cands: [], tk: null });
-  try { QWA.file = await qWaFile(); } catch (e) { toast('تعذر تجهيز العرض. تأكد من الاتصال بالإنترنت.'); return; } finally { QWA.busy = false; }
-  qKeep(true); qWaText();
-  let d = qWaDlg(); if (!d) { d = document.createElement('dialog'); d.id = 'qwa-d'; document.body.appendChild(d); d.addEventListener('click', qWaClick); d.addEventListener('input', qWaInput); d.addEventListener('close', () => { const lk = QWA.file && QWA.file.link; if (lk && !QWA.sent) qLkDel([lk.key + '.pdf']); /* أُغلقت بلا إرسال */ QWA.file = null; QWA.tk = null; }); }
-  qWaDraw(); d.showModal();
+/* إنهاء الإرسال الحالي: ما رُفع ولم يُرسل يُحذف */
+function qWaEnd() { const f = QWA.file; if (f && f.link && !QWA.sent && !f.step) qLkDel([f.link.key + '.pdf']); QWA.file = null; QWA.tk = null; }
+function qWaOpen(man) {
+  if (!qTotals().sel.length) { toast('أضف صنفًا واحدًا على الأقل إلى العرض'); return; }
+  qWaEnd();
+  Object.assign(QWA, { man, name: man ? '' : String(Q.cust || '').trim(), num: man ? '' : qWaFirst([Q.cphone]), text: '', auto: '', file: null, sent: false, note: '', cands: [], tk: null });
+  qKeep(true); const f = QWA.file = { link: qLkNew(), step: 'جارٍ التجهيز…' }; qWaText();
+  let d = qWaDlg(); if (!d) { d = document.createElement('dialog'); d.id = 'qwa-d'; document.body.appendChild(d); d.addEventListener('click', qWaClick); d.addEventListener('input', qWaInput); d.addEventListener('close', () => { if (!d.open) qWaEnd(); /* قد يصل الحدث بعد أن فُتحت من جديد */ }); }
+  qWaDraw(); d.showModal(); qWaPrep(f);
   if (!man && Q.custId && asasLook()) qWaCard(Q.custId, Q.cphone); else { const x = document.getElementById(!man && asasLook() ? 'qwa-c' : 'qwa-p'); if (x) x.focus(); }
 }
 function qWaInput(e) {
@@ -108,7 +121,7 @@ function qWaClick(e) {
   if (a === 'x') d.close();
   else if (a === 'pick') { const c = QWA.cands[+b.dataset.k]; if (!c) return; QWA.name = c.name; document.getElementById('qwa-c').value = c.name; document.getElementById('qwa-s').innerHTML = ''; qWaText(); qWaCard(c.id, ''); }
   else if (a === 'go') {
-    const n = rcWaNum(QWA.num), f = QWA.file; if (!f || !qWaOk(n)) return;
+    const n = rcWaNum(QWA.num), f = QWA.file; if (!f || f.step || !qWaOk(n)) return;
     waOpen(n, QWA.text, waCan() && f.img, 'نُسخت صورة العرض. اضغط Ctrl+V في خانة الكتابة ثم أرسل.');
     if (QWA.sent) return; QWA.sent = true;
     if (f.link) qLkSweep(); else if (f.blob) appDl(f.blob, f.name); /* فتح المحادثة مرة أخرى لا يُنزّل نسخة ثانية */

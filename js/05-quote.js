@@ -175,7 +175,7 @@ function qPaper() {
 }
 function qRows() {
   const q = normAr(Q.q || ''), LIM = 300, all = Q.items.filter(i => !q || qHas(i.desc + ' ' + i.no, q));
-  return all.slice(0, LIM).map(i => `<tr data-id="${i.id}"><td><input type="checkbox" data-qi="on" ${i.on ? 'checked' : ''} aria-label="تضمين"></td><td><div class="qno"><input data-qi="no" value="${esc(i.no)}" dir="ltr">${stkBadge(i.no)}</div></td><td><textarea data-qi="desc" rows="1" spellcheck="false">${esc(i.desc)}</textarea></td>${!qListQty() ? '' : `<td><input data-qi="qty" type="number" min="1" step="1" value="${+i.qty > 0 ? i.qty : 1}" class="sm" aria-label="الكمية"></td>`}<td><input data-qi="price" type="number" min="0" step="0.01" value="${+i.price > 0 && !Q.np ? i.price : ''}" class="sm"${Q.np ? ' disabled placeholder="مخفي"' : ''}></td>${!qListQty() ? '' : qLine(i).map((v, k) => `<td class="qv" data-l="${QV_COLS[k]}">${v}</td>`).join('')}<td class="qdel"><button class="btn sm link" data-qact="del">حذف</button></td></tr>`).join('') + (all.length > LIM ? `<tr><td colspan="${qListQty() ? 9 : 5}" class="mut">يُعرض أول ${LIM} من ${all.length} صنف. استخدم البحث للوصول لبقية الأصناف.</td></tr>` : '') || '<tr><td colspan="${qListQty() ? 9 : 5}" class="mut">لا توجد أصناف. ارفع ملفاً أو أضف صنفاً يدوياً.</td></tr>';
+  return all.slice(0, LIM).map(i => `<tr data-id="${i.id}"><td><input type="checkbox" data-qi="on" ${i.on ? 'checked' : ''} aria-label="تضمين"></td><td><div class="qno"><input data-qi="no" value="${esc(i.no)}" dir="ltr">${stkBadge(i.no)}</div></td><td><textarea data-qi="desc" rows="1" spellcheck="false">${esc(i.desc)}</textarea></td>${!qListQty() ? '' : `<td class="qin" data-l="الكمية"><input data-qi="qty" type="number" min="1" step="1" value="${+i.qty > 0 ? i.qty : 1}" class="sm" aria-label="الكمية"></td>`}<td class="qin" data-l="السعر"><input data-qi="price" type="number" min="0" step="0.01" value="${+i.price > 0 && !Q.np ? i.price : ''}" class="sm"${Q.np ? ' disabled placeholder="مخفي"' : ''}></td>${!qListQty() ? '' : qLine(i).map((v, k) => `<td class="qv" data-l="${QV_COLS[k]}">${v}</td>`).join('')}<td class="qdel"><button class="btn sm link" data-qact="del">حذف</button></td></tr>`).join('') + (all.length > LIM ? `<tr><td colspan="${qListQty() ? 9 : 5}" class="mut">يُعرض أول ${LIM} من ${all.length} صنف. استخدم البحث للوصول لبقية الأصناف.</td></tr>` : '') || '<tr><td colspan="${qListQty() ? 9 : 5}" class="mut">لا توجد أصناف. ارفع ملفاً أو أضف صنفاً يدوياً.</td></tr>';
 }
 const QV_PAGES = [['quote', 'إنشاء عرض سعر'], ['asas-offer', 'عروض العملاء'], ['asas-book', 'حجز بضاعة'], ['asas-arch', 'أرشيف الإلغاء']], qvOn = p => QV_PAGES.some(x => x[0] === p);
 const qvSw = cur => `<div class="cp-vw stk-bf" role="group" aria-label="القسم" style="margin:0 0 12px">${QV_PAGES.map(x => `<button type="button" data-page="${x[0]}" class="${cur === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;
@@ -239,7 +239,7 @@ async function qAiRows(file) {
   }
 }
 async function qImport(list) {
-  let n = 0, ai = 0, q0 = 0; qSnap(); const cu = qCustMode(), put = it => { const q = cu && +it.qty > 0 ? Math.round(+it.qty) || 1 : 1; Q.items.push({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: q, price: it.price }); n++; if (!(+it.price > 0)) q0++; };
+  let n = 0, ai = 0, q0 = 0; qSnap(); const cu = qCustMode(), req = [], put = it => { req.push({ no: it.no, desc: it.desc || it.no, brand: it.brand || '', qty: Math.round(+it.qty) || 1, price: +it.price || 0 }); };
   for (const f of list) {
     const img = (/^image\//.test(f.type || '') || /\.(jpe?g|png|webp|heic)$/i.test(f.name || ''));
     let r = null;
@@ -248,9 +248,14 @@ async function qImport(list) {
     if (!r) continue;
     if (r.items) { r.items.forEach(put); ai += r.items.length; continue; }
     const rows = r.rows.filter(x => x.some(c => String(c ?? '').trim() !== '')), g = guessMap(rows);
-    const qc = cu && g.hdr >= 0 ? rows[g.hdr].findIndex(h => /كمي|عدد|qty|quantity/i.test(normAr(h))) : -1;
-    itemsOf({ rows, hdr: g.hdr, map: g.map }, true).forEach(it => put(Object.assign(it, { qty: qc >= 0 ? toNum((rows[it.i] || [])[qc]) : 1 })));
+    const col = re => g.hdr >= 0 ? rows[g.hdr].findIndex(h => re.test(normAr(h))) : -1, qc = col(/كمي|عدد|qty|quantity/i), qb = g.map.brand >= 0 ? -1 : col(/جود|منشا|بلد|quality|origin/i); /* عمود الجودة المستقل */
+    itemsOf({ rows, hdr: g.hdr, map: g.map }, true).forEach(it => put(Object.assign(it, { qty: qc >= 0 ? toNum((rows[it.i] || [])[qc]) : 1 }, qb >= 0 ? { brand: cleanTxt((rows[it.i] || [])[qb]) } : {})));
   }
+  /* يُطابق المقروء بأصنافنا ومخزوننا ثم تُراجع المطابقة قبل الإضافة. وفي العرض العام يبقى ما له اسم وسعر كما هو في الملف */
+  const full = l => !cu && l.price > 0 && l.desc && l.desc !== l.no;
+  if (req.length && !req.every(full)) { qUndo.pop(); for (let i = 0; i < req.length; i++) { if (full(req[i])) req[i].found = []; else qwMatch(req[i]); if (i % 15 === 14) await new Promise(r => setTimeout(r)); } if (page === 'quote') qwReview(req); return req.length; }
+  /* العرض العام: المكرر حرفيًا سطر واحد، وكمياته تُجمع إن كانت الكمية ظاهرة */
+  qwMerge(req).forEach(l => { Q.items.push({ id: uid(), on: true, no: l.no, desc: l.desc, brand: l.brand, qty: qListQty() ? l.qty : 1, price: l.price }); n++; if (!(l.price > 0)) q0++; });
   if (!n) qUndo.pop(); else qSortItems(Q.sortKey || 'name-asc');
   if (!Q.no) Q.no = qNewNo();
   toast(n ? (ai ? 'قرأ بصير ' + ai + ' صنفًا، راجعها قبل الاعتماد. ' : '') + 'أُضيف ' + n + ' صنف إلى العرض' + (q0 ? '، منها ' + q0 + ' بلا سعر' : '') + '. للتراجع اضغط «تراجع»' + (qWarn() ? '. ' + qWarn() : '') : 'لم أجد أصنافاً في الملف');
