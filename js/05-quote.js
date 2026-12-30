@@ -5,17 +5,20 @@ const qToday = () => new Date().toISOString().slice(0, 10);
 let Q = (() => { let v = null; try { v = JSON.parse(localStorage.getItem(QKEY)); } catch (e) { } return Object.assign({ seq: 0, no: '', date: qToday(), valid: 7, cust: '', phone: '', cvat: '', notes: QTERMS, vat: true, gen: false, logos: {}, disc: 0, sortKey: 'in-asc', items: [], q: '', co: { phone: '', addr: '', email: '', vat: '', cr: '' } }, v || {}); })();
 if (!Q.logos) Q.logos = {};
 /* العميل ونوع البيع لا يبقيان من الجلسة السابقة: تبدأ صفحة عرض السعر بخانة عميل فارغة وبنوع بيع «آجل» */
-const qCustClear = () => { Q.cust = ''; Q.custId = ''; Q.custNo = ''; Q.cphone = ''; Q.caddr = ''; Q.cvat = ''; Q.asasNo = ''; Q.bookNo = ''; Q.nq = Q.gq = false; Q.cash = false; };
+const qCustClear = () => { Q.cust = ''; Q.custId = ''; Q.custNo = ''; Q.cphone = ''; Q.caddr = ''; Q.cvat = ''; Q.asasNo = ''; Q.bookNo = ''; Q.sheets = []; Q.nq = Q.np = false; Q.cash = false; };
 /* العرض العام وعرض العميل مسودتان منفصلتان: المعروضة في Q والأخرى محفوظة كاملة في Q.alt، والتبديل بينهما لا يحفظ ولا يمسح شيئًا */
 if (Q.mode !== 'cust') Q.mode = 'gen';
-Q.gen = Q.mode !== 'cust'; /* العرض العام يبدأ قائمة أسعار بلا كميات (gq تُظهرها)، وعرض العميل بكمياته (nq تُخفيها) */
-const Q_OWN = ['items', 'no', 'date', 'cust', 'custId', 'custNo', 'cphone', 'caddr', 'cvat', 'asasNo', 'bookNo', 'nq', 'gq', 'cash', 'kind', 'na', 'split', 'flat', 'disc', 'q'];
+/* «إزالة الأسعار» و«إزالة الكمية» غير مفعّلتين: عند فتح البرنامج، وعند أول رفع لعرض فارغ */
+const qShowAll = () => { Q.np = Q.nq = false; };
+qShowAll(); if (Q.alt) Q.alt.np = Q.alt.nq = false;
+Q.gen = Q.mode !== 'cust'; /* العرضان يبدآن بالأسعار والكميات (np تُخفي الأسعار، وnq الكميات) */
+const Q_OWN = ['items', 'no', 'date', 'cust', 'custId', 'custNo', 'cphone', 'caddr', 'cvat', 'asasNo', 'bookNo', 'nq', 'np', 'sheets', 'cash', 'kind', 'na', 'split', 'flat', 'disc', 'q'];
 let qUndoAlt = [];
 function qSwitch(v) {
   const now = Q.mode === 'cust' ? 'cust' : 'gen'; if (now === v) return;
   const next = Q.alt && Q.alt.mode === v ? Q.alt : null, keep = { mode: now }; Q_OWN.forEach(k => { keep[k] = Q[k]; });
   Q.alt = keep; Q.mode = v; Q.gen = v !== 'cust'; DLS = null;
-  if (next) Q_OWN.forEach(k => { Q[k] = next[k]; }); else { Object.assign(Q, { items: [], date: qToday(), kind: '', na: false, split: false, flat: false, disc: 0, q: '' }); qCustClear(); Q.no = qNewNo(); }
+  if (next) Q_OWN.forEach(k => { Q[k] = next[k]; }); else { Object.assign(Q, { items: [], sheets: [], date: qToday(), kind: '', na: false, split: false, flat: false, disc: 0, q: '' }); qCustClear(); Q.no = qNewNo(); }
   const u = qUndo.splice(0); qUndo.push(...qUndoAlt); qUndoAlt = u;
 }
 const QMON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -54,8 +57,8 @@ function qTotals() {
 /* مجموع ورقة العميل: قبل الضريبة ثم 15% ثم الإجمالي. لا يظهر مع إخفاء الكمية أو الأسعار ولا قبل تسعير كل الأصناف (كي لا يصل العميلَ مجموع ناقص) */
 const QVAT = 0.15, qR2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
 /* الكمية وما يُحسب منها (إجمالي السطر ومجموع العرض) لا تظهر إذا أُزيلت الكمية. وفي عرض العميل تبقى في القائمة للاعتماد والحجز */
-const qNoQty = () => Q.gen ? !Q.gq : !!Q.nq, qListQty = () => !Q.gen || !!Q.gq;
-function qNoQtyFlip() { const k = Q.gen ? 'gq' : 'nq'; Q[k] = !Q[k]; return qNoQty(); }
+const qNoQty = () => !!Q.nq, qListQty = () => !Q.gen || !Q.nq;
+function qNoQtyFlip() { Q.nq = !Q.nq; return qNoQty(); }
 function qSum(sel) {
   if (qNoQty() || Q.np || !sel.length || sel.some(i => !(+i.price > 0))) return null;
   /* الضريبة مجموع ضرائب الأصناف (كما يحسبها النظام المحاسبي)، فيطابق المجموع أسفل الورقة أعمدتها */
@@ -230,7 +233,7 @@ function qNpApply() {
 }
 let qNpT = 0;
 const qUndo = [];
-const qSnap = () => { qUndo.push({ items: Q.items.map(i => ({ ...i })), no: Q.no, date: Q.date, sk: Q.sortKey }); if (qUndo.length > 20) qUndo.shift(); qUndoBtn(); };
+const qSnap = () => { qUndo.push({ items: Q.items.map(i => ({ ...i })), no: Q.no, date: Q.date, sk: Q.sortKey, sh: Q.sheets }); if (qUndo.length > 20) qUndo.shift(); qUndoBtn(); };
 const qUndoBtn = () => { const u = document.querySelector('[data-qact=undo]'); if (u) u.classList.toggle('dim', !qUndo.length); };
 /* إلغاء آخر لقطة إذا لم يتغير شيء */
 const qUnsnap = () => { qUndo.pop(); qUndoBtn(); };
@@ -267,27 +270,38 @@ async function qAiRows(file) {
   }
 }
 async function qImport(list) {
+  if (!Q.items.length) qShowAll();
   let n = 0, ai = 0, q0 = 0; qSnap(); const cu = qCustMode(), req = [], put = it => { req.push({ no: it.no, desc: it.desc || it.no, brand: it.brand || '', qty: Math.round(+it.qty) || 1, price: +it.price || 0 }); };
   /* الملفات تُقرأ معًا لا واحدًا بعد الآخر، ثم تُضاف بترتيبها */
   let asked = false; const ask = f => { asked = true; if (bsrOn()) { toast('بصير يقرأ الملف'); aiBtn(true); } return qAiRows(f); };
   const read = async f => (/^image\//.test(f.type || '') || /\.(jpe?g|png|webp|heic)$/i.test(f.name || '')) ? ask(f) : await fileToRows(f) || (/\.pdf$/i.test(f.name || '') ? ask(f) : null);
   let got; try { got = await Promise.all(list.map(read)); } finally { aiBtn(false); }
   if (asked && !got.some(Boolean)) { qUnsnap(); return 0; } /* سبب تعذّر القراءة ظهر في رسالته */
+  const sheets = [];
   for (const r of got) {
     if (!r) continue;
-    if (r.items) { r.items.forEach(put); ai += r.items.length; continue; }
-    const rows = r.rows.filter(x => x.some(c => String(c ?? '').trim() !== '')), g = guessMap(rows);
-    const col = re => g.hdr >= 0 ? rows[g.hdr].findIndex(h => re.test(normAr(h))) : -1, qc = col(/كمي|عدد|qty|quantity/i), qb = g.map.brand >= 0 ? -1 : col(/جود|منشا|بلد|quality|origin/i); /* عمود الجودة المستقل */
-    itemsOf({ rows, hdr: g.hdr, map: g.map }, true).forEach(it => put(Object.assign(it, { qty: qc >= 0 ? toNum((rows[it.i] || [])[qc]) : 1 }, qb >= 0 ? { brand: cleanTxt((rows[it.i] || [])[qb]) } : {})));
+    const at = req.length;
+    if (r.items) r.items.forEach(put);
+    else {
+      const rows = r.rows.filter(x => x.some(c => String(c ?? '').trim() !== '')), g = guessMap(rows);
+      const col = re => g.hdr >= 0 ? rows[g.hdr].findIndex(h => re.test(normAr(h))) : -1, qc = col(/كمي|عدد|qty|quantity/i), qb = g.map.brand >= 0 ? -1 : col(/جود|منشا|بلد|quality|origin/i); /* عمود الجودة المستقل */
+      itemsOf({ rows, hdr: g.hdr, map: g.map }, true).forEach(it => put(Object.assign(it, { qty: qc >= 0 ? toNum((rows[it.i] || [])[qc]) : 1 }, qb >= 0 ? { brand: cleanTxt((rows[it.i] || [])[qb]) } : {})));
+    }
+    const keys = qSheetKeys(req.slice(at));
+    if (keys.length && (qSheetSeen(keys) || sheets.some(s => qSheetLike(keys, s))) && !await qAskAgain()) { req.length = at; continue; }
+    if (keys.length) sheets.push(keys);
+    if (r.items) ai += r.items.length;
   }
+  if (!req.length) { qUnsnap(); return 0; }
+  Q.sheets = (Q.sheets || []).concat(sheets);
   /* يُطابق المقروء بأصنافنا ومخزوننا ثم تُراجع المطابقة قبل الإضافة. وفي العرض العام يبقى ما له اسم وسعر كما هو في الملف */
   const full = l => !cu && l.price > 0 && l.desc && l.desc !== l.no;
   if (req.length && !req.every(full)) { qUnsnap(); for (let i = 0; i < req.length; i++) { if (full(req[i])) req[i].found = []; else qwMatch(req[i]); if (i % 15 === 14) await new Promise(r => setTimeout(r)); } if (page === 'quote') qwReview(req); return req.length; }
   /* العرض العام: المكرر حرفيًا سطر واحد، وكمياته تُجمع إن كانت الكمية ظاهرة */
-  const { gone, dup } = qPut(qwMerge(req).map(l => { n++; if (!(l.price > 0)) q0++; return { id: uid(), on: true, no: l.no, desc: l.desc, brand: l.brand, qty: qListQty() ? l.qty : 1, price: l.price }; }));
-  n -= dup; if (!n && !gone) qUnsnap();
+  const { gone, dup } = qPut(qwMerge(req).map(l => { n++; if (!(l.price > 0)) q0++; return { id: uid(), on: true, no: l.no, desc: l.desc, brand: l.brand, qty: l.qty, price: l.price }; }));
+  n -= dup; if (!n && !dup && !gone) qUnsnap();
   if (!Q.no) Q.no = qNewNo();
-  toast(n ? (ai ? 'قرأ بصير ' + ai + ' صنفًا، راجعها قبل الاعتماد. ' : '') + 'أُضيف ' + n + ' صنف إلى العرض' + (q0 ? '، منها ' + q0 + ' بلا سعر' : '') + (gone ? '. ' + qGone(gone) : '') + '. للتراجع اضغط «تراجع»' + (qWarn() ? '. ' + qWarn() : '') : 'لم أجد أصنافاً في الملف');
+  toast(n || dup ? (ai ? 'قرأ بصير ' + ai + ' صنفًا، راجعها قبل الاعتماد. ' : '') + (n ? 'أُضيف ' + n + ' صنف إلى العرض' : 'لا صنف جديدًا') + (dup ? '، وجُمعت كمية ' + dup : '') + (q0 ? '، منها ' + q0 + ' بلا سعر' : '') + (gone ? '. ' + qGone(gone) : '') + '. للتراجع اضغط «تراجع»' + (qWarn() ? '. ' + qWarn() : '') : 'لم أجد أصنافاً في الملف');
   if (page === 'quote') render();
   return n;
 }

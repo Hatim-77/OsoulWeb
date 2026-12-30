@@ -127,6 +127,8 @@ function mtOdd(l) {
   }
   return '';
 }
+/* علامات بلدان يكتبها العميل: MAL ماليزي، وT تايواني، وQ تايلندي (الحرف في خانة العلامة وحدها، فهو في الاسم قد يكون طراز سيارة)، وتجاري هو الصيني */
+const MT_KIND = [['ماليزي', /(^|[^\p{L}\d])mal(?:ay|aysia|eze)?(?=$|[^\p{L}\d])/iu, ['desc', 'brand']], ['تايواني', /^()\s*t\s*$/i, ['brand']], ['تايلندي', /^()\s*q\s*$/i, ['brand']], ['تجاري', /(^|[^\p{L}])(?:ال)?(?:تجاري|صيني|china)(?=$|[^\p{L}])/iu, ['desc', 'brand']]];
 /* الجودة المطلوبة في سطر طلب: q الجودة، وsoft أنها لم تُكتب فتُعامل كياباني بلا ساكا. وتُزال العلامة من الرقم والاسم */
 function mtWant(l) {
   let q = '';
@@ -136,12 +138,14 @@ function mtWant(l) {
   /* بخط اليد فوق رقم التسلسل المطبوع تُقرأ العلامة مخلوطة به (S1acaa) أو بحرف مشابه (sicaa) */
   if (/^(?:s[acoeuil]{1,6}|a?c+aa+|ac+a)$/i.test(String(l.brand || '').replace(/[\d\W_]/g, '')) && !/\p{Script=Arabic}/u.test(l.brand)) l.brand = 'SACAA';
   for (const [k, re] of MT_MARK) for (const f of ['desc', 'brand']) if (re.test(l[f] || '')) { q = q || k; l[f] = l[f].replace(re, '$1').trim(); }
+  for (const [k, re, at] of MT_KIND) for (const f of at) if (!q && re.test(l[f] || '')) { q = k; l[f] = String(l[f]).replace(re, '$1').trim(); }
   if (!l.desc) l.desc = l.no;
   const odd = glued || (!q && mtOdd(l)); if (odd) return { q: 'ساكا', odd };
   q = q || mtQual(l.no, l.desc + ' ' + (l.brand || '')); return q ? { q } : { q: 'ياباني', soft: true };
 }
 /* 2 الجودة نفسها، 1 صنف بلا جودة مكتوبة وطلب بلا جودة، 0 غير ذلك */
-const mtQOk = (it, w) => { const q = mtQual(it.no, it.desc); return q === w.q ? 2 : w.soft && !q ? 1 : 0; };
+const mtIs = (q, it, k) => q === k || k === 'تجاري' && (q === 'صيني' || /تجاري/.test(it.desc || ''));
+const mtQOk = (it, w) => { const q = mtQual(it.no, it.desc); return mtIs(q, it, w.q) ? 2 : w.soft && !q ? 1 : 0; };
 /* تطابق كلمتين مع احتمال خطأ حرف واحد في القراءة للكلمات الطويلة */
 function mtEq(a, b) {
   if (a === b) return true; const x = a.length, y = b.length; if (Math.min(x, y) < 4 || Math.abs(x - y) > 1) return false;

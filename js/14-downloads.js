@@ -14,7 +14,23 @@ async function dlRead() { const db = await dlDb(); if (!db) return []; return ne
 /* «التنزيلات» لكل شركة وحدها على الجهاز نفسه؛ ما حُفظ قبل هذا الفرز يتبع أول شركة استعملت الجهاز */
 const dlOwn = () => lsGet('usool-owner') || '';
 async function dlAll() { const own = dlOwn(), first = lsGet('usool-first') || ''; return (await dlRead()).filter(x => !own || (x.own || first) === own); }
-function dlSaveDevice(x) { const l = document.createElement('a'); l.href = URL.createObjectURL(x.blob); l.download = x.name; l.setAttribute('data-dlx', '1'); document.body.appendChild(l); l.click(); setTimeout(() => { l.remove(); URL.revokeObjectURL(l.href); }, 4000); }
+/* تطبيق الآيفون المثبّت على الشاشة: التنزيل العادي يفتح الملف فوق البرنامج ثم يعيد تحميله من أوله، فتُستعمل نافذة المشاركة (حفظ في الملفات أو إرسال) */
+const dlIosApp = () => navigator.standalone === true && !!navigator.canShare;
+function dlShare(x) {
+  const f = new File([x.blob], x.name, { type: x.blob.type || 'application/octet-stream' }); if (!navigator.canShare({ files: [f] })) return false;
+  navigator.share({ files: [f] }).catch(e => { if (e && e.name === 'NotAllowedError') dlAskShare(x); }); return true;
+}
+/* تجهيز الملف أطول من مهلة اللمسة التي يشترطها الآيفون: لمسة ثانية تفتح المشاركة */
+function dlAskShare(x) {
+  let d = document.getElementById('dl-sh'); if (d) d.remove(); d = document.createElement('dialog'); d.id = 'dl-sh';
+  d.innerHTML = `<div class="h"><b>الملف جاهز</b></div><div class="b" style="display:flex;gap:10px;justify-content:center"><button type="button" class="btn primary" data-sh="go">حفظ أو إرسال</button><button type="button" class="btn" data-sh="no">إغلاق</button></div>`;
+  d.addEventListener('click', e => { const b = e.target.closest('[data-sh]'); if (!b) return; if (b.dataset.sh === 'go') dlShare(x); d.close(); });
+  d.addEventListener('close', () => d.remove()); document.body.appendChild(d); d.showModal();
+}
+function dlSaveDevice(x) {
+  if (dlIosApp() && dlShare(x)) return;
+  const l = document.createElement('a'); l.href = URL.createObjectURL(x.blob); l.download = x.name; l.setAttribute('data-dlx', '1'); document.body.appendChild(l); l.click(); setTimeout(() => { l.remove(); URL.revokeObjectURL(l.href); }, 4000);
+}
 async function dlInit() {
   if (!DL.ready) DL.ready = (async () => { DL.items = (await dlAll()).sort((a, b) => b.t - a.t); await dlArchive(); dlBadge(); })();
   return DL.ready;
