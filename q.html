@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- صفحة فتح عرض السعر المرسل للعميل: تقرأ اسم الملف من الرابط بعد # وتفتح ملف PDF. لا دخول فيها ولا بيانات -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0b0c">
+<title>عرض سعر | شركة أصول القطع</title>
+<meta property="og:title" content="عرض سعر">
+<meta property="og:description" content="شركة أصول القطع">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://hatim-77.github.io/OsoulWeb/icon-512.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100dvh;display:grid;place-items:center;padding:24px;background:#0b0b0c;color:#f3f1ee;font:500 16px/1.7 Cairo,"Segoe UI",Tahoma,Arial,sans-serif;text-align:center}
+main{width:min(360px,100%);display:grid;justify-items:center;gap:20px}
+svg{width:230px;height:auto}
+h1{font-size:20px;font-weight:700}
+a{display:block;width:100%;padding:13px 20px;border-radius:12px;background:#c62f27;color:#fff;font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid #f3f1ee;outline-offset:3px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main><svg xmlns="http://www.w3.org/2000/svg" viewBox="62 0 262 84" direction="ltr" class="logo" role="img" aria-label="شركة أصول القطع - Osoul Parts Co."><defs><linearGradient id="lgBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f25a4f"/><stop offset="1" stop-color="#c62f27"/></linearGradient><linearGradient id="lgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a5c"/><stop offset="1" stop-color="#c92d25"/></linearGradient><linearGradient id="lgW" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9bcc0"/></linearGradient><linearGradient id="lgL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ec4a40"/><stop offset="1" stop-color="#ec4a40" stop-opacity="0"/></linearGradient></defs><defs><mask id="osM" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160"><rect width="160" height="160" fill="#fff"/><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#000" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><g id="os-sym" transform="translate(281 40) scale(.5) translate(-80.5 -80)"><circle cx="60" cy="80" r="24" fill="none" stroke="currentColor" stroke-width="11" mask="url(#osM)"/><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#d63a33" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g><g><text id="os-mark" visibility="hidden" x="280" y="56" text-anchor="middle" font-family="Montserrat,Cairo,'Segoe UI',Arial,sans-serif" font-weight="900" font-size="40" fill="currentColor" textLength="60" lengthAdjust="spacingAndGlyphs"><tspan>O</tspan><tspan style="fill:#d63a33">S</tspan></text></g><text x="236" y="38" text-anchor="end" font-family="Cairo,'Segoe UI',Tahoma,sans-serif" font-weight="900" font-size="31" fill="currentColor" textLength="168" lengthAdjust="spacingAndGlyphs">شركة أصول القطع</text><rect x="68" y="47.5" width="168" height="2" rx="1" fill="url(#lgL)" transform="translate(0 0)"/><text x="236" y="71" text-anchor="end" font-family="Cairo,'Segoe UI',Arial,sans-serif" font-weight="700" font-size="19" fill="#ec4a40" textLength="168" lengthAdjust="spacing">OSOUL PARTS CO.</text></svg>
+<h1 id="t" role="status">جارٍ فتح عرض السعر…</h1>
+<a id="o" hidden>فتح العرض</a>
+</main>
+<script>
+(async () => {
+  const BASE = 'https://vfolxamiflablfoekbhd.supabase.co/storage/v1/object/public/quotes/', DAYS = 30, t = document.getElementById('t'), o = document.getElementById('o');
+  const k = location.hash.slice(1), end = m => { t.textContent = m; };
+  if (!/^[a-z0-9]{26}(-[A-Za-z0-9-]{1,20})?$/.test(k)) return end('الرابط غير صحيح.');
+  const u = BASE + k + '.pdf'; let r = null; try { r = await fetch(u, { method: 'HEAD', cache: 'no-store' }); } catch (e) { }
+  /* تعذّر الفحص (r فارغ) لا يمنع الفتح */
+  if (r && (!r.ok || Date.now() - Date.parse(r.headers.get('last-modified') || '') > DAYS * 864e5)) return end('انتهت صلاحية رابط العرض. تواصل معنا لإرسال رابط جديد.');
+  const no = k.slice(27); t.textContent = 'عرض السعر' + (no ? ' رقم ' + no : ''); o.href = u; o.hidden = false;
+  location.assign(u);
+})();
+addEventListener('hashchange', () => location.reload());
+</script>
+</body>
+</html>
