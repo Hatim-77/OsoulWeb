@@ -53,7 +53,7 @@ function caDraw() {
   if (s.err) { b.innerHTML = '<p class="note" style="color:var(--bad)">تعذر تحميل الكتالوج: ' + esc(s.err.slice(0, 140)) + '</p><p class="note">تأكد من تشغيل ملفات قاعدة البيانات (portal-schema وportal-tiers وportal-super) في Supabase.</p><button class="btn" data-ca="reload">إعادة المحاولة</button>'; return; }
   if (!s.loaded) { b.innerHTML = ''+SKL(5)+''; return; }
   if (document.getElementById('ca-q') && document.getElementById('ca-list')) { document.getElementById('ca-list').style.opacity = ''; caList(); return; }
-  b.innerHTML = `<div id="ca-head"></div><div class="tool"><div class="grow"><input id="ca-q" type="search" placeholder="ابحث برقم القطعة أو الوصف" aria-label="بحث في الكتالوج" value="${esc(s.q)}"></div>
+  b.innerHTML = `<div id="ca-head"></div><div class="tool"><div class="grow"><input id="ca-q" type="search" placeholder="ابحث برقم الصنف أو الوصف" aria-label="بحث في الكتالوج" value="${esc(s.q)}"></div>
     <select id="ca-bf" aria-label="تصفية بالماركة"><option value="">كل الماركات</option><option value="n" ${s.brand === 'n' ? 'selected' : ''}>نيسان</option><option value="t" ${s.brand === 't' ? 'selected' : ''}>تويوتا</option></select>
     <select id="ca-cf" aria-label="تصفية بالتصنيف"></select>
     <label class="chk sw" title="تجميع أصناف كل دليل حسب الأقسام"><input type="checkbox" id="ca-bc" ${s.byCat ? 'checked' : ''}> الأقسام</label><button class="btn" data-ca="new">صنف جديد</button><button class="btn primary" data-ca="imp">استيراد من إكسل</button></div><div id="ca-list"></div>`;
@@ -67,7 +67,7 @@ function caDrawHead() {
 }
 const caPr = v => v == null ? '<span class="chip" title="بلا سعر">—</span>' : '<span class="chip" style="color:var(--good,inherit)">✓</span>';
 const caRow = r => `<tr class="${r.active ? '' : 'cu-off'}"><td dir="ltr" style="text-align:right;font-weight:600">${esc(r.no)}</td><td>${esc(r.descr)}</td><td>${CA_BR[r.brand] || esc(r.brand)}</td><td>${esc(r.category || '')}</td><td>${caPr(r.price_a)}</td><td>${caPr(r.price_b)}</td><td>${caPr(r.price_c)}</td><td><label class="chk"><input type="checkbox" data-cap="${r.id}" ${r.active ? 'checked' : ''} aria-label="فعّال"></label></td><td class="cu-act"><button class="btn sm" data-ca="edit" data-id="${r.id}">تعديل</button></td></tr>`;
-const CA_TH = '<thead><tr><th>رقم القطعة</th><th>الوصف</th><th>الماركة</th><th>التصنيف</th><th>A</th><th>B</th><th>C</th><th>فعّال</th><th></th></tr></thead>';
+const CA_TH = '<thead><tr><th>رقم الصنف</th><th>الوصف</th><th>الماركة</th><th>التصنيف</th><th>A</th><th>B</th><th>C</th><th>فعّال</th><th></th></tr></thead>';
 /* عرض الكتالوج كقوائم منسدلة حسب التصنيف (عند عدم البحث أو التصفية بتصنيف) */
 async function caLoadGroups() {
   const s = caS(); if (s.gc || s.gcLoading) return; s.gcLoading = true; const tok = s.tok;
@@ -117,7 +117,7 @@ const caNum = v => { const x = String(v ?? '').trim().replace(/[٠-٩]/g, d => '
 const caNo = v => String(v ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g, '').toUpperCase();
 function caEdit(id) {
   const r = id ? caS().rows.find(x => x.id === id) : null; if (id && !r) return;
-  const d = caDlg(r ? 'تعديل صنف' : 'صنف جديد', `${cuField('ca-fn', 'رقم القطعة', r && r.no, '', 'dir="ltr" maxlength="60"' + (r ? ' readonly' : ''))}${cuField('ca-fd', 'الوصف', r && r.descr, '', 'maxlength="200"')}
+  const d = caDlg(r ? 'تعديل صنف' : 'صنف جديد', `${cuField('ca-fn', 'رقم الصنف', r && r.no, '', 'dir="ltr" maxlength="60"' + (r ? ' readonly' : ''))}${cuField('ca-fd', 'الوصف', r && r.descr, '', 'maxlength="200"')}
     <label class="cu-f"><span>الماركة</span><select id="ca-fb" ${r ? 'disabled' : ''}><option value="n" ${r && r.brand === 'n' ? 'selected' : ''}>نيسان</option><option value="t" ${r && r.brand === 't' ? 'selected' : ''}>تويوتا</option></select></label>
     ${cuField('ca-fc', 'التصنيف (اختياري)', r && r.category)}
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${['a', 'b', 'c'].map(k => cuField('ca-p' + k, 'سعر ' + k.toUpperCase(), r && r['price_' + k] != null ? r['price_' + k] : '', 'بلا سعر', 'inputmode="decimal" dir="ltr"')).join('')}</div>
@@ -127,7 +127,7 @@ function caEdit(id) {
 }
 async function caSave(id) {
   const d = document.getElementById('ca-d'), er = d.querySelector('#ca-er'), v = k => d.querySelector(k).value.trim(), fail = m => { er.textContent = m; er.hidden = false; };
-  const no = caNo(v('#ca-fn')), descr = v('#ca-fd'); if (!no) return fail('اكتب رقم القطعة.'); if (!descr) return fail('اكتب وصف الصنف.');
+  const no = caNo(v('#ca-fn')), descr = v('#ca-fd'); if (!no) return fail('اكتب رقم الصنف.'); if (!descr) return fail('اكتب وصف الصنف.');
   const p = ['a', 'b', 'c'].map(k => caNum(v('#ca-p' + k))); if (p.some(x => Number.isNaN(x))) return fail('الأسعار أرقام موجبة فقط.');
   const body = { descr, category: v('#ca-fc') || null, price_a: p[0], price_b: p[1], price_c: p[2] }, s = caS(); s.busy = true;
   try {
@@ -158,7 +158,7 @@ function caParse(aoa) {
 }
 function caImpDlg() {
   CAI = { items: [], bad: 0, dup: 0, hasCat: false, name: '' };
-  caDlg('استيراد أصناف من إكسل', `<p class="note" style="margin-top:0">ارفع ملف إكسل أو CSV يحوي عمودًا لرقم القطعة وعمودًا للوصف، وعمودًا للتصنيف إن وُجد. تُستورد الأصناف <b>بلا أسعار</b>، ويُحفظ ترتيبها كما في الملف. إن كان الرقم موجودًا مسبقًا فيُحدَّث وصفه وتصنيفه ولا تتأثر أسعاره.</p>
+  caDlg('استيراد أصناف من إكسل', `<p class="note" style="margin-top:0">ارفع ملف إكسل أو CSV يحوي عمودًا لرقم الصنف وعمودًا للوصف، وعمودًا للتصنيف إن وُجد. تُستورد الأصناف <b>بلا أسعار</b>، ويُحفظ ترتيبها كما في الملف. إن كان الرقم موجودًا مسبقًا فيُحدَّث وصفه وتصنيفه ولا تتأثر أسعاره.</p>
     <label class="cu-f"><span>الماركة</span><select id="ca-ib"><option value="n">نيسان</option><option value="t">تويوتا</option></select></label>
     <label class="cu-f"><span>الملف</span><input id="ca-if" type="file" accept=".xlsx,.xls,.csv"></label>
     <div id="ca-ipv"></div><p class="note" id="ca-ipr"></p><div style="margin-top:12px"><button class="btn primary" data-ca="impgo" disabled>ابدأ الاستيراد</button></div>`);
@@ -169,7 +169,7 @@ async function caImpFile(file) {
     const buf = await file.arrayBuffer(), wb = XLSX.read(buf, { type: 'array' }); let best = null;
     wb.SheetNames.forEach(sn => { const a = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' }).filter(r => r.some(x => String(x ?? '').trim() !== '')); if (!best || a.length > best.length) best = a; });
     const p = caParse(best || []); Object.assign(CAI, p, { name: file.name });
-    if (!p.items.length) { pv.innerHTML = '<p class="note" style="color:var(--bad)">لم أجد أصنافًا صالحة. تأكد أن في الملف عمودًا لرقم القطعة وآخر للوصف.</p>'; return; }
+    if (!p.items.length) { pv.innerHTML = '<p class="note" style="color:var(--bad)">لم أجد أصنافًا صالحة. تأكد أن في الملف عمودًا لرقم الصنف وآخر للوصف.</p>'; return; }
     pv.innerHTML = `<p class="note" style="margin-bottom:6px">وجدت <b>${p.items.length.toLocaleString('en-US')}</b> صنفًا${p.hasCat ? ' مع التصنيف' : ' (بلا عمود تصنيف)'}${p.dup ? ` · مكرر في الملف ${p.dup}` : ''}${p.bad ? ` · ناقص وتُجوهل ${p.bad}` : ''}.</p><div class="tw" style="max-height:190px"><table class="cu-t"><tbody>${p.items.slice(0, 5).map(x => `<tr><td dir="ltr" style="text-align:right">${esc(x.no)}</td><td>${esc(x.descr)}</td><td>${esc(x.category || '')}</td></tr>`).join('')}</tbody></table></div>`;
     go.disabled = false;
   } catch (e) { pv.innerHTML = '<p class="note" style="color:var(--bad)">تعذرت قراءة الملف: ' + esc(String(e.message || e).slice(0, 100)) + '</p>'; }

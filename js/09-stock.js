@@ -114,8 +114,9 @@ function stkPopHide() { clearTimeout(stkPopT); if (stkPopEl) stkPopEl.remove(); 
 function stkPopShow(b) {
   stkPopHide(); const l = stkOf(b.dataset.stkno); if (!l.length) return;
   const p = document.createElement('div'); p.className = 'stkpop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'تفاصيل المخزون');
-  const tr = b.closest('#q-rows tr[data-id]'), has = tr ? new Set(Q.items.map(i => stkNo(i.no))) : null, row = tr && Q.items.find(i => String(i.id) === tr.dataset.id), cur = row ? stkNo(row.no) : '';
-  p.innerHTML = l.map((i, k) => { const t = tr ? 'button' : 'div', inQ = has && has.has(stkNo(i.part_no)); return `<${t} class="r"${tr ? ` type="button" data-k="${k}"${inQ ? ' disabled' : ''}` : ''}><div><bdi dir="ltr">${esc(i.part_no)}</bdi>${i.name ? `<small>${esc(i.name)}</small>` : ''}</div>${tr ? `<em>المتوفر<b>${stkNf(i.qty)}</b></em><em>السعر<b>${stkSell(i) ? qNum.format(stkSell(i)) : '—'}</b></em>` : `<b>${stkNf(i.qty)}</b>`}${tr ? `<span>${stkNo(i.part_no) === cur ? 'الحالي' : inQ ? 'في العرض' : 'اختيار'}</span>` : ''}</${t}>`; }).join('');
+  const tr = b.closest('#q-rows tr[data-id]'), has = tr ? new Set(Q.items.map(i => stkNo(i.no))) : null;
+  const pick = tr && l.some(i => !has.has(stkNo(i.part_no))); /* الموجود في العرض بلا كلمة، ومكانها محجوز لتبقى الأعمدة على خط واحد */
+  p.innerHTML = l.map((i, k) => { const t = tr ? 'button' : 'div', inQ = has && has.has(stkNo(i.part_no)); return `<${t} class="r"${tr ? ` type="button" data-k="${k}"${inQ ? ' disabled' : ''}` : ''}><div><bdi dir="ltr">${esc(i.part_no)}</bdi>${i.name ? `<small>${esc(i.name.replace(/([\u0621-\u064A])(?=\d)|(\d)(?=[\u0621-\u064A])/g, '$& '))}</small>` : ''}</div>${tr ? `<em>المتوفر<b>${stkNf(i.qty)}</b></em><em>السعر<b>${stkSell(i) ? qNum.format(stkSell(i)) : '—'}</b></em>` : `<b>${stkNf(i.qty)}</b>`}${pick ? `<span>${inQ ? '' : 'اختيار'}</span>` : ''}</${t}>`; }).join('');
   if (tr) p.addEventListener('click', e => { const r = e.target.closest('[data-k]'); if (r) stkPopUse(tr.dataset.id, l[+r.dataset.k]); });
   p.addEventListener('pointerenter', () => clearTimeout(stkPopT)); p.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !stkPopPin) stkPopLater(); });
   (b.closest('dialog') || document.body).appendChild(p); /* داخل النافذة المفتوحة حتى لا تختفي خلفها */

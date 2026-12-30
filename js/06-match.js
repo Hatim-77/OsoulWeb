@@ -112,12 +112,14 @@ function mtParse(text, ask) {
 const mtNo = no => String(no || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const mtQual = (no, text) => { const o = originOf({ no, desc: text }).trim(); return o.startsWith('ساكا') ? 'ساكا' : o; };
 /* علامة الجودة المختصرة كما تُكتب بخط اليد بجانب الصنف: SA وSAC وSACAA ساكا، وJP ياباني */
-const MT_MARK = [['ساكا', /(^|[^\p{L}\d])s\W?a\W?(?:c[a-z]{0,4})?(?=$|[^\p{L}\d])/iu], ['ياباني', /(^|[^\p{L}\d])jpn?(?=$|[^\p{L}\d])/iu]];
+const MT_MARK = [['ساكا', /(^|[^\p{L}\d])s\W?a\W?(?:c[acoeu]{0,4})?(?=$|[^\p{L}\d])/iu], ['ياباني', /(^|[^\p{L}\d])jpn?(?=$|[^\p{L}\d])/iu]];
 const MT_NOSA = /[\s_-]*SA(?:C|CC|CA|CAA+)?\s*$/i;
 /* الجودة المطلوبة في سطر طلب: q الجودة، وsoft أنها لم تُكتب فتُعامل كياباني بلا ساكا. وتُزال العلامة من الرقم والاسم */
 function mtWant(l) {
   let q = '';
   if (MT_NOSA.test(l.no) && mtNo(String(l.no).replace(MT_NOSA, '')).replace(/^[A-Z]+(?=\d)/, '').length >= 10) { if (l.desc === l.no) l.desc = l.no.replace(MT_NOSA, ''); l.no = l.no.replace(MT_NOSA, ''); q = 'ساكا'; }
+  /* بخط اليد فوق رقم التسلسل المطبوع تُقرأ العلامة مخلوطة به (S1acaa) أو بحرف مشابه (sicaa) */
+  if (/^s[acoeuil]{1,6}$/i.test(String(l.brand || '').replace(/[\d\W_]/g, '')) && !/\p{Script=Arabic}/u.test(l.brand)) l.brand = 'SACAA';
   for (const [k, re] of MT_MARK) for (const f of ['desc', 'brand']) if (re.test(l[f] || '')) { q = q || k; l[f] = l[f].replace(re, '$1').trim(); }
   if (!l.desc) l.desc = l.no; q = q || mtQual(l.no, l.desc + ' ' + (l.brand || '')); return q ? { q } : { q: 'ياباني', soft: true };
 }

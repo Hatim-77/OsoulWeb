@@ -78,7 +78,7 @@ const catBase = d => {
   if (nt.some(w => /^(كلتش|كلتج|كلج|كلتس|كلاتش|كليتش|كلتشات|clutch)$/.test(w))) return 'علبه';
   /* وإلا فأول كلمة حروف فقط (ليست رقماً ولا كوداً) هي اسم القسم كما في العرض */
   /* كلمات المنشأ والجودة والماركة ليست أقسامًا (ساكا، ياباني، ماليزي...) */
-  const w = toks.map(x => normAr(x).replace(/^ال/, '')).find(x => x.length >= 3 && !/\d/.test(x) && !ORIG_W.test(x));
+  const ws = toks.map(x => normAr(x).replace(/^ال/, '')).filter(x => x.length >= 3 && !/\d/.test(x) && !ORIG_W.test(x)), w = ws.find(x => /[\u0621-\u064A]/.test(x)) || ws[0]; /* العربية قبل اللاتينية */
   return w || 'أخرى';
 };
 /* العلب أنواع: علب الكلتش وعلب الدركسون وعلب الفرامل، لكل نوع قسمه (بدل قسم واحد للعلب) */
@@ -86,6 +86,7 @@ const BOX_KIND = [[/^(كلتش|كلتج|كلج|كلتس|كلاتش|كليتش|ك
 /* قسم الفرامل: علب الفرامل وباكماتها. قسم الكلتش: الدسك (الدزق) والصحون والفحمات والباكم. قسم علب الكلتش: علب الكلتش وإصلاحها معًا */
 const CLU_RE = /^(كلتش|كلتج|كلج|كلتس|كلاتش|كليتش|كلتشات|clutch)$/, BRK_RE = /^(فرامل|فرمله|فرملات)$/;
 const catOf = d => {
+  d = String(d ?? '').replace(/([A-Za-z]{2,})(?=[\u0621-\u064A])/g, '$1 '); /* حروف لاتينية ملتصقة بالكلمة العربية */
   const ws = normAr(String(d ?? '')).split(/\s+/).map(x => x.replace(/^ال/, '')).filter(Boolean), has = re => ws.some(w => re.test(w)), boxHead = /^(علبه|علب|اصلاح|اصلاحات)$/.test(ws[0] || '');
   if (has(CLU_RE) && !has(/^(مروحه|مراوح)$/)) {
     if (boxHead) return 'علبه كلتش';
@@ -179,11 +180,17 @@ function repaired(f) {
   const out = bad ? f.rows.map((r, i) => { if (i <= f.hdr) return r; const m = String(r[1]).trim().match(CODE); return m ? [m[1], m[2], r[2], r[0]] : r; }) : f.rows;
   fixCache.set(f.rows, out); return out;
 }
+/* رقم القطعة الملتصق بالاسم في ملف المورد («D4060-9HM0B-VLIDNقماش خلفي»): يُفصل ويُعاد إلى خانة الرقم إن كانت فارغة، فيدخل الصنف قسمه ويطابق رقمه */
+const GLUE_NO = '(?=[A-Z0-9]*\\d)[A-Z0-9]{5,7}-[A-Z0-9]{5}[A-Z0-9]*(?:-[A-Z0-9]{1,8})?', GLUE_A = new RegExp('^(' + GLUE_NO + ')[\\s\\-:/]*(?=[\\u0621-\\u064A])', 'i'), GLUE_B = new RegExp('([\\u0621-\\u064A)])[\\s\\-:/]*(' + GLUE_NO + ')$', 'i');
+function splitNo(no, desc) {
+  const a = desc.match(GLUE_A), b = a ? null : desc.match(GLUE_B); if (!a && !b) return [no, desc];
+  return [no || (a ? a[1] : b[2]).toUpperCase(), a ? desc.slice(a[0].length) : desc.slice(0, b.index) + b[1]];
+}
 function itemsOf(f, np) {
   const m = f.map, out = [], rows = repaired(f);
   for (let i = f.hdr + 1; i < rows.length; i++) {
     const r = rows[i], g = k => m[k] >= 0 ? (r[m[k]] ?? '') : '';
-    const price = toNum(g('price')), no = cleanTxt(g('no')), desc = cleanTxt(g('desc'));
+    const price = toNum(g('price')), [no, desc] = splitNo(cleanTxt(g('no')), cleanTxt(g('desc')));
     if (!(no || desc) || (!(price > 0) && !np)) continue;
     if (np && !(price > 0)) { const hw = /^(رقم|رقم القطع[ةه]|رقم الصنف|الصنف|الاصناف|الوصف|البيان|اسم الصنف|الاسم|part\s*no\.?|description|item)$/i, a1 = normAr(no), b1 = normAr(desc); if ((!a1 || hw.test(a1)) && (!b1 || hw.test(b1))) continue; }
     out.push({ no, desc: desc || no, brand: cleanTxt(g('brand')), price: price > 0 ? price : 0, i });

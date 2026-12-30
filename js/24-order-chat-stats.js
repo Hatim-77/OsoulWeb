@@ -581,6 +581,9 @@ document.addEventListener('change', e => { const s = e.target.closest && e.targe
   const st = document.createElement('style');
   st.textContent = '.sx-pop{position:fixed;z-index:2147483000;background:#1c1c20;color:#eee;border:1px solid var(--line,#333);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:5px;overflow-y:auto;overscroll-behavior:contain;animation:sxin .12s ease backwards}.sx-pop button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:start;background:none;border:0;border-radius:8px;padding:9px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer;min-height:38px}.sx-pop button:hover,.sx-pop button:focus-visible{background:var(--panel,#26262b);outline:0}.sx-pop button.on{color:var(--accent,#e5483f);font-weight:700}.sx-pop button.on::after{content:"✓";font-size:13px}.sx-pop button:disabled{opacity:.4;cursor:default}@keyframes sxin{from{opacity:0;transform:translateY(-4px)}}html[data-theme="light"] .sx-pop{background:#fff;color:#15181c;border-color:#d9dce0}html[data-theme="light"] .sx-pop button:hover,html[data-theme="light"] .sx-pop button:focus-visible{background:#f1f3f5}';
   document.head.appendChild(st);
+  /* الآيفون يفتح قائمته بمجرد نقل التركيز إلى مربع الاختيار، فتظهر بعد قائمتنا. على شاشات اللمس لا يُنقل التركيز إليه */
+  if (matchMedia('(hover:none) and (pointer:coarse)').matches) { const f0 = HTMLSelectElement.prototype.focus; HTMLSelectElement.prototype.focus = function (o) { if (!ok(this)) f0.call(this, o); };
+    document.addEventListener('focusin', e => { if (ok(e.target)) e.target.blur(); }, true); }
   let pop = null, cur = null;
   const close = () => { if (pop) pop.remove(); pop = null; cur = null; };
   const ok = el => el && el.tagName === 'SELECT' && !el.multiple && !(el.size > 1) && !el.disabled && !el.hasAttribute('data-native');
@@ -610,7 +613,9 @@ document.addEventListener('change', e => { const s = e.target.closest && e.targe
   document.addEventListener('mousedown', e => { if (ok(e.target)) { e.preventDefault(); } else if (pop && !pop.contains(e.target)) { const q = cur && cur.getBoundingClientRect(); if (!(q && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom)) close(); } }, true);
   document.addEventListener('click', e => {
     const t = e.target; if (ok(t)) { e.preventDefault(); e.stopPropagation(); if (pop && cur === t) close(); else openSel(t); return; }
-    const b = pop && t.closest && t.closest('.sx-pop button'); if (b) { e.preventDefault(); pick(b.dataset.i); }
+    const b = pop && t.closest && t.closest('.sx-pop button'); if (b) { e.preventDefault(); pick(b.dataset.i); return; }
+    /* لمس عنوان المربع يفتح قائمتنا أيضًا */
+    const lb = t.closest && !t.closest('button,a,input') && t.closest('label'); if (lb && ok(lb.control)) { e.preventDefault(); e.stopImmediatePropagation(); window.__sxToggle(lb.control); }
   }, true);
   let sx0 = null;
   document.addEventListener('touchstart', e => { if (ok(e.target) && e.cancelable) { e.preventDefault(); const q = e.touches[0]; sx0 = q ? [q.clientX, q.clientY] : null; } }, { capture: true, passive: false });

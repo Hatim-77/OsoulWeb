@@ -112,7 +112,7 @@ async function puPvSupplier0(name, q) {
 async function puPvItems(goods, defWh) {
   if (!(PU_C.refs && PU_C.refs.t > Date.now())) { const r0 = await dgCall('asas-read', { action: 'refs' }), m = new Map(); (r0.rows || []).forEach(r => { const k = apvKey(r.itemNo); if (k && !m.has(k)) m.set(k, r); }); PU_C.refs = { t: Date.now() + PU_TTL, by: m, branchId: r0.branchId }; }
   const rf = { branchId: PU_C.refs.branchId }, by = PU_C.refs.by;
-  /* رقم القطعة في الفاتورة قد يحمل لاحقة (مثل .CA): نبدأ بالتطابق التام، ثم بأطول رقم أساس يقع داخله (6 خانات فأكثر) إن كان وحيدًا */
+  /* رقم الصنف في الفاتورة قد يحمل لاحقة (مثل .CA): نبدأ بالتطابق التام، ثم بأطول رقم أساس يقع داخله (6 خانات فأكثر) إن كان وحيدًا */
   const find = n => { const q = apvKey(n); if (!q) return null; if (by.has(q)) return by.get(q); let best = [], len = 0; by.forEach((v, k) => { if (k.length >= 6 && q.includes(k)) { if (k.length > len) { len = k.length; best = [v]; } else if (k.length === len) best.push(v); } }); return best.length === 1 ? best[0] : null; };
   const near = n => { const q = apvKey(n).slice(0, 7), o = []; by.forEach((v, k) => { if (q.length >= 5 && k.startsWith(q) && o.length < 3) o.push(v.itemNo); }); return o; };
   const hit = goods.map(g => ({ g, r: g.n ? find(g.n) : null })), miss = hit.filter(x => !x.r).map(x => Object.assign({ near: near(x.g.n) }, x.g));
@@ -233,10 +233,10 @@ function puSupRows() {
 }
 function puPriceRows() {
   const L = puPrices(); if (!L.length) return '<p class="note">لا يوجد صنف اشتُري مرتين بسعرين مختلفين بعد.</p>';
-  return `<p class="mut" style="margin:0 0 8px">أصناف تغيّر سعر شرائها بين آخر شراءين، الأكبر تغيّرًا أولًا. الارتفاع يعني ارتفاع تكلفتك.</p><div class="tw"><table class="cu-t pu-t"><thead><tr><th>رقم القطعة</th><th class="pu-w">الصنف</th><th class="pu-n">السعر السابق</th><th class="pu-n">آخر سعر</th><th class="pu-n">التغيّر</th><th class="pu-w">المورد الأخير</th><th class="pu-w">رأي بصير</th></tr></thead><tbody>` +
+  return `<p class="mut" style="margin:0 0 8px">أصناف تغيّر سعر شرائها بين آخر شراءين، الأكبر تغيّرًا أولًا. الارتفاع يعني ارتفاع تكلفتك.</p><div class="tw"><table class="cu-t pu-t"><thead><tr><th>رقم الصنف</th><th class="pu-w">الصنف</th><th class="pu-n">السعر السابق</th><th class="pu-n">آخر سعر</th><th class="pu-n">التغيّر</th><th class="pu-w">المورد الأخير</th><th class="pu-w">رأي بصير</th></tr></thead><tbody>` +
     L.slice(0, 100).map(p => `<tr><td><bdi dir="ltr">${esc(p.part)}</bdi></td><td class="pu-w" data-l="الصنف">${esc(p.name)}</td><td class="pu-n" data-l="السعر السابق">${stkNf(p.prev)} <span class="mut"><bdi dir="ltr">${esc(p.prevDate)}</bdi></span></td><td class="pu-n" data-l="آخر سعر"><b>${stkNf(p.last)}</b> <span class="mut"><bdi dir="ltr">${esc(p.lastDate)}</bdi></span></td><td class="pu-n" data-l="التغيّر"><span class="asb ${p.pct > 0 ? 'bad' : 'ok'}">${p.pct > 0 ? '▲' : '▼'} ${Math.abs(p.pct).toFixed(1)}%</span></td><td class="pu-w" data-l="المورد الأخير">${esc(p.sup) || '<span class="mut">—</span>'}</td><td class="pu-w" data-l="رأي بصير">${esc(PU.bas.alerts[p.part] || '')}</td></tr>`).join('') + '</tbody></table></div>';
 }
-function puBody() { return PU.tab === 'sup' ? puSupRows() : PU.tab === 'pr' ? puPriceRows() : `<div class="tool"><div class="grow"><input id="pu-q" type="search" placeholder="ابحث باسم المورد أو رقم الفاتورة أو رقم القطعة" autocomplete="off" value="${esc(PU.q)}" aria-label="بحث في فواتير المشتريات"></div>${sortBtn('pu')}</div><div id="pu-list">${puInvRows()}</div>`; }
+function puBody() { return PU.tab === 'sup' ? puSupRows() : PU.tab === 'pr' ? puPriceRows() : `<div class="tool"><div class="grow"><input id="pu-q" type="search" placeholder="ابحث باسم المورد أو رقم الفاتورة أو رقم الصنف" autocomplete="off" value="${esc(PU.q)}" aria-label="بحث في فواتير المشتريات"></div>${sortBtn('pu')}</div><div id="pu-list">${puInvRows()}</div>`; }
 
 function viewPurch() {
   const head = '<h2>المشتريات <span class="asb eq">تجريبي</span></h2>';
@@ -254,7 +254,7 @@ function puDlg(html) {
 }
 /* فواتير مورد واحد بأصنافها كلها في نافذة واحدة (الأحدث أولًا) */
 function puItemsTbl(L) {
-  return L.length ? `<div class="tw"><table class="cu-t pu-t"><thead><tr><th>#</th><th>رقم القطعة</th><th class="pu-w">الصنف</th><th class="pu-n">الكمية</th><th class="pu-n">سعر الشراء</th><th class="pu-n">الإجمالي</th></tr></thead><tbody>` +
+  return L.length ? `<div class="tw"><table class="cu-t pu-t"><thead><tr><th>#</th><th>رقم الصنف</th><th class="pu-w">الصنف</th><th class="pu-n">الكمية</th><th class="pu-n">سعر الشراء</th><th class="pu-n">الإجمالي</th></tr></thead><tbody>` +
     L.map((x, i) => `<tr><td>${i + 1}</td><td><bdi dir="ltr">${esc(x.part)}</bdi></td><td class="pu-w">${esc(x.name)}</td><td class="pu-n" data-l="الكمية">${stkNf(x.qty)}</td><td class="pu-n" data-l="سعر الشراء">${stkNf(x.price)}</td><td class="pu-n" data-l="الإجمالي">${stkNf(x.total)}</td></tr>`).join('') + '</tbody></table></div>' : '<p class="note">لا توجد أصناف مقروءة لهذه الفاتورة.</p>';
 }
 function puSupDetail(name) {

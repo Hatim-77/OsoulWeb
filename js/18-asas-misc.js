@@ -46,15 +46,19 @@ async function qcDetails(c) {
 /* ===== إرسال عرض السعر عبر واتساب: يُرفع ملف PDF ويُوضع رابطه في نص الرسالة. وإن تعذّر الرفع: ورقة واحدة تُنسخ صورةً ويلصقها الموظف بـ Ctrl+V، وأكثر من ورقة تنزل ملف PDF واحدًا يُرفق في المحادثة. الرقم من بطاقة العميل في أساس أو يُكتب يدويًا ===== */
 const QWA = { man: false, name: '', num: '', text: '', auto: '', file: null, sent: false, note: '', cands: [], tm: 0 };
 const qWaDlg = () => document.getElementById('qwa-d');
-/* رابط العرض: اسم الملف عشوائي لا يُخمَّن، وتفتحه صفحة q.html. يبقى 30 يومًا ثم يحذفه جهاز مرسله عند أول إرسال لاحق */
+/* رابط العرض: مجلد عشوائي لا يُخمَّن يبدأ بتاريخه، وفيه الملف باسم واضح (التخزين لا يقبل أسماء عربية)، وتفتحه صفحة q.html. يبقى 30 يومًا ثم يحذفه جهاز مرسله عند أول إرسال لاحق */
 const QLK = { bucket: 'quotes', days: 30 };
 const qLkDel = names => cloud.http('/storage/v1/object/' + QLK.bucket, { method: 'DELETE', body: JSON.stringify({ prefixes: names }) }).catch(() => { });
 function qLkNew() {
-  const id = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 26), no = String(qShownNo() || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 20), key = id + (no ? '-' + no : '');
+  const id = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 26), a = s => String(s || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 30), day = a(qToday()),
+    key = day.replace(/-/g, '') + id + '/' + [coIsDef(CO) ? 'OSOUL-PARTS-CO' : a(CO.slug), 'Quotation', a(qShownNo()) || day].filter(Boolean).join('-');
   return { key, url: new URL('q.html', location.href.split('#')[0]).href.split('?')[0] + '#' + key };
 }
 async function qLkSweep() {
-  try { const l = await cloud.http('/storage/v1/object/list/' + QLK.bucket, { method: 'POST', body: JSON.stringify({ prefix: '', limit: 100, sortBy: { column: 'created_at', order: 'asc' } }) }), old = (l || []).filter(x => Date.now() - Date.parse(x.created_at) > QLK.days * 864e5).map(x => x.name); if (old.length) await qLkDel(old); } catch (e) { }
+  const ls = async (prefix, limit) => await cloud.http('/storage/v1/object/list/' + QLK.bucket, { method: 'POST', body: JSON.stringify({ prefix, limit, sortBy: { column: 'name', order: 'asc' } }) }) || [];
+  /* عمر المجلد من التاريخ في أول اسمه، وعمر الملف القديم من تاريخ رفعه */
+  const age = x => Date.now() - (x.id ? Date.parse(x.created_at) : Date.parse(x.name.replace(/^(\d{4})(\d\d)(\d\d).*$/, '$1-$2-$3')));
+  try { const old = []; for (const x of (await ls('', 1000)).filter(x => age(x) > (QLK.days + (x.id ? 0 : 1)) * 864e5).slice(0, 100)) { if (x.id) old.push(x.name); else for (const f of await ls(x.name, 10)) old.push(x.name + '/' + f.name); } if (old.length) await qLkDel(old); } catch (e) { }
 }
 const qLkPut = (key, blob) => cloud.http('/storage/v1/object/' + QLK.bucket + '/' + key + '.pdf', { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'x-upsert': 'false' }, body: blob });
 /* تجهيز واحد في كل مرة. النافذة مفتوحة والرابط في الرسالة، وهنا يُجهَّز الملف ويُرفع خلفها ثم يعمل زر الإرسال. وإن تعذّر الرفع يعود الإرسال إلى الصورة أو الملف */

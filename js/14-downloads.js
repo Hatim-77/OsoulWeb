@@ -19,12 +19,12 @@ async function dlInit() {
   if (!DL.ready) DL.ready = (async () => { DL.items = (await dlAll()).sort((a, b) => b.t - a.t); await dlArchive(); dlBadge(); })();
   return DL.ready;
 }
-async function appDl(blob, name, opt) {
+async function appDl(blob, name) {
   await dlInit();
   const x = { id: Date.now() * 1000 + Math.floor(Math.random() * 1000), name, blob, size: blob.size, t: Date.now(), isNew: true, own: dlOwn() };
   DL.items.unshift(x); await dlPut(x); dlBadge(true); if (document.getElementById('dl-pop')) dlDraw();
   /* ملفات Excel وPDF: تُحفظ في «التنزيلات» وتُنزَّل على الجهاز مباشرة (باختيار المستخدم)، وزر «حفظ على الجهاز» في الإشعار احتياط إن منع المتصفح التنزيل التلقائي */
-  if (/\.(xlsx?|pdf)$/i.test(name) && !(opt && opt.noDev)) { toast('الملف جاهز: ' + name, 'ok'); try { dlSaveDevice(x); } catch (e) { } }
+  if (/\.(xlsx?|pdf)$/i.test(name)) { toast('الملف جاهز: ' + name, 'ok'); try { dlSaveDevice(x); } catch (e) { } }
   else toast('أُضيف الملف إلى التنزيلات: ' + name);
 }
 function xlsxToDl(wb, name) { appDl(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name); }

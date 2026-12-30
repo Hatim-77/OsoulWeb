@@ -2,7 +2,7 @@
 /* ===== كتابة أوراق A4 في ملف PDF نصًا حقيقيًا بدل تصويرها =====
    المتصفح يرتّب الورقة، ونقرأ منه موضع كل كلمة وخلية ونكتبها في الملف مباشرة: أسرع كثيرًا، والملف أصغر، والخط واضح مهما كُبّر.
    ما فيه رسوم (الترويسة والذيل والشعارات) يُصوَّر مرة واحدة لكل شكل ويُعاد استعماله في كل الأوراق. وإن تعذّر شيء يعود البرنامج إلى التصوير (appPdfPages) */
-const PT = { snap: new Map(), run: /[\u0621-\u063A\u0641-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC][\u0621-\u065F\u0670\u067E\u0686\u0698\u06A9\u06AF\u06CC]*|[A-Za-z]+|\d+(?:[.,:\/]\d+)*|[^\s]/g };
+const PT = { snap: new Map(), run: /[\u0621-\u063A\u0641-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC][\u0621-\u065F\u0670\u067E\u0686\u0698\u06A9\u06AF\u06CC]*|[A-Za-z]+|\d+(?:[.,:\/]\d+)*|[^\s]/g, code: /[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+|[A-Za-z]+\d[A-Za-z0-9]*/y };
 /* أشكال الحرف العربي: [منفصل، نهائي، ابتدائي، وسطي]؛ وما له شكلان لا يتصل بما بعده */
 const PT_FORM = (() => {
   const m = {}, put = (ch, c, n) => { m[ch] = Array.from({ length: n }, (_, i) => String.fromCharCode(c + i)); }; let c = 0xFE80;
@@ -38,9 +38,9 @@ async function ptSnap(el, page) {
   }
   return s;
 }
-/* nodes: أوراق A4 معروضة. snap: ما يُصوَّر كاملًا (ترويسة وذيل). tick: للتقدّم ولترك الواجهة تستجيب */
-async function pdfText(nodes, { land = false, snap = '', tick = null } = {}) {
-  await ptLibs(); const F = window.PDF_FONT, doc = new window.jspdf.jsPDF({ unit: 'px', hotfixes: ['px_scaling'], format: 'a4', orientation: land ? 'landscape' : 'portrait', compress: true, putOnlyUsedFonts: true });
+/* title: عنوان الملف. nodes: أوراق A4 معروضة. snap: ما يُصوَّر كاملًا (ترويسة وذيل). tick: للتقدّم ولترك الواجهة تستجيب */
+async function pdfText(nodes, { land = false, snap = '', tick = null, title = '' } = {}) {
+  await ptLibs(); const F = window.PDF_FONT, doc = new window.jspdf.jsPDF({ unit: 'px', hotfixes: ['px_scaling'], format: 'a4', orientation: land ? 'landscape' : 'portrait', compress: true, putOnlyUsedFonts: true }); if (title) doc.setProperties({ title }); /* ما يعرضه قارئ PDF اسمًا للملف */
   /* المكتبة تعيد تشكيل العربية بنفسها فتُفسد ما شكّلناه (صالح ← صلاح): يُوقف ذلك لهذا الملف */
   { const ev = doc.internal.events, tp = ev.getTopics().preProcessText || {}; Object.keys(tp).forEach(k => ev.unsubscribe(k)); }
   for (const s of ['ar', 'la']) for (const w of ['4', '7', '8']) { doc.addFileToVFS(s + w + '.ttf', F[s + w]); doc.addFont(s + w + '.ttf', s + w, 'normal'); }
@@ -68,8 +68,11 @@ async function pdfText(nodes, { land = false, snap = '', tick = null } = {}) {
       if (!asc.has(css)) { cx.font = css; const m = cx.measureText('اA'); asc.set(css, [m.fontBoundingBoxAscent, m.fontBoundingBoxDescent]); } const [A, D] = asc.get(css);
       PT.run.lastIndex = 0; let m;
       while ((m = PT.run.exec(t.data))) {
-        rg.setStart(t, m.index); rg.setEnd(t, m.index + m[0].length); const r = rg.getBoundingClientRect(); if (!r.width) continue;
-        const s = m[0], ar = /[\u0621-\u06FF]/.test(s); let v = ar ? ptShape(s) : s; if (!ar && /[^\x20-\x7E«»·×–—•…°’]/.test(s)) v = null;
+        /* رقم الصنف يُكتب قطعة واحدة لتتساوى مسافاته، ما دام في سطر واحد وأوله يسار آخره */
+        PT.code.lastIndex = m.index; const cd = PT.code.exec(t.data); let len = m[0].length;
+        if (cd && cd[0].length > len) { const at = i => { rg.setStart(t, m.index + i); rg.setEnd(t, m.index + i + 1); return rg.getBoundingClientRect(); }, a = at(0), z = at(cd[0].length - 1); if (Math.abs(a.top - z.top) < 2 && a.left < z.left) { len = cd[0].length; PT.run.lastIndex = m.index + len; } }
+        rg.setStart(t, m.index); rg.setEnd(t, m.index + len); const r = rg.getBoundingClientRect(); if (!r.width) continue;
+        const s = t.data.substr(m.index, len), ar = /[\u0621-\u06FF]/.test(s); let v = ar ? ptShape(s) : s; if (!ar && /[^\x20-\x7E«»·×–—•…°’]/.test(s)) v = null;
         if (rtl && s.length === 1 && '()[]«»<>'.includes(s)) v = { '(': ')', ')': '(', '[': ']', ']': '[', '«': '»', '»': '«', '<': '>', '>': '<' }[s];
         words.push({ s, v, f: (ar ? 'ar' : 'la') + w, fs, col, css, x: r.left, y: r.top + (r.height - A - D) / 2 + A, w: r.width, h: r.height, t: r.top });
       }

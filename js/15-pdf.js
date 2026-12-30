@@ -35,7 +35,7 @@ const pdfShot = n => html2canvas(n, { scale: /Mobi|Android|iPhone|iPad/i.test(na
 async function appPdfPages(nodes, name, defer, land) {
   /* نصًا أولًا (15-pdf-text.js): أسرع وأصغر. وإن تعذّر فالتصوير أدناه */
   const say = n => { const c = document.getElementById('qpdf-cover'); if (c) c.textContent = 'جارٍ تجهيز ملف PDF... صفحة ' + Math.min(n + 1, nodes.length) + ' من ' + nodes.length; };
-  try { const blob = await pdfText(nodes, { land, snap: '.qpg>thead,.qpg>tfoot', tick: say }); if (defer) return { blob, name }; await appDl(blob, name); return; } catch (e) { console.warn('pdfText', e); }
+  try { const blob = await pdfText(nodes, { land, snap: '.qpg>thead,.qpg>tfoot', tick: say, title: [CO.pub, String(name || '').replace(/\.pdf$/i, '')].filter(Boolean).join(' - ') }); if (defer) return { blob, name }; await appDl(blob, name); return; } catch (e) { console.warn('pdfText', e); }
   const PW = land ? 297 : 210, PH = land ? 210 : 297;
   await pdfLibs(); const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: land ? 'landscape' : 'portrait', compress: true });
   /* على الكمبيوتر تُلتقط ورقتان معًا (الجوال ورقة واحدة حفاظًا على الذاكرة)، وتُضاف إلى الملف بترتيبها */
@@ -74,7 +74,8 @@ async function docTablePdf(o, name) {
 }
 async function byPdf() {
   const el = document.querySelector('#by-ov .bys'); if (!el) return; toast('جارٍ تجهيز ملف PDF...');
-  try { await appPdfEl(el, 'قائمة-الشراء-' + byDateS().replace(/[\/\s]/g, '-') + '.pdf'); } catch (e) { toast('تعذر حفظ PDF في التنزيلات، تُفتح الطباعة فقط.'); }
+  el.style.cssText = innerWidth < 810 ? 'width:794px;max-width:none' : ''; /* بلا تصغير الشاشة أثناء الالتقاط */
+  try { await appPdfEl(el, 'قائمة-الشراء-' + byDateS().replace(/[\/\s]/g, '-') + '.pdf'); } catch (e) { toast('تعذر حفظ PDF في التنزيلات، تُفتح الطباعة فقط.'); } finally { byFit(); }
   byDocPrint();
 }
 /* أوراق العرض A4 مخفية عن الشاشة تحت غطاء، تُمرَّر إلى fn ثم تُزال. يستعملها PDF وصور واتساب */
@@ -103,21 +104,31 @@ function byDocHtml(rows) {
   const th = ['رقم الصنف', 'اسم الصنف', 'الكمية', 'المباع', 'يكفي', 'الحالة', 'المطلوب'].concat(ai ? ['رأي بصير'] : []);
   return `<div class="bys">${docHead()}
   <h3>قائمة الشراء المقترحة</h3><div class="mt">التاريخ: ${byDateS()} &nbsp;•&nbsp; عدد الأصناف: ${rows.length} &nbsp;•&nbsp; سرعة البيع محسوبة من آخر ${BY.span} يومًا</div>
-  <table><colgroup>${(ai ? [12, 24, 7, 7, 8, 11, 10, 21] : [14, 38, 9, 9, 10, 12, 8]).map(w => `<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${th.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => { const a = BY.ai[r.no]; return `<tr><td>${esc(r.no)}</td><td style="text-align:right">${esc(r.name)}</td><td>${stkNf(r.qty)}${r.inb ? ' (+' + stkNf(r.inb) + ' في الطريق)' : ''}</td><td>${stkNf(r.sold)}</td><td>${byCov(r)}</td><td><span class="byb ${r.st}">${BY_ST[r.st]}</span></td><td><b>${byQ(r)}</b></td>${ai ? `<td style="text-align:right">${a ? `<span class="byb ${a.tag}">${BY_AI[a.tag]}</span> <span class="rs">${esc(a.reason)}</span>` : ''}</td>` : ''}</tr>`; }).join('')}</tbody></table>
+  <table><colgroup>${(ai ? [19, 20, 7, 7, 8, 11, 9, 19] : [20, 33, 9, 9, 9, 11, 9]).map(w => `<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${th.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => { const a = BY.ai[r.no]; return `<tr><td dir="ltr">${esc(r.no)}</td><td style="text-align:right">${esc(r.name)}</td><td><bdi dir="ltr">${stkNf(r.qty)}</bdi>${r.inb ? ' (+' + stkNf(r.inb) + ' في الطريق)' : ''}</td><td>${stkNf(r.sold)}</td><td>${byCov(r)}</td><td><span class="byb ${r.st}">${BY_ST[r.st]}</span></td><td><b>${byQ(r)}</b></td>${ai ? `<td style="text-align:right">${a ? `<span class="byb ${a.tag}">${BY_AI[a.tag]}</span> <span class="rs">${esc(a.reason)}</span>` : 'لم يُقرأ بعد'}</td>` : ''}</tr>`; }).join('')}</tbody></table>
   <div class="ft">${byFoot(C)}</div></div>`;
 }
-function byDoc() {
+async function byDoc() {
+  if (BY.docBusy) return;
+  /* القائمة قُرئت من قبل وتغيّر بعضها أو زاد: يُكمل بصير الناقص قبل الورقة */
+  const ask = BY.aiBusy ? BY.aiJob : bsrOn() && Object.keys(BY.ai).length && byDocRows().some(r => !BY.ai[r.no]) ? byAi(true) : null;
+  if (ask) { BY.docBusy = true; toast('بصير يكمل قراءة الأصناف المتغيرة'); try { await ask; } finally { BY.docBusy = false; } if (page !== 'asas-buy') return; }
   const rows = byDocRows(); if (!rows.length) { toast('لا توجد أصناف للعرض.'); return; }
   byDocClose(); const o = document.createElement('div'); o.id = 'by-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'قائمة الشراء');
   o.innerHTML = `<div class="by-bar"><button class="btn primary" type="button" data-by="doc-pdf">حفظ PDF</button><button class="btn" type="button" data-by="doc-xlsx">ملف Excel</button><button class="btn link" type="button" data-by="doc-close">إغلاق</button></div>` + byDocHtml(rows);
-  document.body.appendChild(o);
+  document.body.appendChild(o); byFit();
 }
+/* الشاشة الضيقة: الورقة بمقاس A4 نفسه مصغّرة لعرض الشاشة، فلا تتداخل الأعمدة */
+function byFit() {
+  const o = document.getElementById('by-ov'), el = o && o.querySelector('.bys'); if (!el) return; el.style.cssText = ''; const w = o.clientWidth - 16; if (w >= 794) return;
+  const s = w / 794; el.style.cssText = `width:794px;max-width:none;margin:0;transform-origin:top right;transform:scale(${s})`; el.style.marginBottom = -(el.offsetHeight * (1 - s)) + 'px'; el.style.marginLeft = -(794 - w) + 'px';
+}
+window.addEventListener('resize', byFit);
 document.addEventListener('click', e => { const o = document.getElementById('by-ov'); if (o && e.target === o) byDocClose(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('by-ov')) byDocClose(); });
 function byDocClose() { const o = document.getElementById('by-ov'); if (o) o.remove(); const s = document.getElementById('byp-st'); if (s) s.remove(); document.body.classList.remove('byp'); }
 function byDocPrint() {
   if (window.self !== window.top && !HOSTED) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابطه ثم اضغط طباعة.'); return; }
-  const st = document.createElement('style'); st.id = 'byp-st'; st.textContent = '@page{size:A4 portrait;margin:10mm}@media print{body.byp>*:not(#by-ov){display:none!important}body.byp #by-ov{position:static!important;background:none!important;overflow:visible!important;padding:0!important}body.byp .by-bar{display:none!important}body.byp .bys{box-shadow:none!important;margin:0!important;max-width:none!important;border-radius:0!important}}';
+  const st = document.createElement('style'); st.id = 'byp-st'; st.textContent = '@page{size:A4 portrait;margin:10mm}@media print{body.byp>*:not(#by-ov){display:none!important}body.byp #by-ov{position:static!important;background:none!important;overflow:visible!important;padding:0!important}body.byp .by-bar{display:none!important}body.byp .bys{width:auto!important;transform:none!important;box-shadow:none!important;margin:0!important;max-width:none!important;border-radius:0!important}}';
   document.head.appendChild(st); document.body.classList.add('byp');
   const done = () => { document.body.classList.remove('byp'); st.remove(); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
@@ -134,7 +145,7 @@ function byXlsx() {
   one('', 'logo', 58); one(byCoName(), 'co', 26); one('قائمة الشراء المقترحة', 'title', 24); one('PURCHASE LIST', 'sub', 16);
   one('التاريخ: ' + byDateS() + '      عدد الأصناف: ' + rows.length + '      سرعة البيع من آخر ' + BY.span + ' يومًا', 'meta', 22);
   push(Array(nc).fill(''), 'gap', 6); push(heads, 'hdr', 22); const hdrRow = aoa.length - 1;
-  rows.forEach((r, n) => { const a = BY.ai[r.no]; push([r.no, r.name + (r.inb ? ' (في الطريق ' + r.inb + ')' : ''), r.qty, r.sold, byCov(r), BY_ST[r.st], byQ(r)].concat(ai ? [a ? BY_AI[a.tag] : '', a ? a.reason : ''] : []), 'it' + (n % 2), 0); });
+  rows.forEach((r, n) => { const a = BY.ai[r.no]; push([r.no, r.name + (r.inb ? ' (في الطريق ' + r.inb + ')' : ''), r.qty, r.sold, byCov(r), BY_ST[r.st], byQ(r)].concat(ai ? [a ? BY_AI[a.tag] : '', a ? a.reason : 'لم يُقرأ بعد'] : []), 'it' + (n % 2), 0); });
   push(Array(nc).fill(''), 'gap', 8);
   if (C.addr) one(C.addr, 'foot', 18); if ((C.rows || []).length) one(C.rows.map(([i, l, v]) => l + ': ' + v).join('   •   '), 'foot', 30);
   const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!merges'] = merges;

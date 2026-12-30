@@ -7563,8 +7563,9 @@ function qdbStock() {
   return qdbStk = { src: STK.items, by, more };
 }
 const qdbAv = it => it.qty != null ? `<span class="qda${it.qty > 0 ? '' : ' no'}">المتوفر ${stkNf(it.qty)}</span>` : '';
-/* br: 'n' نيسان أو 't' تويوتا أو فارغ للكل */
-function qdbFind(q, br) {
+/* البحث أثناء الكتابة. br: 'n' نيسان أو 't' تويوتا أو فارغ للكل.
+   الترتيب: ما يبدأ رقمه بالمكتوب، ثم المتوفر في المخزون، ثم ما يبدأ اسمه بالمكتوب، ثم ساكا، ثم ما له سعر، ثم بالاسم */
+function qdbFind(q, br, max = 40) {
   const toks = normAr(q).split(' ').filter(Boolean); if (!toks.length || toks.join('').length < 2) return [];
   const T = toks.map(t => ({ t, u: t.toUpperCase().replace(/[^A-Z0-9]/g, '') })), out = [];
   const st = stkOn() ? qdbStock() : { by: new Map(), more: [] };
@@ -7575,9 +7576,10 @@ function qdbFind(q, br) {
       if (!inD && !inN) { ok = false; break; }
       sc += pre ? 0 : inD ? 1 : 2;
     }
-    if (ok) { out.push([sc * 1000 + (it.price > 0 ? 0 : 300) + Math.min(it.desc.length, 299), it]); if (out.length > 4000) break; }
+    if (!ok) continue; const s = st.by.get(it.nn); if (it.sk === undefined) it.sk = mtQual(it.no, it.desc) === 'ساكا';
+    out.push([sc * 100 + (s && s.qty > 0 ? 0 : 40) + (it.nd.startsWith(toks[0]) ? 0 : 20) + (it.sk ? 0 : 10) + (it.price > 0 || s && s.price > 0 ? 0 : 5), it, s]);
   }
-  return out.sort((a, b) => a[0] - b[0]).slice(0, 8).map(([, it]) => { const s = st.by.get(it.nn); return s ? { ...it, price: it.price || s.price, qty: s.qty } : it; });
+  return out.sort((a, b) => a[0] - b[0] || (a[1].nd < b[1].nd ? -1 : a[1].nd > b[1].nd ? 1 : 0)).slice(0, max).map(([, it, s]) => s ? { ...it, price: it.price || s.price, qty: s.qty } : it);
 }
 let qdbEl = null, qdbRes = [], qdbSel = 0, qdbInp = null;
 function qdbHide() { if (qdbEl) qdbEl.hidden = true; qdbRes = []; qdbInp = null; }
@@ -7598,6 +7600,7 @@ function qdbShow(inp) {
 function qdbMove(d) { qdbSel = (qdbSel + d + qdbRes.length) % qdbRes.length; qdbEl.querySelectorAll('.qdbr').forEach((e, i) => { e.classList.toggle('on', i === qdbSel); if (i === qdbSel) e.scrollIntoView({ block: 'nearest' }); }); }
 function qdbPick(i) {
   const d = qdbRes[i], inp = qdbInp; if (!d || !inp) return; if (inp.id === 'q-new') return qAddNew(d); const tr = inp.closest('tr'), it = tr && Q.items.find(x => x.id === tr.dataset.id); if (!it) return;
+  if (qDupStop(tr, it, d.no, inp.dataset.qi === 'no' ? inp.dataset.was : it.no)) return qdbHide();
   qSnap(); it.no = d.no; it.desc = d.desc; if (d.price > 0) it.price = d.price; it.on = true;
   const set = (k, v) => { const e = tr.querySelector(`[data-qi="${k}"]`); if (e) e.value = v; };
   set('no', it.no); set('desc', it.desc); set('price', it.price || ''); const ta = tr.querySelector('textarea'); if (ta) qGrow(ta);

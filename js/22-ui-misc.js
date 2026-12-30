@@ -9,22 +9,29 @@
   const topOf = () => { const d = document.querySelector('html.nx .side'), b = d && d.getBoundingClientRect(); return b && b.width > innerWidth * 0.6 && b.bottom > 0 ? Math.round(b.bottom) + 8 : 10; };
   /* الجزء الظاهر من الجدول بين الشريط العلوي وأسفل الشاشة */
   const span = w => { const b = w.getBoundingClientRect(), t = Math.max(b.top + 6, topOf()); return { t, h: Math.min(b.bottom - 6, innerHeight - 16) - t, x: b.left }; };
-  const tables = () => wide() ? [...document.querySelectorAll('.tw')].filter(w => w.scrollHeight - w.clientHeight >= 60 && w.offsetParent && /auto|scroll/.test(getComputedStyle(w).overflowY) && !w.closest('dialog') && span(w).h >= 80) : [];
+  /* كل الجداول التي تتمرر من داخلها، تُجمع كل فترة لا مع كل حركة تمرير، ثم يؤخذ الظاهر منها في كل إطار */
+  const tables = () => wide() ? [...document.querySelectorAll('.tw')].filter(w => w.offsetParent && w.scrollHeight - w.clientHeight >= 60 && !w.closest('dialog') && /auto|scroll/.test(getComputedStyle(w).overflowY)) : [];
+  /* ما يلزم كل الأشرطة في الإطار الواحد يُقرأ مرة */
+  const look = () => ({ off: !!document.querySelector('dialog[open]') || !!document.getElementById('cp-ov'), top: wide() ? topOf() : 10 });
   const mk = (id, left, title, pickT, min, fit) => {
     const r = document.createElement('div'); r.className = 'srail' + (fit ? ' tb' : ''); if (id) r.id = id; r.style.left = left; r.title = title; r.hidden = true; r.setAttribute('aria-hidden', 'true'); r.innerHTML = '<span class="st"></span>'; document.body.appendChild(r);
     const th = r.firstChild; let tg = null, drag = false, tm = 0, goal = null, step = 0, lim = Infinity, grab = 0;
-    const upd = () => {
-      if (!drag && goal === null) tg = pickT(); const rg = tg ? rngOf(tg) : 0, off = !tg || rg < (typeof min === 'function' ? min() : min) || !!document.querySelector('dialog[open]') || !!document.getElementById('cp-ov');
-      if (!off && fit) { const v = span(tg); r.style.top = v.t + 'px'; r.style.height = Math.max(0, v.h) + 'px'; r.style.bottom = 'auto'; r.style.left = Math.max(v.x - 21, 20) + 'px'; }
-      if (!off && id === 'srail-p' && wide()) r.style.top = topOf() + 'px';
-      if (r.hidden !== off) r.hidden = off; if (off) return;
+    /* القراءة أولًا، وما يُكتب يعود دالة تُنفَّذ بعد أن تقرأ كل الأشرطة، فلا يعيد المتصفح حساب الصفحة بين شريط وآخر */
+    const upd = L => {
+      if (!drag && goal === null) tg = pickT(); const rg = tg ? rngOf(tg) : 0, off = !tg || L.off || rg < (typeof min === 'function' ? min() : min);
+      if (off) return r.hidden ? null : () => { r.hidden = true; };
+      const v = fit ? span(tg) : null, top = v ? v.t : id === 'srail-p' && wide() ? L.top : null, H = v ? Math.max(0, v.h) : r.clientHeight;
       /* طول المقبض بقدر الظاهر من المحتوى */
-      if (wide()) { const H = r.clientHeight; th.style.height = Math.round(Math.max(44, Math.min(H * .8, H * (1 - rg / (rg + (fit ? tg.clientHeight : innerHeight)))))) + 'px'; } else th.style.height = '';
-      th.style.transform = 'translateY(' + Math.max(0, Math.min(1, (goal === null ? posOf(tg) : goal) / rg)) * (r.clientHeight - th.offsetHeight) + 'px)';
+      const h = wide() ? Math.round(Math.max(44, Math.min(H * .8, H * (1 - rg / (rg + (fit ? tg.clientHeight : innerHeight)))))) : th.offsetHeight, y = Math.max(0, Math.min(1, (goal === null ? posOf(tg) : goal) / rg)) * (H - h);
+      return () => {
+        const again = r.hidden || (!v && top !== null && r.style.top !== top + 'px'); r.hidden = false;
+        if (top !== null) r.style.top = top + 'px'; if (v) { r.style.height = H + 'px'; r.style.bottom = 'auto'; r.style.left = Math.max(v.x - 21, 20) + 'px'; }
+        th.style.height = wide() ? h + 'px' : ''; th.style.transform = 'translateY(' + y + 'px)'; if (again) all();
+      };
     };
     /* السحب: المقبض يتبع الإصبع فورًا، والصفحة تلحقه مرة في كل إطار. وفي اللمس تُحدّ الخطوة بأقل من نصف الشاشة، فقفزة أكبر منها تسبق رسم الآيفون للمحتوى فيظهر فارغًا */
     const run = () => { step = 0; if (goal === null || !tg) return; const p = posOf(tg), d = goal - p; put(tg, Math.abs(d) <= lim ? goal : p + Math.sign(d) * lim); const n = posOf(tg); if (Math.abs(goal - n) > 1 && n !== p) step = requestAnimationFrame(run); else if (!drag) goal = null; };
-    const mv = e => { const b = r.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientY - b.top - grab) / (b.height - th.offsetHeight))); goal = k * rngOf(tg); if (!step) step = requestAnimationFrame(run); upd(); };
+    const mv = e => { const b = r.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientY - b.top - grab) / (b.height - th.offsetHeight))); goal = k * rngOf(tg); if (!step) step = requestAnimationFrame(run); const w = upd(look()); if (w) w(); };
     r.addEventListener('pointerdown', e => {
       tg = pickT(); if (!tg) return; drag = true; clearTimeout(tm); lim = e.pointerType === 'mouse' ? Infinity : innerHeight * 0.4; const h = th.getBoundingClientRect(), y = e.clientY - h.top; grab = y >= 0 && y <= h.height ? y : th.offsetHeight / 2; /* الإمساك بالمقبض لا يحرّك الصفحة */
       try { r.setPointerCapture(e.pointerId); } catch (_) { } r.classList.add('on'); mv(e); e.preventDefault(); });
@@ -36,9 +43,11 @@
     document.addEventListener('touchstart', e => { if (!drag && goal !== null && !r.contains(e.target)) { cancelAnimationFrame(step); step = 0; goal = null; } }, { passive: true });
     return upd;
   };
-  const ups = [mk('srail-p', '0px', 'الصفحة', pg, () => isPortal(page) ? 100 : 500), mk('srail-c', '0px', 'الصفحة', () => document.body.classList.contains('cpmode') ? document.getElementById('cp') : null, 300)];
-  let raf = 0, seen = [], tbs = []; const all = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; seen = tables(); while (tbs.length < seen.length) { const i = tbs.length; tbs.push(mk('', '0px', 'الأصناف', () => seen[i], 60, true)); } ups.concat(tbs).forEach(f => f()); }); };
-  window.addEventListener('scroll', all, { passive: true, capture: true }); window.addEventListener('resize', all); tickV(all, 700); all();
+  let raf = 0, had = null, seen = [], tbs = [];
+  const ups = [mk('srail-p', '0px', 'الصفحة', pg, () => isPortal(page) ? 100 : seen.length === 1 ? Math.max(500, innerHeight) : 500 /* صفحة أساسها جدول واحد يكفيها شريطه */), mk('srail-c', '0px', 'الصفحة', () => document.body.classList.contains('cpmode') ? document.getElementById('cp') : null, 300)];
+  const all = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (!had || had.some(w => !w.isConnected)) had = tables(); seen = had.filter(w => span(w).h >= 80); while (tbs.length < seen.length) { const i = tbs.length; tbs.push(mk('', '0px', 'الأصناف', () => seen[i], 60, true)); } const L = look(); ups.concat(tbs).map(f => f(L)).forEach(f => f && f()); }); };
+  const anew = () => { had = null; all(); };
+  window.addEventListener('scroll', all, { passive: true, capture: true }); window.addEventListener('resize', anew); tickV(anew, 700); anew();
 }
 
 /* ---------- السحب الأفقي للجداول باللمس: من أي عمود عدا الأول (الصنف)، ويقف على بداية أقرب عمود ---------- */
@@ -166,3 +175,23 @@ function qpvMake() {
   try { new ResizeObserver(qpvFit).observe(qpvEl); } catch (e) { }
 }
 
+
+/* ---------- Enter يُتمّ الخانة في كل البرنامج ----------
+   في نافذة أو نموذج حفظ: يضغط زر «تم/حفظ» الخاص به. وفي غيرهما: تُعتمد القيمة ويخرج المؤشر من الخانة.
+   أزرار الاعتماد في النظام المحاسبي والإلغاء والحذف ليست في القائمة عمدًا: لا تُنفَّذ إلا بالضغط عليها */
+{
+  const DONE = '#qw-ok,[data-cnok],[data-stk="prc"],[data-cu="save"],[data-cu="pwgo"],[data-rt="save"],[data-ca="save"],#pw-go,[data-adm="add"],[data-tps],[data-qwa="go"],[data-cc="save"],[data-cc="addsel"],[data-gx="add"],[data-rx="add"]';
+  const seen = b => b.offsetParent !== null && !b.disabled;
+  /* أقرب نموذج للخانة فيه زر إتمام واحد؛ وإن تعددت الأزرار فلا يُخمَّن */
+  const doneBtn = t => { for (let e = t.parentElement; e && e !== document.body; e = e.parentElement) { const l = [...e.querySelectorAll(DONE)]; if (l.length) return l.length === 1 && seen(l[0]) ? l[0] : null; if (e.matches('dialog,.main')) return null; } return null; };
+  addEventListener('keydown', e => {
+    const t = e.target; if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+    const note = t.matches && t.matches('textarea[data-cnote]'); if (!note && (t.tagName !== 'INPUT' || t.form || /^(checkbox|radio|button|submit|file|range|color)$/.test(t.type))) return;
+    e.preventDefault(); const b = t.type === 'search' ? null : doneBtn(t); t.blur(); /* الخروج يُطلق change فتُحفظ القيمة قبل الزر */ if (b) b.click();
+  });
+  /* الأرقام العربية في الخانات الرقمية تُكتب إنجليزية، فلا يرفضها المتصفح ولا تضيع القيمة */
+  addEventListener('keydown', e => {
+    const t = e.target, d = '٠١٢٣٤٥٦٧٨٩'.indexOf(e.key); if (e.key.length !== 1 || d < 0 || t.tagName !== 'INPUT' || t.type !== 'number' || t.disabled || t.readOnly || e.defaultPrevented) return;
+    e.preventDefault(); document.execCommand('insertText', false, String(d));
+  });
+}
