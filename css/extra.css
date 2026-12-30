@@ -119,7 +119,13 @@ html.nx .hb-t.acc .hb-i{background:#3E67B8;color:#fff}html.nx .hb-t.acc::after{b
 
 /* رقم القطعة وحالة المخزون على سطر واحد في جدول عرض السعر (الجوال يبقى متراصًّا) */
 @media(min-width:761px){.qed .qno{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}.qed .qno input[data-qi=no]{width:220px;flex:none}.qed td .qno .stkb{display:inline-block;margin:0;white-space:nowrap;flex:none}}
-@media(max-width:760px){.qed tbody tr{grid-template-columns:auto minmax(0,1fr) 62px 84px;align-items:start;gap:8px 6px;padding:12px 4px}.qed tbody td{border:0!important;box-shadow:none}.qed tbody td:nth-child(1){grid-row:1;padding-top:7px}.qed tbody td:nth-child(3){grid-column:2/-1;grid-row:2}.qed tbody td.qdel{grid-column:1;grid-row:2;align-self:center;justify-self:center}.qed tbody td.qv{grid-row:3;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.qed tbody td.qv:before{content:attr(data-l);display:block;font-size:11px;font-weight:400;color:var(--ink2)}.qed tbody td.qv:nth-last-child(4){grid-column:2}.qed tbody td.qv:nth-last-child(3){grid-column:3}.qed tbody td.qv:nth-last-child(2){grid-column:4}.qed td .qno .stkb{margin-top:4px;font-size:11px}}
+/* بطاقة الصنف على الجوال، ثلاثة أسطر متراصة: الرقم كاملًا ومقابله الإجمالي، ثم الاسم، ثم الكمية والسعر. المجموع والضريبة في ملخص العرض والمطبوع */
+@media(max-width:760px){.qed tbody tr{grid-template-columns:auto repeat(2,minmax(0,1fr));align-items:center;gap:0 10px;padding:8px 4px}.qed tbody td{border:0!important;box-shadow:none;padding-block:0!important}
+.qed tbody td:nth-child(1){grid-area:1/1}.qed tbody td:nth-child(2){grid-area:1/2/auto/-1;justify-self:end;width:164px!important;padding-inline:0!important}.qed tbody td:nth-child(3){grid-area:2/2/auto/-1}.qed tbody td.qdel{grid-area:3/1}
+.qed tbody td input[data-qi]:not([type=checkbox]),.qed tbody td textarea{min-height:36px;padding:5px 2px;border-bottom-width:1px}.qed td .qno input[data-qi=no]{width:100%}.qed td .qno .stkb{margin:0;font-size:11px}
+.qed tbody td.qin{grid-row:3;display:flex;align-items:center;gap:8px}.qed tbody td.qin:nth-child(4){grid-column:2}.qed tbody td:nth-child(3)+td.qin:nth-last-child(2){grid-column:2/-1}.qed tbody td.qin:before,.qed tbody td.qv:before{content:attr(data-l);flex:none;font-size:12px;font-weight:400;color:var(--ink2)}.qed tbody td.qin input{width:100%;min-width:0}.qed.np tbody td.qin[data-l="السعر"]{opacity:.6}
+.qed tbody td.qv{display:none}.qed tbody td.qv:nth-last-child(2){grid-area:1/2/auto/-1;display:block;justify-self:start;width:calc(100% - 172px)!important;text-align:start;padding-inline:0!important;font-weight:700;line-height:1.35;font-variant-numeric:tabular-nums}.qed tbody td.qv:before{display:block;font-size:11px}}
+@media(max-width:380px){.qed tbody td:nth-child(2){width:146px!important}.qed td .qno input[data-qi=no]{font-size:11.5px}.qed tbody td.qv:nth-last-child(2){width:calc(100% - 150px)!important}}
 /* بطاقات المقارنات: ارتفاع موحّد في كل صف، والأزرار في أسفل البطاقة، والوسوم في سطر واحد */
 .hgrid:has(.h-it.cmp){align-items:stretch}.hgrid .h-it.cmp .h-a{margin-top:auto;padding-top:6px}.h-ch{display:flex;flex-wrap:wrap;gap:6px}
 
@@ -190,15 +196,15 @@ html.nx .h-it.cmp input.nm{font-size:14.5px;box-sizing:border-box;text-overflow:
 @media (max-width:560px){.ccsug .ccs{flex-wrap:wrap;justify-content:space-between;gap:2px 10px}.ccsug .ccs .d{flex:1 1 100%;order:-1}}
 
 /* شريط تمرير الجدول: نحيف وخارج الجدول */
-#srail-t .st{width:4px;margin-left:-2px;opacity:.55}
-#srail-t.on .st{width:22px;margin-left:-11px;opacity:.95}
+/* على الكمبيوتر: مسار الصفحة ثم مسار الجداول، كلٌّ في مكانه والمقبض مصمت يعرض عند المرور */
+@media(min-width:761px){html.nx .main{padding-inline:42px}.srail .st,.srail.on .st{border:0;border-radius:6px;background:var(--ink2);box-shadow:none}.srail .st{width:6px;margin-left:-3px;opacity:.45}.srail.on .st{width:12px;margin-left:-6px;opacity:.9}.srail.tb{width:20px}.srail.tb .st,.srail.tb.on .st{background:var(--accent)}.srail.tb:not(.on) .st{opacity:.6}}
 
 /* إطار الضغط والتركيز من داخل الزر: ما يخرج عنه تقصّه الحاويات (شريط التبويبات والجداول والنوافذ) فكان أحد خطوطه ينقص */
 button:not(:disabled):active,a[href]:active,summary:active,[role=button]:active,.btn:active,html:root .side .tabs button:focus-visible{outline-offset:-2px}
 /* ---------- تكبيرة خفيفة موحّدة لكل الصفحات على شاشات الكمبيوتر: البطاقات والخطوط الصغيرة أوضح والجوانب أضيق. المقاس من هنا فقط ---------- */
 @media screen and (min-width:1101px){
   html.nx{--ui-zoom:1.06}
-  html.nx .main{zoom:var(--ui-zoom);max-width:1340px;padding-inline:22px}
+  html.nx .main{zoom:var(--ui-zoom);max-width:1376px;padding-inline:40px}
   html.nx #hub>*{zoom:var(--ui-zoom)}
   /* قائمة أصناف العرض: اسم الصنف يأخذ المساحة ولا يُقص */
   html.nx #qwrap .qed{width:100%}
