@@ -107,30 +107,61 @@
   const openWin = u => { const W = Math.min(1200, screen.availWidth - 40), H = Math.min(850, screen.availHeight - 60); const w = window.open(u, 'gov_win', `popup=yes,width=${W},height=${H},left=${Math.round((screen.availWidth - W) / 2)},top=${Math.round((screen.availHeight - H) / 2)}`); if (!w) toast('منع المتصفح النافذة المنبثقة، اسمح بها للموقع ثم أعد المحاولة'); else { try { w.opener = null; } catch (x) { } } };
   document.addEventListener('click', e => { if (!e.target.closest('[data-gov]')) return; e.preventDefault(); if (!d) mk(); gEd = false; if (gOk) list(); else { d.innerHTML = '<div class="h"><b>الدوائر الحكومية</b><button class="btn sm" data-gx="close" type="button">إغلاق</button></div><div class="b"><p class="note">جارٍ التحميل…</p></div>'; load().then(list); } if (!d.open) d.showModal(); }); }
 
-/* ---------- معاينة عرض السعر في نافذة عائمة تبقى مفتوحة أثناء التنقل بين الأقسام ---------- */
-let qpvEl = null;
-function qpvFit() { if (!qpvEl || qpvEl.hidden || qpvEl.classList.contains('min')) return; const host = qpvEl.querySelector('.qpvb'), el = qpvEl.querySelector('.qpaper'); if (!host || !el) return;
-  el.style.cssText = ''; const w = host.clientWidth - 12; if (w > 0) { const sc = Math.min(1, w / 800); el.style.cssText = `min-width:800px;width:800px;max-width:none;margin:0;transform-origin:top right;transform:scale(${sc.toFixed(4)})`; el.style.marginBottom = -(el.offsetHeight * (1 - sc)).toFixed(1) + 'px'; } }
-let qpvT = 0;
-function qpvSync() { if (!qpvEl || qpvEl.hidden) return; clearTimeout(qpvT); qpvT = setTimeout(qpvDo, 350); }
-function qpvDo() { if (!qpvEl || qpvEl.hidden) return; const el = qpvEl.querySelector('.qpaper'); if (!el) return; el.innerHTML = qPaper(); el.classList.toggle('na', !!Q.na); qpvFit(); }
+/* ---------- معاينة عرض السعر في نافذة عائمة: تبقى مفتوحة أثناء التنقل، وتُحرَّك من شريطها في كل اتجاه، ويُغيَّر حجمها من ركنيها، وتُقرَّب الورقة بإصبعين أو بنقرتين ---------- */
+let qpvEl = null, qpvT = 0, qpvZ = 1;
+const qpvQ = s => qpvEl.querySelector(s), qpvOn = () => !!qpvEl && !qpvEl.hidden;
+/* الورقة بعرض 800 تُصغَّر لعرض النافذة ثم تُضرب في التقريب، وحاويتها بالمقاس الناتج فيصح التمرير في الاتجاهين */
+function qpvFit() {
+  if (!qpvOn() || qpvEl.classList.contains('min')) return; const el = qpvQ('.qpaper'), w = qpvQ('.qpvb').clientWidth - 12; if (w <= 0) return;
+  const sc = Math.min(1, w / 800) * qpvZ, z = qpvQ('.qpvz'); el.style.transform = `scale(${sc.toFixed(4)})`; z.style.width = 800 * sc + 'px'; z.style.height = el.offsetHeight * sc + 'px';
+}
+/* التقريب مع ثبات الموضع الذي تحت الإصبع أو المؤشر (التمرير الأفقي يُقاس من اليمين) */
+function qpvZoom(k, x, y) {
+  const b = qpvQ('.qpvb'), r = b.getBoundingClientRect(), z = Math.max(1, Math.min(5, k)), f = z / qpvZ, xr = r.right - 6 - x, yt = y - r.top - 6, X = (xr - b.scrollLeft) * f - xr, Y = (yt + b.scrollTop) * f - yt;
+  qpvZ = z; qpvFit(); b.scrollLeft = -X; b.scrollTop = Y;
+}
+function qpvSync() { if (!qpvOn()) return; clearTimeout(qpvT); qpvT = setTimeout(qpvDo, 350); }
+function qpvDo() { if (!qpvOn()) return; const el = qpvQ('.qpaper'); el.innerHTML = qPaper(); el.classList.toggle('na', !!Q.na); qpvFit(); }
+/* الموضع حر يمينًا ويسارًا وأسفل، ويبقى من الشريط ما يكفي لإرجاعها وإغلاقها، ولا تدخل تحت شريط الجوال العلوي */
+function qpvPos(x, y) {
+  const top = (parseFloat(getComputedStyle(qpvEl).getPropertyValue('--sat')) || 0) + 4, w = qpvEl.offsetWidth, keep = Math.min(w, 172), l = Math.max(keep - w, Math.min(innerWidth - keep, x));
+  Object.assign(qpvEl.style, { inset: 'auto', left: l + 'px', top: Math.max(top, Math.min(innerHeight - 52, y)) + 'px' });
+  qpvEl.style.setProperty('--off', Math.max(0, -l) + 'px'); /* الأزرار تبقى ظاهرة وإن خرج طرف النافذة يسارًا */
+}
+function qpvSize(w, h) { qpvEl.style.width = Math.max(210, Math.min(innerWidth - 8, w)) + 'px'; qpvEl.style.height = Math.max(150, Math.min(innerHeight - 8, h)) + 'px'; }
 function qpvOpen() {
-  if (!qpvEl) { qpvEl = document.createElement('div'); qpvEl.id = 'qpv-f'; document.body.appendChild(qpvEl);
-    qpvEl.addEventListener('click', e => { const t = e.target.closest('[data-pf]'); if (!t) return; const a = t.dataset.pf;
-      if (a === 'close') { qpvEl.hidden = true; qpvEl.className = ''; }
-      else if (a === 'min') { qpvEl.classList.toggle('min'); qpvFit(); }
-      else if (a === 'max') { qpvEl.classList.remove('min'); qpvEl.classList.toggle('max'); setTimeout(qpvFit, 30); } });
-    window.addEventListener('resize', qpvFit); try { new ResizeObserver(qpvFit).observe(qpvEl); } catch (e) { } }
-  qpvEl.hidden = false; qpvEl.className = '';
-  qpvEl.innerHTML = '<div class="gh"><b>معاينة عرض السعر</b><span class="gb"><button type="button" data-pf="min" title="تصغير / تكبير">–</button><button type="button" data-pf="max" title="ملء الشاشة">□</button><button type="button" data-pf="close" title="إغلاق">✕</button></span></div><div class="qpvb"><div class="qpaper"></div></div>';
-  qpvDo(); setTimeout(qpvFit, 50); }
-
-/* تحريك النافذة العائمة بحرية بسحب شريطها العلوي (فأرة أو لمس) */
-{ let drag = null;
-  document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('#qpv-f .gh'); if (!h || e.target.closest('button')) return; const el = h.parentElement; if (el.classList.contains('max')) return;
-    const r = el.getBoundingClientRect(); drag = { el, dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId }; el.style.inset = 'auto'; el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; try { h.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault(); });
-  document.addEventListener('pointermove', e => { if (!drag) return; const el = drag.el, w = el.offsetWidth, h = el.offsetHeight; let x = e.clientX - drag.dx, y = e.clientY - drag.dy;
-    x = Math.max(4, Math.min(innerWidth - w - 4, x)); y = Math.max(4, Math.min(innerHeight - h - 4, y)); if (innerWidth - w - 4 < 4) x = 4; if (innerHeight - h - 4 < 4) y = 4; el.style.left = x + 'px'; el.style.top = y + 'px'; });
-  const end = () => { drag = null; };
-  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end); }
+  if (!qpvEl) qpvMake();
+  qpvEl.hidden = false; qpvEl.className = ''; qpvEl.style.cssText = ''; qpvZ = 1;
+  qpvEl.innerHTML = '<div class="gh"><b>معاينة العرض</b><span class="gb"><button type="button" data-pf="min" title="طيّ النافذة" aria-label="طيّ النافذة">–</button><button type="button" data-pf="max" title="ملء الشاشة" aria-label="ملء الشاشة">□</button><button type="button" data-pf="close" title="إغلاق" aria-label="إغلاق">✕</button></span></div><div class="qpvb"><div class="qpvz"><div class="qpaper"></div></div></div><i class="qpvr" data-rs="r"></i><i class="qpvr" data-rs="l"></i>';
+  qpvDo(); setTimeout(qpvFit, 50);
+}
+function qpvMake() {
+  qpvEl = document.createElement('div'); qpvEl.id = 'qpv-f'; document.body.appendChild(qpvEl); let drag = null, pin = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), mid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+  qpvEl.addEventListener('click', e => {
+    const t = e.target.closest('[data-pf]'); if (!t) return; const a = t.dataset.pf, c = qpvEl.classList;
+    if (a === 'close') { qpvEl.hidden = true; return; }
+    if (a === 'min') { c.remove('max'); c.toggle('min'); } else { c.remove('min'); c.toggle('max'); }
+    setTimeout(qpvFit, 30);
+  });
+  /* تحريك من الشريط أو تغيير حجم من الركن، بالفأرة أو اللمس */
+  qpvEl.addEventListener('pointerdown', e => {
+    const rs = e.target.closest('.qpvr'), h = rs || e.target.closest('.gh'); if (!h || e.target.closest('button') || qpvEl.classList.contains('max')) return;
+    const r = qpvEl.getBoundingClientRect(); drag = { rs: rs && rs.dataset.rs, x: e.clientX, y: e.clientY, l: r.left, t: r.top, w: r.width, h: r.height }; qpvPos(r.left, r.top); try { h.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault();
+  });
+  qpvEl.addEventListener('pointermove', e => {
+    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.rs) return qpvPos(drag.l + dx, drag.t + dy);
+    qpvSize(drag.w + (drag.rs === 'r' ? dx : -dx), drag.h + dy); if (drag.rs === 'l') qpvPos(drag.l + drag.w - qpvEl.offsetWidth, drag.t);
+  });
+  ['pointerup', 'pointercancel'].forEach(n => qpvEl.addEventListener(n, () => { drag = null; }));
+  const inB = e => e.target.closest('.qpvb');
+  qpvEl.addEventListener('touchstart', e => { if (e.touches.length === 2 && inB(e)) { pin = { d: dist(e.touches), z: qpvZ }; e.preventDefault(); } }, { passive: false });
+  qpvEl.addEventListener('touchmove', e => { if (pin && e.touches.length === 2) { e.preventDefault(); qpvZoom(pin.z * dist(e.touches) / pin.d, ...mid(e.touches)); } }, { passive: false });
+  ['touchend', 'touchcancel'].forEach(n => qpvEl.addEventListener(n, e => { if (e.touches.length < 2) pin = null; }));
+  qpvEl.addEventListener('dblclick', e => { if (inB(e)) qpvZoom(qpvZ > 1 ? 1 : 2.5, e.clientX, e.clientY); });
+  qpvEl.addEventListener('wheel', e => { if (e.ctrlKey && inB(e)) { e.preventDefault(); qpvZoom(qpvZ * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); } }, { passive: false });
+  addEventListener('resize', () => { if (!qpvOn()) return; if (qpvEl.style.left) { if (qpvEl.style.width) qpvSize(qpvEl.offsetWidth, qpvEl.offsetHeight); qpvPos(parseFloat(qpvEl.style.left), parseFloat(qpvEl.style.top)); } qpvFit(); });
+  try { new ResizeObserver(qpvFit).observe(qpvEl); } catch (e) { }
+}
 

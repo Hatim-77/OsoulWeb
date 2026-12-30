@@ -41,14 +41,28 @@ async function qcDetails(c) {
     if (pk) pk.textContent = 'العميل المختار من أساس، رقمه: ' + (c.no || c.id) + (ks.length ? ' · الهاتف: ' + (Q.cphone || '—') + ' · الرقم الضريبي: ' + (Q.cvat || '—') + (Q.cvat && Q.caddr ? '' : ' · الحقول المُرجعة: ' + ks.concat(r.other || []).join('، ')) : (r.tried && r.tried.some(t => t.status === 200) ? ' · لا توجد في أساس تفاصيل مسجلة لهذا العميل (هاتف أو عنوان أو رقم ضريبي)' : ' · لم تُجلب تفاصيل البطاقة' + (r.tried && r.tried.length ? ' (' + r.tried.map(t => t.path + ' [' + t.status + ']').join(' ; ') + ')' : '')));
   } catch (e) { if (pk) pk.textContent += ' · تعذّر جلب تفاصيل البطاقة: ' + dgErr(e); }
 }
-/* ===== إرسال عرض السعر عبر واتساب: ورقة واحدة تُنسخ صورةً ويلصقها الموظف بـ Ctrl+V، وأكثر من ورقة تنزل ملف PDF واحدًا يُرفق في المحادثة. الرقم من بطاقة العميل في أساس أو يُكتب يدويًا ===== */
+/* ===== إرسال عرض السعر عبر واتساب: يُرفع ملف PDF ويُوضع رابطه في نص الرسالة. وإن تعذّر الرفع: ورقة واحدة تُنسخ صورةً ويلصقها الموظف بـ Ctrl+V، وأكثر من ورقة تنزل ملف PDF واحدًا يُرفق في المحادثة. الرقم من بطاقة العميل في أساس أو يُكتب يدويًا ===== */
 const QWA = { man: false, name: '', num: '', text: '', auto: '', file: null, sent: false, note: '', cands: [], tm: 0 };
 const qWaDlg = () => document.getElementById('qwa-d');
+/* رابط العرض: اسم الملف عشوائي لا يُخمَّن، وتفتحه صفحة q.html. يبقى 30 يومًا ثم يحذفه جهاز مرسله عند أول إرسال لاحق */
+const QLK = { bucket: 'quotes', days: 30 };
+const qLkDel = names => cloud.http('/storage/v1/object/' + QLK.bucket, { method: 'DELETE', body: JSON.stringify({ prefixes: names }) }).catch(() => { });
+async function qLkPut(blob) {
+  const id = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 26), no = String(qShownNo() || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 20), key = id + (no ? '-' + no : '');
+  await cloud.http('/storage/v1/object/' + QLK.bucket + '/' + key + '.pdf', { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'x-upsert': 'false' }, body: blob });
+  return { key, url: new URL('q.html', location.href.split('#')[0]).href.split('?')[0] + '#' + key };
+}
+async function qLkSweep() {
+  try { const l = await cloud.http('/storage/v1/object/list/' + QLK.bucket, { method: 'POST', body: JSON.stringify({ prefix: '', limit: 100, sortBy: { column: 'created_at', order: 'asc' } }) }), old = (l || []).filter(x => Date.now() - Date.parse(x.created_at) > QLK.days * 864e5).map(x => x.name); if (old.length) await qLkDel(old); } catch (e) { }
+}
+async function qWaFile() {
+  try { const f = await qPdfFile(); return { link: await qLkPut(f.blob) }; } catch (e) { return qSendFile(); }
+}
 /* الرقم الدولي من 11 إلى 15 خانة، ورقم الجوال السعودي 12 خانة تبدأ بـ 9665 */
 const qWaOk = n => n.startsWith('966') ? /^9665\d{8}$/.test(n) : /^\d{11,15}$/.test(n);
 /* بطاقة أساس قد تحمل رقمين في خانة واحدة: يؤخذ أول رقم صالح */
 const qWaFirst = l => l.flatMap(v => String(v || '').split(/[\/،,;|]|\s-\s/)).map(rcWaNum).find(qWaOk) || '';
-const qWaTxt = () => { const no = qShownNo(), co = coIsDef(CO) ? byCoName().split('  -  ')[0] : basirCtx().name; return `السلام عليكم${QWA.name ? ' ' + QWA.name : ''}\nمرفق لكم عرض السعر${no && no !== 'مسودة' ? (qNoLbl() === 'رقم الحجز' ? '، رقم الحجز ' : ' رقم ') + no : ''}.\n${co}`.trim(); };
+const qWaTxt = () => { const lk = QWA.file && QWA.file.link, no = qShownNo(), co = coIsDef(CO) ? byCoName().split('  -  ')[0] : basirCtx().name; return `السلام عليكم${QWA.name ? ' ' + QWA.name : ''}\n${lk ? '' : 'مرفق لكم '}عرض السعر${no && no !== 'مسودة' ? (qNoLbl() === 'رقم الحجز' ? '، رقم الحجز ' : ' رقم ') + no : ''}${lk ? ':\n' + lk.url : '.'}\n${co}`.trim(); };
 function qWaText() { const old = QWA.auto; QWA.auto = qWaTxt(); if (QWA.text === old || !QWA.text) QWA.text = QWA.auto; const t = document.getElementById('qwa-t'); if (t) t.value = QWA.text; }
 const qWaNumHtml = () => { const n = rcWaNum(QWA.num); return QWA.note ? esc(QWA.note) : !n ? '' : qWaOk(n) ? 'يُرسل إلى: <b dir="ltr">+' + esc(n) + '</b>' : 'الرقم غير صحيح.'; };
 const qWaBtns = () => `<button type="button" class="btn primary" data-qwa="go"${qWaOk(rcWaNum(QWA.num)) ? '' : ' disabled'}>${WA_ICO} فتح المحادثة</button>`;
@@ -58,8 +72,8 @@ function qWaDraw() {
   d.innerHTML = `<div class="h"><b>${WA_ICO} إرسال عرض السعر</b><button type="button" class="btn sm" data-qwa="x">إغلاق</button></div><div class="b">
   ${QWA.man || !look ? '' : `<label class="qf1"><span>العميل</span><input type="search" id="qwa-c" value="${esc(QWA.name)}" autocomplete="off" maxlength="80" placeholder="اكتب اسم العميل أو رقمه ثم اختره"></label><div id="qwa-s"></div>`}
   <label class="qf1"><span>رقم واتساب</span><input type="tel" id="qwa-p" dir="ltr" inputmode="tel" value="${esc(QWA.num)}" autocomplete="off" maxlength="24" placeholder="05xxxxxxxx"></label><p class="note" id="qwa-n"></p>
-  <label class="qf1"><span>نص الرسالة</span><textarea id="qwa-t" rows="4">${esc(QWA.text)}</textarea></label>
-  <p class="note">${QWA.file.img ? 'بعد فتح المحادثة اضغط <kbd>Ctrl</kbd> + <kbd>V</kbd> للصق صورة العرض ثم أرسل.' : `ينزل العرض ملف PDF عند فتح المحادثة (عدد الصفحات: ${QWA.file.pages}). اسحبه إليها، أو أرفقه من زر + ثم «مستند».`}</p></div><div class="f"></div>`;
+  <label class="qf1"><span>نص الرسالة</span><textarea id="qwa-t" rows="5">${esc(QWA.text)}</textarea></label>
+  <p class="note">${QWA.file.link ? '' : QWA.file.img ? 'بعد فتح المحادثة اضغط <kbd>Ctrl</kbd> + <kbd>V</kbd> للصق صورة العرض ثم أرسل.' : `ينزل العرض ملف PDF عند فتح المحادثة (عدد الصفحات: ${QWA.file.pages}). اسحبه إليها، أو أرفقه من زر + ثم «مستند».`}</p></div><div class="f"></div>`;
   qWaSync();
 }
 /* رقم العميل من بطاقته في أساس (الجوال قبل الهاتف)، وإن لم يُجلب فمن العرض نفسه */
@@ -72,9 +86,9 @@ async function qWaCard(id, alt) {
 async function qWaOpen(man) {
   if (QWA.busy) return; if (!qTotals().sel.length) { toast('أضف صنفًا واحدًا على الأقل إلى العرض'); return; }
   QWA.busy = true; Object.assign(QWA, { man, name: man ? '' : String(Q.cust || '').trim(), num: man ? '' : qWaFirst([Q.cphone]), text: '', auto: '', file: null, sent: false, note: '', cands: [], tk: null });
-  try { QWA.file = await qSendFile(); } catch (e) { toast('تعذر تجهيز العرض. تأكد من الاتصال بالإنترنت.'); return; } finally { QWA.busy = false; }
+  try { QWA.file = await qWaFile(); } catch (e) { toast('تعذر تجهيز العرض. تأكد من الاتصال بالإنترنت.'); return; } finally { QWA.busy = false; }
   qKeep(true); qWaText();
-  let d = qWaDlg(); if (!d) { d = document.createElement('dialog'); d.id = 'qwa-d'; document.body.appendChild(d); d.addEventListener('click', qWaClick); d.addEventListener('input', qWaInput); d.addEventListener('close', () => { QWA.file = null; QWA.tk = null; }); }
+  let d = qWaDlg(); if (!d) { d = document.createElement('dialog'); d.id = 'qwa-d'; document.body.appendChild(d); d.addEventListener('click', qWaClick); d.addEventListener('input', qWaInput); d.addEventListener('close', () => { const lk = QWA.file && QWA.file.link; if (lk && !QWA.sent) qLkDel([lk.key + '.pdf']); /* أُغلقت بلا إرسال */ QWA.file = null; QWA.tk = null; }); }
   qWaDraw(); d.showModal();
   if (!man && Q.custId && asasLook()) qWaCard(Q.custId, Q.cphone); else { const x = document.getElementById(!man && asasLook() ? 'qwa-c' : 'qwa-p'); if (x) x.focus(); }
 }
@@ -96,7 +110,8 @@ function qWaClick(e) {
   else if (a === 'go') {
     const n = rcWaNum(QWA.num), f = QWA.file; if (!f || !qWaOk(n)) return;
     waOpen(n, QWA.text, waCan() && f.img, 'نُسخت صورة العرض. اضغط Ctrl+V في خانة الكتابة ثم أرسل.');
-    if (f.blob && !QWA.sent) { QWA.sent = true; appDl(f.blob, f.name); } /* فتح المحادثة مرة أخرى لا يُنزّل نسخة ثانية */
+    if (QWA.sent) return; QWA.sent = true;
+    if (f.link) qLkSweep(); else if (f.blob) appDl(f.blob, f.name); /* فتح المحادثة مرة أخرى لا يُنزّل نسخة ثانية */
   }
 }
 /* ===== مساعدات استدعاء دوال أساس وقراءة ردودها ===== */

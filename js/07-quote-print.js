@@ -163,8 +163,8 @@ function qKeep(silent) {
   const rows = [['رقم القطعة', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', String(i.desc || '').trim() || i.no, +i.price || 0])], g = guessMap(rows), sig = 'quote:' + Q.no, name = qTitle() + (qCustMode() && Q.cust ? ' - ' + Q.cust : '') + ' - ' + Q.no, cu = qCustMode() ? { name: Q.cust || '', id: Q.custId || '', no: Q.custNo || '', cash: !!Q.cash, phone: Q.cphone || '', addr: Q.caddr || '', vat: Q.cvat || '', asas: Q.asasNo || '', book: Q.bookNo || '', nq: !!Q.nq } : null, qn = [0, ...sel.map(i => Math.max(1, +i.qty || 1))];
   let f = saved.find(x => x.sig === sig && x.mine);
   const qk = qKind();
-  if (f) { f.rows = rows; f.hdr = g.hdr; f.map = g.map; f.name = name; f.date = Date.now(); f.qn = qn; f.qk = qk; f.cu = cu; f.na = !!Q.na; f.split = !!Q.split; f.flat = !!Q.flat; }
-  else saved.push({ id: uid(), name, sig, rows, hdr: g.hdr, map: g.map, date: Date.now(), active: false, mine: true, qn, qk, cu, na: !!Q.na, split: !!Q.split, flat: !!Q.flat });
+  if (f) { f.rows = rows; f.hdr = g.hdr; f.map = g.map; f.name = name; f.date = Date.now(); f.qn = qn; f.qk = qk; f.cu = cu; f.na = !!Q.na; f.split = !!Q.split; f.flat = !!Q.flat; f.gq = !!Q.gq; }
+  else saved.push({ id: uid(), name, sig, rows, hdr: g.hdr, map: g.map, date: Date.now(), active: false, mine: true, qn, qk, cu, na: !!Q.na, split: !!Q.split, flat: !!Q.flat, gq: !!Q.gq });
   sync(); save(); return true;
 }
 /* عنوان المستند (يصبح اسم ملف الـPDF) */
@@ -342,7 +342,7 @@ document.addEventListener('change', e => {
       qSwitch(f.cu ? 'cust' : 'gen');
       if (Q.no !== own) qKeep(true);
       qSnap(); Q.items = qItemsOf(f);
-      Q.no = own; Q.kind = f.qk || ''; if (f.cu) Object.assign(Q, qCustOf(f.cu)); Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.q = ''; toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه'); render();
+      Q.no = own; Q.kind = f.qk || ''; if (f.cu) Object.assign(Q, qCustOf(f.cu)); Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.gq = !!f.gq; Q.q = ''; toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه'); render();
     } else { qSnap(); Q.items.push(...qItemsOf(f)); qSortItems(Q.sortKey || 'name-asc'); if (!Q.no) Q.no = qNewNo(); toast('أُضيفت أصناف ' + f.name + '. للتراجع اضغط «تراجع»'); render(); }
   } }
   else if (t.id === 'file-quote') { qImport([...t.files]); t.value = ''; }
@@ -380,7 +380,7 @@ document.addEventListener('click', e => {
   }
   else if (a === 'all' || a === 'none') { const q = normAr(Q.q || ''); Q.items.forEach(i => { if (!q || qHas(i.desc + ' ' + i.no, q)) i.on = a === 'all'; }); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); }
   else if (a === 'numfill') qcOpen();
-  else if (a === 'noqty') { Q.nq = !Q.nq; qSave(); qRefresh(); toast(Q.nq ? 'أُزيلت الكمية من العرض' : 'عادت الكمية إلى العرض'); }
+  else if (a === 'noqty') { const off = qNoQtyFlip(); qSave(); if (Q.gen) render(); else qRefresh(); toast(off ? 'أُزيلت الكمية من العرض' : 'تظهر الكمية في العرض'); }
   else if (a === 'zero') { Q.np = !Q.np; qSave(); qNpApply(); toast(Q.np ? 'أُزيلت الأسعار من العرض' : 'عادت الأسعار إلى العرض'); }
   else if (a === 'clear') { if (!Q.items.length) { toast('لا توجد أصناف لحذفها'); return; } if (b.dataset.armed) { qSnap(); const ok = qKeep(true), no = Q.no; Q.items = []; Q.q = ''; qCustClear(); if (ok) { Q.no = qNewNo(); Q.date = qToday(); } render(); toast(ok ? 'حُذفت كل الأصناف وحُفظ العرض ' + no + ' في عروضي، ورقم العرض الجديد ' + Q.no : 'حُذفت كل الأصناف'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى لحذف ' + Q.items.length + ' صنف'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'حذف كل الأصناف'; }, 3000); } }
   else if (a === 'del') {
@@ -495,7 +495,7 @@ function mineDl(id) {
   if (!items.length) { toast('لا توجد أصناف في هذا العرض'); return; }
   qSwapEnd(); QSW = { q: JSON.parse(JSON.stringify(Q)), dls: DLS, busy: false }; DLS = null;
   const own = /^quote:/.test(f.sig || '') ? f.sig.slice(6) : '', dt = new Date(f.date || Date.now()), p2 = n => String(n).padStart(2, '0');
-  Object.assign(Q, { items, no: own || Q.no, kind: f.qk || '', na: !!f.na, split: !!f.split, flat: !!f.flat, ...qCustOf(f.cu || {}), mode: f.cu ? 'cust' : 'gen', gen: !f.cu, q: '', date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) });
+  Object.assign(Q, { items, no: own || Q.no, kind: f.qk || '', na: !!f.na, split: !!f.split, flat: !!f.flat, gq: !!f.gq, ...qCustOf(f.cu || {}), mode: f.cu ? 'cust' : 'gen', gen: !f.cu, q: '', date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) });
   qSortItems(QSW.q.sortKey || 'name-asc');
   dlOpen('q'); const d = document.getElementById('dl-d');
   if (d && d.open) d.addEventListener('close', () => { if (QSW && !QSW.busy) qSwapEnd(); }, { once: true }); else qSwapEnd();
