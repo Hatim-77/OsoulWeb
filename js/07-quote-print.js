@@ -1,7 +1,7 @@
 'use strict';
 /* استكمال ما ينقصه رقم أو اسم من أصناف العرض: بالمطابقة نفسها ونافذة المراجعة نفسها (qwMatch وqwRow أدناه)، والقرار لصاحب العرض */
 /* الصنف الذي له رقم بلا اسم */
-const qcNeedName = i => { const n = String(i.no || '').trim(), d = String(i.desc || '').trim(); return !!n && (!d || d.toUpperCase().replace(/[^A-Z0-9]/g, '') === n.toUpperCase().replace(/[^A-Z0-9]/g, '')); };
+const qcNeedName = i => { const n = String(i.no || '').trim(), d = String(i.desc || '').replace(/ساكا|ياباني/g, '').trim(); return !!n && (!d || d.toUpperCase().replace(/[^A-Z0-9]/g, '') === n.toUpperCase().replace(/[^A-Z0-9]/g, '')); };
 const qcNeedNo = i => !String(i.no || '').trim() && !!String(i.desc || '').trim();
 /* المكرر من قراءة سابقة: صف كُتب برقمه فقط بلا اسم ولا سعر، وبين الصفوف M الصنف نفسه مطابقًا من قاعدتنا بالجودة نفسها والكمية نفسها.
    كل مطابق يقابله صف واحد، وما اختلفت كميته أو جودته يبقى للموظف. يعيد الصفوف التي تُزال */
@@ -33,7 +33,8 @@ const qAskAgain = () => new Promise(res => {
 function qPut(rows) {
   const old = qRawDup(rows); qSortItems('in-asc'); Q.items = Q.items.filter(i => !old.has(i)).concat(rows); return { gone: old.size, dup: qMergeDup() };
 }
-const qcFor = i => qwMatch({ i, no: String(i.no || '').trim(), desc: i.desc || i.no, brand: i.brand || '', qty: 1, parts: [] });
+/* الاسم الذي هو الرقم وجودته: «ياباني» وُضع لأن الجودة لم تُكتب، فلا يُعامل كجودة مطلوبة */
+const qcFor = i => qwMatch({ i, no: String(i.no || '').trim(), desc: qcNeedName(i) ? i.no : i.desc || i.no, brand: i.brand || (qcNeedName(i) && /ساكا/.test(i.desc) ? 'ساكا' : ''), qty: 1, parts: [] });
 const qcKey = i => (qcNeedNo(i) ? 'd:' + i.desc : 'n:' + i.no) + '|' + (i.brand || '');
 /* تنبيه تلقائي: الأصناف التي بلا رقم ولها اقتراح في القاعدة. يُحسب على دفعات صغيرة ويُخزَّن لكل وصف فلا يثقل الصفحة */
 const qcCache = new Map(); let qcT = 0;
@@ -83,7 +84,7 @@ const QW_HI = /^(السلام|وعليكم|مرحبا|هلا|اهلا|صباح|�
 function qwLine(line) {
   let t = line.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/^\s*(?:\d{1,2}\s*[-.)](?!\d)|[-•*▪])\s*/, '').trim();
   if (!t || (QW_HI.test(normAr(t)) && !/\d/.test(t))) return null;
-  let qty = 1; const num = (t.match(/[A-Z]{0,5}\d{5}[-\s]?[A-Z0-9]{5}[A-Z\/]*/i) || [])[0] || ''; if (num) t = t.replace(num, ' ');
+  let qty = 1; const num = (t.match(/[A-Z]{0,5}\d{5}[-\s]?[A-Z0-9]{5}[A-Z\/]*/i) || t.match(/[A-Z]{0,5}\d{5}-[A-Z0-9]{1,5}[A-Z\/]*/i) || [])[0] || ''; if (num) t = t.replace(num, ' ');
   for (const re of [/(?:عدد|الكمية|الكميه|[x×*])\s*(\d{1,3})(?!\d)/i, /(?<!\d)(\d{1,3})\s*(?:حبات|حبة|حبه|طقم|[x×*])/i, /(?:^|\s)()(حبتين|حبتان)(?=\s|$)/, /(?:^|[\s:=-])(\d{1,3})\s*$/, /^(\d{1,3})\s+(?!\d)/]) {
     const m = t.match(re); if (!m) continue; qty = m[2] ? 2 : +m[1] || 1; t = t.replace(m[0], ' '); break;
   }
@@ -98,6 +99,7 @@ function qwMatch(l) {
   let m = l.no ? mtByNo(l.no, w) : []; const byNo = m.length > 0;
   /* رقم كامل ليس عندنا يبقى كما كُتب ولا يُستبدل بصنف يشبهه في الاسم */
   if (!byNo && !full && l.desc && l.desc !== l.no) m = mtFind(l.desc + ' ' + (l.asked ? '' : l.brand || ''), 8, w);
+  l.near = false; if (!m.length && full) { m = mtNear(l.no, w, l.desc); l.near = m.length > 0; }
   l.found = m.map(x => x.it); l.pick = m.length && m[0].sure && (byNo || !l.no) ? m[0].it : null; l.exact = byNo && !!l.pick && !l.asked; if (l.asked && l.pick) l.look = true;
   /* الرقم كامل وليس عندنا منه إلا جودة واحدة، والجودة غير مكتوبة: يُختار ويبقى معلّمًا للمراجعة */
   if (!l.pick && byNo && full && w.soft && m.every(x => x.base === m[0].base && mtQual(x.it.no, x.it.desc) === mtQual(m[0].it.no, m[0].it.desc))) { l.pick = m[0].it; l.look = true; } return l;
@@ -137,6 +139,8 @@ document.addEventListener('change', e => {
   const t = e.target; if (!t.dataset || t.dataset.qi !== 'no') return; const tr = t.closest('tr'), it = tr && Q.items.find(x => x.id === tr.dataset.id);
   if (it && mtNo(t.value) !== mtNo(t.dataset.was)) qDupStop(tr, it, t.value, t.dataset.was);
 });
+/* ما ليس عندنا ينزل برقمه كما كُتب ومعه جودته، ولا يُبدَّل برقم آخر */
+const qwName = l => l.no && mtNo(l.no) === mtNo(l.desc) && l.qual ? l.desc + ' ' + l.qual : l.desc;
 function qwAdd(lines) {
   lines = qwMerge(lines);
   let q0 = 0; const nm = lines.filter(l => !l.pick && l.found && l.found.length).length; qSnap();
@@ -144,7 +148,7 @@ function qwAdd(lines) {
   const qb = l => l.asked ? '' : l.brand || (!l.soft && l.qual && !mtQual(l.no, l.desc) ? l.qual : '');
   /* ما طلبه العميل لصنف بقي كما كُتب يظهر في صفه على الشاشة ولا يُطبع، ولا يندمج مع غيره */
   const qAsk = l => { const a = l.asked || (!l.soft && l.qual && !mtQual(l.no, l.desc) ? l.qual : ''); return a ? { ask: a } : {}; };
-  const added = [], { gone } = qPut(lines.map(l => { const d = l.pick, price = l.price > 0 ? l.price : d ? d.price : 0; if (!(price > 0)) q0++; return { id: uid(), on: true, no: d ? d.no : l.no, desc: d ? d.desc : l.desc, brand: d ? '' : qb(l), ...(d ? {} : qAsk(l)), qty: l.qty, price, ...(d && qwSk(d) && !qwSk(l) ? { ns: 1 } : {}) }; }).map(r => (added.push(r.id), r)));
+  const added = [], { gone } = qPut(lines.map(l => { const d = l.pick, price = l.price > 0 ? l.price : d ? d.price : 0; if (!(price > 0)) q0++; return { id: uid(), on: true, no: d ? d.no : l.no, desc: d ? d.desc : qwName(l), brand: d ? '' : qb(l), ...(d ? {} : qAsk(l)), qty: l.qty, price, ...(d && qwSk(d) && !qwSk(l) ? { ns: 1 } : {}) }; }).map(r => (added.push(r.id), r)));
   if (!Q.no) Q.no = qNewNo(); Q.fold = false; Q.q = ''; QW = '';
   toast('أُضيف ' + lines.length + ' صنف إلى العرض' + (q0 ? '، منها ' + q0 + ' بلا سعر' : '') + (nm ? '، و' + nm + ' لم يُختر له صنف' : '') + (gone ? '. ' + qGone(gone) : ''), 'ok');
   if (page === 'quote') render();
@@ -156,7 +160,7 @@ const qwOpt = (i, v, on, html) => `<label class="qwo"><input type="radio" name="
 /* الخيارات كلها ظاهرة: الصنف بجودته ورقمه والمتوفر، وآخرها ما كُتب في الطلب */
 const qwRow = (x, i) => {
   const need = x.found.length && (!x.pick || x.look), q = f => mtQual(f.no, f.desc);
-  return `<fieldset class="qwc${need || x.asked ? ' ask' : ''}" data-qw="${i}"><legend><bdi>${esc(x.desc)}</bdi>${x.no && x.no !== x.desc ? ' <bdi dir="ltr">' + esc(x.no) + '</bdi>' : ''}${x.mark && !x.asked ? ' <bdi>' + esc(x.mark) + '</bdi>' : ''}${x.qty > 1 ? ' × ' + x.qty : ''}${x.parts.length > 1 ? ' <small dir="ltr">(' + x.parts.join(' + ') + ')</small>' : ''}${x.asked ? `<em>طلب: <bdi>${esc(x.asked)}</bdi></em>` : need ? `<em>${x.pick ? 'الجودة غير مكتوبة' : 'اختر الصنف'}</em>` : ''}</legend>${x.found.map((f, j) => qwOpt(i, j, x.pick === f, `${q(f) ? '<b>' + esc(q(f)) + '</b> ' : ''}${esc(f.desc)} <small><bdi dir="ltr">${esc(f.no)}</bdi>${f.qty != null ? ' · المتوفر ' + stkNf(f.qty) : ''}</small>`)).join('')}${qwOpt(i, '', !x.pick, 'كما كُتب')}</fieldset>`;
+  return `<fieldset class="qwc${need || x.asked ? ' ask' : ''}" data-qw="${i}"><legend><bdi>${esc(x.desc)}</bdi>${x.no && x.no !== x.desc ? ' <bdi dir="ltr">' + esc(x.no) + '</bdi>' : ''}${x.mark && !x.asked ? ' <bdi>' + esc(x.mark) + '</bdi>' : ''}${x.qty > 1 ? ' × ' + x.qty : ''}${x.parts.length > 1 ? ' <small dir="ltr">(' + x.parts.join(' + ') + ')</small>' : ''}${x.near ? '<em>الرقم غير موجود، تقصد؟</em>' : ''}${x.asked ? `<em>طلب: <bdi>${esc(x.asked)}</bdi></em>` : need && !x.near ? `<em>${x.pick ? 'الجودة غير مكتوبة' : 'اختر الصنف'}</em>` : ''}</legend>${x.found.map((f, j) => qwOpt(i, j, x.pick === f, `${q(f) ? '<b>' + esc(q(f)) + '</b> ' : ''}${esc(f.desc)} <small><bdi dir="ltr">${esc(f.no)}</bdi>${f.qty != null ? ' · المتوفر ' + stkNf(f.qty) : ''}</small>`)).join('')}${qwOpt(i, '', !x.pick, 'كما كُتب')}</fieldset>`;
 };
 /* all: يُعرض المطابق تمامًا أيضًا */
 const qwRows = (lines, all) => lines.map((x, i) => [x, i]).filter(([x]) => x.found.length && (all || !x.exact) || x.parts.length > 1).sort((a, b) => !!(a[0].pick || !a[0].found.length) - !!(b[0].pick || !b[0].found.length)).map(([x, i]) => qwRow(x, i)).join('');
@@ -226,9 +230,10 @@ function qDirty() {
   if (qCustMode()) return false; const sel = qSel(); if (!sel.length) return false; const f = qSavedRec(); if (!f) return true;
   const r = qRec(sel), k = o => JSON.stringify([o.rows.slice(1), o.qn || [], o.qk || '', !!o.na, !!o.split, !!o.flat, !!o.nq, o.mo ?? r.mo]); return k(r) !== k(f);
 }
+const QSAVE_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg>';
 function qNewBtn() {
   const b = document.querySelector('[data-qact=new]'); if (!b || b.dataset.armed) return; const d = qDirty();
-  b.textContent = d ? 'حفظ العرض' : 'عرض جديد'; b.classList.toggle('link', !d); b.classList.toggle('dim', !Q.items.some(i => String(i.desc || i.no || '').trim()));
+  b.innerHTML = d ? QSAVE_IC + 'حفظ العرض' : 'عرض جديد'; b.classList.toggle('primary', d); b.classList.toggle('dim', !Q.items.some(i => String(i.desc || i.no || '').trim()));
 }
 function qKeep(silent) {
   if (qCustMode() && !qSavedRec()) return false; /* عرض العميل لا يُضاف إلى «عروضي»؛ مكانه «عروض العملاء» بعد الاعتماد */

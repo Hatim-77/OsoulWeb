@@ -16,17 +16,21 @@ function stkIndex() {
   STK.one = new Map(STK.items.map(it => [mtNo(it.part_no), it])); STK.map = new Map(); STK.items.forEach(it => { it.br = stkBrand(it); const k = stkKeyAs(it.part_no, it.br); if (!k) return; if (!STK.map.has(k)) STK.map.set(k, []); STK.map.get(k).push(it); });
   STK.upd = STK.items.reduce((m, i) => i.batch > m ? i.batch : m, '') || null;
 }
-/* يعيد أصناف المخزون المطابقة لرقم قطعة (قد يوجد أكثر من جودة: ياباني، ساكا…) */
-function stkOf(no) {
+/* الرقم كاملًا بلا حرف البداية ولا لاحقة الجودة: J48560-3S185SACAA ← 485603S185 */
+const stkCore = no => { const n = stkNo(no).replace(/^[A-Z]+(?=\d)/, ''); return (n.length > 10 ? n.replace(MT_SUFX, '') : n).slice(0, 10); };
+/* يعيد أصناف المخزون المطابقة لرقم قطعة كاملًا (قد يوجد أكثر من جودة: ياباني، ساكا…). near: بقاعدة المقارنة بين الموردين (نيسان أول 7 خانات)، ولا تصلح للمخزون والأسعار والاعتماد لأنها تجمع قطعًا مختلفة */
+function stkOf(no, near) {
   if (!STK.loaded || !no) return [];
   const a = STK.map.get(stkKeyAs(no, 'n')) || [], b = STK.map.get(stkKeyAs(no, 't')) || [];
-  return [...new Set([...a, ...b])];
+  const l = [...new Set([...a, ...b])]; if (near) return l; const c = stkCore(no); return l.filter(i => stkCore(i.part_no) === c);
 }
 /* الصنف نفسه برقمه كاملًا؛ وإن كُتب بلا حرف الماركة أو لاحقة الجودة فالصنف الوحيد الذي يحمله، وإلا null */
 function stkOne(no) {
   if (!STK.loaded || !no) return null; const n = mtNo(no), it = STK.one.get(n); if (it || n.length < 10) return it || null;
   const L = stkOf(no).filter(x => /^[A-Z]{0,2}\|([A-Z]{2,})?$/.test(mtNo(x.part_no).replace(n, '|'))); return L.length === 1 ? L[0] : null;
 }
+/* القريب: يتطابق بقاعدة المقارنة لا بالرقم كاملًا. يُعرض على الموظف ليختار، ولا يُحسب في كمية ولا سعر ولا اعتماد */
+const stkNear = no => { const own = new Set(stkOf(no)); return stkOf(no, true).filter(x => !own.has(x)); };
 const PRC = { n: 0, t: 0, min: 10, loaded: false };
 /* سعر السوق: أقل سعر لنفس القطعة بين عروض الموردين المفعّلة في المقارنة (دون «عروضي») */
 let MKT = { sig: '', map: null };
@@ -76,7 +80,7 @@ function stkOrderLine(no, qty, status) {
 function stkBadge(no) {
   if (!stkOn() || !STK.loaded || !STK.items.length || !no) return '';
   const l = stkOf(no), q = l.reduce((s, i) => s + (+i.qty || 0), 0);
-  if (!l.length) return '<span class="stkb none" title="لا يوجد هذا الصنف في ملف المخزون">المخزون: غير موجود</span>';
+  if (!l.length) { const k = stkNear(no).length; return k ? `<span class="stkb low" ${stkTip(no)}>رقم قريب: ${k}</span>` : '<span class="stkb none" title="لا يوجد هذا الصنف في ملف المخزون">المخزون: غير موجود</span>'; }
   return `<span class="stkb ${q <= 0 ? 'none' : q <= 5 ? 'low' : 'ok'}" ${stkTip(no)}>المخزون: ${stkNf(q)}${l.length > 1 ? ' (' + l.length + ' جودات)' : ''}</span>`;
 }
 /* تفاصيل الكمية: بطاقة بتصميم البرنامج فيها كل صنف طابق الرقم (رقمه واسمه وكميته)، بالضغط أو بمرور المؤشر */
@@ -94,7 +98,7 @@ const sellHead = () => sellOn() ? `<th class="sell" title="سعر بيع ساك�
 /* أسعار البيع لرقم: [ساكا، غيرها]. مصدر واحد للجدول وExcel والطباعة */
 function sellOf(no) {
   const g = [[], []];
-  stkOf(no).forEach(i => {
+  stkOf(no, true).forEach(i => {
     const price = stkSell(i); if (!price) return;
     const o = originOf({ desc: i.name || '', no: i.part_no }), k = o.startsWith('ساكا') ? 0 : 1, /* «ساكا ياباني» هو ساكا نفسه */
       og = o.replace(/^ساكا\s*/, '').replace(/#JAPAN|#/g, '').trim(), lbl = k ? og : og.replace('ياباني', '').trim();
@@ -113,15 +117,16 @@ function stkPopUse(rowId, x) {
   const it = Q.items.find(i => String(i.id) === rowId); if (!it || Q.items.some(i => stkNo(i.no) === stkNo(x.part_no))) return;
   const nn = stkNo(x.part_no), hit = qdbInit().find(d => d.nn === nn);
   qSnap(); Object.assign(it, { no: x.part_no, desc: x.name || (hit && hit.desc) || it.desc, price: stkSell(x), on: true /* لا يبقى سعر الجودة السابقة */ });
-  stkPopHide(); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); toast('استُبدلت الجودة. للتراجع اضغط «تراجع»');
+  stkPopHide(); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); toast('استُبدل الصنف. للتراجع اضغط «تراجع»');
 }
 function stkPopHide() { clearTimeout(stkPopT); if (stkPopEl) stkPopEl.remove(); stkPopEl = stkPopFor = null; stkPopPin = false; }
 function stkPopShow(b) {
-  stkPopHide(); const l = stkOf(b.dataset.stkno); if (!l.length) return;
+  stkPopHide(); let l = stkOf(b.dataset.stkno); const near = !l.length; if (near) l = stkNear(b.dataset.stkno); if (!l.length) return;
   const p = document.createElement('div'); p.className = 'stkpop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'تفاصيل المخزون');
   const tr = b.closest('#q-rows tr[data-id]'), has = tr ? new Set(Q.items.map(i => stkNo(i.no))) : null;
   const pick = tr && l.some(i => !has.has(stkNo(i.part_no))); /* الموجود في العرض بلا كلمة، ومكانها محجوز لتبقى الأعمدة على خط واحد */
   p.innerHTML = l.map((i, k) => { const t = tr ? 'button' : 'div', inQ = has && has.has(stkNo(i.part_no)); return `<${t} class="r"${tr ? ` type="button" data-k="${k}"${inQ ? ' disabled' : ''}` : ''}><div><bdi dir="ltr">${esc(i.part_no)}</bdi>${i.name ? `<small>${esc(i.name.replace(/([\u0621-\u064A])(?=\d)|(\d)(?=[\u0621-\u064A])/g, '$& '))}</small>` : ''}</div>${tr ? `<em>المتوفر<b>${stkNf(i.qty)}</b></em><em>السعر<b>${stkSell(i) ? qNum.format(stkSell(i)) : '—'}</b></em>` : `<b>${stkNf(i.qty)}</b>`}${pick ? `<span>${inQ ? '' : 'اختيار'}</span>` : ''}</${t}>`; }).join('');
+  if (near) p.insertAdjacentHTML('afterbegin', '<div class="r"><b style="font-size:13px">ليس الرقم نفسه، تأكد قبل الاختيار</b></div>');
   if (tr) p.addEventListener('click', e => { const r = e.target.closest('[data-k]'); if (r) stkPopUse(tr.dataset.id, l[+r.dataset.k]); });
   p.addEventListener('pointerenter', () => clearTimeout(stkPopT)); p.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !stkPopPin) stkPopLater(); });
   (b.closest('dialog') || document.body).appendChild(p); /* داخل النافذة المفتوحة حتى لا تختفي خلفها */

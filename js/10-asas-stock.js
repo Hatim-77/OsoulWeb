@@ -69,9 +69,12 @@ const updLine = (at, attr, busy, extra = '') => `<p class="sub">آخر تحدي�
 /* المتوفر للبيع = الكمية الفعلية − المحجوز (الحجز الفعّال لا يغيّر الفعلية في أساس لكنه ينقص المتوفر) */
 const asAv = i => (i && i.qty != null ? (+i.qty || 0) - (+i.booked || 0) : null);
 const asN = v => (v == null ? '<span class="mut">—</span>' : (+v === 0 ? '<span class="mut">0</span>' : '<b>' + stkNf(v) + '</b>'));
+/* ترتيب المخزون: الأول هو ترتيب النظام المحاسبي كما وصل، والتكلفة لمن يراها فقط */
+const asSorts = () => [['def', 'الافتراضي', () => 0], ['cat', 'التصنيف', (a, b) => sTxt(a.categoryName, b.categoryName) || sTxt(a.itemName, b.itemName)], sName('name', 'الاسم (أبجدي)', i => i.itemName), sName('no', 'رقم الصنف', i => i.itemNo),
+  ['qtyd', 'الكمية: الأكثر', (a, b) => (a.qty == null) - (b.qty == null) || b.qty - a.qty], ['qtya', 'الكمية: الأقل', (a, b) => (a.qty == null) - (b.qty == null) || a.qty - b.qty], sNum('price', 'سعر البيع: الأعلى', i => i.sellingPrice), ...(asCostOk() ? [sNum('cost', 'التكلفة: الأعلى', i => i.costPrice)] : [])];
 function asRows() {
   const q = AS.q.trim().toLowerCase(); let n = 0, html = '';
-  for (const i of AS.items) {
+  for (const i of sortApply('as', AS.items, asSorts(), () => { AS.lim = 200; asFill(); })) {
     const bad = asBad(i), lt = bad.filter(x => x[0] === 'lt');
     if (AS.f === 'under' && !lt.length) continue; if (AS.f === 'high' && !bad.some(x => x[0] === 'hi')) continue; if (AS.f === 'zero' && !(i.qty != null && +i.qty <= 0)) continue;
     if (q && !qHas((i.itemNo || '') + ' ' + (i.itemName || '') + ' ' + (i.categoryName || ''), q)) continue;
@@ -106,7 +109,7 @@ function viewAsasStock() {
   if (AS.err) return head + `<p class="note">${esc(AS.err)}</p><button class="btn" data-as="reload">إعادة المحاولة</button>`;
   if (!AS.loaded) { asLoad(); return head + '<p class="sub">جارٍ جلب المخزون من أساس…</p>'; }
   return head + `<div id="as-top">${asTop()}</div>
-  <div class="tool"><div class="grow"><input id="as-q" type="search" placeholder="ابحث برقم الصنف أو الاسم أو التصنيف" autocomplete="off" value="${esc(AS.q)}" aria-label="بحث في مخزون أساس"></div><button class="btn" type="button" data-as="inb">بضاعة في الطريق</button></div>
+  <div class="tool as-tool"><div class="grow"><input id="as-q" type="search" placeholder="ابحث برقم الصنف أو الاسم أو التصنيف" autocomplete="off" value="${esc(AS.q)}" aria-label="بحث في مخزون أساس"></div>${sortBtn('as')}<button class="btn" type="button" data-as="inb">بضاعة في الطريق</button></div>
   <div class="cp-vw stk-bf" role="group" aria-label="تصفية">${[['all', 'الكل'], ['high', 'سعرها أعلى من التكلفة'], ['zero', 'كميتها صفر أو أقل']].filter(x => asCostOk() || x[0] === 'all' || x[0] === 'zero').map(x => `<button type="button" data-as="f" data-v="${x[0]}" class="${AS.f === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
   <p class="mut" style="margin:8px 2px" id="as-cnt"></p>
   <div class="tw"><table class="cu-t"><thead><tr><th>رقم الصنف</th><th>الاسم</th><th>التصنيف</th><th>الكمية</th><th>في الطريق</th><th>التكلفة</th><th>أدنى سعر</th><th>الجملة</th><th>البيع</th></tr></thead><tbody id="as-body"></tbody></table></div>

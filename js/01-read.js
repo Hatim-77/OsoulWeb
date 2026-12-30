@@ -311,7 +311,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
 /* ---------- الترتيب: أيقونة واحدة لكل القوائم. الاختيار لا يُحفظ على الجهاز، والافتراضي «الأحدث» ---------- */
 const SORT = {};
-const sTxt = (a, b) => (!a) - (!b) || String(a || '').localeCompare(String(b || ''), 'ar', { numeric: true });
+const sColl = new Intl.Collator('ar', { numeric: true }), sTxt = (a, b) => (!a) - (!b) || sColl.compare(String(a || ''), String(b || '')); /* مرتّب واحد مخزّن: أسرع بكثير مع آلاف الأصناف */
 /* خيارات مبنية على التاريخ: الأحدث ثم الأقدم ثم ما يخص القائمة: [المعرّف، الاسم، المقارنة] */
 const sOpts = (date, ...more) => [['new', 'الأحدث', (a, b) => date(b) - date(a)], ['old', 'الأقدم', (a, b) => date(a) - date(b)], ...more];
 const sNum = (id, label, get) => [id, label, (a, b) => (+get(b) || 0) - (+get(a) || 0)], sName = (id, label, get) => [id, label, (a, b) => sTxt(get(a), get(b))];

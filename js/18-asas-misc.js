@@ -5,7 +5,7 @@ let _qct = 0;
 const qcSugs = (l, attr) => l.length ? `<div class="rt-sugs" role="listbox" aria-label="العملاء">${l.slice(0, 12).map((c, k) => `<button type="button" class="rt-sug" role="option" ${attr}="${k}">${esc(c.name)}${c.no ? ' · ' + esc(c.no) : ''}</button>`).join('')}</div>` : '<p class="note" style="margin:0">لا يوجد عميل في أساس بهذا الاسم.</p>';
 document.addEventListener('input', e => {
   const t = e.target.closest && e.target.closest('[data-qcs]'); if (!t) return;
-  Q.cust = t.value; Q.custId = ''; Q.custNo = ''; qSave(); qRefreshSoon();
+  Q.cust = t.value; qCustUnlink(); qSave(); qRefreshSoon();
   const pk = document.getElementById('qc-pk'), sg = document.getElementById('qc-sug'); if (pk) pk.textContent = '';
   clearTimeout(_qct); const v = t.value.trim();
   if (!v || !asasLook()) { if (sg) sg.innerHTML = ''; return; }
@@ -22,12 +22,15 @@ document.addEventListener('click', e => {
   const cb = e.target.closest && e.target.closest('[data-qcash]'); if (cb) { Q.cash = cb.dataset.qcash === '1'; cb.parentNode.querySelectorAll('[data-qcash]').forEach(x => { const on = (x.dataset.qcash === '1') === Q.cash; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); qSave(); qRefresh(); return; }
   const b = e.target.closest && e.target.closest('[data-qcpick]'); if (!b) return;
   const c = (window._qcl || [])[+b.dataset.qcpick]; if (!c) return;
-  Q.cust = c.name; Q.custId = c.id; Q.custNo = c.no || ''; Q.cphone = ''; Q.caddr = ''; Q.cvat = ''; qSave();
+  if (String(Q.custId) !== String(c.id)) qCustUnlink(); Q.cust = c.name; Q.custId = c.id; Q.custNo = c.no || ''; if (_cuPrev && String(_cuPrev.custId) === String(c.id)) Object.assign(Q, _cuPrev, { custId: c.id }); qSave();
   const i = document.getElementById('qc-s'), sg = document.getElementById('qc-sug'), pk = document.getElementById('qc-pk');
   if (i) i.value = c.name; if (sg) sg.innerHTML = ''; if (pk) pk.textContent = 'العميل المختار من أساس، رقمه: ' + (c.no || c.id);
   qRefresh();
   qcDetails(c);
 });
+/* عميل آخر: لا يبقى جوال العميل السابق ولا رقمه الضريبي، ولا رقم عرضه أو حجزه (كي لا يُحجز له ما اعتُمد لغيره) */
+let _cuPrev = null;
+const qCustUnlink = () => { if (Q.custId) _cuPrev = { custId: Q.custId, asasNo: Q.asasNo, bookNo: Q.bookNo, cphone: Q.cphone, caddr: Q.caddr, cvat: Q.cvat, apvSig: Q.apvSig }; Q.custId = Q.custNo = Q.cphone = Q.caddr = Q.cvat = Q.asasNo = Q.bookNo = ''; };
 /* خانة العميل ونوع البيع: تظهر في وضع «إنشاء عرض لعميل» داخل صفحة عرض السعر */
 const QC_BLOCK = () => `<div class="qgrid qcrow"><label class="qf1"><span>العميل (من عملاء أساس)</span><input id="qc-s" data-qcs type="search" value="${esc(Q.cust || '')}" autocomplete="off" maxlength="80" placeholder="اكتب اسم العميل أو رقمه ثم اختره"><div id="qc-sug"></div><small class="mut" id="qc-pk">${Q.custId ? 'العميل المختار من أساس، رقمه: ' + esc(Q.custNo || Q.custId) : ''}</small></label><div class="qf1 qnaf"><span>نوع البيع</span><div class="rt-sugs" role="radiogroup" aria-label="نوع البيع"><button type="button" class="rt-sug${Q.cash ? '' : ' on'}" role="radio" aria-checked="${!Q.cash}" data-qcash="0">آجل</button><button type="button" class="rt-sug${Q.cash ? ' on' : ''}" role="radio" aria-checked="${!!Q.cash}" data-qcash="1">نقدي</button></div></div></div>`;
 /* تفاصيل العميل (الهاتف والعنوان والرقم الضريبي) من بطاقته في أساس، قراءة فقط */
@@ -38,7 +41,7 @@ async function qcDetails(c) {
     const f = r.fields || {}, ks = Object.keys(f), pick = re => ks.filter(k => re.test(k) && !/fax/i.test(k)).map(k => String(f[k]).trim()).filter(Boolean);
     Q.cphone = pick(/phone|mobile|tel/i)[0] || ''; Q.caddr = [...new Set(ks.filter(k => /address|street|city|region|neighborhood|district|country$/i.test(k) && !/code|fax/i.test(k)).map(k => String(f[k]).trim()).filter(Boolean))].join('، '); Q.cvat = pick(/vat|tax|\btin\b/i)[0] || '';
     qSave(); qRefresh();
-    if (pk) pk.textContent = 'العميل المختار من أساس، رقمه: ' + (c.no || c.id) + (ks.length ? ' · الهاتف: ' + (Q.cphone || '—') + ' · الرقم الضريبي: ' + (Q.cvat || '—') + (Q.cvat && Q.caddr ? '' : ' · الحقول المُرجعة: ' + ks.concat(r.other || []).join('، ')) : (r.tried && r.tried.some(t => t.status === 200) ? ' · لا توجد في أساس تفاصيل مسجلة لهذا العميل (هاتف أو عنوان أو رقم ضريبي)' : ' · لم تُجلب تفاصيل البطاقة' + (r.tried && r.tried.length ? ' (' + r.tried.map(t => t.path + ' [' + t.status + ']').join(' ; ') + ')' : '')));
+    if (pk) pk.textContent = 'العميل المختار من أساس، رقمه: ' + (c.no || c.id) + (ks.length ? ' · الهاتف: ' + (Q.cphone || '—') + ' · الرقم الضريبي: ' + (Q.cvat || '—') : (r.tried && r.tried.some(t => t.status === 200) ? ' · لا توجد تفاصيل مسجلة للعميل' : ' · تعذّر جلب تفاصيل العميل'));
   } catch (e) { if (pk) pk.textContent += ' · تعذّر جلب تفاصيل البطاقة: ' + dgErr(e); }
 }
 /* المكتبات والخط يُحمَّلان عند اقتراب المؤشر من أزرار الملف، فلا ينتظرهما أول ضغط */

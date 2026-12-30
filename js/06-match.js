@@ -155,7 +155,8 @@ function mtEq(a, b) {
 const MT_MAX = 260; /* ما زادت فروقه عن هذا لا يُقترح: موديل أو سنة أخرى أو قطعة غيرها */
 const mtOver = (A, B) => A.some(a => B.some(b => a[0] <= b[1] && b[0] <= a[1]));
 /* الرقم الأساسي بلا حرف الماركة ولاحقة الجودة: الصنف الواحد بجوداته رقم واحد */
-const mtBase = it => it.base || (it.base = it.ns.replace(/(SACAA|JAPAN|THAILAND|THLEND|TAIWAN|MALEZE|MALAYSIA|CHINA|KOREA|JORDAN|CASP|NEW|TW|CH|T)$/, '').slice(0, 10));
+const MT_SUFX = /(SACAA|SACCA|SACA|JAPAN|JAPN|JPN|OEM|THAILAND|THLEND|TAIWAN|MALEZE|MALAYSIA|CHINA|KOREA|JORDAN|CASP|NEW|TW|CH|T)$/;
+const mtBase = it => it.base || (it.base = it.ns.replace(MT_SUFX, '').slice(0, 10));
 const mtAll = () => stkOn() ? qdbInit().concat(qdbStock().more) : qdbInit();
 /* النتائج مرتبة: miss كلمات طلبها العميل ولم توجد، sure أي أنها الوحيدة المطابقة لكل ما كُتب (وإن تعددت جوداتها) */
 function mtFind(desc, max = 8, want = null) {
@@ -181,6 +182,18 @@ function mtFind(desc, max = 8, want = null) {
 }
 /* بالرقم: مع لاحقته مطابق تمامًا، وبدونها كل جوداته، ثم ما يختلف بحروف تلتبس في القراءة (O/0 وI/1 وS/5 وB/8 وZ/2) */
 const mtFold = s => s.replace(/O/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8').replace(/Z/g, '2');
+/* خط اليد يخلط أرقامًا متشابهة (1 و7…). رقم كامل ليس عندنا: تُعرض الأرقام المختلفة عنه في خانة واحدة متشابهة، ولا يُبدَّل المكتوب إلا باختيار الموظف */
+const MT_ALIKE = new Set(['17', '06', '08', '38', '56', '49']);
+function mtNear(no, want, text, max = 4) {
+  const b = mtNo(no).replace(/^[A-Z]+(?=\d)/, '').slice(0, 10); if (b.length < 10) return [];
+  const near = x => { if (x.length !== b.length) return false; let at = -1; for (let k = 0; k < b.length; k++) if (x[k] !== b[k]) { if (at >= 0) return false; at = k; } return at >= 0 && MT_ALIKE.has([x[at], b[at]].sort().join('')); };
+  const st = stkOn() ? qdbStock() : null, all = mtAll();
+  /* الرقم نفسه عندنا بجودة أخرى: ليس خطأ قراءة، فلا يُقترح غيره */
+  if (all.some(i => mtBase(i) === b)) return [];
+  /* لا يُقترح ما يعاكس الجهة المكتوبة (أمامي لطلب خلفي، يمين ليسار) */
+  const side = mtParse(text || '').side, against = i => { const s = mtParse(i.desc).side; return [...side].some(w => s.has(MT_SIDE[w]) && !s.has(w)); };
+  return all.filter(i => near(mtBase(i)) && !against(i)).map(it => { const s = st && st.by.get(it.nn); return { it: s ? { ...it, price: it.price || s.price, qty: s.qty } : it, base: mtBase(it) }; }).sort((a, c) => want ? mtQOk(c.it, want) - mtQOk(a.it, want) : 0).slice(0, max);
+}
 function mtByNo(no, want = null, max = 8) {
   const u = String(no || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), b = u.replace(/^[A-Z]+(?=\d)/, ''); if (b.length < 5) return [];
   const all = mtAll(), st = stkOn() ? qdbStock() : null, ex = u !== b || b.length > 10 ? all.filter(i => i.nn === u || b.length > 10 && i.ns === b) : [], /* كُتب رمز الصنف كاملًا */ 
