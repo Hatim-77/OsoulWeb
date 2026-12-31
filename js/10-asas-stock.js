@@ -24,7 +24,28 @@ function stkSyncFromAs() {
   if (!asStockOk() || !AS.loaded) return;
   const b = new Date(AS.upd || Date.now()).toISOString();
   STK.items = AS.items.map(i => ({ part_no: i.itemNo, name: i.itemName || null, cat: i.categoryName || null, grp: i.categoryName || null, qty: asAv(i) || 0, cost: i.costPrice != null && +i.costPrice > 0 ? +i.costPrice : null, batch: b }));
-  stkIndex(); STK.loaded = true; STK.err = '';
+  stkIndex(); STK.loaded = true; STK.err = ''; qFixNames();
+}
+/* أصناف في العرض حُفظت باسم مكسور: تأخذ الاسم السليم من المخزون برقمها */
+function qFixNames() {
+  const bad = Q.items.filter(i => String(i.desc || '').includes('\uFFFD')); if (!bad.length) return;
+  const n = new Map(STK.items.map(x => [x.part_no, x.name]));
+  let done = false; bad.forEach(i => { const v = n.get(i.no); if (v && !v.includes('\uFFFD')) { i.desc = v; done = true; } });
+  if (done) { qSave(); if (page === 'quote') setTimeout(() => { const a = document.activeElement; if (!(a && a.closest && a.closest('input,textarea,select'))) render(); }, 0); }
+}
+/* بعض أسماء الأصناف تصل من النظام المحاسبي بحرف مكسور (رمزا استفهام بدل حرف). يُرمَّم من الكلمة نفسها في بقية الأسماء،
+   وتبقى كما هي إن لم يكفِ الباقي منها (أقل من حرفين) */
+function asFix(list) {
+  const bad = list.filter(i => String(i.itemName || '').includes('\uFFFD')); if (!bad.length) return list;
+  const n = new Map(), run = /[\u0621-\u064A\uFFFD]+/g;
+  for (const i of list) for (const w of String(i.itemName || '').match(run) || []) if (!w.includes('\uFFFD')) n.set(w, (n.get(w) || 0) + 1);
+  for (const i of bad) i.itemName = i.itemName.replace(run, w => {
+    if (!w.includes('\uFFFD') || w.replace(/\uFFFD/g, '').length < 2) return w;
+    const re = new RegExp('^' + w.replace(/\uFFFD+/g, g => '[\u0621-\u064A]{' + Math.ceil(g.length / 2) + '}') + '$');
+    let best = w, c = 0; for (const [x, k] of n) if (k > c && re.test(x)) { best = x; c = k; }
+    return best;
+  });
+  return list;
 }
 /* آخر قراءة ناجحة تُحفظ في السحابة، فيبقى المخزون ظاهرًا إذا تعطّل النظام المحاسبي، بوسم واضح أنه غير متزامن */
 const AS_KEYS = ['itemNo', 'itemId', 'itemName', 'categoryName', 'unitName', 'qty', 'booked', 'inTransit', 'costPrice', 'sellingPrice', 'wholesalePrice', 'lowestPrice'];
@@ -39,7 +60,7 @@ async function asSnapUse(err) {
   if (!AS.loaded) {
     let v = null; try { v = await acx.get('stock:snap'); } catch (e) { }
     if (!v || !Array.isArray(v.rows) || !v.rows.length) return false;
-    AS.items = v.rows.map(r => Object.fromEntries(v.keys.map((k, j) => [k, r[j]]))); AS.count = AS.items.length; AS.upd = v.at; AS.loaded = true; AS.sig = null; AS.fullAt = AS.priceAt = 0; stkSyncFromAs();
+    AS.items = asFix(v.rows.map(r => Object.fromEntries(v.keys.map((k, j) => [k, r[j]])))); AS.count = AS.items.length; AS.upd = v.at; AS.loaded = true; AS.sig = null; AS.fullAt = AS.priceAt = 0; stkSyncFromAs();
   }
   AS.stale = { err }; return true;
 }
@@ -49,7 +70,7 @@ async function asWait() { for (let k = 0; k < 120 && AS.loading; k++) await new 
 async function asLoad(silent) {
   if (AS.loading) return; AS.loading = true; if (!silent) AS.err = '';
   const sigP = asSig(); /* البصمة تُطلب قبل القراءة: ما يتغير أثناءها يظهر في المقارنة التالية ولا يضيع */
-  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', limit: 20000 }) }); AS.items = Array.isArray(r && r.items) ? r.items : []; AS.count = (r && r.count) || AS.items.length; AS.asOf = (r && r.asOf) || ''; AS.trunc = !!(r && r.truncated); AS.upd = Date.now(); AS.loaded = true; AS.autoErr = ''; AS.fullAt = AS.priceAt = Date.now(); AS.sig = await sigP; AS.stale = null; stkSyncFromAs(); asSnapPut(); }
+  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', limit: 20000 }) }); AS.items = asFix(Array.isArray(r && r.items) ? r.items : []); AS.count = (r && r.count) || AS.items.length; AS.asOf = (r && r.asOf) || ''; AS.trunc = !!(r && r.truncated); AS.upd = Date.now(); AS.loaded = true; AS.autoErr = ''; AS.fullAt = AS.priceAt = Date.now(); AS.sig = await sigP; AS.stale = null; stkSyncFromAs(); asSnapPut(); }
   catch (e) { const m = e && e.status === 403 ? (asasOk() ? e.message : 'لا تملك صلاحية المخزون.') : 'تعذر جلب البيانات من أساس: ' + ((e && e.message) || ''); AS.tryAt = Date.now(); const denied = e && (e.status === 403 || e.status === 401);
     if (!denied && await asSnapUse(m)) { AS.err = ''; AS.autoErr = ''; } else if (silent) AS.autoErr = m; else AS.err = m; }
   try { await inbLoad(true); } catch (e) { }
@@ -65,6 +86,7 @@ const AS_PRICE_KEYS = ['itemName', 'categoryName', 'costPrice', 'sellingPrice', 
 async function asPrices() {
   const r = await dgCall('asas-read', { action: 'stockPrices' });
   if (!r || r.truncated || !Array.isArray(r.items)) return;
+  asFix(r.items);
   const by = new Map(AS.items.map(i => [String(i.itemNo), i]));
   if (r.items.length !== AS.items.length || r.items.some(x => !by.has(String(x.itemNo)))) return asLoad(true);
   let ch = false;

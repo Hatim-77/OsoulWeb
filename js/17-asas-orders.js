@@ -240,19 +240,32 @@ const APV = { refs: null, refsAt: 0, def: null, busy: false, S: null };
 const apvKey = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9\u0660-\u0669]/g, '');
 const apvRid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^\w-]/g, '').slice(0, 40).padEnd(16, '0');
 const apvFresh = t => t && Date.now() - t < 600000;
+/* ما تحتاجه نافذة الاعتماد يُحفظ في السحابة لكل مستخدم، فلا تنتظر قائمة أصناف أساس كاملة ولا بحث المعرّفات في كل مرة */
+const apvKept = async (k, age) => { try { const o = await acx.get(k); return o && Date.now() - o.t < age ? o : null; } catch (e) { return null; } };
+async function apvRefs(force) {
+  if (!force && APV.refs && apvFresh(APV.refsAt)) return { rows: APV.refs, branchId: APV.refsBr, at: APV.refsAt };
+  const o = !force && await apvKept('apvrefs', 432e5);
+  if (o && o.rows && o.rows.length) return { rows: o.rows.map(a => ({ itemNo: a[0], itemId: a[1], unitId: a[2], warehouseId: a[3], unitName: a[4] })), branchId: o.br, at: o.t };
+  const r = await dgCall('asas-read', { action: 'refs' });
+  if (r.rows && r.rows.length && !r.truncated) acx.put('apvrefs', { t: Date.now(), br: r.branchId, rows: r.rows.map(x => [x.itemNo, x.itemId, x.unitId, x.warehouseId, x.unitName]) });
+  return { ...r, at: Date.now() };
+}
+/* رفض أساس للاعتماد قد يكون من محفوظ قديم: يُنسى فيُقرأ من جديد في المرة التالية */
+function apvForget() { APV.def = null; APV.refsAt = 0; return Promise.all(['apvdef', 'apvrefs', 'apvid'].map(k => acx.put(k, { t: 0 }))); }
 async function apvDefaults() {
   if (APV.def && apvFresh(APV.defAt)) return APV.def;
   try { localStorage.removeItem('apv-def'); } catch (e) { } /* نسخة قديمة كانت تحمل مستودع حساب آخر */
   /* الموظف ومركز التكلفة والمستودع: من أحدث حجوزات أساس أولًا (أساس لا يقبل الحجز إلا على مستودع صحيح للصنف، أما العرض فيقبل أي مستودع)، ثم من العروض إن لم يوجد حجز. لا يُحفظ على الجهاز */
+  const kept = await apvKept('apvdef', 432e5); if (kept && kept.sm && kept.wh) { APV.defAt = Date.now(); return (APV.def = { sm: kept.sm, cc: kept.cc, wh: kept.wh }); }
   let err;
   for (const [action, root] of [['bookings', 'internalBooked'], ['offers', 'offerPrice']]) {
     let rows = [];
     try { const o = await dgCall('asas-read', { action }); rows = (o[action] || []).filter(x => x.id).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6); } catch (e) { err = e; continue; }
     for (const row of rows) {
-      let d; try { const r = await dgCall('asas-read', { action: 'get', path: `/${root}/${row.id}/orignal-data-with-details-and-specific-show-data`, sample: 10 }); d = r && r.body && r.body.data; } catch (e) { continue; }
+      let d; try { const r = await dgCall('asas-read', { action: 'get', path: `/${root}/${row.id}/orignal-data-with-details-and-specific-show-data`, sample: 10 }); d = r && r.body && r.body.data; } catch (e) { err = e; continue; }
       if (!d) continue; const its = dgItemsOf(d), sm = dgVal(d, 'salesmanId'), wh = its[0] && its[0].warehouseId;
       if (!sm || !wh) continue;
-      APV.defAt = Date.now(); return (APV.def = { sm, cc: dgVal(d, 'costCenterId'), wh });
+      APV.defAt = Date.now(); APV.def = { sm, cc: dgVal(d, 'costCenterId'), wh }; if (action === 'bookings') acx.put('apvdef', { t: Date.now(), ...APV.def }); return APV.def; /* مستودع العرض قد لا يقبله الحجز فلا يُحفظ */
     }
   }
   throw err || new Error('لم أجد في أساس حجزًا أو عرضًا سابقًا يحمل الموظف والمستودع.');
@@ -316,9 +329,9 @@ function apvDraw() {
     ${S.err ? `<div class="note" role="alert" style="color:var(--bad);margin:10px 0 0">${S.err}</div>` : ''}
     <div style="margin-top:14px;display:flex;gap:8px"><button class="btn primary" type="button" data-apvok ${ok && !S.busy ? '' : 'disabled'}>${S.busy ? 'جارٍ الإرسال…' : 'اعتمد'}</button><button class="btn" type="button" data-apvno ${S.busy ? 'disabled' : ''}>رجوع</button></div>`;
 }
-async function apvOpen(bk) {
+async function apvOpen(bk, keep) { /* keep: إعادة تحميل بعد رفض أساس لبيانات محفوظة */
   if (!asasExec() || APV.busy || APV.chk) return;
-  APV.chk = true; try { if (!await apvGuard(bk)) return; } finally { APV.chk = false; }
+  if (!keep) { APV.chk = true; try { if (!await apvGuard(bk)) return; } finally { APV.chk = false; } }
   { const was = JSON.parse(JSON.stringify(Q.items)), n = qMergeDup(); if (n) { const now = Q.items; Q.items = was; qSnap(); Q.items = now; qSave(); render(); toast('جُمعت كميات الأصناف المكررة (' + n + ')'); } } /* قبل الإرسال إلى أساس */
   const sel = Q.items.filter(i => i.on && String(i.no || '').trim());
   if (!sel.length) { toast('حدّد أصنافًا في العرض أولًا'); return; }
@@ -336,9 +349,11 @@ async function apvOpen(bk) {
     if (!STK.loaded && typeof stkLoad === 'function') { try { await stkLoad(); } catch (e) { } }
     const cand = new Map(); sel.forEach(i => { const l = [String(i.no), ...(STK.loaded ? stkOf(i.no) : []).map(it => String(it.part_no))]; cand.set(i, [...new Set(l)]); });
     const want = [...new Set([...cand.values()].flat())].slice(0, 200);
-    const [def, rfr] = await Promise.all([apvDefaults(), apvFresh(APV.refsAt) && APV.refs ? { rows: APV.refs, branchId: APV.refsBr } : dgCall('asas-read', { action: 'refs' })]);
-    const rf = rfr.rows || []; S.keys = (rfr.sampleKeys || []).join(', '); APV.refs = rf; APV.refsBr = rfr.branchId; APV.refsAt = Date.now();
-    S.def = { ...def, br: def.br || APV.refsBr }; S.q = String(Q.cust || ''); if (Q.custId) { S.cust = { id: Q.custId, name: Q.cust, no: Q.custNo }; S.picked = true; } if (!S.def.br) throw new Error('لم يُعرف الفرع من أساس.');
+    let [def, rfr] = await Promise.all([apvDefaults(), apvRefs()]);
+    /* صنف لا أثر له في المحفوظ، أو رقم في المخزون غائب عنه: قد يكون أُضيف في أساس بعده. إن تعذّرت القراءة يبقى المحفوظ */
+    if (Date.now() - rfr.at > 6e5) { const has = new Set((rfr.rows || []).map(r => apvKey(r.itemNo))), there = n => has.has(apvKey(n)); if (sel.some(i => { const [own, ...stock] = cand.get(i); return stock.some(n => !there(n)) || !(there(own) || stock.some(there)); })) { try { rfr = await apvRefs(true); } catch (e) { } } }
+    const rf = rfr.rows || []; S.keys = (rfr.sampleKeys || []).join(', '); APV.refs = rf; APV.refsBr = rfr.branchId; APV.refsAt = rfr.at;
+    S.cached = !keep; S.def = { ...def, br: def.br || APV.refsBr }; S.q = String(Q.cust || ''); if (Q.custId) { S.cust = { id: Q.custId, name: Q.cust, no: Q.custNo }; S.picked = true; } if (!S.def.br) throw new Error('لم يُعرف الفرع من أساس.');
     Q.items.filter(i => i.on && !String(i.no || '').trim() && String(i.desc || '').trim()).forEach(i => S.miss.push({ no: i.desc, why: 'بلا رقم صنف' }));
     const by = new Map(); rf.forEach(r => { const k = apvKey(r.itemNo); if (k && !by.has(k)) by.set(k, r); });
     const pick = [];
@@ -355,14 +370,19 @@ async function apvOpen(bk) {
     /* تقرير الأصناف لا يحمل المعرّفات: نطلبها من أساس لأرقام الأصناف المطابقة فقط (قراءة فقط) */
     const need = [...new Set(pick.filter(x => x.r.itemId == null || x.r.unitId == null).map(x => String(x.r.itemNo)))];
     let idm = new Map(), info = '';
-    if (need.length) {
+    /* المعرّفات التي جُلبت سابقًا تُستعمل من المحفوظ، ولا يُطلب من أساس إلا الجديد */
+    const unit = new Map(pick.map(x => [String(x.r.itemNo), x.r.unitName || ''])), idk = no => S.def.br + '|' + apvKey(no) + '|' + unit.get(no), old = need.length ? (await apvKept('apvid', 432e5) || { m: {} }).m || {} : {}, ids = Object.fromEntries(Object.entries(old).filter(([, a]) => Date.now() - a[3] < 432e5)); /* لكل معرّف عمره الخاص */
+    const ask = need.filter(no => { const a = ids[idk(no)]; if (a) idm.set(apvKey(no), { itemId: a[0], unitId: a[1], warehouseId: a[2] }); return !a; });
+    if (ask.length) {
       try {
         const un = {}; pick.forEach(x => { if (x.r.unitName) un[String(x.r.itemNo)] = x.r.unitName; }); /* الدالة تقبل 8 أصناف في الطلب: تُطلب على دفعات حتى آخرها */
         const ir = { rows: [], tried: [], cands: [] };
-        for (let k = 0; k < need.length; k += 8) { const r = await dgCall('asas-read', { action: 'items', itemNos: need.slice(k, k + 8), unitNames: un }); ir.rows.push(...(r.rows || [])); Object.assign(ir, { tried: r.tried, cands: r.cands, path: r.path, unitTried: r.unitTried, upaths: r.upaths }); }
+        for (let k = 0; k < ask.length; k += 8) { const r = await dgCall('asas-read', { action: 'items', itemNos: ask.slice(k, k + 8), unitNames: un }); ir.rows.push(...(r.rows || [])); Object.assign(ir, { tried: r.tried, cands: r.cands, path: r.path, unitTried: r.unitTried, upaths: r.upaths }); }
         (ir.rows || []).forEach(x => { if (x.itemId != null && x.unitId != null && x.itemNo != null && !idm.has(apvKey(x.itemNo))) idm.set(apvKey(x.itemNo), x); });
         if (!idm.size) info = ' — لم يُرجع أساس معرّفات من: ' + ((ir.tried || []).map(t => t.path + (t.err ? ' [' + t.err + ']' : '') + (t.keys && t.keys.length ? ' {' + t.keys.join(',') + '}' : '')).join(' ; ') || (ir.cands || []).join(' ; ') || 'لا مسار'); if (!idm.size && ir.path) info = ' — صنف أساس وُجد (' + ((ir.rows || []).map(x => x.itemId).join(',')) + ') لكن الوحدة لم تُجلب. مسارات الوحدات: ' + ((ir.unitTried || []).map(t => t.path + ' [' + t.status + '] {' + (t.keys || []).join(',') + '}').join(' ; ') || (ir.upaths || []).join(' ; ') || 'لا يوجد مسار');
       } catch (e) { info = ' — ' + dgErr(e); }
+      const got = ask.filter(no => idm.has(apvKey(no)));
+      if (got.length) { got.forEach(no => { const x = idm.get(apvKey(no)); ids[idk(no)] = [x.itemId, x.unitId, x.warehouseId, Date.now()]; }); acx.put('apvid', { t: Date.now(), m: ids }); }
     }
     pick.forEach(x => {
       const e = x.r.itemId != null && x.r.unitId != null ? x.r : idm.get(apvKey(x.r.itemNo));
@@ -371,7 +391,9 @@ async function apvOpen(bk) {
     });
     if (!S.rows.length) S.err = 'لا يوجد في أساس أي من الأصناف المحدّدة.';
   } catch (e) { S.err = dgErr(e); }
+  if (keep) Object.assign(S, keep, S.err ? { err: S.err } : {});
   apvDraw(); apvStock(S); if (S.q.trim()) apvFind(S.q);
+  if (keep && S.err) d.querySelector('[data-apvok]')?.scrollIntoView({ block: 'end' });
 }
 async function apvFind(q) {
   const S = APV.S; if (!S) return; S.loading = true; apvSync();
@@ -415,6 +437,8 @@ async function apvSend() {
   } catch (e) {
     const b = e.bk;
     S.err = e.dup && S.bk ? `لهذه الأصناف حجز اليوم رقم <b>${esc(String(e.dup.no))}</b> للعميل نفسه، فلم يُنشأ حجز مكرر.` : e.dup ? `هذا العرض موجود في أساس برقم <b>${esc(String(e.dup.no))}</b>${b ? ` وله حجز رقم <b>${esc(String(b.no))}</b>` : ''}، فلم يُنشأ عرض مكرر.` : 'تعذّر إنشاء ' + step + '. ' + dgErr(e) + (e && e.data && e.status !== 403 ? `<details><summary class="mut">التفاصيل</summary><pre dir="ltr" style="text-align:left;white-space:pre-wrap">${esc(JSON.stringify(e.data, null, 2))}</pre></details>` : '');
+    if (!e.dup && e.status !== 403) { await apvForget(); /* الرفض قد يكون من محفوظ قديم: تُقرأ البيانات من أساس في النافذة نفسها */
+      if (S.cached) { S.busy = false; APV.busy = false; if (APV.S === S) { d.close(); d.remove(); return apvOpen(S.bk, { note: S.note, cash: S.cash, cust: S.cust, q: S.q, picked: true, err: S.err }); } } }
   }
   S.busy = false; APV.busy = false; const qs = [...d.querySelectorAll('[data-apvq]')].map(x => x.value); apvDraw(); d.querySelectorAll('[data-apvq]').forEach((x, k) => { x.value = qs[k]; });
   if (S.err) { const ok = d.querySelector('[data-apvok]'); if (ok) ok.scrollIntoView({ block: 'end' }); }

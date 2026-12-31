@@ -128,7 +128,8 @@ function qWaOpen(man, doc) {
   const s = qWaAs(() => ({ n: qTotals().sel.length, cust: String(Q.cust || '').trim(), phone: Q.cphone, id: Q.custId }));
   if (!s.n) { toast('أضف صنفًا واحدًا على الأقل إلى العرض'); return; }
   Object.assign(QWA, { man, name: man ? '' : s.cust, num: man ? '' : qWaFirst([s.phone]), text: '', auto: '', file: null, sent: false, note: '', cands: [], tk: null });
-  if (!doc) qKeep(true); const f = QWA.file = { link: qWaAs(qLkNew), step: 'جارٍ التجهيز…' }; qWaText();
+  if (!doc) { qKeep(true); if (qAfterNo(() => qWaOpen(man, doc))) return; } /* الرسالة تحمل الرقم النهائي */
+  const f = QWA.file = { link: qWaAs(qLkNew), step: 'جارٍ التجهيز…' }; qWaText();
   let d = qWaDlg(); if (!d) { d = document.createElement('dialog'); d.id = 'qwa-d'; document.body.appendChild(d); d.addEventListener('click', qWaClick); d.addEventListener('input', qWaInput); d.addEventListener('close', () => { if (!d.open) qWaEnd(); /* قد يصل الحدث بعد أن فُتحت من جديد */ }); }
   qWaDraw(); d.showModal(); qWaPrep(f);
   if (!man && s.id && asasLook()) qWaCard(s.id, s.phone); else { const x = document.getElementById(!man && asasLook() ? 'qwa-c' : 'qwa-p'); if (x) x.focus(); }
@@ -310,7 +311,7 @@ async function vShrink(file) {
   } catch (e) { }
   return file;
 }
-async function vUpload(list) {
+async function vUpload(list, to) {
   const uid = vUid(); if (!uid) { toast('سجّل الدخول أولًا'); return; }
   let ok = 0; V.up += list.length; vBusy();
   for (const f0 of list) {
@@ -324,7 +325,7 @@ async function vUpload(list) {
         const pr = await fetch(sg.url, { method: 'PUT', headers: { 'Content-Type': sg.contentType || ct }, body: f }); if (!pr.ok) throw new Error('r2 ' + pr.status);
         try { sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))).map(x => x.toString(16).padStart(2, '0')).join(''); } catch (_) { }
       } catch (e0) { store = 'supabase'; sha = null; r2err = String((e0 && e0.message) || e0 || 'unknown').slice(0, 200); await cloud.http('/storage/v1/object/' + VAULT.bucket + '/' + path, { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'false' }, body: f }); }
-      const row = await cloud.http('/rest/v1/vault_files', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: f.name, folder: V.path || (/^image\//.test(f.type) ? 'صور' : 'عام'), size: f.size, mime: f.type || '', path, store, sha256: sha, r2_error: r2err }) });
+      const row = await cloud.http('/rest/v1/vault_files', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: f.name, folder: (to ?? V.path) || (/^image\//.test(f.type) ? 'صور' : 'عام'), size: f.size, mime: f.type || '', path, store, sha256: sha, r2_error: r2err }) });
       if (row && row[0]) { V.items.unshift(row[0]); ok++; }
     } catch (e) { toast('تعذر رفع «' + f0.name + '»: ' + vErr(e)); }
     V.up--; vBusy();
@@ -378,6 +379,27 @@ async function vDownload(it) {
   else { await vSign([it]); const u = V.urls[it.id]; if (u) href = u.u + (u.u.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(it.name); }
   if (!href) { toast('تعذر تنزيل الملف'); return; }
   const l = document.createElement('a'); l.href = href; l.rel = 'noopener'; document.body.appendChild(l); l.click(); l.remove();
+}
+/* «تنزيل الكل»: ملفات المجلد وما تحته في ملف مضغوط واحد بترتيب مجلداتها، ويمر عبر «التنزيلات» */
+let vZipBusy = false;
+const vIn = fp => V.items.filter(i => !fp || vUnder(vFold(i), fp));
+async function vZip(fp) {
+  const list = vIn(fp);
+  if (vZipBusy || !list.length) return;
+  if (!window.JSZip) { toast('تعذر تجهيز الملف المضغوط، أعد المحاولة'); return; }
+  if (list.reduce((s, i) => s + (+i.size || 0), 0) > 500 * 1048576) { toast('الحجم كبير، نزّل كل مجلد وحده'); return; }
+  vZipBusy = true; toast('جارٍ تجهيز ' + list.length + ' ملف');
+  try {
+    await vSign(list);
+    const zip = new JSZip(), used = new Set(), q = list.slice(), cut = fp && vPar(fp) ? vPar(fp).length + 1 : 0; let bad = 0;
+    const place = it => { const nm = String(it.name).replace(/[\\/]/g, '-'), dot = nm.lastIndexOf('.'), a = dot > 0 ? nm.slice(0, dot) : nm, z = dot > 0 ? nm.slice(dot) : '', dir = vFold(it).slice(cut); let n = 1, p = dir + '/' + nm; while (used.has(p.toLowerCase())) p = dir + '/' + a + ' (' + (++n) + ')' + z; used.add(p.toLowerCase()); return p; };
+    const paths = new Map(list.map(it => [it.id, place(it)]));
+    const worker = async () => { for (let it; (it = q.shift());) { try { const r = await fetch(V.urls[it.id].u); if (!r.ok) throw new Error('http ' + r.status); zip.file(paths.get(it.id), await r.blob()); } catch (e) { bad++; } } };
+    await Promise.all(Array.from({ length: Math.min(4, list.length) }, worker));
+    if (bad === list.length) { toast('تعذر تنزيل الملفات'); return; }
+    await appDl(await zip.generateAsync({ type: 'blob' }), (fp ? vLeaf(fp) : 'الملفات') + '.zip');
+    if (bad) toast('لم ينزل ' + bad + ' من الملفات');
+  } catch (e) { toast('تعذر تجهيز الملف المضغوط'); } finally { vZipBusy = false; }
 }
 async function vOpen(it) { if (!vPrev(it)) { vDownload(it); return; } await vSign([it]); const u = V.urls[it.id]; if (!u) { toast('تعذر فتح الملف'); return; } vView(it, u.u); }
 /* نافذة صغيرة للأسئلة والتأكيد واختيار المجلد */
@@ -447,8 +469,8 @@ function vMenuClose() { const m = document.getElementById('v-menu'); if (m) m.re
 function vMenu(btn) {
   vMenuClose(); const k = btn.dataset.k, card = btn.closest('.vc'), m = document.createElement('div'); m.id = 'v-menu'; m.setAttribute('role', 'menu');
   let rows = [];
-  if (k === 'g') rows = [['newf', 'مجلد جديد +'], ['refresh', 'تحديث القائمة']];
-  else if (k === 'd') rows = [['openf', 'فتح'], ['newsub', 'مجلد جديد بداخله'], ['renf', 'إعادة التسمية'], ['movf', 'نقل إلى...'], ['delf', 'حذف المجلد', 1]];
+  if (k === 'g') rows = [['newf', 'مجلد جديد +'], ...(vIn(V.path).length ? [['zip', V.path ? 'تنزيل المجلد' : 'تنزيل الكل']] : []), ['refresh', 'تحديث القائمة']];
+  else if (k === 'd') rows = [['openf', 'فتح'], ['newsub', 'مجلد جديد بداخله'], ...(vIn(card.dataset.fp).length ? [['zipf', 'تنزيل المجلد']] : []), ['renf', 'إعادة التسمية'], ['movf', 'نقل إلى...'], ['delf', 'حذف المجلد', 1]];
   else rows = [['open', vPrev((V.items.find(x => x.id === card.dataset.id)) || {}) ? 'فتح' : 'تنزيل'], ['dl', 'تنزيل'], ['ren', 'إعادة التسمية'], ['mov', 'نقل إلى...'], ['del', 'حذف', 1]].filter((r, i, a) => !(r[0] === 'dl' && a[0][1] === 'تنزيل'));
   m.innerHTML = rows.map(r => `<button type="button" role="menuitem" data-vm="${r[0]}"${r[2] ? ' class="bad"' : ''}>${esc(r[1])}</button>`).join('');
   m._ctx = { card, k }; document.body.appendChild(m);
@@ -473,6 +495,7 @@ document.addEventListener('click', async e => {
     else if (a === 'renf') { const n = vName(await vAsk('إعادة تسمية المجلد', vLeaf(fp))); if (!n || n === vLeaf(fp)) return; const np = (vPar(fp) ? vPar(fp) + '/' : '') + n; if (vAllFolders().includes(np)) { toast('يوجد مجلد بهذا الاسم'); return; } vFolderMove(fp, np); }
     else if (a === 'movf') { const to = await vPick('نقل المجلد «' + vLeaf(fp) + '» إلى', fp, true); if (to == null || to === vPar(fp)) return; const np = (to ? to + '/' : '') + vLeaf(fp); if (vAllFolders().includes(np)) { toast('يوجد مجلد بهذا الاسم في الوجهة'); return; } vFolderMove(fp, np); }
     else if (a === 'delf') vFolderDel(fp);
+    else if (a === 'zip') vZip(V.path); else if (a === 'zipf') vZip(fp);
     else if (a === 'open' && it) vOpen(it); else if (a === 'dl' && it) vDownload(it);
     else if (a === 'ren' && it) { const n = await vAsk('إعادة تسمية الملف', it.name); if (!n || n === it.name) return; try { await cloud.http('/rest/v1/vault_files?id=eq.' + encodeURIComponent(it.id), { method: 'PATCH', body: JSON.stringify({ name: n }) }); it.name = n; vGrid(); toast('تم تغيير الاسم'); } catch (e2) { toast('تعذر تغيير الاسم: ' + vErr(e2)); } }
     else if (a === 'mov' && it) { const to = await vPick('نقل الملف إلى', '', false); if (to) vMove(it.id, to); }
@@ -487,7 +510,8 @@ document.addEventListener('click', async e => {
     }
     return;
   }
-  const t = e.target.closest('[data-vact]');
+  /* الضغط في أي مكان من بطاقة الملف أو المجلد يفتحها، ما عدا زر ⋮ */
+  const t = e.target.closest('[data-vact]') || (!e.target.closest('#v-menu') && e.target.closest('.vc[data-id], .vc[data-fp]')?.querySelector('.vt'));
   if (!e.target.closest('#v-menu') && !(t && t.dataset.vact === 'menu')) vMenuClose();
   if (!t) return; const a = t.dataset.vact, card = t.closest('.vc'), it = card && card.dataset.id && V.items.find(x => x.id === card.dataset.id);
   if (a === 'pick') $('#v-in').click();

@@ -26,7 +26,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'acct-out') { const sd = document.getElementById('set-d'); if (sd && sd.open) sd.close(); $('#lo-t').textContent = 'هل تريد تسجيل الخروج من حسابك؟ ' + (GATED ? 'ستعود إلى شاشة الدخول، وتبقى عروضك محفوظة في حسابك.' : 'ستتوقف مزامنة عروضك حتى تسجّل الدخول من جديد.'); $('#lo').showModal(); }
   else if (t.dataset.mf) { mineF = t.dataset.mf; render(); }
   else if (t.dataset.open) { const f = page === 'mine' && saved.find(x => x.id === t.dataset.open);
-    if (f && qOwnNo(f)) { if (!(Q.no === qOwnNo(f) && Q.items.length && (Q.mode === 'cust') === !!f.cu)) qOpenOwn(f); /* المفتوح أصلًا لا يُعاد تحميله حتى لا تضيع تعديلاته */
+    if (f && qOwnNo(f)) { if (!(Q.rid === f.id && Q.no === qOwnNo(f) && Q.items.length && (Q.mode === 'cust') === !!f.cu)) qOpenOwn(f); /* المفتوح أصلًا لا يُعاد تحميله حتى لا تضيع تعديلاته */
       page = 'quote'; try { location.hash = page; } catch (x) { } render(); window.scrollTo(0, 0); }
     else openOffer(t.dataset.open); }
   else if (t.dataset.page) { page = t.dataset.page; try { location.hash = page; } catch (x) { } render(); window.scrollTo(0, 0); }
@@ -93,8 +93,19 @@ document.addEventListener('change', e => {
   else if (t.dataset.col) { const [id, k] = t.dataset.col.split(':'), f = files.find(x => x.id === id); if (f) { f.map[k] = +t.value; save(); render(); } }
   else if (t.dataset.hdr) { const f = files.find(x => x.id === t.dataset.hdr); if (f) { f.hdr = +t.value; save(); render(); } }
 });
-['dragover', 'dragenter'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); const d = e.target.closest && e.target.closest('.drop'); if (d) d.classList.add('over'); }));
-['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); document.querySelectorAll('.drop.over').forEach(d => d.classList.remove('over')); if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files.length) (page === 'quote' ? qImport([...e.dataTransfer.files]) : addFiles([...e.dataTransfer.files], page === 'mine')); }));
+['dragover', 'dragenter'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); const d = e.target.closest && e.target.closest('.drop'); if (d && (page === 'quote' || page === 'mine' || isCmp(page))) d.classList.add('over'); })); /* لا يُضاء المربع في صفحة لا تستقبل ملفًا */
+['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); document.querySelectorAll('.drop.over').forEach(d => d.classList.remove('over')); if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files.length) dropFiles(e); }));
+/* الملف المُفلت يذهب لصفحته: «الملفات» تحفظه كما هو دون قراءة، وعرض السعر والمقارنة تقرآنه، وغيرها تتجاهله */
+let dragIn = false; /* سحب بدأ من داخل الصفحة (بطاقة أو صورة معروضة) ليس رفع ملف */
+document.addEventListener('dragstart', () => { dragIn = true; });
+['dragend', 'pointerdown'].forEach(ev => document.addEventListener(ev, () => { dragIn = false; }));
+function dropFiles(e) {
+  const f = [...e.dataTransfer.files], own = dragIn; dragIn = false;
+  if (own) return;
+  if (page === 'quote') qImport(f);
+  else if (page === 'vault') { const to = e.target.closest && e.target.closest('[data-f]'); vUpload(f, to ? to.dataset.f : null); } /* المُفلت على مجلد يدخله */
+  else if (isCmp(page) || page === 'mine') addFiles(f, page === 'mine');
+}
 
 function exportTable() {
   const { rows } = resultsData();

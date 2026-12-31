@@ -76,7 +76,7 @@ document.addEventListener('keydown', e => {
 });
 function qAddEnd() { /* صف جديد في آخر القائمة والمؤشر في رقمه */
   if (Q.fold) { Q.fold = false; const l = $('#q-list'); if (l) l.hidden = false; const fb = document.querySelector('[data-qact=fold]'); if (fb) { fb.classList.remove('shut'); fb.setAttribute('aria-expanded', 'true'); } qGrowAll(); } Q.q = ''; const si = $('#q-search'); if (si) si.value = ''; if (!Q.no) Q.no = qNewNo(); Q.items.push({ id: uid(), on: true, no: '', desc: '', brand: '', qty: 1, price: 0 });
-  $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); const ins = document.querySelectorAll('#q-rows tr input[data-qi="no"]'); const f = ins[ins.length - 1]; if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); }
+  $('#q-rows').innerHTML = qRows(); qMore(Q.items.length); qGrowAll(); qRefresh(); const ins = document.querySelectorAll('#q-rows tr input[data-qi="no"]'); const f = ins[ins.length - 1]; if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); }
 }
 /* نافذة «كتابة الأصناف»: يلصق الموظف رسالة العميل أو يكتب الأصناف، ويطابقها البرنامج سطرًا سطرًا (06-match.js) مع قاعدة القطع والمخزون.
    ومنها مراجعة المطابقة لما يقرؤه «بصير» من طلب العميل: المؤكد يُعبّأ، وما يحتمل أكثر من صنف يُختار، وما لا يُعرف ينزل كما كُتب. النص يبقى إن أُغلقت النافذة */
@@ -85,7 +85,9 @@ const QW_HI = /^(السلام|وعليكم|مرحبا|هلا|اهلا|صباح|�
 function qwLine(line) {
   let t = line.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/^\s*(?:\d{1,2}\s*[-.)](?!\d)|[-•*▪])\s*/, '').trim();
   if (!t || (QW_HI.test(normAr(t)) && !/\d/.test(t))) return null;
-  let qty = 1; const num = (t.match(/[A-Z]{0,5}\d{5}[-\s]?[A-Z0-9]{5}[A-Z\/]*/i) || t.match(/[A-Z]{0,5}\d{5}-[A-Z0-9]{1,5}[A-Z\/]*/i) || [])[0] || ''; if (num) t = t.replace(num, ' ');
+  let qty = 1; const num = (t.match(/[A-Z]{0,5}\d{5}[-\s]?[A-Z0-9]{5}[A-Z\/]*/i) || t.match(/[A-Z]{0,5}\d{5}-[A-Z0-9]{1,5}[A-Z\/]*/i) ||
+    /* أرقام بحرف وأربعة أرقام (E4302-3BB1A)، ولو كُتبت بلا الحرف؛ بلا الحرف تلزم الشرطة وحرف في آخرها حتى لا تُلتقط أرقام الجوال والسنوات */
+    t.match(/(?<![A-Z0-9])[A-Z]{1,5}\d{4}-[A-Z0-9]{5}[A-Z\/]*|(?<![A-Z0-9-])\d{4}-\d[A-Z][A-Z0-9]\d[A-Z][A-Z\/]*/i) || [])[0] || ''; if (num) t = t.replace(num, ' ');
   for (const re of [/(?:عدد|الكمية|الكميه|[x×*])\s*(\d{1,3})(?!\d)/i, /(?<!\d)(\d{1,3})\s*(?:حبات|حبة|حبه|طقم|[x×*])/i, /(?:^|\s)()(حبتين|حبتان)(?=\s|$)/, /(?:^|[\s:=-])(\d{1,3})\s*$/, /^(\d{1,3})\s+(?!\d)/]) {
     const m = t.match(re); if (!m) continue; qty = m[2] ? 2 : +m[1] || 1; t = t.replace(m[0], ' '); break;
   }
@@ -132,7 +134,7 @@ function qDupStop(tr, it, no, was) {
   const n = mtNo(no), o = n && Q.items.find(x => x !== it && mtNo(x.no) === n); if (!o) return false;
   if (was) { it.no = was; const e = tr.querySelector('[data-qi="no"]'); if (e) e.value = was; } else { Q.items = Q.items.filter(x => x !== it); tr.remove(); }
   toast('الصنف موجود في العرض'); qRefresh();
-  const r = document.querySelector(`#q-rows tr[data-id="${o.id}"]`); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.remove('dupf'); void r.offsetWidth; r.classList.add('dupf'); setTimeout(() => qTo(r.querySelector('[data-qi="qty"]') || r.querySelector('[data-qi="price"]:not(:disabled)')), 0); }
+  const r = qReveal(o.id); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.remove('dupf'); void r.offsetWidth; r.classList.add('dupf'); setTimeout(() => qTo(r.querySelector('[data-qi="qty"]') || r.querySelector('[data-qi="price"]:not(:disabled)')), 0); }
   return true;
 }
 document.addEventListener('focusin', e => { const t = e.target; if (t.dataset && t.dataset.qi === 'no') t.dataset.was = t.value.trim(); });
@@ -155,7 +157,7 @@ function qwAdd(lines) {
   toast('أُضيف ' + lines.length + ' صنف إلى العرض' + (q0 ? '، منها ' + q0 + ' بلا سعر' : '') + (nm ? '، و' + nm + ' لم يُختر له صنف' : '') + (gone ? '. ' + qGone(gone) : ''), 'ok');
   if (page === 'quote') render();
   /* بعد إغلاق النافذة يرجع المتصفح لأعلى الصفحة، فنذهب إلى أول صنف أُضيف بعده */
-  setTimeout(() => { const el = document.querySelector(added.map(id => `#q-list tr[data-id="${id}"]`).join(',') || '#q-list') || $('#q-list'); if (el) el.scrollIntoView({ block: 'center' }); }, 80);
+  setTimeout(() => { const first = Q.items.find(i => added.includes(i.id)); if (first && page === 'quote') qReveal(first.id); const el = document.querySelector(added.map(id => `#q-list tr[data-id="${id}"]`).join(',') || '#q-list') || $('#q-list'); if (el) el.scrollIntoView({ block: 'center' }); }, 80);
 }
 /* مراجعة المطابقة: المكتوب في الطلب وأمامه الصنف، وما يحتاج اختيارًا في الأعلى. ما طابق برقمه تمامًا لا يحتاج مراجعة */
 const qwOpt = (i, v, on, html) => `<label class="qwo"><input type="radio" name="qw${i}" value="${v}"${on ? ' checked' : ''}><span>${html}</span></label>`;
@@ -253,8 +255,9 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); const tr = t.closest('tr'), v = f => tr.querySelector(`[data-qi="${f}"]`).value.trim();
   if (k === 'no' && !v('no') && !v('desc')) return qTo(tr.querySelector('[data-qi="desc"]'));
   const n = qNextIn(tr, k); if (n) return qTo(n);
+  if (tr.nextElementSibling && tr.nextElementSibling.matches('.qmore')) qMore();
   const nx = tr.nextElementSibling; if (nx && nx.dataset.id) return qTo(nx.querySelector('[data-qi="no"]'));
-  if (Q.q.trim() || Q.items.length >= 300 || !(v('no') || v('desc'))) return t.blur(); /* قائمة مصفّاة أو صف فارغ: لا نضيف صفًا */
+  if (Q.q.trim() || !(v('no') || v('desc'))) return t.blur(); /* قائمة مصفّاة أو صف فارغ: لا نضيف صفًا */
   qAddEnd();
 });
 document.addEventListener('focusout', e => { if (e.target === qdbInp) setTimeout(() => { if (document.activeElement !== qdbInp) qdbHide(); }, 120); });
@@ -275,7 +278,58 @@ const qCustOf = c => ({ cust: c.name || '', custId: c.id || '', custNo: c.no || 
 /* «إزالة الكمية» المحفوظة مع العرض. والعروض الأقدم: العام بلا كميات ما لم تُظهر (gq)، وعرض العميل بعلم عميله */
 const qSavedNq = f => f.nq !== undefined ? !!f.nq : f.cu ? !!f.cu.nq : !f.gq;
 const qItemsOf = f => itemsOf(f, !!f.mine).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: f.qn && +f.qn[it.i] > 0 ? +f.qn[it.i] : 1, price: it.price }));
-const qSel = () => Q.items.filter(i => i.on && String(i.desc || i.no || '').trim()), qSavedRec = () => saved.find(x => x.mine && x.sig === 'quote:' + Q.no);
+const qSel = () => Q.items.filter(i => i.on && String(i.desc || i.no || '').trim()), /* العرض المحفوظ يُعرف بمعرّفه (Q.rid) لا برقمه وحده: رقم مطابق حفظه موظف آخر لا يُكتب فوقه */
+  qSavedRec = () => saved.find(x => x.mine && x.sig === 'quote:' + Q.no && x.id === Q.rid);
+/* مسودة محفوظة من قبل هذا التعديل: تُربط بعرضها مرة واحدة عند الفتح */
+/* لا تُربط إلا إذا كانت أصنافها هي أصناف العرض المحفوظ (أغلبها)، حتى لا تُربط بعرض موظف آخر بالرقم نفسه */
+const qSameRows = (d, f) => { const a = (f.rows || []).slice(1).map(r => String(r[0])), b = (d.items || []).filter(i => i.on).map(i => String(i.no || '')), n = a.filter(x => b.includes(x)).length; return n * 2 >= a.length && n * 2 >= b.length && n > 0; };
+[Q, Q.alt].forEach(d => { if (d && d.rid === undefined) d.rid = (saved.find(x => x.mine && x.sig === 'quote:' + d.no && qSameRows(d, x)) || {}).id || ''; });
+/* الرقم لا يُحجز إلا عند الحفظ. المسودة تعرض التالي المتوقع، فإذا حفظ موظف آخر بالرقم نفسه (يصل لحظيًا) أخذت الذي بعده وهي قيد التجهيز */
+const qNoShow = () => { if (page !== 'quote') return; const a = document.activeElement; if (!(a && a.closest && a.closest('input,textarea,select'))) setTimeout(render, 0); else { const f = document.querySelector('[data-qf="no"]'); if (f) f.value = Q.no; } };
+function qRenum() {
+  if (QSW || qCustMode() || qSavedRec() || !saved.some(x => x.mine && x.sig === 'quote:' + Q.no)) return;
+  Q.no = qNewNo(); qSave(); toast('صار رقم العرض ' + Q.no); qNoShow();
+}
+/* عند أول حفظ يأخذ العرض رقمه من العدّاد المشترك، فإن سبقه حفظ في اللحظة نفسها أُعيد ترقيمه */
+function qRename(id, old, no) {
+  const f = saved.find(x => x.id === id); if (!f) return;
+  f.sig = 'quote:' + no; f.name = String(f.name || '').replace(old, no);
+  [Q, Q.alt, QSW && QSW.q, QSW && QSW.q.alt, ...qUndo, ...qUndoAlt].forEach(d => { if (d && d.rid === id && d.no === old) d.no = no; });
+  Q.seq = Math.max(+Q.seq || 0, +no.slice(2)); if (!QSW && !qCustMode() && !qSavedRec() && +Q.no.slice(2) < +no.slice(2)) Q.no = qNewNo(); /* مسودة بدأت بعده تبقى أحدث منه */ qSave(); sync(); save(); toast('العرض المحفوظ ' + old + ' صار رقمه ' + no); qNoShow();
+}
+/* العرض الجديد يبقى معلّقًا (pn) حتى يأخذ رقمه من العدّاد. المعلّق لا يُطبع ولا يُرسل، ويُعاد طلب رقمه عند عودة الاتصال */
+const qMe = () => String((cloud.sess && (cloud.sess.email || cloud.sess.name)) || 'me'), qAsk /* لا يكون فارغًا: الفارغ يعني «مؤكَّد» */ = new Map();
+function qClaim(id) {
+  if (qAsk.has(id)) return qAsk.get(id);
+  const f = saved.find(x => x.id === id); if (!f || !cloud.on || !cloud.sess || cloud.sess.kind === 'customer') return null;
+  f.pn = qMe();
+  /* رقمه مكرر عند عرض مؤكَّد (حُفظا بلا اتصال): يطلب رقمًا بعد أعلى رقم محفوظ */
+  const dup = saved.some(o => o !== f && o.sig === f.sig && (!o.pn || String(o.id) < String(f.id))), min = dup ? Math.max(...saved.map(qMineNo)) + 1 : qMineNo(f);
+  const p = cloud.http('/rest/v1/rpc/quote_next_no', { method: 'POST', body: JSON.stringify({ p_min: min }) }).then(r => {
+    const g = +r, x = saved.find(y => y.id === id); if (!g || !x) return; delete x.pn;
+    if (g !== qMineNo(x)) qRename(id, qFmt(qMineNo(x)), qFmt(g)); else { sync(); save(); }
+  }).catch(() => { }).then(() => { qAsk.delete(id); });
+  qAsk.set(id, p); return p;
+}
+/* بعد كل مزامنة ناجحة: عروضي التي بقيت بلا رقم مؤكَّد، واحدًا بعد الآخر */
+function qFixPending() {
+  if (qAsk.size) return;
+  const f = saved.find(x => x.mine && x.pn && x.pn === qMe()); if (!f) return;
+  const id = f.id, p = qClaim(id); if (p) p.then(() => { const x = saved.find(y => y.id === id); if (x && !x.pn) qFixPending(); });
+}
+window.addEventListener('online', () => cloud.run());
+/* من ضغط طباعة أو PDF أو واتساب والرقم لم يصل: ننتظره، ولا ننفّذ إن تعذّر أو انتقل لعرض آخر أثناء الانتظار */
+let qWaiting = false;
+function qAfterNo(fn) {
+  if (QSW || qCustMode()) return false;
+  const rec = qSavedRec(); if (!rec || !rec.pn) return false;
+  if (qWaiting) { toast('جارٍ التجهيز…'); return true; }
+  const p = qClaim(rec.id); if (!p) return false;
+  qWaiting = true; const rid = Q.rid; toast('جارٍ التجهيز…');
+  const at = page;
+  p.then(() => { qWaiting = false; if (Q.rid !== rid) return; const f = qSavedRec(); if (f && f.pn) toast(navigator.onLine ? 'لم يصل رقم العرض. أعد المحاولة.' : 'لا يوجد اتصال، فلم يصل رقم العرض.'); else if (page !== at) toast('وصل رقم العرض ' + Q.no); else fn(); });
+  return true;
+}
 /* محتوى العرض كما يُحفظ في «عروضي» */
 function qRec(sel) {
   const rows = [['رقم الصنف', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', String(i.desc || '').trim() || i.no, +i.price || 0])];
@@ -288,16 +342,18 @@ function qDirty() {
 }
 const QSAVE_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg>';
 function qNewBtn() {
+  qRenum();
   const b = document.querySelector('[data-qact=new]'); if (!b || b.dataset.armed) return; const d = qDirty();
   b.innerHTML = d ? QSAVE_IC + 'حفظ العرض' : 'عرض جديد'; b.classList.toggle('primary', d); b.classList.toggle('dim', !Q.items.some(i => String(i.desc || i.no || '').trim()) && !qSavedRec()); /* العرض المحفوظ الفارغ يبقى زره متاحًا: به يبدأ رقم جديد */
 }
 function qKeep(silent) {
   if (qCustMode() && !qSavedRec()) return false; /* عرض العميل لا يُضاف إلى «عروضي»؛ مكانه «عروض العملاء» بعد الاعتماد */
   const sel = qSel(); if (!sel.length) return false;
+  qRenum(); /* الرقم أخذه عرض آخر: يأخذ هذا العرض الرقم التالي قبل الحفظ */
   const r = qRec(sel), g = guessMap(r.rows), cu = qCustMode() ? { name: Q.cust || '', id: Q.custId || '', no: Q.custNo || '', cash: !!Q.cash, phone: Q.cphone || '', addr: Q.caddr || '', vat: Q.cvat || '', asas: Q.asasNo || '', book: Q.bookNo || '', nq: !!Q.nq } : null;
   const v = { ...r, hdr: g.hdr, map: g.map, cu, name: qTitle() + (cu && Q.cust ? ' - ' + Q.cust : '') + ' - ' + Q.no, date: Date.now() }, f = qSavedRec();
-  if (f) Object.assign(f, v); else saved.push({ id: uid(), sig: 'quote:' + Q.no, active: false, mine: true, ...v });
-  sync(); save(); return true;
+  if (f) Object.assign(f, v); else { Q.rid = uid(); saved.push({ id: Q.rid, sig: 'quote:' + Q.no, active: false, mine: true, ...v }); qUndo.forEach(u => { if (u.no === Q.no) u.rid = Q.rid; }); if (!qCustMode()) qClaim(Q.rid); }
+  qSave(); sync(); save(); return true;
 }
 /* عنوان المستند (يصبح اسم ملف الـPDF) */
 function qDocTitle() { const d = String(Q.date || '').split('-'), dd = d.length === 3 ? d[2] + '-' + d[1] + '-' + d[0] : new Date().toLocaleDateString('en-GB').replaceAll('/', '-'); return (Q.na && !qForCust() ? 'وصل حديثًا ' + dd : qTitle() + ' ' + (Q.year || new Date().getFullYear())) + (qForCust() ? ' - ' + String(Q.cust).trim() : '') + (qKind() ? ' - ' + QKIND[qKind()] : '') + (qShownNo() ? ' - ' + qShownNo() : ''); }
@@ -439,13 +495,13 @@ function qOpenPrintTab() {
 /* PDF العرض: ملف ينزل على الجهاز ويُسجَّل في «التنزيلات». والطباعة منفصلة ولا تُسجَّل، لأن المتصفح لا يخبر أأُلغيت نافذتها أم اكتملت */
 async function qPdf() {
   if (!qTotals().sel.length) { toast('أضف صنفاً واحداً على الأقل إلى العرض'); return; }
-  if (!QSW) qKeep(true);
+  if (!QSW) qKeep(true); if (qAfterNo(qPdf)) return;
   try { const r = await qPdfFile(); await appDl(r.blob, r.name); } catch (e) { toast('تعذر تجهيز ملف PDF. تأكد من الاتصال بالإنترنت.'); }
 }
 function qPrint() {
   if (window.self !== window.top && !HOSTED) { toast('الطباعة لا تعمل داخل هذه النافذة.'); return; }
   if (!qTotals().sel.length) { toast('أضف صنفاً واحداً على الأقل إلى العرض'); return; }
-  if (!QSW) qKeep(true); qPrintHere();
+  if (!QSW) qKeep(true); if (qAfterNo(qPrint)) return; qPrintHere();
 }
 document.addEventListener('input', e => {
   const t = e.target;
@@ -463,10 +519,10 @@ const qOwnNo = f => /^quote:/.test(f.sig || '') ? f.sig.slice(6) : '';
 function qOpenOwn(f) {
   const own = qOwnNo(f);
   qSwitch(f.cu ? 'cust' : 'gen');
-  if (Q.no !== own) qKeep(true);
+  if (Q.rid !== f.id) qKeep(true);
   qSnap(); { const u = qUndo[qUndo.length - 1]; u.meta = {}; ['cust', 'custId', 'custNo', 'cash', 'cphone', 'caddr', 'cvat', 'asasNo', 'bookNo', 'nq', 'kind', 'na', 'split', 'flat', 'month'].forEach(k => { u.meta[k] = Q[k]; }); } /* «تراجع» يعيد المسودة ببيانات عميلها وإعداداتها */
-  Q.items = qItemsOf(f);
-  Q.no = own; Q.kind = f.qk || ''; if (f.cu) Object.assign(Q, qCustOf(f.cu)); Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.nq = qSavedNq(f); if (f.mo !== undefined) Q.month = f.mo; Q.q = ''; qSave(); toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه');
+  Q.items = qItemsOf(f); qFixNames();
+  Q.no = own; Q.rid = f.id; Q.kind = f.qk || ''; if (f.cu) Object.assign(Q, qCustOf(f.cu)); Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.nq = qSavedNq(f); if (f.mo !== undefined) Q.month = f.mo; Q.q = ''; qSave(); toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه');
 }
 document.addEventListener('change', e => {
   const t = e.target;
@@ -484,6 +540,7 @@ document.addEventListener('click', e => {
   else if (a === 'pdf') qPdf();
   else if (a === 'xlsx') qXlsx();
   else if (a === 'dl') dlOpen('q');
+  else if (a === 'print') qPrint();
   else if (a === 'wa' || a === 'wan') qWaOpen(a === 'wan');
   else if (a === 'qmode') { const v = b.dataset.v === 'cust' ? 'cust' : 'gen'; if ((Q.mode === 'cust' ? 'cust' : 'gen') === v) return; qSwitch(v); qSave(); render(); }
   else if (a === 'apv') apvOpen(false);
@@ -512,14 +569,14 @@ document.addEventListener('click', e => {
   else if (a === 'numfill') qcOpen();
   else if (a === 'noqty') { const off = qNoQtyFlip(); qSave(); if (Q.gen) render(); else qRefresh(); toast(off ? 'أُزيلت الكمية من العرض' : 'تظهر الكمية في العرض'); }
   else if (a === 'zero') { Q.np = !Q.np; qSave(); qNpApply(); toast(Q.np ? 'أُزيلت الأسعار من العرض' : 'عادت الأسعار إلى العرض'); }
-  else if (a === 'clear') { if (!Q.items.length) { toast('لا توجد أصناف لحذفها'); return; } if (b.dataset.armed) { qSnap(); const old = !!qSavedRec() /* عرض محفوظ قيد التعديل: لا يتغير رقمه إلا بزر «عرض جديد» */, ok = qKeep(true), no = Q.no; Q.items = []; Q.q = ''; if (!old) { qCustClear(); if (ok) { Q.no = qNewNo(); Q.date = qToday(); } } render(); toast(old ? 'حُذفت كل الأصناف، ورقم العرض ' + no + ' باقٍ' : ok ? 'حُذفت كل الأصناف وحُفظ العرض ' + no + ' في عروضي، ورقم العرض الجديد ' + Q.no : 'حُذفت كل الأصناف'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى لحذف ' + Q.items.length + ' صنف'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'حذف كل الأصناف'; }, 3000); } }
+  else if (a === 'clear') { if (!Q.items.length) { toast('لا توجد أصناف لحذفها'); return; } if (b.dataset.armed) { qSnap(); const old = !!qSavedRec() /* عرض محفوظ قيد التعديل: لا يتغير رقمه إلا بزر «عرض جديد» */, ok = qKeep(true), no = Q.no; Q.items = []; Q.q = ''; if (!old) { qCustClear(); if (ok) { Q.no = qNewNo(); Q.rid = ''; Q.date = qToday(); } } render(); toast(old ? 'حُذفت كل الأصناف، ورقم العرض ' + no + ' باقٍ' : ok ? 'حُذفت كل الأصناف وحُفظ العرض ' + no + ' في عروضي، ورقم العرض الجديد ' + Q.no : 'حُذفت كل الأصناف'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى لحذف ' + Q.items.length + ' صنف'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'حذف كل الأصناف'; }, 3000); } }
   else if (a === 'del') {
     if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'تأكيد؟'; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.textContent = 'حذف'; } }, 3000); return; }
     const id = b.closest('tr').dataset.id; qSnap(); Q.items = Q.items.filter(x => x.id !== id); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); toast('حُذف الصنف. يمكنك التراجع بزر «تراجع»');
   }
-  else if (a === 'undo') { const u = qUndo.pop(); if (!u) { toast('لا يوجد ما يُتراجع عنه'); return; } Q.items = u.items; Q.no = u.no; Q.date = u.date; Q.sortKey = u.sk; Q.sheets = u.sh; if (u.meta) Object.assign(Q, u.meta); Q.q = ''; qwLearn(); render(); toast('تم التراجع عن آخر إضافة أو حذف'); }
+  else if (a === 'undo') { const u = qUndo.pop(); if (!u) { toast('لا يوجد ما يُتراجع عنه'); return; } Q.items = u.items; Q.no = u.no; Q.rid = u.rid; Q.date = u.date; Q.sortKey = u.sk; Q.sheets = u.sh; if (u.meta) Object.assign(Q, u.meta); Q.q = ''; qwLearn(); render(); toast('تم التراجع عن آخر إضافة أو حذف'); }
   else if (a === 'new' && !b.dataset.armed && qDirty()) { if (qKeep()) toast('حُفظ العرض ' + Q.no + ' في عروضي', 'ok'); render(); }
-  else if (a === 'new') { if (!Q.items.some(i => String(i.desc).trim()) && !qSavedRec()) { toast('أضف أصنافًا إلى العرض الحالي أولًا، ثم ابدأ عرضًا جديدًا'); return; } if (b.dataset.armed) { const old = Q.no, ok = qKeep(true); Q.items = []; Q.date = qToday(); Q.no = qNewNo(); Q.q = ''; qCustClear(); render(); toast(ok ? 'بدأ عرض جديد وحُفظ العرض السابق ' + old + ' في عروضي' : 'بدأ عرض جديد'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى للتأكيد'; setTimeout(() => { b.dataset.armed = ''; qNewBtn(); }, 3000); } }
+  else if (a === 'new') { if (!Q.items.some(i => String(i.desc).trim()) && !qSavedRec()) { toast('أضف أصنافًا إلى العرض الحالي أولًا، ثم ابدأ عرضًا جديدًا'); return; } if (b.dataset.armed) { const ok = qKeep(true), old = Q.no; Q.items = []; Q.date = qToday(); Q.no = qNewNo(); Q.rid = ''; Q.q = ''; qCustClear(); render(); toast(ok ? 'بدأ عرض جديد وحُفظ العرض السابق ' + old + ' في عروضي' : 'بدأ عرض جديد'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى للتأكيد'; setTimeout(() => { b.dataset.armed = ''; qNewBtn(); }, 3000); } }
 });
 
 let printing = false;
@@ -624,6 +681,7 @@ function mineDl(id) {
   const f = saved.find(x => x.id === id); if (!f) return;
   const items = qItemsOf(f);
   if (!items.length) { toast('لا توجد أصناف في هذا العرض'); return; }
+  if (f.pn) { if (f.pn === qMe()) qClaim(f.id); toast('لم يصل رقم هذا العرض بعد. تأكد من الاتصال وأعد المحاولة.'); return; }
   qSwapEnd(); QSW = { q: JSON.parse(JSON.stringify(Q)), dls: DLS, busy: false }; DLS = null;
   const own = /^quote:/.test(f.sig || '') ? f.sig.slice(6) : '', dt = new Date(f.date || Date.now()), p2 = n => String(n).padStart(2, '0');
   Object.assign(Q, { items, no: own || Q.no, kind: f.qk || '', na: !!f.na, split: !!f.split, flat: !!f.flat, ...qCustOf(f.cu || {}), nq: qSavedNq(f), mode: f.cu ? 'cust' : 'gen', gen: !f.cu, q: '', date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) });
@@ -671,6 +729,7 @@ async function qXlsx() {
   const vc = (q, p, t) => [...(noQ ? [] : [q]), ...(np ? [] : [p, ...(noQ ? [] : t)])]; /* بلا كمية: لا عمود مجموع، فالسعر يكفي */
   if (!window.XLSX) { toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت.'); return; }
   const { sel } = qTotals(); if (!sel.length) { toast('أضف صنفاً واحداً على الأقل إلى العرض'); return; }
+  if (!QSW) qKeep(true); if (qAfterNo(qXlsx)) return;
   /* تصميم الملف كورقة العرض: عنوان أحمر، شريط بيانات رمادي، رأس جدول أسود، شريط نيسان (أسود) وتويوتا (أحمر)، أقسام وردية، وصفوف متبادلة اللون */
   const hasBrand = false /* عمود الماركة ملغى من عرض السعر */, nc = 2 + (hasBrand ? 1 : 0) + vc(1, 1, QV_COLS).length, aoa = [], merges = [], kinds = [];
   const COLW = [24, 60, ...(hasBrand ? [16] : []), ...vc(10, 13, [14])], totPx = COLW.reduce((a, c) => a + Math.round(c * 7 + 5), 0);

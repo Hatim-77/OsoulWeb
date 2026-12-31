@@ -17,6 +17,26 @@
   const upd = () => { const t = document.querySelector('.tabs button.on, .tabs button[aria-current]'), p = document.getElementById('mbp'); if (p) p.textContent = t ? t.textContent.replace(/\d+\s*$/, '').trim() : ''; };
   new MutationObserver(upd).observe(document.getElementById('tabs'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-current'] }); upd();
 })();
+/* سهما الشريط العلوي: إذا كبّر المستخدم الشاشة ولم تتسع الأقسام في الصف، يظهر سهم في الطرف الذي خلفه أقسام */
+(function () {
+  const side = document.querySelector('.side'), tabs = document.getElementById('tabs'); if (!side || !tabs) return;
+  const mk = dir => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tabarr ' + (dir < 0 ? 'l' : 'r'); b.hidden = true; b.setAttribute('aria-label', dir < 0 ? 'الأقسام التي على اليسار' : 'الأقسام التي على اليمين'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>'; b.addEventListener('click', () => tabs.scrollBy({ left: dir * Math.max(120, tabs.clientWidth * .7), behavior: 'smooth' })); side.appendChild(b); return b; };
+  const l = mk(-1), r = mk(1);
+  let pend = false;
+  const draw = () => {
+    pend = false; let moreL = false, moreR = false;
+    if (tabs.scrollWidth > tabs.clientWidth + 2 && getComputedStyle(tabs).flexDirection === 'row') { const box = tabs.getBoundingClientRect(); [...tabs.children].forEach(c => { const q = c.getBoundingClientRect(); if (!q.width) return; if (q.left < box.left - 2) moreL = true; if (q.right > box.right + 2) moreR = true; }); }
+    l.hidden = !moreL; r.hidden = !moreR; if (!moreL && !moreR) return;
+    const y = tabs.offsetTop + tabs.offsetHeight / 2 - 18 - (parseFloat(getComputedStyle(tabs).paddingBottom) - parseFloat(getComputedStyle(tabs).paddingTop)) / 2;
+    l.style.top = r.style.top = Math.round(y) + 'px'; l.style.left = tabs.offsetLeft + 'px'; r.style.left = tabs.offsetLeft + tabs.offsetWidth - 46 + 'px';
+  };
+  const upd = () => { if (!pend) { pend = true; requestAnimationFrame(draw); } };
+  tabs.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd);
+  tabs.addEventListener('wheel', e => { const max = tabs.scrollWidth - tabs.clientWidth, x = -tabs.scrollLeft, room = e.deltaY > 0 ? x < max - 1 : x > 1; /* لا يُعترض تكبير الشاشة، ولا تمرير الصفحة عند طرف الصف */
+    if (!e.ctrlKey && room && max > 2 && getComputedStyle(tabs).flexDirection === 'row' && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); tabs.scrollBy({ left: -e.deltaY }); } }, { passive: false }); /* عجلة الفأرة تمرّر الصف: للأسفل نحو اليسار */
+  new MutationObserver(upd).observe(tabs, { childList: true, subtree: true, attributes: true }); if (window.ResizeObserver) new ResizeObserver(upd).observe(tabs); upd();
+})();
+
 /* المظهر: داكن أو فاتح، محفوظ على الجهاز لكل مستخدم */
 const THM_ICON = { dark: '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>', light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' };
 const themeGet = () => { try { return localStorage.getItem('osoul_theme') === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } };

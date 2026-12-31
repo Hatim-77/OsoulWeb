@@ -106,7 +106,7 @@ const cloud = {
   async run() {
     if (!this.on || !this.sess || this.sess.kind === 'customer') return; if (this.busy) { this.again = true; return; }
     this.busy = true; this.state = 'wait'; renderAcct();
-    try { if (await this.guard()) return; /* تُعاد تحميل الصفحة، فيبقى القفل */ const ch = await this.pull(); await this.push(); this.state = 'ok'; this.rt = 0; if (ch) { sync(); store.set(JSON.stringify(saved)); const a = document.activeElement; if (!(a && a.closest && a.closest('.file')) && !document.querySelector('dialog[open]')) render(); } }
+    try { if (await this.guard()) return; /* تُعاد تحميل الصفحة، فيبقى القفل */ const ch = await this.pull(); await this.push(); this.state = 'ok'; this.rt = 0; if (typeof qFixPending === 'function') qFixPending(); if (ch) { sync(); store.set(JSON.stringify(saved)); if (typeof qRenum === 'function') qRenum(); const a = document.activeElement; if (!(a && a.closest && a.closest(page === 'quote' ? '.file,input,textarea,select' : '.file')) && !document.querySelector('dialog[open]')) render(); } }
     catch (e) { this.state = this.sess ? 'bad' : 'expired'; this.err = String((e && e.message) || e).slice(0, 160) + (e && e.status ? ' (' + e.status + ')' : '');  /* الطلب المعلّق لا يصل الخادم أحيانًا: نعيد المحاولة بعد ثوانٍ (حتى مرتين) بدل انتظار الدورة التالية بعد دقيقة */ if (this.sess && (!e || !e.status || e.status >= 500) && (this.rt = (this.rt || 0) + 1) <= 2) { clearTimeout(this.rtT); this.rtT = setTimeout(() => this.run(), 3000); } }
     this.busy = false; renderAcct(); meLoad(); if (this.again) { this.again = false; this.touch(); }
   },
