@@ -312,7 +312,7 @@ async function qAiRows(file) {
 }
 async function qImport(list) {
   if (!Q.items.length) qShowAll();
-  let n = 0, ai = 0, q0 = 0; qSnap(); const cu = qCustMode(), req = [], put = it => { req.push({ no: it.no, desc: it.desc || it.no, brand: it.brand || '', qty: Math.round(+it.qty) || 1, price: +it.price || 0 }); };
+  let n = 0, ai = 0, q0 = 0; qSnap(); const cu = qCustMode(), req = [], put = it => { if (!notItem(it.no, it.desc, +it.price)) req.push({ no: it.no, desc: it.desc || it.no, brand: it.brand || '', qty: Math.round(+it.qty) || 1, price: +it.price || 0 }); };
   /* الملفات تُقرأ معًا لا واحدًا بعد الآخر، ثم تُضاف بترتيبها */
   let asked = false; const ask = f => { asked = true; if (bsrOn()) { toast('بصير يقرأ الملف'); aiBtn(true); } return qAiRows(f); };
   const read = async f => (/^image\//.test(f.type || '') || /\.(jpe?g|png|webp|heic)$/i.test(f.name || '')) ? ask(f) : await fileToRows(f) || (/\.pdf$/i.test(f.name || '') ? ask(f) : null);

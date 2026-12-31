@@ -188,12 +188,23 @@ function splitNo(no, desc) {
   const a = desc.match(GLUE_A), b = a ? null : desc.match(GLUE_B); if (!a && !b) return [no, desc];
   return [no || (a ? a[1] : b[2]).toUpperCase(), a ? desc.slice(a[0].length) : desc.slice(0, b.index) + b[1]];
 }
+/* ليست أصنافًا: أسماء الأقسام وسطور المجموع والضريبة وتذييل الشركة، حتى لو حُفظت في ملف كأنها أصناف. ما فيه رقم صنف لا يُمس */
+function notItem(no, desc, price) {
+  if (/\d/.test(no || '')) return false;
+  const bare = s => normAr(String(s || '').replace(/(ياباني|ساكا)\s*$/, '')).trim(), L = [bare(desc), bare(no)].filter(Boolean);
+  const addr = bare(typeof qcoGet === 'function' ? qcoGet().addr : '');
+  if (L.some(x => /^(ال)?(مجموع|اجمالي)( (قبل|بعد|شامل|مع)( ال)?ضريبه| ال(كلي|نهائي))?$|^(ال)?ضريبه( القيمه المضافه)?( ?\d+ ?%)?$/.test(x) || (addr && x === addr))) return true;
+  if (price > 0) return false;
+  const part = ['الدينمو', 'الكلتش', 'المكينة', 'السلف', 'الفرامل', 'الجلب', 'الفحمات', 'مجموعة قزاز']; /* عناوين تصلح أن تكون اسم قطعة طلبها العميل: لا تُحذف أبدًا */
+  const secs = new Set([...Object.values(CAT_NAME), 'أصناف أخرى', 'علب الفرامل'].filter(x => !part.includes(x)).map(normAr));
+  return L.some(x => secs.has(x));
+}
 function itemsOf(f, np) {
   const m = f.map, out = [], rows = repaired(f);
   for (let i = f.hdr + 1; i < rows.length; i++) {
     const r = rows[i], g = k => m[k] >= 0 ? (r[m[k]] ?? '') : '';
     const price = toNum(g('price')), [no, desc] = splitNo(cleanTxt(g('no')), cleanTxt(g('desc')));
-    if (!(no || desc) || (!(price > 0) && !np)) continue;
+    if (!(no || desc) || (!(price > 0) && !np) || notItem(no, desc, price)) continue;
     if (np && !(price > 0)) { const hw = /^(رقم|رقم القطع[ةه]|رقم الصنف|الصنف|الاصناف|الوصف|البيان|اسم الصنف|الاسم|part\s*no\.?|description|item)$/i, a1 = normAr(no), b1 = normAr(desc); if ((!a1 || hw.test(a1)) && (!b1 || hw.test(b1))) continue; }
     out.push({ no, desc: desc || no, brand: cleanTxt(g('brand')), price: price > 0 ? price : 0, i });
   }

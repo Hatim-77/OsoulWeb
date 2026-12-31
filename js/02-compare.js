@@ -155,6 +155,7 @@ function mineK(f) {
 const MSEL = new Set(), mineSel = () => [...document.querySelectorAll('input[data-msel]:checked')].map(c => c.dataset.msel);
 function mineSelSync() {
   const n = mineSel().length, all = document.getElementById('msel-all'); if (all) all.checked = !!n && n === document.querySelectorAll('input[data-msel]').length;
+  document.querySelectorAll('[data-mmerge]').forEach(b => { b.disabled = n < 2; b.querySelector('span').textContent = n > 1 ? ' (' + n + ')' : ''; });
   document.querySelectorAll('[data-mzip]').forEach(b => { b.disabled = !n; b.querySelector('span').textContent = n ? ' (' + n + ')' : ''; });
 }
 function viewMine() {
@@ -164,7 +165,7 @@ function viewMine() {
   const fil = all.length ? `<div class="vfold" id="mine-fil">` + [['all', 'الكل', all.length], ['nissan', 'نيسان', cnt.nissan], ['toyota', 'تويوتا', cnt.toyota], ['mixed', 'نيسان وتويوتا معًا', cnt.mixed], ['na', 'وصل حديثًا', all.filter(f => f.na).length]].map(([k, l, n]) => `<button type="button" class="vf${mineF === k ? ' on' : ''}" data-mf="${k}">${l}<span class="n">${n}</span></button>`).join('') + sortBtn('mine') + '</div>' : '';
   return `<h2>عروضي</h2><p class="sub">عروض الأسعار العامة التي أنشأتها.</p>
   ${delAllBtn('mine', all.length)}${fil}
-  ${list.length ? `<div class="mzbar"><label><input type="checkbox" id="msel-all"${list.every(f => MSEL.has(f.id)) ? ' checked' : ''}> تحديد الكل</label>${['pdf', 'xlsx'].map(t => { const n = list.filter(f => MSEL.has(f.id)).length; return `<button type="button" class="btn sm" data-mzip="${t}"${n ? '' : ' disabled'}>تنزيل ${t === 'pdf' ? 'PDF' : 'Excel'}<span>${n ? ' (' + n + ')' : ''}</span></button>`; }).join('')}</div>` : ''}
+  ${list.length ? `<div class="mzbar"><label><input type="checkbox" id="msel-all"${list.every(f => MSEL.has(f.id)) ? ' checked' : ''}> تحديد الكل</label>${['pdf', 'xlsx'].map(t => { const n = list.filter(f => MSEL.has(f.id)).length; return `<button type="button" class="btn sm" data-mzip="${t}"${n ? '' : ' disabled'}>تنزيل ${t === 'pdf' ? 'PDF' : 'Excel'}<span>${n ? ' (' + n + ')' : ''}</span></button>`; }).join('')}<button type="button" class="btn sm" data-mmerge="1"${list.filter(f => MSEL.has(f.id)).length > 1 ? '' : ' disabled'}>دمج في عرض واحد<span>${list.filter(f => MSEL.has(f.id)).length > 1 ? ' (' + list.filter(f => MSEL.has(f.id)).length + ')' : ''}</span></button></div>` : ''}
   ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it"><label class="mzck"><input type="checkbox" data-msel="${f.id}"${MSEL.has(f.id) ? ' checked' : ''}> تحديد</label><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.cu && f.cu.name ? `<span class="chip">${esc(f.cu.name)}</span> ` : ''}${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm" data-mdl="${f.id}">تنزيل</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد' : 'حذف'}</button></div></div>`).join('') + '</div>' : `<p class="note">${all.length ? 'لا توجد عروض في قسم «' + QKIND[mineF] + '» بعد.' : 'لا توجد عروض بعد. أضف أول عرض لشركتك.'}</p>`}`;
 }
 /* التحميل: شعار OS باهت ونابض بدل الهياكل الرمادية */
