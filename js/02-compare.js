@@ -151,6 +151,12 @@ function mineK(f) {
   let t = 0, n = 0; (f.rows || []).slice(0, 4000).forEach(r => { const x = normAr((r || []).join(' ')); if (TOY_W.test(x)) t++; if (NIS_W.test(x)) n++; });
   const k = t && n && Math.min(t, n) / Math.max(t, n) > 0.2 ? 'mixed' : t > n ? 'toyota' : 'nissan'; mkCache.set(key, k); return k;
 }
+/* العروض المحددة للتنزيل: المعروض منها فقط، فلا ينزل ما أخفاه القسم المختار */
+const MSEL = new Set(), mineSel = () => [...document.querySelectorAll('input[data-msel]:checked')].map(c => c.dataset.msel);
+function mineSelSync() {
+  const n = mineSel().length, all = document.getElementById('msel-all'); if (all) all.checked = !!n && n === document.querySelectorAll('input[data-msel]').length;
+  document.querySelectorAll('[data-mzip]').forEach(b => { b.disabled = !n; b.querySelector('span').textContent = n ? ' (' + n + ')' : ''; });
+}
 function viewMine() {
   saved.forEach(f => { if (f.mine && f.na) f.name = String(f.name || '').replace(/^عرض سعر( شهر \S+)? - وصل حديثًا/, 'عرض وصل حديثًا'); }); /* المحفوظة قبل اختصار الاسم */
   const all = saved.filter(f => f.mine).sort((a, b) => (b.date || 0) - (a.date || 0)), cnt = { nissan: 0, toyota: 0, mixed: 0 }; all.forEach(f => { cnt[mineK(f)]++; });
@@ -158,7 +164,8 @@ function viewMine() {
   const fil = all.length ? `<div class="vfold" id="mine-fil">` + [['all', 'الكل', all.length], ['nissan', 'نيسان', cnt.nissan], ['toyota', 'تويوتا', cnt.toyota], ['mixed', 'نيسان وتويوتا معًا', cnt.mixed], ['na', 'وصل حديثًا', all.filter(f => f.na).length]].map(([k, l, n]) => `<button type="button" class="vf${mineF === k ? ' on' : ''}" data-mf="${k}">${l}<span class="n">${n}</span></button>`).join('') + sortBtn('mine') + '</div>' : '';
   return `<h2>عروضي</h2><p class="sub">عروض الأسعار العامة التي أنشأتها.</p>
   ${delAllBtn('mine', all.length)}${fil}
-  ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it"><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.cu && f.cu.name ? `<span class="chip">${esc(f.cu.name)}</span> ` : ''}${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm" data-mdl="${f.id}">تنزيل</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد' : 'حذف'}</button></div></div>`).join('') + '</div>' : `<p class="note">${all.length ? 'لا توجد عروض في قسم «' + QKIND[mineF] + '» بعد.' : 'لا توجد عروض بعد. أضف أول عرض لشركتك.'}</p>`}`;
+  ${list.length ? `<div class="mzbar"><label><input type="checkbox" id="msel-all"${list.every(f => MSEL.has(f.id)) ? ' checked' : ''}> تحديد الكل</label>${['pdf', 'xlsx'].map(t => { const n = list.filter(f => MSEL.has(f.id)).length; return `<button type="button" class="btn sm" data-mzip="${t}"${n ? '' : ' disabled'}>تنزيل ${t === 'pdf' ? 'PDF' : 'Excel'}<span>${n ? ' (' + n + ')' : ''}</span></button>`; }).join('')}</div>` : ''}
+  ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it"><label class="mzck"><input type="checkbox" data-msel="${f.id}"${MSEL.has(f.id) ? ' checked' : ''}> تحديد</label><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.cu && f.cu.name ? `<span class="chip">${esc(f.cu.name)}</span> ` : ''}${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm" data-mdl="${f.id}">تنزيل</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد' : 'حذف'}</button></div></div>`).join('') + '</div>' : `<p class="note">${all.length ? 'لا توجد عروض في قسم «' + QKIND[mineF] + '» بعد.' : 'لا توجد عروض بعد. أضف أول عرض لشركتك.'}</p>`}`;
 }
 /* التحميل: شعار OS باهت ونابض بدل الهياكل الرمادية */
 const OSM = '<svg viewBox="18 38 124 84" aria-hidden="true"><circle class="lo" cx="60" cy="80" r="24" fill="none" stroke="currentColor" stroke-width="11" pathLength="1"/><path class="ls" d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#d63a33" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>';
@@ -442,7 +449,9 @@ async function fileToRows(file) {
     } else if (/\.(xlsx|xls|xlsm)$/i.test(nm)) {
       if (typeof XLSX === 'undefined') { toast('تعذر تحميل مكتبة Excel. احفظ الملف بصيغة CSV وارفعه.'); return null; }
       const wb = XLSX.read(buf, { type: 'array' }); let best = [], bn = -1;
-      wb.SheetNames.forEach(sn => { const r = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' }).filter(r => r.some(x => String(x ?? '').trim() !== '')); if (r.length > bn) { bn = r.length; best = r; } });
+      /* السطر المدمج بعرض الجدول عنوان أو قسم أو إجمالي، وليس صنفًا */
+      wb.SheetNames.forEach(sn => { const ws = wb.Sheets[sn], rg = XLSX.utils.decode_range(ws['!ref'] || 'A1'), wide = new Set((ws['!merges'] || []).filter(m => m.s.c === rg.s.c && (m.e.c >= rg.e.c || (m.e.c === rg.e.c - 1 && m.e.c - m.s.c >= 3))).map(m => m.s.r - rg.s.r));
+        const r = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' }).filter((r, i) => !wide.has(i) && r.some(x => String(x ?? '').trim() !== '')); if (r.length > bn) { bn = r.length; best = r; } });
       rows = best; extra = [wb.Props && wb.Props.Company, wb.Props && wb.Props.Title, ...wb.SheetNames];
     } else {
       let text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder('windows-1256').decode(buf); }

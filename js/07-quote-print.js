@@ -287,8 +287,9 @@ const qSameRows = (d, f) => { const a = (f.rows || []).slice(1).map(r => String(
 /* الرقم لا يُحجز إلا عند الحفظ. المسودة تعرض التالي المتوقع، فإذا حفظ موظف آخر بالرقم نفسه (يصل لحظيًا) أخذت الذي بعده وهي قيد التجهيز */
 const qNoShow = () => { if (page !== 'quote') return; const a = document.activeElement; if (!(a && a.closest && a.closest('input,textarea,select'))) setTimeout(render, 0); else { const f = document.querySelector('[data-qf="no"]'); if (f) f.value = Q.no; } };
 function qRenum() {
-  if (QSW || qCustMode() || qSavedRec() || !saved.some(x => x.mine && x.sig === 'quote:' + Q.no)) return;
-  Q.no = qNewNo(); qSave(); toast('صار رقم العرض ' + Q.no); qNoShow();
+  if (QSW || qCustMode() || qSavedRec()) return;
+  const n = Math.max(0, ...saved.map(qMineNo)) + 1, no = qFmt(n); if (!Q.no || +Q.no.slice(2) >= n) return; /* يطلع فقط ولا ينزل */
+  Q.no = no; Q.seq = n; qSave(); toast('صار رقم العرض ' + no); qNoShow();
 }
 /* عند أول حفظ يأخذ العرض رقمه من العدّاد المشترك، فإن سبقه حفظ في اللحظة نفسها أُعيد ترقيمه */
 function qRename(id, old, no) {
@@ -356,7 +357,7 @@ function qKeep(silent) {
   qSave(); sync(); save(); return true;
 }
 /* عنوان المستند (يصبح اسم ملف الـPDF) */
-function qDocTitle() { const d = String(Q.date || '').split('-'), dd = d.length === 3 ? d[2] + '-' + d[1] + '-' + d[0] : new Date().toLocaleDateString('en-GB').replaceAll('/', '-'); return (Q.na && !qForCust() ? 'وصل حديثًا ' + dd : qTitle() + ' ' + (Q.year || new Date().getFullYear())) + (qForCust() ? ' - ' + String(Q.cust).trim() : '') + (qKind() ? ' - ' + QKIND[qKind()] : '') + (qShownNo() ? ' - ' + qShownNo() : ''); }
+function qDocTitle() { const d = String(Q.date || '').split('-'), dd = d.length === 3 ? d[2] + '-' + d[1] + '-' + d[0] : new Date().toLocaleDateString('en-GB').replaceAll('/', '-'); return (Q.na && !qForCust() ? 'وصل حديثًا ' + dd : qTitle() + ' ' + (Q.rid && d.length === 3 ? d[0] : new Date().getFullYear())) + (qForCust() ? ' - ' + String(Q.cust).trim() : '') + (qKind() ? ' - ' + QKIND[qKind()] : '') + (qShownNo() ? ' - ' + qShownNo() : ''); }
 /* الجوال: الطباعة من داخل التطبيق المثبّت لا تعمل ولا تُنهي وضع الطباعة، فنفتح العرض في صفحة مستقلة جاهزة للحفظ */
 const qIsMobile = () => matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches;
 /* الطباعة على الجوال من داخل التطبيق نفسه: تُبنى صفحات A4 (الترويسة والتذييل في كل صفحة) داخل الصفحة الحالية ثم تُفتح نافذة الطباعة مباشرة */
@@ -576,7 +577,7 @@ document.addEventListener('click', e => {
   }
   else if (a === 'undo') { const u = qUndo.pop(); if (!u) { toast('لا يوجد ما يُتراجع عنه'); return; } Q.items = u.items; Q.no = u.no; Q.rid = u.rid; Q.date = u.date; Q.sortKey = u.sk; Q.sheets = u.sh; if (u.meta) Object.assign(Q, u.meta); Q.q = ''; qwLearn(); render(); toast('تم التراجع عن آخر إضافة أو حذف'); }
   else if (a === 'new' && !b.dataset.armed && qDirty()) { if (qKeep()) toast('حُفظ العرض ' + Q.no + ' في عروضي', 'ok'); render(); }
-  else if (a === 'new') { if (!Q.items.some(i => String(i.desc).trim()) && !qSavedRec()) { toast('أضف أصنافًا إلى العرض الحالي أولًا، ثم ابدأ عرضًا جديدًا'); return; } if (b.dataset.armed) { const ok = qKeep(true), old = Q.no; Q.items = []; Q.date = qToday(); Q.no = qNewNo(); Q.rid = ''; Q.q = ''; qCustClear(); render(); toast(ok ? 'بدأ عرض جديد وحُفظ العرض السابق ' + old + ' في عروضي' : 'بدأ عرض جديد'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى للتأكيد'; setTimeout(() => { b.dataset.armed = ''; qNewBtn(); }, 3000); } }
+  else if (a === 'new') { if (!Q.items.some(i => String(i.desc).trim()) && !qSavedRec()) { toast('أضف أصنافًا إلى العرض الحالي أولًا، ثم ابدأ عرضًا جديدًا'); return; } if (b.dataset.armed) { const ok = qKeep(true), old = Q.no; Q.items = []; Q.date = qToday(); Q.no = qNewNo(); Q.rid = ''; Q.q = ''; qMonthSync(true); qCustClear(); render(); toast(ok ? 'بدأ عرض جديد وحُفظ العرض السابق ' + old + ' في عروضي' : 'بدأ عرض جديد'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى للتأكيد'; setTimeout(() => { b.dataset.armed = ''; qNewBtn(); }, 3000); } }
 });
 
 let printing = false;
@@ -677,18 +678,59 @@ function dlOpen(kind) {
 /* تنزيل عرض محفوظ في «عروضي» دون فتحه: يُحمَّل مؤقتًا في نموذج عرض السعر، ثم يعود العرض الجاري كما كان بعد انتهاء التنزيل أو إغلاق النافذة */
 let QSW = null;
 function qSwapEnd() { if (!QSW) return; const b = QSW; QSW = null; Object.keys(Q).forEach(k => delete Q[k]); Object.assign(Q, b.q); DLS = b.dls; }
+/* يُحمَّل العرض المحفوظ مؤقتًا في نموذج عرض السعر، وqSwapEnd تُعيد العرض الجاري */
+function qSwapIn(f, items) {
+  qSwapEnd(); QSW = { q: JSON.parse(JSON.stringify(Q)), dls: DLS, busy: false }; DLS = null;
+  const own = /^quote:/.test(f.sig || '') ? f.sig.slice(6) : '', dt = new Date(f.date || Date.now()), p2 = n => String(n).padStart(2, '0');
+  Object.assign(Q, { items, no: own, rid: f.id, np: false, month: f.mo !== undefined ? f.mo : Q.month, kind: f.qk || '', na: !!f.na, split: !!f.split, flat: !!f.flat, ...qCustOf(f.cu || {}), nq: qSavedNq(f), mode: f.cu ? 'cust' : 'gen', gen: !f.cu, q: '', date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) });
+  qSortItems(QSW.q.sortKey || 'in-asc');
+}
 function mineDl(id) {
+  if (QSW && QSW.busy) return toast('انتظر حتى يكتمل التنزيل');
   const f = saved.find(x => x.id === id); if (!f) return;
   const items = qItemsOf(f);
   if (!items.length) { toast('لا توجد أصناف في هذا العرض'); return; }
   if (f.pn) { if (f.pn === qMe()) qClaim(f.id); toast('لم يصل رقم هذا العرض بعد. تأكد من الاتصال وأعد المحاولة.'); return; }
-  qSwapEnd(); QSW = { q: JSON.parse(JSON.stringify(Q)), dls: DLS, busy: false }; DLS = null;
-  const own = /^quote:/.test(f.sig || '') ? f.sig.slice(6) : '', dt = new Date(f.date || Date.now()), p2 = n => String(n).padStart(2, '0');
-  Object.assign(Q, { items, no: own || Q.no, kind: f.qk || '', na: !!f.na, split: !!f.split, flat: !!f.flat, ...qCustOf(f.cu || {}), nq: qSavedNq(f), mode: f.cu ? 'cust' : 'gen', gen: !f.cu, q: '', date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) });
-  qSortItems(QSW.q.sortKey || 'in-asc');
+  qSwapIn(f, items);
   dlOpen('q'); const d = document.getElementById('dl-d');
   if (d && d.open) d.addEventListener('close', () => { if (QSW && !QSW.busy) qSwapEnd(); }, { once: true }); else qSwapEnd();
 }
+/* تنزيل عدة عروض من «عروضي» دفعة واحدة: عرض واحد ينزل ملفًا، وأكثر من واحد في ملف مضغوط */
+async function mineZip(ids, type) {
+  if (QSW && QSW.busy) return toast('انتظر حتى يكتمل التنزيل');
+  if (ids.length > 1 && !window.JSZip) { toast('تعذر تجهيز الملف المضغوط، أعد المحاولة'); return; }
+  const d = document.createElement('dialog'), files = [], used = new Set(), done_ids = []; let stop = false, skip = 0;
+  d.id = 'mz-d'; d.innerHTML = '<div class="b"><b id="mz-t" role="status"></b><button type="button" class="btn" id="mz-x">إيقاف</button></div>';
+  let done = false; d.addEventListener('cancel', e => e.preventDefault()); d.addEventListener('close', () => { if (!done) d.showModal(); }); document.body.appendChild(d); d.showModal(); d.querySelector('#mz-x').onclick = e => { stop = true; e.target.disabled = true; e.target.textContent = 'جارٍ الإيقاف'; };
+  const keep = (blob, name) => { let nm = name, n = 1; while (used.has(nm)) nm = name.replace(/(\.[^.]+)$/, ' (' + (++n) + ')$1'); used.add(nm); files.push([nm, blob]); };
+  try {
+    for (let i = 0; i < ids.length && !stop; i++) {
+      d.querySelector('#mz-t').textContent = 'جارٍ تجهيز ' + (i + 1) + ' من ' + ids.length;
+      const f = saved.find(x => x.id === ids[i]), items = f ? qItemsOf(f) : [];
+      /* بلا أصناف أو بلا رقم بعد: لا يُصدَّر */
+      if (!items.length || f.pn) { if (f && f.pn === qMe()) qClaim(f.id); skip++; continue; }
+      qSwapIn(f, items); QSW.busy = true;
+      const had = files.length;
+      try { if (type === 'pdf') { const r = await qPdfFile(''); keep(r.blob, r.name); } else await qXlsx(keep); if (files.length > had) done_ids.push(ids[i]); else skip++; }
+      catch (e) { skip++; } finally { qSwapEnd(); }
+    }
+    if (stop) return;
+    if (!files.length) { toast('تعذر تجهيز الملفات. تأكد من الاتصال وأعد المحاولة.'); return; }
+    if (files.length === 1 && ids.length === 1) await appDl(files[0][1], files[0][0]);
+    else {
+      d.querySelector('#mz-t').textContent = 'جارٍ ضغط الملفات';
+      const zip = new JSZip(); files.forEach(([n, b]) => zip.file(n, b));
+      await appDl(await zip.generateAsync({ type: 'blob' }), 'عروض-الأسعار-' + qToday() + '.zip');
+    }
+    done_ids.forEach(id => MSEL.delete(id)); if (page === 'mine') render(); /* ما لم يُنزَّل يبقى محدَّدًا */
+    if (skip) toast('لم يُنزَّل ' + skip + ' من العروض', 'er');
+  } catch (e) { toast('تعذر تجهيز الملف المضغوط'); } finally { done = true; d.close(); d.remove(); }
+}
+document.addEventListener('change', e => {
+  const t = e.target; if (t.dataset.msel) { t.checked ? MSEL.add(t.dataset.msel) : MSEL.delete(t.dataset.msel); mineSelSync(); }
+  else if (t.id === 'msel-all') { document.querySelectorAll('input[data-msel]').forEach(c => { c.checked = t.checked; t.checked ? MSEL.add(c.dataset.msel) : MSEL.delete(c.dataset.msel); }); mineSelSync(); }
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-mzip]'); if (b) { const ids = mineSel(); if (ids.length) mineZip(ids, b.dataset.mzip); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-mdl]'); if (b) mineDl(b.dataset.mdl); });
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return; const d = document.getElementById('dl-d'); if (!d || !d.contains(t)) return;
@@ -723,7 +765,7 @@ async function qHdrImg() {
   } catch (e) { return null; }
   finally { if (host) host.remove(); if (st) st.remove(); document.body.classList.remove('pq'); }
 }
-async function qXlsx() {
+async function qXlsx(out) {
   const noQ = qNoQty(), np = !!Q.np; /* السعر المُزال من الورقة لا يُكتب في الملف أيضًا */
   /* أعمدة ما بعد الاسم: الكمية ثم السعر ثم المجموع، بحسب ما أُزيل */
   const vc = (q, p, t) => [...(noQ ? [] : [q]), ...(np ? [] : [p, ...(noQ ? [] : t)])]; /* بلا كمية: لا عمود مجموع، فالسعر يكفي */
@@ -788,11 +830,11 @@ async function qXlsx() {
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, 'عرض السعر');
   const nm = String(qDocTitle()).replace(/[\\/:*?"<>|]/g, '-') + (DLS && DLS.size === 1 ? ' - ' + dlName([...DLS][0]) : '');
   const cw = ws['!cols'].map(c => Math.round(c.wch * 7 + 5));
-  qXlsxSave(wb, nm + '.xlsx', cw, HD, hdH, hdrRow + 1);
+  await qXlsxSave(wb, nm + '.xlsx', cw, HD, hdH, hdrRow + 1, out);
 }
 /* الشعارات: مكتبة Excel لا تدعم الصور، فتُضاف إلى الملف الناتج (ملف مضغوط) بعد إنشائه */
-async function qXlsxSave(wb, fname, cw, HD, hdH, frz) {
-  const save = blob => appDl(blob, fname);
+async function qXlsxSave(wb, fname, cw, HD, hdH, frz, out) {
+  const save = blob => (out || appDl)(blob, fname);
   let buf; try { buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }); } catch (e) { toast('تعذر إنشاء الملف.'); return; }
   const plain = () => save(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   if (!window.JSZip) { plain(); return; }
@@ -834,3 +876,9 @@ async function qXlsxSave(wb, fname, cw, HD, hdH, frz) {
     save(await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   } catch (e) { plain(); }
 }
+/* ارتفاع الشريط العلوي الثابت (يتغيّر بالمقاس والواجهة)، لتثبت تحته عناوين جدول العرض */
+addEventListener('load', () => {
+  const bars = [...document.querySelectorAll('.side, .mbar')];
+  const set = () => { const b = bars.find(e => e.offsetWidth >= innerWidth * .9 && /sticky|fixed/.test(getComputedStyle(e).position)); document.documentElement.style.setProperty('--topbar', (b ? b.offsetHeight : 0) + 'px'); };
+  const o = new ResizeObserver(set); bars.forEach(e => o.observe(e)); addEventListener('resize', set); set();
+});

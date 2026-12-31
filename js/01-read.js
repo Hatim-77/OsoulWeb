@@ -162,6 +162,8 @@ function guessMap0(rows) {
     const map = blankMap(), used = new Set();
     rows[r].forEach((h, c) => { const t = normAr(h); if (!t) return; for (const k of ['no', 'price', 'brand', 'desc']) { if (map[k] < 0 && PAT[k].test(t) && !used.has(c)) { map[k] = c; used.add(c); break; } } });
     if (map.price >= 0 && (map.desc >= 0 || map.no >= 0)) return { hdr: r, map };
+    /* ملف بلا عمود سعر (أسعاره مُزالة): رأسه معروف كله، فلا تُؤخذ الكمية على أنها سعر */
+    if (map.price < 0 && map.no >= 0 && map.desc >= 0 && rows[r].every((h, c) => !normAr(h) || used.has(c) || /كمي|عدد|qty|quantity/i.test(normAr(h)))) return { hdr: r, map };
   }
   const sample = rows.slice(0, 25), n = Math.max(0, ...sample.map(r => r.length)), map = blankMap();
   const stat = c => { const v = sample.map(r => r[c]).filter(x => String(x ?? '').trim() !== ''); return { num: v.filter(x => !isNaN(toNum(x)) && /\d/.test(String(x))).length / (v.length || 1), len: v.reduce((a, x) => a + String(x).length, 0) / (v.length || 1) }; };
@@ -219,17 +221,49 @@ function linesFromItems(items) {
 }
 const NUMCELL = /^[\d٠-٩][\d٠-٩.,٫٬\s]*(?:ر\.?س|ريال|sar|sr)?$/i;
 const CODECELL = /^(?:[A-Za-z]{2,5}\s)?[A-Za-z0-9][A-Za-z0-9\-_\/\.]{3,}(?:\s[A-Za-z0-9]{1,8})?$/;
+/* جدول فيه كمية وسعر ومجموع (ورقة عرضنا أو عرض مورد بكميات): تُعرف الثلاثة بأن الكمية × السعر = المجموع في أغلب الأسطر، فلا يُقرأ المجموع سعرًا ولا تضيع الكمية */
+function qtyLines(lines, qx) {
+  const hit = new Map(); let cand = 0, many = false;
+  const rtl = lines.filter(l => l.some(c => /[\u0600-\u06FF]/.test(c.t))).length > lines.length / 2;
+  for (const l of lines) {
+    const ns = l.filter(c => NUMCELL.test(c.t.trim())).map(c => ({ cell: c, v: toNum(c.t) })).filter(x => x.v > 0);
+    if (ns.length < 2 || !l.some(c => /\d/.test(c.t) && /[A-Za-z]|\d-/.test(c.t))) continue;
+    cand++;
+    let f = null;
+    for (const t of ns) for (const a of ns) for (const b of ns) if (!f && t !== a && t !== b && a !== b && Math.abs(a.v * b.v - t.v) < 0.011 && t.v >= a.v && t.v >= b.v) f = [a, b, t];
+    if (!f) continue;
+    let [a, b, t] = f;
+    /* أيهما الكمية: الأقرب لعنوانها، وإلا فالعدد الصحيح، وإلا فترتيب العمود (في الجدول العربي الكمية يمين السعر) */
+    const swap = qx !== null ? Math.abs(b.cell.c - qx) < Math.abs(a.cell.c - qx) : Number.isInteger(a.v) !== Number.isInteger(b.v) ? Number.isInteger(b.v) : (b.cell.c > a.cell.c) === rtl;
+    if (swap) [a, b] = [b, a];
+    if (a.v > 1 && b.v > 1) many = true;
+    hit.set(l, { q: a.cell, p: b.cell, t: t.cell, n: a.v });
+  }
+  if (!(many && hit.size >= 2 && hit.size >= cand * 0.8)) return null;
+  const mid = k => { const v = [...hit.values()].map(x => x[k].c).sort((a, b) => a - b); return v[v.length >> 1]; };
+  hit.qx = mid('q'); hit.tx = mid('t'); return hit; /* موضع عمودي الكمية والمجموع لبقية الأسطر */
+}
 function rowsFromCells(lines) {
   const out = [['رقم القطعة', 'الوصف', 'الماركة', 'السعر']];
   let hx = null, hsig = '', hasBrand = false;
   /* عنوان عمود السعر خلية قصيرة (السعر / Price)؛ وعنوان الصفحة «عرض سعر شهر ...» ليس عنوان عمود */
   const isPH = t => { const n = normAr(t); return PAT.price.test(n) && !NUMCELL.test(t) && n.length <= 16 && !/^عرض|quotation|^شهر/.test(n); };
   for (const l of lines) { const h = l.find(c => isPH(c.t)); if (h) { hx = h.c; hsig = l.map(c => normAr(c.t)).filter(Boolean).sort().join('|'); hasBrand = l.some(c => PAT.brand.test(normAr(c.t))); break; } }
+  const qh = lines.flat().find(c => /^(ال)?(كميه|عدد)( |$)|^(qty|quantity)$/.test(normAr(c.t).trim()));
+  const tri = qtyLines(lines, qh ? qh.c : null); if (tri) out[0].push('الكمية');
   lines.forEach(line => {
-    let cells = line.map(c => ({ t: c.t.trim(), c: c.c })).filter(c => c.t); if (cells.length < 2) return;
+    let q = tri && tri.get(line), qty = q ? q.n : 1, drop = q ? [q.q, q.t] : [];
+    if (tri && !q) {
+      /* سطر خارج القاعدة (خصم، بلا سعر، بلا رقم) يبقى صنفًا بكميته؛ وسطور المجموع والضريبة والتذييل تُترك */
+      if (/مجموع|اجمالي|ضريب|total|vat|هاتف|جوال/i.test(normAr(line.map(c => c.t).join(' ')))) return;
+      const at = x => line.filter(c => NUMCELL.test(c.t.trim()) && Math.abs(c.c - x) <= 25).sort((a, b) => Math.abs(a.c - x) - Math.abs(b.c - x))[0];
+      const qc = at(tri.qx), tc = at(tri.tx); if (qc && toNum(qc.t) > 0) { qty = toNum(qc.t); drop.push(qc); } if (tc && tc !== qc) drop.push(tc);
+    }
+    let cells = line.filter(c => !drop.includes(c)).map(c => ({ t: c.t.trim(), c: c.c, p: !!q && c === q.p })).filter(c => c.t); if (cells.length < 2) return;
     let nums = cells.map((c, i) => [c, i]).filter(([c]) => NUMCELL.test(c.t));
     let pick = nums.length ? nums[nums.length - 1] : null;
-    if (hx !== null) {
+    if (q) pick = [cells.find(c => c.p), cells.findIndex(c => c.p)];
+    else if (hx !== null) {
       const near = nums.map(n => [n, Math.abs(n[0].c - hx)]).sort((a, b) => a[1] - b[1])[0];
       if (near && near[1] <= 60) pick = near[0];
       else {
@@ -242,13 +276,13 @@ function rowsFromCells(lines) {
           if (m) { const isFirst = /^\d/.test(cand[0].t), num = isFirst ? m[1] : m[2], rest = isFirst ? m[2] : m[1];
             if (ok(num)) { cells = cells.slice(); cells[cand[1]] = { t: rest.trim(), c: cand[0].c }; cells.push({ t: num, c: hx }); pick = [cells[cells.length - 1], cells.length - 1]; } }
         }
-        if (!pick) return;
+        if (!pick && !(tri && cells.some(c => CODECELL.test(c.t) && /\d/.test(c.t)))) return;
       }
     }
-    if (!pick) return;
+    if (!pick && !tri) return;
     nums = cells.map((c, i) => [c, i]).filter(([c]) => NUMCELL.test(c.t));
-    const price = pick[0].t, lastI = cells.length - 1;
-    let rc = cells.filter((c, i) => i !== pick[1] && !(/^\d{1,2}$/.test(c.t) || (/^\d{1,5}$/.test(c.t) && (i === 0 || i === lastI) && nums.length > 1)));
+    const price = pick ? pick[0].t : '', lastI = cells.length - 1;
+    let rc = cells.filter((c, i) => (!pick || i !== pick[1]) && !(/^\d{1,2}$/.test(c.t) || (/^\d{1,5}$/.test(c.t) && (i === 0 || i === lastI) && nums.length > 1)));
     let no = ''; const ni = rc.findIndex(c => CODECELL.test(c.t) && /\d/.test(c.t)); if (ni >= 0) { no = rc[ni].t; rc.splice(ni, 1); const pm = no.match(/^[A-Za-z]{2,5}\s+(\S*\d\S*-\S+)$/); if (pm && pm[1].length >= 6) no = pm[1]; }
     if (!no && rc.length) {
       const li = rc.reduce((m, c, i) => c.t.length > rc[m].t.length ? i : m, 0), m = rc[li].t.match(/^([A-Za-z0-9]*\d[A-Za-z0-9]*(?:[-\/_.][A-Za-z0-9]+)+)\s+(\S.*)$/);
@@ -263,7 +297,7 @@ function rowsFromCells(lines) {
     }
     if (rc.length > 1) rc.sort((a, b) => b.c - a.c);
     const desc = rc.map(c => c.t).join(' ') || no;
-    out.push([no, desc, brand, price]);
+    out.push(tri ? [no, desc, brand, price, qty] : [no, desc, brand, price]);
   });
   if (out.length < 2) return rowsNoPrice(lines);
   out.sig = hsig; return out;

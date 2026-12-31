@@ -23,7 +23,14 @@ function qSwitch(v) {
 }
 const QMON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 if (Q.month === undefined) Q.month = String(new Date().getMonth());
-if (!Q.year) Q.year = new Date().getFullYear();
+/* «شهر العرض» يتبع التقويم فيتغيّر من نفسه أول الشهر، و«بدون شهر» يبقى. العرض المحفوظ المفتوح يحتفظ بشهره */
+function qMonthSync(force) {
+  const d = new Date(), k = d.getFullYear() + '-' + d.getMonth();
+  if (!force && (Q.moAt === k || QSW || Q.rid)) return;
+  /* أول تشغيل: من اختار الشهر القادم مقدمًا يبقى اختياره */
+  if (Q.month !== '' && !(!force && !Q.moAt && Q.month === String((d.getMonth() + 1) % 12))) Q.month = String(d.getMonth());
+  Q.moAt = k; qSave();
+}
 /* عرض مخصص لعميل: العنوان «عرض سعر» فقط، دون «شهر…» ودون «وصل حديثًا» */
 /* وضع «إنشاء عرض لعميل» منفصل عن العرض العام: لا يُعدّ العرض خاصًا بعميل إلا في هذا الوضع */
 const qCustMode = () => Q.mode === 'cust';
@@ -31,9 +38,9 @@ const QM_IC = { gen: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>', cust
 const qModeSw = () => `<div class="qmode" role="group" aria-label="نوع العرض">${[['gen', 'عرض عام'], ['cust', 'إنشاء عرض لعميل']].map(([k, l]) => `<button type="button" data-qact="qmode" data-v="${k}" class="${(Q.mode === 'cust' ? 'cust' : 'gen') === k ? 'on' : ''}"><span class="qm-i"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QM_IC[k]}</svg></span><b>${l}</b><span class="qm-p" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>`).join('')}</div>`;
 const qForCust = () => qCustMode() && !!String(Q.cust || '').trim();
 /* عرض «وصل حديثًا» عنوانه اسمه وحده، بلا «سعر شهر…» */
-const qTitle = () => Q.na && !qForCust() ? 'عرض وصل حديثًا' : 'عرض سعر' + (!qCustMode() && Q.month !== '' ? ' شهر ' + QMON[+Q.month] : '');
+const qTitle = () => (qMonthSync(), Q.na && !qForCust() ? 'عرض وصل حديثًا' : 'عرض سعر' + (!qCustMode() && Q.month !== '' ? ' شهر ' + QMON[+Q.month] : ''));
 if (!Q.co) Q.co = { phone: '', addr: '', email: '', vat: '', cr: '' };
-const qSave = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(QKEY, JSON.stringify(Object.assign({}, Q, { q: '' }))); } catch (e) { } }, 300); }; })();
+const qSave = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(QKEY, JSON.stringify(Object.assign({}, QSW ? QSW.q : Q, { q: '' }))); } catch (e) { } }, 300); }; })();
 const qNum = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /* تسمية العرض في قائمة «عروضي»: رقم العرض أولًا ثم نوعه (وصل حديثًا أو عرض شهر كذا) */
 const qMineNo = f => +((/^quote:Q-(\d+)$/.exec(f.sig || '') || [])[1]) || 0;
@@ -242,6 +249,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-qmore]')) 
 const QV_PAGES = [['quote', 'إنشاء عرض سعر'], ['asas-offer', 'عروض العملاء'], ['asas-book', 'حجز بضاعة'], ['asas-arch', 'أرشيف الإلغاء']], qvOn = p => QV_PAGES.some(x => x[0] === p);
 const qvSw = cur => `<div class="cp-vw stk-bf" role="group" aria-label="القسم" style="margin:0 0 12px">${QV_PAGES.map(x => `<button type="button" data-page="${x[0]}" class="${cur === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;
 function viewQuote() {
+  qMonthSync();
   const mine = saved.filter(f => f.mine && !!f.cu === qCustMode()).sort((x, y) => qMineNo(y) - qMineNo(x) || (y.date || 0) - (x.date || 0)), fld = (k, l, ex = '') => `<label class="qf1"><span>${l}</span><input data-qf="${k}" value="${esc(Q[k] === 0 ? '' : Q[k])}" ${ex}></label>`, co = (k, l) => `<label class="qf1"><span>${l}</span><input data-qco="${k}" value="${esc(Q.co[k])}"></label>`;
   const cu = qCustMode();
   return `<div id="qwrap">${asStaleBar()}${asasExec() ? qvSw('quote') : ''}${asasLook() ? qModeSw() : ''}<h2>${cu ? 'إنشاء عرض لعميل' : 'إنشاء عرض سعر'}</h2>${cu ? '' : '<p class="sub">أنشئ عروض الأسعار لعملائك.</p>'}
@@ -326,12 +334,13 @@ async function qImport(list) {
     if (r.items) ai += r.items.length;
   }
   if (!req.length) { qUnsnap(); return 0; }
-  Q.sheets = (Q.sheets || []).concat(sheets);
+  const mine = async () => { while (QSW) await new Promise(r => setTimeout(r, 200)); }; /* لا تُضاف أصناف وعرض محفوظ محمّل مؤقتًا للتنزيل */
+  await mine(); Q.sheets = (Q.sheets || []).concat(sheets);
   /* يُطابق المقروء بأصنافنا ومخزوننا ثم تُراجع المطابقة قبل الإضافة. وفي العرض العام يبقى ما له اسم وسعر كما هو في الملف */
   const full = l => !cu && l.price > 0 && l.desc && l.desc !== l.no;
   if (req.length && !req.every(full)) { qUnsnap(); for (let i = 0; i < req.length; i++) { if (full(req[i])) { req[i].found = []; req[i].done = true; } else qwMatch(req[i]); if (i % 15 === 14) await new Promise(r => setTimeout(r)); } if (page === 'quote') await qwReview(req); return req.length; }
   /* العرض العام: المكرر حرفيًا سطر واحد، وكمياته تُجمع إن كانت الكمية ظاهرة */
-  const { gone, dup } = qPut(qwMerge(req).map(l => { n++; if (!(l.price > 0)) q0++; return { id: uid(), on: true, no: l.no, desc: l.desc, brand: l.brand, qty: l.qty, price: l.price }; }));
+  await mine(); const { gone, dup } = qPut(qwMerge(req).map(l => { n++; if (!(l.price > 0)) q0++; return { id: uid(), on: true, no: l.no, desc: l.desc, brand: l.brand, qty: l.qty, price: l.price }; }));
   n -= dup; if (!n && !dup && !gone) qUnsnap();
   if (!Q.no) Q.no = qNewNo();
   toast(n || dup ? (ai ? 'قرأ بصير ' + ai + ' صنفًا، راجعها قبل الاعتماد. ' : '') + (n ? 'أُضيف ' + n + ' صنف إلى العرض' : 'لا صنف جديدًا') + (dup ? '، وجُمعت كمية ' + dup : '') + (q0 ? '، منها ' + q0 + ' بلا سعر' : '') + (gone ? '. ' + qGone(gone) : '') + '. للتراجع اضغط «تراجع»' + (qWarn() ? '. ' + qWarn() : '') : 'لم أجد أصنافاً في الملف');
