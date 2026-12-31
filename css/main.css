@@ -67,7 +67,11 @@ td.p.has{cursor:pointer}
 .qco{margin:6px 0 12px}.qco summary{cursor:pointer;color:var(--ink2)}
 #qdb{position:fixed;z-index:80;max-height:320px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.55);padding:4px}#qdb[hidden]{display:none}.qda{flex:none;font-size:12.5px;color:var(--good,#3fb27f)}.qda.no{color:var(--ink2)}.qdbr{display:flex;align-items:baseline;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;line-height:1.5}.qdbr.on{background:var(--panel2)}@media (hover:hover){.qdbr:hover{background:var(--panel2)}}.qdn{flex:0 0 auto;color:var(--ink2);font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}.qdd{flex:1 1 auto;min-width:0}.qdp{flex:0 0 auto;color:var(--accent)}@media(max-width:760px){.qdbr{flex-wrap:wrap;gap:2px 10px}.qdd{flex-basis:100%;order:3}}
 @media print{#qdb{display:none!important}}
-.qtw{max-height:420px;overflow:auto}
+.tw.qtw{max-height:none}
+/* بلا شريط داخلي: العناوين تثبت تحت الشريط العلوي، والأعمدة تضيق حتى لا يختفي السعر والحذف على الشاشة المكبّرة */
+@media(min-width:761px){.tw.qtw{overflow:visible}#qwrap{overflow-x:clip!important;overflow-y:visible!important}html #q-list .qed thead th{position:sticky;top:calc(var(--topbar,0px) / var(--ui-zoom,1))}}
+@media(min-width:761px) and (max-width:1200px){html .qed tbody td:nth-child(2){min-width:132px}html .qed textarea{min-width:96px}html .qed input.sm{min-width:0;width:74px}html .qed td,html .qed th{padding-inline:3px}}
+@media(min-width:761px) and (max-width:1000px){html .qed input.sm{width:66px}html .qed td .qno{width:170px;flex-wrap:wrap;row-gap:2px}html .qed td .qno input[data-qi=no]{flex:1 0 100%;width:100%}html .qed input,html .qed textarea{font-size:13px}}@media(min-width:761px){html .qed input,html .qed textarea{scroll-margin-top:calc(var(--topbar,0px) + 60px)}}
 .qtw[hidden],.qpaper[hidden]{display:none}.qfrow{display:flex;align-items:stretch;gap:8px;margin:10px 0 6px}.qfrow .qfold{flex:1;width:auto;margin:0}.qsort{width:46px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;opacity:.85}@media (hover:hover){.qsort:hover{opacity:1;border-color:#e03b3b}}.qsw{position:relative;display:flex}.qsw .qsort{height:100%}.qmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:230px;background:#16181d;border:1px solid #2a2d34;border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}.qmenu[hidden]{display:none}.qmenu button{display:block;width:100%;text-align:right;background:none;border:0;color:#e8e8ea;font:inherit;font-size:14px;padding:10px 12px;border-radius:8px;cursor:pointer}.qmenu button:focus-visible{background:#262932;outline:0}@media (hover:hover){.qmenu button:hover{background:#262932;outline:0}}.qmenu button.on{color:#ff6b6b;font-weight:700}
 .qfold{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:11px 14px;background:var(--panel,#1a1b1c);border:1px solid var(--line,#2c2d2f);border-radius:10px;color:inherit;font:inherit;cursor:pointer;text-align:right}
 .qfold b{font-size:15px;flex:1}.qfold .qcnt{font-size:13px;opacity:.7}.qfold .qar{transition:transform .2s}.qfold.shut .qar{transform:rotate(90deg)}@media (hover:hover){.qfold:hover{border-color:#e03b3b}}
@@ -239,6 +243,8 @@ dialog .f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8p
 .h-n{font-weight:700;font-size:16.5px;overflow-wrap:anywhere}
 .h-m{font-size:13px;color:var(--ink2)}
 .h-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.mzbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.mzbar label,.mzck{display:inline-flex;gap:8px;align-items:center;cursor:pointer;min-height:32px}.mzbar input,.mzck input{width:18px;height:18px;margin:0;accent-color:#c52b22}
+#mz-d{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:22px 28px}#mz-d::backdrop{background:rgba(0,0,0,.55)}#mz-d .b{display:flex;flex-direction:column;gap:14px;align-items:center;min-width:220px}
 @media (max-width:820px){
   .shell{grid-template-columns:minmax(0,1fr)}
   .side{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-inline-end:0;border-bottom:1px solid var(--line);flex-wrap:wrap}
