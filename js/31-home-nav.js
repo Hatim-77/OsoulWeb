@@ -97,8 +97,11 @@
   function fitLast() { if (CHIP.busy) return; const g = Q('#hub .hb-g'); if (!g) return; const ts = [...g.querySelectorAll('.hb-t:not(.acc)')]; ts.forEach(t => t.classList.remove('hb-last')); if (ts.length < 2) return; const t0 = ts[0].offsetTop; let cols = 0; ts.forEach(t => { if (t.offsetTop === t0) cols++; }); if (cols > 1 && ts.length % cols === 1) ts[ts.length - 1].classList.add('hb-last'); }
   tickV(fitLast, 300); addEventListener('resize', fitLast);
   tickV(chipSync, 350);
+  /* الطبقة تبدأ بحجم المربع ثم تكبر، فيبقى ما حولها مكشوفًا: نوقف أي ضغطة من المستخدم ما دام الانتقال قائمًا */
+  addEventListener('click', ev => { if (ev.isTrusted && Q('#nxfl')) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   function go(btn, tile) {
-    if (!btn) return; const name = labelOf(btn), ic = btn.querySelector('svg'), icon = ic ? ic.outerHTML : '';
+    /* انتقال قائم: لا يبدأ غيره، والطبقة تحجب اللمس عمّا خلفها */
+    if (!btn || Q('#nxfl')) return; const name = labelOf(btn), ic = btn.querySelector('svg'), icon = ic ? ic.outerHTML : '';
     /* الأزرار تُعاد رسمها بعد وصول البيانات، فالزر المحفوظ قد يكون قد انفصل: نبحث عن زر القسم نفسه الحاضر الآن، وإلا ضغطنا زرًا ميتًا وبقينا في المقارنة */
     const open = () => { try { let b = btn; if (!b.isConnected) { const f = live().find(x => labelOf(x) === name); if (f) b = f; } b.click(); } catch (_) { } };
     const h = Q('#hub');
@@ -111,6 +114,8 @@
     fl.style.setProperty('--ac', ac); fl.style.setProperty('--fg', fg);
     fl.innerHTML = '<div class="fx"><span class="fi">' + icon + '</span><b>' + esc(name) + '</b></div>';
     document.body.appendChild(fl);
+    /* احتياط: لو تعطلت الحركة لا تبقى الطبقة تحجب الشاشة */
+    setTimeout(() => { if (fl.isConnected) { fl.remove(); CHIP.busy = false; } }, 3000);
     const from = 'inset(' + r.top + 'px ' + (W - r.right) + 'px ' + (H - r.bottom) + 'px ' + r.left + 'px round 24px 24px 24px 6px)', to = 'inset(0px 0px 0px 0px round 0px)';
     /* ينفتح القسم من موضع المربع نفسه ليغمر الشاشة: حركة بالقص فقط دون تحريك عناصر ثقيلة */
     const ex = fl.animate([{ clipPath: from }, { clipPath: to }], { duration: 560, easing: 'cubic-bezier(.7,0,.15,1)', fill: 'forwards' });

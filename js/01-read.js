@@ -319,13 +319,31 @@ const SORTS = {};
 function sortApply(key, list, opts, redraw) { SORTS[key] = { opts, redraw }; const o = sCur(key); queueMicrotask(() => document.querySelectorAll(`[data-srt="${key}"] .srt-t`).forEach(t => { t.textContent = o[1]; })); return list.slice().sort(o[2]); }
 const sCur = key => SORTS[key] && (SORTS[key].opts.find(x => x[0] === SORT[key]) || SORTS[key].opts[0]);
 const sortBtn = key => `<button type="button" class="btn sm srt" data-srt="${key}" aria-label="ترتيب" title="ترتيب"><span class="srt-t">${(sCur(key) || [0, 'ترتيب'])[1]}</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M8 4L4 8M8 4l4 4M16 4v16M16 20l-4-4M16 20l4-4"/></svg></button>`;
+/* الترتيب قائمة تنسدل من زره (لا نافذة): تُغلق باختيار، أو بضغطة خارجها، أو Esc، أو التمرير */
+let srtPop = null, srtBtn = null;
+function srtHide() { if (srtPop) srtPop.remove(); if (srtBtn) srtBtn.setAttribute('aria-expanded', 'false'); srtPop = srtBtn = null; }
+function srtShow(b) {
+  const key = b.dataset.srt, S = SORTS[key]; if (!S) return; const cur = sCur(key)[0];
+  popShow(b, 'ترتيب', S.opts.map(o => `<button type="button" role="menuitemradio" aria-checked="${o[0] === cur}" class="${o[0] === cur ? 'on' : ''}" data-srtv="${o[0]}">${o[1]}</button>`).join(''),
+    ev => { const v = ev.target.closest('[data-srtv]'); if (v) { SORT[key] = v.dataset.srtv; srtHide(); S.redraw(); } });
+}
+/* القائمة المنسدلة من زر: للترتيب ولأي زر له خيارات (data-pop ← POPS) */
+const POPS = {};
+function popShow(b, label, html, pick) {
+  const p = document.createElement('div'); p.className = 'srt-pop'; p.setAttribute('role', 'menu'); p.setAttribute('aria-label', label); p.innerHTML = html; p.onclick = pick;
+  (b.closest('dialog') || document.body).appendChild(p); srtPop = p; srtBtn = b; b.setAttribute('aria-expanded', 'true');
+  const r = b.getBoundingClientRect(), w = p.offsetWidth, below = innerHeight - r.bottom - 12, above = r.top - 12, up = p.offsetHeight > below && above > below;
+  p.style.maxHeight = Math.max(160, up ? above : below) + 'px';
+  const x = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)), y = up ? Math.max(8, r.top - p.offsetHeight - 6) : r.bottom + 6;
+  p.style.left = x + 'px'; p.style.top = y + 'px';
+  const at = p.getBoundingClientRect(); p.style.left = (x * 2 - at.left) + 'px'; p.style.top = (y * 2 - at.top) + 'px'; /* تصحيح إن كانت داخل نافذة مُزاحة */
+  const on = p.querySelector('.on') || p.querySelector('button'); if (on) on.focus({ preventScroll: true });
+}
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-srt]'); if (!b) return;
-  const key = b.dataset.srt, S = SORTS[key]; if (!S) return;
-  let d = document.getElementById('srt-d');
-  if (!d) { d = document.createElement('dialog'); d.id = 'srt-d'; d.style.width = 'min(300px,calc(100% - 48px))'; document.body.appendChild(d); }
-  const cur = sCur(key)[0];
-  d.innerHTML = `<div class="h"><b>ترتيب</b><button type="button" class="btn sm" data-srtx="1">إغلاق</button></div><div class="b srt-l">${S.opts.map(o => `<button type="button" class="btn${o[0] === cur ? ' primary' : ''}" data-srtv="${o[0]}">${o[1]}</button>`).join('')}</div>`;
-  d.onclick = ev => { const v = ev.target.closest('[data-srtv]'); if (v) { SORT[key] = v.dataset.srtv; d.close(); S.redraw(); } else if (ev.target === d || ev.target.closest('[data-srtx]')) d.close(); };
-  d.showModal();
+  const b = e.target.closest && e.target.closest('[data-srt],[data-pop]');
+  if (b) { const same = srtBtn === b; srtHide(); if (!same) (b.dataset.srt ? srtShow : POPS[b.dataset.pop])(b); return; }
+  if (srtPop && !srtPop.contains(e.target)) srtHide();
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && srtPop) { e.preventDefault(); const b = srtBtn; srtHide(); b.focus(); } }, true);
+window.addEventListener('scroll', e => { if (srtPop && e.target !== srtPop) srtHide(); }, { passive: true, capture: true });
+window.addEventListener('resize', srtHide);

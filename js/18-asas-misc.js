@@ -45,7 +45,7 @@ async function qcDetails(c) {
   } catch (e) { if (pk) pk.textContent += ' · تعذّر جلب تفاصيل البطاقة: ' + dgErr(e); }
 }
 /* المكتبات والخط يُحمَّلان عند اقتراب المؤشر من أزرار الملف، فلا ينتظرهما أول ضغط */
-['pointerover', 'pointerdown'].forEach(n => document.addEventListener(n, e => { if (e.target.closest && e.target.closest('[data-qact="wa"],[data-qact="wan"],[data-qact="dl"]')) ptLibs().catch(() => { }); }, { passive: true }));
+['pointerover', 'pointerdown'].forEach(n => document.addEventListener(n, e => { if (e.target.closest && e.target.closest('[data-qact="wa"],[data-qact="wan"],[data-qact="dl"],[data-pop="ofwa"]')) ptLibs().catch(() => { }); }, { passive: true }));
 /* ===== إرسال عرض السعر عبر واتساب: يُرفع ملف PDF ويُوضع رابطه في نص الرسالة. وإن تعذّر الرفع: ورقة واحدة تُنسخ صورةً ويلصقها الموظف بـ Ctrl+V، وأكثر من ورقة تنزل ملف PDF واحدًا يُرفق في المحادثة. الرقم من بطاقة العميل في أساس أو يُكتب يدويًا ===== */
 const QWA = { man: false, name: '', num: '', text: '', auto: '', file: null, sent: false, note: '', cands: [], tm: 0 };
 const qWaDlg = () => document.getElementById('qwa-d');
@@ -69,9 +69,9 @@ async function qWaPrep(f) { const before = QWA.job; let done; QWA.job = new Prom
 async function qWaBuild(f) {
   const live = () => QWA.file === f, step = s => { f.step = s; if (live()) qWaSync(); };
   await new Promise(r => setTimeout(r, 60)); if (!live()) return; /* لتظهر النافذة قبل بدء العمل */
-  try { const p = await qPdfFile(''); if (!live()) return; step('جارٍ الرفع…'); await qLkPut(f.link.key, p.blob); if (live()) step(''); else qLkDel([f.link.key + '.pdf']); }
+  try { const p = await qWaAs(() => qPdfFile('')); if (!live()) return; step('جارٍ الرفع…'); await qLkPut(f.link.key, p.blob); if (live()) step(''); else qLkDel([f.link.key + '.pdf']); }
   catch (e) {
-    if (!live()) return; let b = null; try { b = await qSendFile(); } catch (x) { }
+    if (!live()) return; let b = null; try { b = await qWaAs(qSendFile); } catch (x) { }
     if (!live()) return; if (!b) { toast('تعذر تجهيز العرض. تأكد من الاتصال بالإنترنت.'); qWaDlg().close(); return; }
     QWA.file = b; QWA.text = QWA.text.replace(f.link.url, '').replace(/\n{2,}/g, '\n'); QWA.auto = QWA.auto.replace(f.link.url, '').replace(/\n{2,}/g, '\n'); qWaText(); qWaDraw();
   }
@@ -80,8 +80,28 @@ async function qWaBuild(f) {
 const qWaOk = n => n.startsWith('966') ? /^9665\d{8}$/.test(n) : /^\d{11,15}$/.test(n);
 /* بطاقة أساس قد تحمل رقمين في خانة واحدة: يؤخذ أول رقم صالح */
 const qWaFirst = l => l.flatMap(v => String(v || '').split(/[\/،,;|]|\s-\s/)).map(rcWaNum).find(qWaOk) || '';
-const qWaTxt = () => { const lk = QWA.file && QWA.file.link, no = qShownNo(), co = coIsDef(CO) ? byCoName().split('  -  ')[0] : basirCtx().name; return `السلام عليكم${QWA.name ? ' ' + QWA.name : ''}\n${lk ? '' : 'مرفق لكم '}عرض السعر${no && no !== 'مسودة' ? (qNoLbl() === 'رقم الحجز' ? '، رقم الحجز ' : ' رقم ') + no : ''}${lk ? ':\n' + lk.url : '.'}\n${co}`.trim(); };
-function qWaText() { const old = QWA.auto; QWA.auto = qWaTxt(); if (QWA.text === old || !QWA.text) QWA.text = QWA.auto; const t = document.getElementById('qwa-t'); if (t) t.value = QWA.text; }
+/* رسم ورقة عرض غير المفتوح: تُبدَّل بيانات Q ثم تُعاد في اللحظة نفسها (بناء الورقة متزامن، فلا يُحفظ شيء من المبدَّل) */
+function qAsDoc(d, fn) { const keep = { ...Q }, dls = DLS; Object.assign(Q, d); DLS = null; try { return fn(); } finally { Object.keys(d).forEach(k => { if (k in keep) Q[k] = keep[k]; else delete Q[k]; }); DLS = dls; } }
+const qWaAs = fn => QWA.doc ? qAsDoc(QWA.doc, fn) : fn();
+/* إرسال عرض معتمد من «عروض العملاء»: الأصناف والأسعار تُقرأ من النظام المحاسبي نفسه */
+POPS.ofwa = b => popShow(b, 'إرسال العرض', '<button type="button" role="menuitem" data-v="cu">إرسال للعميل</button><button type="button" role="menuitem" data-v="num">إدخال رقم</button>', ev => { const v = ev.target.closest('[data-v]'); if (v) { srtHide(); ofSend(b.dataset.id, v.dataset.v === 'num'); } });
+async function ofSend(id, man) {
+  const row = OF.rows.find(r => String(r.id) === String(id)); if (!row || OF.sending) return; OF.sending = true; toast('جارٍ تحميل العرض…');
+  try {
+    const r = await cloud.http('/functions/v1/asas-docs', { method: 'POST', body: JSON.stringify({ action: 'preview', type: 'offer', id: String(id) }) }), h = r.header || {}, it = Array.isArray(r.items) ? r.items : [];
+    if (!it.length) { toast('لا توجد أصناف في هذا العرض.'); return; }
+    if (+r.itemsCount > it.length) { toast('العرض أكثر من ' + it.length + ' صنفًا، ولا يمكن إرساله من هنا بعد.'); return; } /* لا يُرسل عرض ناقص */
+    const c = h.customer || {};
+    qWaOpen(man, {
+      mode: 'cust', gen: false, cust: String(c.name || h.customerName || row.customer || ''), custId: c.id != null ? String(c.id) : '', custNo: '', cphone: '', caddr: '', cvat: '', cash: !!row.cash,
+      asasNo: String(row.no), bookNo: '', date: String(h.dateTime || row.date || '').slice(0, 10), valid: 7, year: +String(h.dateTime || row.date || '').slice(0, 4) || new Date().getFullYear(), sheets: [], vat: it.some(x => +x.taxValue > 0), disc: 0, np: false, nq: false, na: false, kind: '', split: false, flat: false,
+      items: it.map(x => { const q = +x.quantity || 0, pr = +x.price || 0; return { id: uid(), on: true, no: String(x.itemNo == null ? '' : x.itemNo), desc: String(x.itemName || ''), qty: q, price: q > 0 ? Math.round((pr * q - (+x.discount || 0)) / q * 1e4) / 1e4 : pr }; })
+    });
+  } catch (e) { toast('تعذّر تحميل العرض: ' + dgErr(e)); }
+  finally { OF.sending = false; }
+}
+const qWaTxt = () => { const lk = QWA.file && QWA.file.link, no = qShownNo(), co = coIsDef(CO) ? byCoName().split('  -  ')[0] : basirCtx().name; return `السلام عليكم${QWA.name ? ' ' + QWA.name : ''}\n${lk ? '' : 'مرفق لكم '}عرض السعر${no ? (qNoLbl() === 'رقم الحجز' ? '، رقم الحجز ' : ' رقم ') + no : ''}${lk ? ':\n' + lk.url : '.'}\n${co}`.trim(); };
+function qWaText() { const old = QWA.auto; QWA.auto = qWaAs(qWaTxt); if (QWA.text === old || !QWA.text) QWA.text = QWA.auto; const t = document.getElementById('qwa-t'); if (t) t.value = QWA.text; }
 const qWaNumHtml = () => { const n = rcWaNum(QWA.num); return QWA.note ? esc(QWA.note) : !n ? '' : qWaOk(n) ? 'يُرسل إلى: <b dir="ltr">+' + esc(n) + '</b>' : 'الرقم غير صحيح.'; };
 const qWaBtns = () => `<button type="button" class="btn primary" data-qwa="go"${qWaOk(rcWaNum(QWA.num)) && !QWA.file.step ? '' : ' disabled'}>${WA_ICO} ${QWA.file.step || 'فتح المحادثة'}</button>`;
 function qWaSync() { const d = qWaDlg(); if (!d || !QWA.file) return; d.querySelector('#qwa-n').innerHTML = qWaNumHtml(); d.querySelector('.f').innerHTML = qWaBtns(); }
@@ -103,14 +123,15 @@ async function qWaCard(id, alt) {
 }
 /* إنهاء الإرسال الحالي: ما رُفع ولم يُرسل يُحذف */
 function qWaEnd() { const f = QWA.file; if (f && f.link && !QWA.sent && !f.step) qLkDel([f.link.key + '.pdf']); QWA.file = null; QWA.tk = null; }
-function qWaOpen(man) {
-  if (!qTotals().sel.length) { toast('أضف صنفًا واحدًا على الأقل إلى العرض'); return; }
-  qWaEnd();
-  Object.assign(QWA, { man, name: man ? '' : String(Q.cust || '').trim(), num: man ? '' : qWaFirst([Q.cphone]), text: '', auto: '', file: null, sent: false, note: '', cands: [], tk: null });
-  qKeep(true); const f = QWA.file = { link: qLkNew(), step: 'جارٍ التجهيز…' }; qWaText();
+function qWaOpen(man, doc) {
+  qWaEnd(); QWA.doc = doc || null;
+  const s = qWaAs(() => ({ n: qTotals().sel.length, cust: String(Q.cust || '').trim(), phone: Q.cphone, id: Q.custId }));
+  if (!s.n) { toast('أضف صنفًا واحدًا على الأقل إلى العرض'); return; }
+  Object.assign(QWA, { man, name: man ? '' : s.cust, num: man ? '' : qWaFirst([s.phone]), text: '', auto: '', file: null, sent: false, note: '', cands: [], tk: null });
+  if (!doc) qKeep(true); const f = QWA.file = { link: qWaAs(qLkNew), step: 'جارٍ التجهيز…' }; qWaText();
   let d = qWaDlg(); if (!d) { d = document.createElement('dialog'); d.id = 'qwa-d'; document.body.appendChild(d); d.addEventListener('click', qWaClick); d.addEventListener('input', qWaInput); d.addEventListener('close', () => { if (!d.open) qWaEnd(); /* قد يصل الحدث بعد أن فُتحت من جديد */ }); }
   qWaDraw(); d.showModal(); qWaPrep(f);
-  if (!man && Q.custId && asasLook()) qWaCard(Q.custId, Q.cphone); else { const x = document.getElementById(!man && asasLook() ? 'qwa-c' : 'qwa-p'); if (x) x.focus(); }
+  if (!man && s.id && asasLook()) qWaCard(s.id, s.phone); else { const x = document.getElementById(!man && asasLook() ? 'qwa-c' : 'qwa-p'); if (x) x.focus(); }
 }
 function qWaInput(e) {
   const t = e.target;

@@ -25,7 +25,10 @@ document.addEventListener('click', e => {
   if (t.id === 'acct-in') { lgMode(false); $('#login').showModal(); $('#lg-e').focus(); }
   else if (t.id === 'acct-out') { const sd = document.getElementById('set-d'); if (sd && sd.open) sd.close(); $('#lo-t').textContent = 'هل تريد تسجيل الخروج من حسابك؟ ' + (GATED ? 'ستعود إلى شاشة الدخول، وتبقى عروضك محفوظة في حسابك.' : 'ستتوقف مزامنة عروضك حتى تسجّل الدخول من جديد.'); $('#lo').showModal(); }
   else if (t.dataset.mf) { mineF = t.dataset.mf; render(); }
-  else if (t.dataset.open) openOffer(t.dataset.open);
+  else if (t.dataset.open) { const f = page === 'mine' && saved.find(x => x.id === t.dataset.open);
+    if (f && qOwnNo(f)) { if (!(Q.no === qOwnNo(f) && Q.items.length && (Q.mode === 'cust') === !!f.cu)) qOpenOwn(f); /* المفتوح أصلًا لا يُعاد تحميله حتى لا تضيع تعديلاته */
+      page = 'quote'; try { location.hash = page; } catch (x) { } render(); window.scrollTo(0, 0); }
+    else openOffer(t.dataset.open); }
   else if (t.dataset.page) { page = t.dataset.page; try { location.hash = page; } catch (x) { } render(); window.scrollTo(0, 0); }
   else if (t.id === 'pick') { if (aiBusy) toast('جارٍ قراءة ملف، انتظر انتهاءه'); else $('#file-in').click(); }
   else if (t.id === 'pick-mine') $('#file-mine').click();

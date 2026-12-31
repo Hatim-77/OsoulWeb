@@ -26,12 +26,32 @@ function stkSyncFromAs() {
   STK.items = AS.items.map(i => ({ part_no: i.itemNo, name: i.itemName || null, cat: i.categoryName || null, grp: i.categoryName || null, qty: asAv(i) || 0, cost: i.costPrice != null && +i.costPrice > 0 ? +i.costPrice : null, batch: b }));
   stkIndex(); STK.loaded = true; STK.err = '';
 }
+/* آخر قراءة ناجحة تُحفظ في السحابة، فيبقى المخزون ظاهرًا إذا تعطّل النظام المحاسبي، بوسم واضح أنه غير متزامن */
+const AS_KEYS = ['itemNo', 'itemId', 'itemName', 'categoryName', 'unitName', 'qty', 'booked', 'inTransit', 'costPrice', 'sellingPrice', 'wholesalePrice', 'lowestPrice'];
+let asSaved = { sig: '', at: 0 };
+function asSnapPut() {
+  if (!AS.items.length || AS.trunc) return;
+  const rows = AS.items.map(i => AS_KEYS.map(k => i[k] ?? null)), sig = JSON.stringify(rows); /* أي تغير، ومنه المحجوز */
+  if (sig === asSaved.sig || Date.now() - asSaved.at < 600000) return; /* تُكتب عند تغيّرها، ولا أكثر من مرة كل 10 دقائق */
+  asSaved = { sig, at: Date.now() }; acx.put('stock:snap', { at: AS.upd, keys: AS_KEYS, rows });
+}
+async function asSnapUse(err) {
+  if (!AS.loaded) {
+    let v = null; try { v = await acx.get('stock:snap'); } catch (e) { }
+    if (!v || !Array.isArray(v.rows) || !v.rows.length) return false;
+    AS.items = v.rows.map(r => Object.fromEntries(v.keys.map((k, j) => [k, r[j]]))); AS.count = AS.items.length; AS.upd = v.at; AS.loaded = true; AS.sig = null; AS.fullAt = AS.priceAt = 0; stkSyncFromAs();
+  }
+  AS.stale = { err }; return true;
+}
+/* وسم «لا توجد مزامنة»: في المخزون وعرض السعر، لأن الكميات الظاهرة قديمة */
+const asStaleBar = () => !AS.stale ? '' : `<div class="as-stale" role="alert"><b>لا توجد مزامنة مع النظام المحاسبي</b><span>الكميات والأسعار من آخر قراءة: <bdi dir="ltr">${new Date(AS.upd).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })}</bdi></span></div>`;
 async function asWait() { for (let k = 0; k < 120 && AS.loading; k++) await new Promise(r => setTimeout(r, 500)); }
 async function asLoad(silent) {
   if (AS.loading) return; AS.loading = true; if (!silent) AS.err = '';
   const sigP = asSig(); /* البصمة تُطلب قبل القراءة: ما يتغير أثناءها يظهر في المقارنة التالية ولا يضيع */
-  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', limit: 20000 }) }); AS.items = Array.isArray(r && r.items) ? r.items : []; AS.count = (r && r.count) || AS.items.length; AS.asOf = (r && r.asOf) || ''; AS.trunc = !!(r && r.truncated); AS.upd = Date.now(); AS.loaded = true; AS.autoErr = ''; AS.fullAt = AS.priceAt = Date.now(); AS.sig = await sigP; stkSyncFromAs(); }
-  catch (e) { const m = e && e.status === 403 ? (asasOk() ? e.message : 'لا تملك صلاحية المخزون.') : 'تعذر جلب البيانات من أساس: ' + ((e && e.message) || ''); if (silent) AS.autoErr = m; else AS.err = m; }
+  try { const r = await cloud.http('/functions/v1/asas-read', { method: 'POST', body: JSON.stringify({ action: 'stock', limit: 20000 }) }); AS.items = Array.isArray(r && r.items) ? r.items : []; AS.count = (r && r.count) || AS.items.length; AS.asOf = (r && r.asOf) || ''; AS.trunc = !!(r && r.truncated); AS.upd = Date.now(); AS.loaded = true; AS.autoErr = ''; AS.fullAt = AS.priceAt = Date.now(); AS.sig = await sigP; AS.stale = null; stkSyncFromAs(); asSnapPut(); }
+  catch (e) { const m = e && e.status === 403 ? (asasOk() ? e.message : 'لا تملك صلاحية المخزون.') : 'تعذر جلب البيانات من أساس: ' + ((e && e.message) || ''); AS.tryAt = Date.now(); const denied = e && (e.status === 403 || e.status === 401);
+    if (!denied && await asSnapUse(m)) { AS.err = ''; AS.autoErr = ''; } else if (silent) AS.autoErr = m; else AS.err = m; }
   try { await inbLoad(true); } catch (e) { }
   AS.loading = false; if (page !== 'asas-stock' && page !== 'stock') return;
   /* التحديث الصامت يبدّل الملخص والجدول فقط، فلا يضيع موضع البحث أو التمرير */
@@ -55,6 +75,8 @@ async function asPrices() {
    التلقائي بلا تغيّر: الأسعار كل 5 دقائق وقراءة كاملة كل نصف ساعة. وإن تعذّرت البصمة فقراءة كاملة كل 10 دقائق لا أكثر. */
 async function asRefresh(auto) {
   if (AS.loading || AS.ref) return;
+  if (auto && AS.stale && Date.now() - (AS.tryAt || 0) < 300000) return; /* النظام المحاسبي معطّل: محاولة كل 5 دقائق لا كل 20 ثانية */
+  if (AS.stale) { await asLoad(true); return; }
   AS.ref = true; if (!auto) asPaintTop();
   try {
     const sig = await asSig(), age = Date.now() - AS.fullAt, same = sig && AS.sig && sig === AS.sig;
@@ -94,11 +116,15 @@ function asFill() {
   const c = document.getElementById('as-cnt'); if (c) c.textContent = r.n + ' صنف';
 }
 const asTm = ts => { try { return new Date(ts).toLocaleTimeString('en-GB'); } catch (e) { return ''; } };
-function asLiveTick() { if (!document.hidden && AS.loaded && (page === 'asas-stock' || page === 'stock') && asStockOk() && !document.querySelector('dialog[open]')) asRefresh(true); }
+/* وأثناء الانقطاع تستمر المحاولة من أي صفحة، ويختفي الوسم عند عودة الاتصال */
+async function asLiveTick() {
+  if (document.hidden || !AS.loaded || !(AS.stale || page === 'asas-stock' || page === 'stock') || !asStockOk() || document.querySelector('dialog[open]')) return;
+  const was = !!AS.stale; await asRefresh(true); if (was && !AS.stale) document.querySelectorAll('.as-stale').forEach(x => x.remove());
+}
 setInterval(asLiveTick, 20000);
 function asTop() {
   const tq = AS.items.reduce((s, i) => s + (+i.qty || 0), 0), tc = AS.items.reduce((s, i) => s + (+i.qty || 0) * (+i.costPrice || 0), 0), lt = AS.items.filter(i => asBad(i).some(x => x[0] === 'lt')).length, z = AS.items.filter(i => i.qty != null && +i.qty <= 0).length, hiN = AS.items.filter(i => asBad(i).some(x => x[0] === 'hi')).length;
-  return `${updLine(AS.upd, 'data-as="reload"', AS.ref)}${AS.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(AS.autoErr)}</p>` : ''}
+  return `${asStaleBar()}${updLine(AS.upd, 'data-as="reload"', AS.ref)}${AS.autoErr ? `<p class="note">تعذّر التحديث التلقائي الأخير: ${esc(AS.autoErr)}</p>` : ''}
   <div class="stk-sum"><div><span>عدد الأصناف</span><b>${AS.items.length}</b></div><div><span>إجمالي الكمية</span><b>${stkNf(tq)}</b></div>${asCostOk() ? `<div><span>قيمة المخزون (بالتكلفة)</span><b>${stkNf(tc)}</b></div><div><span>أصناف سعرها أعلى من التكلفة بأكثر من 50%</span><b>${hiN}</b></div>` : ''}<div><span>أصناف كميتها صفر أو أقل</span><b>${z}</b></div></div>
   ${AS.count > AS.items.length ? `<p class="note">المعروض ${AS.items.length} من ${AS.count} صنفًا.</p>` : ''}
   ${AS.trunc ? '<p class="note">تنبيه: توقفت القراءة قبل نهاية التقرير لطول المدة، فالقائمة ناقصة. اضغط «تحديث من أساس» لإعادة المحاولة.</p>' : ''}`;
