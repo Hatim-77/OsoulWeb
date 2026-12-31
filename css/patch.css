@@ -42,8 +42,8 @@ html.nx .side button.portalb.asasb,html.nx[data-theme="light"] .side button.port
 @media (min-width:721px){#rc-body td{white-space:nowrap;padding-block:8px;vertical-align:middle}#rc-body td:nth-child(2){white-space:normal;min-width:150px}}
 .asb.ok{background:rgba(48,164,108,.16);color:#30a46c}
 .rc-basw{display:flex;align-items:flex-start;gap:12px}.rc-basw .asb{flex:none;margin:0}.rc-bast{flex:1;min-width:0}
-/* لا طيّ بالضغط على العناوين */
-.qfold{pointer-events:none;cursor:default}.qfold .qar{display:none}#cp-gall{display:none!important}.cp-gh{pointer-events:none;cursor:default}.cp-gh .cp-ga{display:none}
+/* لا طيّ بالضغط على العناوين (عدا «قائمة الأصناف» في عرض السعر بطلبه) */
+#cp-gall{display:none!important}.cp-gh{pointer-events:none;cursor:default}.cp-gh .cp-ga{display:none}
 
 /* تعديلات الواجهة المضافة: تُجمع هنا في مكان واحد بالترتيب نفسه، ولا تُكرَّر في أي موضع آخر */
 /* أزرار الصفوف في جداول عروض الأسعار والحجوزات والأرشيف: كلمات بلا مربعات */
@@ -161,10 +161,15 @@ html:root .accb svg{stroke:#6db3ff}
 .qmode b{flex:1;min-width:0;font:800 14px/1.3 "Cairo",sans-serif}
 .qmode .qm-p{flex:none;display:grid;place-items:center;color:var(--accent)}
 .qmode button.on{border-color:var(--accent-fill);color:var(--ink);box-shadow:3px 3px 0 var(--sh)}
-.qmode button.on::after{content:"";position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:4px;border-radius:4px 0 0 4px;background:var(--accent-fill)}
+.qmode button.on::after{content:"";position:absolute;inset-inline-start:5px;top:16px;bottom:16px;width:4px;border-radius:4px;background:var(--accent-fill)}
 .qmode button.on .qm-i{background:var(--accent-fill);color:#fff}
 .qmode button.on .qm-p{display:none}
 .qmode button:focus-visible{border-color:var(--accent);color:var(--ink);outline:0}@media (hover:hover){.qmode button:hover{border-color:var(--accent);color:var(--ink);outline:0}}
 @media (hover:hover){.qmode button:not(.on):hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--sh)}}
 .qmode button:active{transform:none}
 @media (max-width:430px){.qmode{grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:8px;max-width:none}.qmode button{gap:8px;padding:6px 11px 6px 8px}.qmode .qm-i{width:30px;height:30px}.qmode b{font-size:13px;white-space:nowrap}}
+
+/* أصغر الجوالات: تختفي علامة «+» حتى لا تغطي اسم الزر */
+@media (max-width:360px){html:root .qmode .qm-p,html:root .qmode.cmpnew button.on .qm-p,html:root .qmode button.on::after{display:none}html:root .qmode button{gap:6px;padding:6px 8px 6px 6px}html:root .qmode .qm-i{width:26px;height:26px}html:root .qmode b{font-size:12px}}
+.mzbar [hidden]{display:none!important}
+.qfold.pv{pointer-events:none;cursor:default}.qfold.pv .qar{display:none}/* عنوان المعاينة لا يُطوى */
