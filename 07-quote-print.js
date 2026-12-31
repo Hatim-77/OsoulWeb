@@ -1,66 +1,70 @@
 'use strict';
-/* استكمال أرقام القطع للأصناف التي دخلت بوصف فقط: مطابقة الوصف بقاعدة القطع مع بيان الفروق، والقرار لصاحب العرض */
-const qcTok = t => normAr(String(t || '')).split(/[^\p{L}\p{N}]+/u).filter(Boolean), qcIsNum = x => /^\d+$/.test(x);
-function qcMatch(desc) {
-  const Q = [...new Set(qcTok(desc))], Qw = Q.filter(x => !qcIsNum(x)), Qy = Q.filter(qcIsNum); if (Qw.length < 1) return [];
-  const out = [];
-  for (const it of qdbInit()) {
-    const D = it.tk || (it.tk = [...new Set(qcTok(it.desc))]), Ds = new Set(D), hit = Qw.filter(w => Ds.has(w) || D.some(d => d.length > 2 && w.length > 2 && (d.startsWith(w) || w.startsWith(d))));
-    if (hit.length < Math.max(1, Math.ceil(Qw.length * .6))) continue;
-    const Dw = D.filter(x => !qcIsNum(x)), Dy = D.filter(qcIsNum), yOk = Qy.length === Dy.length && Qy.every(y => Ds.has(y)), missQ = Qw.filter(w => !hit.includes(w)), extraD = Dw.filter(w => !Qw.some(q => q === w || w.startsWith(q) || q.startsWith(w)));
-    const exact = !missQ.length && !extraD.length && yOk, sc = (exact ? 0 : 1000) + missQ.length * 120 + extraD.length * 40 + (yOk ? 0 : 150) + (it.price > 0 ? 0 : 30) + Math.min(it.desc.length, 200) / 100;
-    out.push({ sc, exact, it, missQ, extraD, yOk, Qy, Dy });
-  }
-  return out.sort((a, b) => a.sc - b.sc).slice(0, 3);
-}
-
-
-/* الصنف الذي له رقم بلا اسم: البحث عن اسمه في القاعدة بالرقم */
-const qcNeedName = i => { const n = String(i.no || '').trim(), d = String(i.desc || '').trim(); return !!n && (!d || d.toUpperCase().replace(/[^A-Z0-9]/g, '') === n.toUpperCase().replace(/[^A-Z0-9]/g, '')); };
+/* استكمال ما ينقصه رقم أو اسم من أصناف العرض: بالمطابقة نفسها ونافذة المراجعة نفسها (qwMatch وqwRow أدناه)، والقرار لصاحب العرض */
+/* الصنف الذي له رقم بلا اسم */
+const qcNeedName = i => { const n = String(i.no || '').trim(), d = String(i.desc || '').replace(/ساكا|ياباني/g, '').trim(); return !!n && (!d || d.toUpperCase().replace(/[^A-Z0-9]/g, '') === n.toUpperCase().replace(/[^A-Z0-9]/g, '')); };
 const qcNeedNo = i => !String(i.no || '').trim() && !!String(i.desc || '').trim();
-function qcByNo(no) {
-  const nn = String(no).toUpperCase().replace(/[^A-Z0-9]/g, ''), bare = nn.replace(/^J(?=\d|[A-Z]\d)/, ''); if (bare.length < 5) return [];
-  const out = [];
-  for (const it of qdbInit()) {
-    const ib = it.nn.replace(/^J(?=\d|[A-Z]\d)/, '');
-    if (ib === bare) out.push({ sc: it.nn === nn ? 0 : 1, exact: true, it, kind: 'name' });
-    else if (bare.length >= 7 && ib.startsWith(bare)) out.push({ sc: 100 + ib.length - bare.length, exact: false, it, kind: 'name', ext: ib.slice(bare.length) });
-  }
-  return out.sort((a, b) => a.sc - b.sc).slice(0, 3);
+/* المكرر من قراءة سابقة: صف كُتب برقمه فقط بلا اسم ولا سعر، وبين الصفوف M الصنف نفسه مطابقًا من قاعدتنا بالجودة نفسها والكمية نفسها.
+   كل مطابق يقابله صف واحد، وما اختلفت كميته أو جودته يبقى للموظف. يعيد الصفوف التي تُزال */
+function qRawDup(M) {
+  const qn = qCustMode() || qListQty(), out = new Set(), raw = Q.items.filter(i => i.on && qcNeedName(i) && !(+i.price > 0)).map(i => ({ i, n: mtNo(i.no), q: mtQual(i.no, i.brand || '') }));
+  /* الرقم كما كُتب، أو بلا حرف الماركة، ثم لاحقة الجودة وحدها */
+  const same = (n, o) => [n, n.replace(/^[A-Z]+(?=\d)/, '')].some(x => { const at = x.length >= 10 ? o.indexOf(x) : -1; return at >= 0 && at <= 2 && /^[A-Z]*$/.test(o.slice(0, at)) && /^([A-Z]{2,})?$/.test(o.slice(at + x.length)); });
+  if (raw.length) M.filter(m => m.on && m.no && !qcNeedName(m)).forEach(m => {
+    const o = mtNo(m.no), k = mtQual(m.no, m.desc + ' ' + (m.brand || '')), L = raw.filter(r => !out.has(r.i) && (!r.q || r.q === k) && (!qn || (+r.i.qty || 1) === (+m.qty || 1)) && same(r.n, o)), r = L.find(x => x.q) || L[0];
+    if (r) out.add(r.i);
+  });
+  return out;
 }
-const qcFor = i => qcNeedNo(i) ? qcMatch(i.desc).map(m => Object.assign(m, { kind: 'no' })) : qcNeedName(i) ? qcByNo(i.no) : [];
-const qcKey = i => (qcNeedNo(i) ? 'd:' + i.desc : 'n:' + i.no);
+const qGone = n => n ? 'أُزيلت الأصناف المكررة المكتوبة برقمها فقط (' + n + ')' : '';
+/* إضافة صفوف إلى العرض: بتسلسل إدخالها بعد الموجود، ويُزال ما كررته من المكتوب برقمه فقط، ويُضم المكرر حرفيًا */
+/* الورقة نفسها مرتين: تُقارن أسطرها كلها (الرقم أو الاسم مع الكمية) بما رُفع إلى هذا العرض، لا سطرًا سطرًا، فالورقة الأخرى لا يسقط منها شيء */
+const qSheetKeys = L => L.map(l => (mtNo(l.no) || normAr(l.desc || '')) + '|' + (+l.qty || 1));
+const qSheetLike = (a, b) => { const left = b.slice(); const n = a.filter(k => { const i = left.indexOf(k); if (i < 0) return false; left.splice(i, 1); return true; }).length; return n >= Math.max(a.length, b.length) * .7; };
+/* الورقة المحسوبة سابقة ما دام أكثر أصنافها باقيًا في العرض */
+function qSheetSeen(keys) {
+  const has = new Set(Q.items.map(i => mtNo(i.no) || normAr(i.desc || '')));
+  return (Q.sheets || []).some(s => qSheetLike(keys, s) && s.filter(k => has.has(k.split('|')[0])).length >= s.length * .5);
+}
+const qAskAgain = () => new Promise(res => {
+  const d = qwDlg('هذه الورقة أُضيفت من قبل', ''); d.querySelector('#qw-ok').textContent = 'أضفها مرة ثانية'; d.querySelector('#qw-no').textContent = 'لا تضفها';
+  let yes = false; d.addEventListener('click', e => { if (e.target.closest('#qw-ok')) { yes = true; d.close(); } else if (e.target.closest('#qw-no')) d.close(); });
+  d.addEventListener('close', () => res(yes)); d.showModal();
+});
+function qPut(rows) {
+  const old = qRawDup(rows); qSortItems('in-asc'); Q.items = Q.items.filter(i => !old.has(i)).concat(rows); return { gone: old.size, dup: qMergeDup() };
+}
+/* الاسم الذي هو الرقم وجودته: «ياباني» وُضع لأن الجودة لم تُكتب، فلا يُعامل كجودة مطلوبة */
+const qcFor = i => qwMatch({ i, no: String(i.no || '').trim(), desc: qcNeedName(i) ? i.no : i.desc || i.no, brand: i.brand || (qcNeedName(i) && /ساكا/.test(i.desc) ? 'ساكا' : ''), qty: 1, parts: [] });
+const qcKey = i => (qcNeedNo(i) ? 'd:' + i.desc : 'n:' + i.no) + '|' + (i.brand || '');
 /* تنبيه تلقائي: الأصناف التي بلا رقم ولها اقتراح في القاعدة. يُحسب على دفعات صغيرة ويُخزَّن لكل وصف فلا يثقل الصفحة */
 const qcCache = new Map(); let qcT = 0;
 function qcSchedule() { clearTimeout(qcT); qcT = setTimeout(qcScan, 350); }
 function qcScan() {
   const el = document.getElementById('q-numnote'); if (!el || page !== 'quote') return;
   const todo = Q.items.filter(i => qcNeedNo(i) || qcNeedName(i)), pend = todo.filter(i => !qcCache.has(qcKey(i)));
-  if (pend.length) { pend.slice(0, 25).forEach(i => { const m = qcFor(i); qcCache.set(qcKey(i), m.length ? m[0].exact ? 2 : 1 : 0); }); if (qcCache.size > 3000) qcCache.clear(); qcT = setTimeout(qcScan, 20); if (pend.length > 25) return; }
+  if (pend.length) { pend.slice(0, 25).forEach(i => { qcCache.set(qcKey(i), qcFor(i).found.length ? 1 : 0); }); if (qcCache.size > 3000) qcCache.clear(); qcT = setTimeout(qcScan, 20); if (pend.length > 25) return; }
   const nNo = todo.filter(qcNeedNo), nNm = todo.filter(qcNeedName), fNo = nNo.filter(i => qcCache.get(qcKey(i)) > 0).length, fNm = nNm.filter(i => qcCache.get(qcKey(i)) > 0).length;
   el.hidden = !(fNo + fNm);
-  if (fNo + fNm) el.innerHTML = `<span>${nNo.length ? `<b>${nNo.length}</b> صنف بلا رقم قطعة (اقتراح لـ <b>${fNo}</b>)` : ''}${nNo.length && nNm.length ? ' و' : ''}${nNm.length ? `<b>${nNm.length}</b> صنف بلا اسم (اقتراح لـ <b>${fNm}</b>)` : ''}، من قاعدة القطع.</span><button class="btn sm primary" type="button" data-qact="numfill">مراجعة الاقتراحات</button>`;
+  if (fNo + fNm) el.innerHTML = `<span>${nNo.length ? `<b>${nNo.length}</b> صنف بلا رقم صنف (اقتراح لـ <b>${fNo}</b>)` : ''}${nNo.length && nNm.length ? ' و' : ''}${nNm.length ? `<b>${nNm.length}</b> صنف بلا اسم (اقتراح لـ <b>${fNm}</b>)` : ''}، من قاعدة القطع.</span><button class="btn sm primary" type="button" data-qact="numfill">مراجعة الاقتراحات</button>`;
 }
 function qcOpen() {
+  /* ما له صنف مطابق في العرض نفسه يُزال، ويُراجع الباقي */
+  const old = qRawDup(Q.items), gone = qGone(old.size); if (gone) { qSnap(); Q.items = Q.items.filter(i => !old.has(i)); render(); toast(gone + '. للتراجع اضغط «تراجع»'); }
   const todo = Q.items.filter(i => qcNeedNo(i) || qcNeedName(i));
-  if (!todo.length) { toast('كل الأصناف لها أرقام وأسماء'); return; }
-  const rows = todo.map(i => ({ i, m: qcFor(i) })), found = rows.filter(r => r.m.length).length;
-  let d = document.getElementById('qc-d'); if (d) d.remove(); d = document.createElement('dialog'); d.id = 'qc-d'; d.style.width = 'min(920px,calc(100% - 24px))';
-  const note = m => m.kind === 'name' ? (m.exact ? '<span class="chip">تطابق تام</span>' : '<span class="mut">رقم القاعدة أطول بلاحقة: ' + esc(m.ext || '') + '</span>') : m.exact ? '<span class="chip">تطابق تام</span>' : '<span class="mut">' + [m.missQ.length ? 'غير موجود في القاعدة: ' + m.missQ.join('، ') : '', m.extraD.length ? 'زيادة في القاعدة: ' + m.extraD.join('، ') : '', !m.yOk ? 'السنوات: ' + (m.Qy.join('/') || '—') + ' مقابل ' + (m.Dy.join('/') || '—') : ''].filter(Boolean).join(' · ') + '</span>';
-  d.innerHTML = `<div class="h"><b>استكمال أرقام القطع</b><button class="btn sm" type="button" data-qcx="1">إغلاق</button></div><div class="b" style="padding:14px 18px"><p class="note" style="margin-top:0">وُجد اقتراح لـ ${found} من ${todo.length} صنف ينقصه رقم أو اسم. التطابق التام محدد مسبقًا، وما فيه فروق يبقى غير محدد لتراجعه بنفسك.</p>
-  <div class="tw"><table class="cu-t"><thead><tr><th></th><th>الصنف في العرض</th><th>الاقتراح من القاعدة</th></tr></thead><tbody>${rows.map((r, n) => r.m.length ? `<tr data-qc="${r.i.id}"><td><input type="checkbox" data-qcc="1" ${r.m[0].exact ? 'checked' : ''} aria-label="تطبيق"></td><td>${qcNeedName(r.i) ? '<span dir="ltr">' + esc(r.i.no) + '</span> <span class="mut">(بلا اسم)</span>' : esc(r.i.desc)}</td><td><select class="cu-sel" data-qcs="1" style="max-width:100%">${r.m.map((m, k) => `<option value="${k}">${m.kind === 'name' ? esc(m.it.desc) + ' — ' + esc(m.it.no) : esc(m.it.no) + ' — ' + esc(m.it.desc)}</option>`).join('')}</select><div class="no" data-qcn="1">${note(r.m[0])}</div></td></tr>` : `<tr class="mut"><td></td><td>${esc(r.i.desc)}</td><td class="mut">لا يوجد اقتراح مناسب</td></tr>`).join('')}</tbody></table></div>
-  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-qcg="1">تطبيق المحدد</button></div></div>`;
-  document.body.appendChild(d);
-  d.addEventListener('change', e => { const sel = e.target.closest('[data-qcs]'); if (!sel) return; const tr = sel.closest('tr'), r = rows.find(x => x.i.id === tr.dataset.qc), m = r && r.m[+sel.value]; if (m) { tr.querySelector('[data-qcn]').innerHTML = note(m); tr.querySelector('[data-qcc]').checked = m.exact; } });
+  if (!todo.length) { if (!gone) toast('كل الأصناف لها أرقام وأسماء'); return; }
+  const lines = todo.map(qcFor), left = lines.filter(l => !l.found.length).length;
+  if (left === lines.length) { toast((gone ? gone + '. ' : '') + 'لا يوجد صنف مناسب في القاعدة أو المخزون'); return; }
+  const d = qwDlg('استكمال الأصناف', qwRows(lines, true) + (left ? `<p class="note">بلا اقتراح: ${left}</p>` : ''));
+  /* زر «تم» يعمل متى اختير صنف، ويذكر العدد */
+  const sync = () => { qwRead(d, lines); const n = lines.filter(l => l.pick).length, b = d.querySelector('#qw-ok'); b.disabled = !n; b.textContent = n ? 'تم (' + n + ')' : 'تم'; };
+  const was = new Map(lines.map(l => [l, l.pick]));
+  d.addEventListener('change', sync); sync();
   d.addEventListener('click', e => {
-    if (e.target === d || e.target.closest('[data-qcx]')) { d.close(); d.remove(); return; }
-    if (!e.target.closest('[data-qcg]')) return;
-    const picks = [...d.querySelectorAll('tr[data-qc]')].filter(tr => tr.querySelector('[data-qcc]').checked).map(tr => { const r = rows.find(x => x.i.id === tr.dataset.qc); return [r.i, r.m[+tr.querySelector('[data-qcs]').value].it]; });
-    if (!picks.length) { toast('لم تحدد شيئًا'); return; }
-    qSnap(); picks.forEach(([i, it]) => { if (qcNeedName(i)) { i.desc = it.desc; if (String(i.no).toUpperCase().replace(/[^A-Z0-9]/g, '') !== it.nn) i.no = it.no; } else i.no = it.no; if (!(+i.price > 0) && it.price > 0) i.price = it.price; });
-    d.close(); d.remove(); render(); toast('أُكمل ' + picks.length + ' صنف. للتراجع اضغط «تراجع»');
+    if (e.target.closest('#qw-no')) return d.close(); if (!e.target.closest('#qw-ok')) return;
+    const picks = lines.filter(l => l.pick), kept = new Set(picks.filter(l => l.pick === was.get(l))); qSnap();
+    picks.forEach(l => { const { i, pick: it } = l; if (qcNeedName(i)) i.desc = it.desc; i.no = it.no; if (!(+i.price > 0) && it.price > 0) i.price = it.price; if (kept.has(l)) i.mn = mtNo(it.no); /* اقتراح البرنامج كما هو لا يُتعلَّم منه */ });
+    qMergeDup(); qwLearn(); d.close(); render(); toast((gone ? gone + '. ' : '') + 'أُكمل ' + picks.length + ' صنف. للتراجع اضغط «تراجع»');
   });
-  d.addEventListener('cancel', () => { d.remove(); });
   d.showModal();
 }
 document.addEventListener('input', e => { const t = e.target; if (t.dataset && (t.dataset.qi === 'no' || t.dataset.qi === 'desc')) qdbShow(t); });
@@ -70,12 +74,195 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter' || e.key === 'Tab' && !e.shiftKey && qdbRes.length) { if (e.key === 'Enter') { e.preventDefault(); qdbPick(qdbSel); } }
   else if (e.key === 'Escape') qdbHide();
 });
+function qAddEnd() { /* صف جديد في آخر القائمة والمؤشر في رقمه */
+  if (Q.fold) { Q.fold = false; const l = $('#q-list'); if (l) l.hidden = false; const fb = document.querySelector('[data-qact=fold]'); if (fb) { fb.classList.remove('shut'); fb.setAttribute('aria-expanded', 'true'); } qGrowAll(); } Q.q = ''; const si = $('#q-search'); if (si) si.value = ''; if (!Q.no) Q.no = qNewNo(); Q.items.push({ id: uid(), on: true, no: '', desc: '', brand: '', qty: 1, price: 0 });
+  $('#q-rows').innerHTML = qRows(); qMore(Q.items.length); qGrowAll(); qRefresh(); const ins = document.querySelectorAll('#q-rows tr input[data-qi="no"]'); const f = ins[ins.length - 1]; if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); }
+}
+/* نافذة «كتابة الأصناف»: يلصق الموظف رسالة العميل أو يكتب الأصناف، ويطابقها البرنامج سطرًا سطرًا (06-match.js) مع قاعدة القطع والمخزون.
+   ومنها مراجعة المطابقة لما يقرؤه «بصير» من طلب العميل: المؤكد يُعبّأ، وما يحتمل أكثر من صنف يُختار، وما لا يُعرف ينزل كما كُتب. النص يبقى إن أُغلقت النافذة */
+let QW = '';
+const QW_HI = /^(السلام|وعليكم|مرحبا|هلا|اهلا|صباح|مساء|شكرا|تحياتي|الله يعطيك|لو سمحت)/;
+function qwLine(line) {
+  let t = line.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/^\s*(?:\d{1,2}\s*[-.)](?!\d)|[-•*▪])\s*/, '').trim();
+  if (!t || (QW_HI.test(normAr(t)) && !/\d/.test(t))) return null;
+  let qty = 1; const num = (t.match(/[A-Z]{0,5}\d{5}[-\s]?[A-Z0-9]{5}[A-Z\/]*/i) || t.match(/[A-Z]{0,5}\d{5}-[A-Z0-9]{1,5}[A-Z\/]*/i) || [])[0] || ''; if (num) t = t.replace(num, ' ');
+  for (const re of [/(?:عدد|الكمية|الكميه|[x×*])\s*(\d{1,3})(?!\d)/i, /(?<!\d)(\d{1,3})\s*(?:حبات|حبة|حبه|طقم|[x×*])/i, /(?:^|\s)()(حبتين|حبتان)(?=\s|$)/, /(?:^|[\s:=-])(\d{1,3})\s*$/, /^(\d{1,3})\s+(?!\d)/]) {
+    const m = t.match(re); if (!m) continue; qty = m[2] ? 2 : +m[1] || 1; t = t.replace(m[0], ' '); break;
+  }
+  const desc = t.replace(/\s+/g, ' ').replace(/^[\s:=،,-]+|[\s:=،,-]+$/g, '');
+  if (!num && !desc) return null;
+  return qwMatch({ qty, no: num, desc: desc || num });
+}
+/* سطر الطلب مع مطابقاته: بالرقم إن كُتب، وإلا بالوصف والجودة المكتوبة */
+function qwMatch(l) {
+  l.mark = l.brand || ''; /* علامة الجودة كما قُرئت، تظهر في المراجعة */
+  const w = mtWant(l), full = mtNo(l.no).replace(/^[A-Z]+(?=\d)/, '').length >= 10; l.qual = w.q; l.soft = !!w.soft; l.asked = w.odd || '';
+  let m = l.no ? mtByNo(l.no, w) : []; const byNo = m.length > 0;
+  /* رقم كامل ليس عندنا يبقى كما كُتب ولا يُستبدل بصنف يشبهه في الاسم */
+  if (!byNo && !full && l.desc && l.desc !== l.no) m = mtFind(l.desc + ' ' + (l.asked ? '' : l.brand || ''), 8, w);
+  l.near = false; if (!m.length && full) { m = mtNear(l.no, w, l.desc); l.near = m.length > 0; }
+  l.found = m.map(x => x.it); l.pick = m.length && m[0].sure && (byNo || !l.no) ? m[0].it : null; l.exact = byNo && !!l.pick && !l.asked; if (l.asked && l.pick) l.look = true;
+  /* الرقم كامل وليس عندنا منه إلا جودة واحدة، والجودة غير مكتوبة: يُختار ويبقى معلّمًا للمراجعة */
+  if (!l.pick && byNo && full && w.soft && m.every(x => x.base === m[0].base && mtQual(x.it.no, x.it.desc) === mtQual(m[0].it.no, m[0].it.desc))) { l.pick = m[0].it; l.look = true; } return l;
+}
+/* المكرر حرفيًا في المرفق (الرقم نفسه والجودة نفسها والسعر نفسه) يصير سطرًا واحدًا بمجموع كمياته. كل جودة لحالها، وما لا رقم له لا يُجمع */
+const qwSk = l => (l.qual === undefined ? mtQual(l.no, l.desc + ' ' + (l.brand || '')) : l.qual) === 'ساكا';
+function qwMerge(lines) {
+  const by = new Map(), out = [];
+  for (const l of lines) {
+    const n = mtNo(l.pick ? l.pick.no : l.no), q = l.qual === undefined ? mtQual(l.no, l.desc + ' ' + (l.brand || '')) : l.qual, k = n + '|' + q + '|' + (l.asked || '').toLowerCase(), o = n && (by.get(k) || []).find(x => !(x.price > 0 && l.price > 0 && x.price !== l.price));
+    if (!o) { const c = { ...l, parts: l.parts || [l.qty] }; out.push(c); if (n) by.set(k, (by.get(k) || []).concat(c)); continue; }
+    o.parts = o.parts.concat(l.parts || [l.qty]); o.qty += l.qty; if (!(o.price > 0)) o.price = l.price;
+  }
+  return out;
+}
+/* المكرر في قائمة العرض نفسها (رُفع مرة أخرى أو أُضيف من عرض آخر): الرقم نفسه بالجودة نفسها والسعر نفسه يصير صفًا واحدًا، فتصل الورقة وأساس متطابقتين.
+   ns: طلبه العميل بلا «ساكا» والصنف ساكا، فلا يُجمع مع المطلوب ساكا. يعيد عدد الصفوف التي ضُمّت */
+function qMergeDup() {
+  const by = new Map(), was = Q.items.length;
+  Q.items = Q.items.filter(i => {
+    const n = String(i.no || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!i.on || !n) return true;
+    const k = [n, mtQual(i.no, i.desc + ' ' + (i.brand || '')), +i.price || 0, i.ns ? 1 : 0, String(i.ask || '').toLowerCase()].join('|'), o = by.get(k); if (!o) { by.set(k, i); return true; }
+    o.qty = (+o.qty || 1) + (+i.qty || 1); return false;
+  });
+  return was - Q.items.length;
+}
+/* الإضافة اليدوية: الرقم الموجود في العرض لا يُضاف مرة ثانية. الصف الجديد يُحذف، والصف القائم الذي غُيّر رقمه يعود إلى رقمه، وينتقل المؤشر إلى الصنف الموجود */
+function qDupStop(tr, it, no, was) {
+  const n = mtNo(no), o = n && Q.items.find(x => x !== it && mtNo(x.no) === n); if (!o) return false;
+  if (was) { it.no = was; const e = tr.querySelector('[data-qi="no"]'); if (e) e.value = was; } else { Q.items = Q.items.filter(x => x !== it); tr.remove(); }
+  toast('الصنف موجود في العرض'); qRefresh();
+  const r = qReveal(o.id); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.remove('dupf'); void r.offsetWidth; r.classList.add('dupf'); setTimeout(() => qTo(r.querySelector('[data-qi="qty"]') || r.querySelector('[data-qi="price"]:not(:disabled)')), 0); }
+  return true;
+}
+document.addEventListener('focusin', e => { const t = e.target; if (t.dataset && t.dataset.qi === 'no') t.dataset.was = t.value.trim(); });
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.dataset || t.dataset.qi !== 'no') return; const tr = t.closest('tr'), it = tr && Q.items.find(x => x.id === tr.dataset.id);
+  if (it && mtNo(t.value) !== mtNo(t.dataset.was)) qDupStop(tr, it, t.value, t.dataset.was);
+  if (it) qwLearn();
+});
+/* ما ليس عندنا ينزل برقمه كما كُتب ومعه جودته، ولا يُبدَّل برقم آخر */
+const qwName = l => l.no && mtNo(l.no) === mtNo(l.desc) && l.qual ? l.desc + ' ' + l.qual : l.desc;
+function qwAdd(lines) {
+  lines = qwMerge(lines);
+  let q0 = 0; const nm = lines.filter(l => !l.pick && l.found && l.found.length).length; qSnap();
+  /* ما بقي كما كُتب يحتفظ بجودته المكتوبة، فلا يُحسب بعدها بلا جودة */
+  const qb = l => l.asked ? '' : l.brand || (!l.soft && l.qual && !mtQual(l.no, l.desc) ? l.qual : '');
+  /* ما طلبه العميل لصنف بقي كما كُتب يظهر في صفه على الشاشة ولا يُطبع، ولا يندمج مع غيره */
+  const qAsk = l => { const a = l.asked || (!l.soft && l.qual && !mtQual(l.no, l.desc) ? l.qual : ''); return a ? { ask: a } : {}; };
+  const added = [], { gone } = qPut(lines.map(l => { const d = l.pick, price = l.price > 0 ? l.price : d ? d.price : 0; if (!(price > 0)) q0++; return { id: uid(), on: true, mk: l.exact || l.done ? '' : qwCut(qwKey(l)), mn: mtNo(d ? d.no : l.no), no: d ? d.no : l.no, desc: d ? d.desc : qwName(l), brand: d ? '' : qb(l), ...(d ? {} : qAsk(l)), qty: l.qty, price, ...(d && qwSk(d) && !qwSk(l) ? { ns: 1 } : {}) }; }).map(r => (added.push(r.id), r)));
+  if (!Q.no) Q.no = qNewNo(); Q.fold = false; Q.q = ''; QW = '';
+  toast('أُضيف ' + lines.length + ' صنف إلى العرض' + (q0 ? '، منها ' + q0 + ' بلا سعر' : '') + (nm ? '، و' + nm + ' لم يُختر له صنف' : '') + (gone ? '. ' + qGone(gone) : ''), 'ok');
+  if (page === 'quote') render();
+  /* بعد إغلاق النافذة يرجع المتصفح لأعلى الصفحة، فنذهب إلى أول صنف أُضيف بعده */
+  setTimeout(() => { const first = Q.items.find(i => added.includes(i.id)); if (first && page === 'quote') qReveal(first.id); const el = document.querySelector(added.map(id => `#q-list tr[data-id="${id}"]`).join(',') || '#q-list') || $('#q-list'); if (el) el.scrollIntoView({ block: 'center' }); }, 80);
+}
+/* مراجعة المطابقة: المكتوب في الطلب وأمامه الصنف، وما يحتاج اختيارًا في الأعلى. ما طابق برقمه تمامًا لا يحتاج مراجعة */
+const qwOpt = (i, v, on, html) => `<label class="qwo"><input type="radio" name="qw${i}" value="${v}"${on ? ' checked' : ''}><span>${html}</span></label>`;
+/* الخيارات كلها ظاهرة: الصنف بجودته ورقمه والمتوفر، وآخرها ما كُتب في الطلب */
+const qwRow = (x, i) => {
+  const need = x.found.length && (!x.pick || x.look), q = f => mtQual(f.no, f.desc);
+  return `<fieldset class="qwc${need && (!x.recall || x.near) || x.asked ? ' ask' : ''}" data-qw="${i}"><legend><bdi>${esc(x.desc)}</bdi>${x.no && x.no !== x.desc ? ' <bdi dir="ltr">' + esc(x.no) + '</bdi>' : ''}${x.mark && !x.asked ? ' <bdi>' + esc(x.mark) + '</bdi>' : ''}${x.qty > 1 ? ' × ' + x.qty : ''}${x.parts.length > 1 ? ' <small dir="ltr">(' + x.parts.join(' + ') + ')</small>' : ''}${x.near ? '<em>الرقم غير موجود، تقصد؟</em>' : ''}${x.asked ? `<em>طلب: <bdi>${esc(x.asked)}</bdi></em>` : x.recall ? `<em>${x.near ? 'رقم مختلف، ' : ''}اختيار سابق</em>` : need && !x.near ? `<em>${x.pick ? 'الجودة غير مكتوبة' : 'اختر الصنف'}</em>` : ''}</legend>${x.found.map((f, j) => qwOpt(i, j, x.pick === f, `${q(f) ? '<b>' + esc(q(f)) + '</b> ' : ''}${esc(f.desc)} <small><bdi dir="ltr">${esc(f.no)}</bdi>${f.qty != null ? ' · المتوفر ' + stkNf(f.qty) : ''}</small>`)).join('')}${qwOpt(i, '', !x.pick, 'كما كُتب')}</fieldset>`;
+};
+/* all: يُعرض المطابق تمامًا أيضًا */
+const qwRows = (lines, all) => lines.map((x, i) => [x, i]).filter(([x]) => x.found.length && (all || !x.exact) || x.parts.length > 1).sort((a, b) => !!(a[0].pick || !a[0].found.length) - !!(b[0].pick || !b[0].found.length)).map(([x, i]) => qwRow(x, i)).join('');
+function qwDlg(title, body) {
+  let d = $('#qw-d'); if (d) d.remove(); d = document.createElement('dialog'); d.id = 'qw-d';
+  d.innerHTML = `<div class="h"><b>${title}</b><div style="display:flex;gap:8px"><button class="btn sm primary" type="button" id="qw-ok">تم</button><button class="btn sm" type="button" id="qw-no">رجوع</button></div></div><div class="b">${body}</div>`;
+  document.body.appendChild(d); d.addEventListener('close', () => d.remove()); return d;
+}
+const qwRead = (d, lines) => d.querySelectorAll('[data-qw]').forEach(s => { const x = lines[+s.dataset.qw], v = s.querySelector('input:checked').value; x.pick = v === '' ? null : x.found[+v]; });
+/* ذاكرة المطابقة (جدول match_memory، مشتركة بين موظفي الشركة): ما اختاره الموظف لمكتوبٍ ما يأتي محددًا في المرة التالية ويبقى ظاهرًا للمراجعة. آخر اختيار هو المعتمد. بلا الجدول أو الاتصال تعمل المطابقة كالسابق */
+const qwKey = l => [mtNo(l.no), normAr(l.desc || ''), normAr(l.mark || ''), normAr(l.asked || ''), l.soft ? '' : l.qual || ''].join('|').replace(/["\\]/g, ' '); /* الجودة المكتوبة جزء من المفتاح: لا يُنقل اختيار جودة إلى أخرى */
+const qwCut = k => Array.from(k).slice(0, 300).join('');
+async function qwRecall(lines) {
+  const want = lines.filter(l => l.found && !l.exact && !l.done); if (!want.length || !cloud.sess) return;
+  try {
+    const ks = [...new Set(want.map(l => qwCut(qwKey(l))))], hit = new Map();
+    const load = async () => { for (let i = 0; i < ks.length; i += 20) (await cloud.http('/rest/v1/match_memory?select=k,part_no&k=in.(' + ks.slice(i, i + 20).map(k => '"' + encodeURIComponent(k) + '"').join(',') + ')') || []).forEach(r => hit.set(r.k, r.part_no)); };
+    await Promise.race([load(), new Promise(z => setTimeout(z, 2500))]); /* اتصال بطيء لا يوقف المراجعة */
+    want.forEach(l => {
+      const v = hit.get(qwCut(qwKey(l))); if (v === undefined) return;
+      let it = v ? l.found.find(x => mtNo(x.no) === v) : null, added = false;
+      if (v && !it) { const m = mtByNo(v).find(x => mtNo(x.it.no) === v); if (!m) return; /* لم يعد من أصنافنا */ it = m.it; added = true; }
+      /* الجودة المكتوبة لا تُبدَّل باختيار سابق */
+      if (it && !l.asked && !l.soft && l.qual && !mtQOk(it, { q: l.qual })) return;
+      if (added) l.found = [it, ...l.found];
+      l.look = true; l.recall = true;
+      /* رقم كامل كُتب وليس هذا صنفه: يُعرض مقترحًا معلَّمًا ولا يُحدَّد */
+      if (it && (added || l.near) && mtNo(l.no).replace(/^[A-Z]+(?=\d)/, '').length >= 10) { l.near = true; l.pick = null; return; }
+      l.pick = it;
+    });
+  } catch (_) { }
+}
+/* يُحفظ ما غيّره الموظف فقط، لا ما اختاره البرنامج وضُغط «تم» دون تغيير */
+function qwRemember(lines, was) {
+  if (!cloud.sess) return;
+  const rows = new Map();
+  lines.forEach((l, i) => { if (!l.found || !l.found.length || l.exact) return; if (l.pick === was[i]) return; const k = qwCut(qwKey(l)); rows.set(k, { k, part_no: l.pick ? mtNo(l.pick.no) : '', updated_at: new Date().toISOString() }); });
+  qwSave([...rows.values()]);
+}
+function qwSave(rows) {
+  if (rows.length && cloud.sess) cloud.http('/rest/v1/match_memory?on_conflict=owner_id,k', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows) }).catch(() => { });
+}
+/* تعلّم من تعديل الموظف في قائمة الأصناف: صنف نزل من طلب ثم بُدّل رقمه بصنف من أصنافنا يُحفظ لمكتوبه. ما طابق برقمه لا يُتعلَّم منه (البديل لمرة واحدة)، والرجوع عن التعديل يمحو ما حُفظ */
+let qwLt = 0;
+const qwTaught = new Map();
+function qwLearn() {
+  clearTimeout(qwLt); qwLt = setTimeout(() => {
+    const busy = document.activeElement, tr = busy && busy.dataset && busy.dataset.qi === 'no' && busy.closest('tr'), rows = new Map();
+    Q.items.forEach(i => {
+      const n = mtNo(i.no), was = qwTaught.has(i.id) ? qwTaught.get(i.id) : i.mn; if (!i.mk || !n || n === was || tr && tr.dataset.id === i.id) return;
+      const m = mtByNo(n).find(x => mtNo(x.it.no) === n), [, , , asked, q] = i.mk.split('|');
+      const ok = m && !(q && !asked && !mtQOk(m.it, { q })); if (!ok && !qwTaught.has(i.id)) return;
+      qwTaught.set(i.id, n); rows.set(i.mk, { k: i.mk, part_no: ok ? n : '', updated_at: new Date().toISOString() });
+    });
+    qwSave([...rows.values()]);
+  }, 2000);
+}
+/* lines جاهزة (قراءة «بصير» أو ملف العميل): تُعرض المراجعة ثم تُضاف. بلا أي مطابقة تُضاف مباشرة */
+let qwSeq = 0;
+async function qwReview(lines) {
+  const seq = ++qwSeq, at = () => page + '|' + qCustMode() + '|' + Q.no, was = at();
+  const wait = setTimeout(() => toast('جارٍ المطابقة…'), 400);
+  await qwRecall(lines); clearTimeout(wait);
+  if (seq !== qwSeq) return; /* طلب أحدث حل محله */
+  if (at() !== was) return toast('تغيّر العرض أثناء المطابقة، أعد رفع الطلب');
+  lines = qwMerge(lines);
+  if (!lines.some(x => x.found.length && !x.exact || x.parts.length > 1)) return qwAdd(lines);
+  const d = qwDlg('مطابقة الطلب', qwRows(lines));
+  d.addEventListener('click', e => { if (e.target.closest('#qw-no')) return d.close(); if (e.target.closest('#qw-ok')) { const was = lines.map(x => x.pick); qwRead(d, lines); d.close(); qwRemember(lines, was); qwAdd(lines); } });
+  d.showModal();
+}
+function qwOpen() {
+  const d = qwDlg('كتابة الأصناف', `<textarea id="qw-t" rows="10" maxlength="6000" placeholder="الصق الرسالة هنا أو اكتب كل صنف في سطر" aria-label="نص الأصناف">${esc(QW)}</textarea>`);
+  d.addEventListener('input', e => { if (e.target.id === 'qw-t') QW = e.target.value; });
+  d.addEventListener('click', e => {
+    if (e.target.closest('#qw-no')) return d.close();
+    if (!e.target.closest('#qw-ok')) return;
+    const l = QW.split('\n').map(qwLine).filter(Boolean); if (!l.length) return $('#qw-t').focus();
+    d.close(); qwReview(l);
+  });
+  d.showModal(); $('#qw-t').focus();
+}
+const qTo = e => { if (e) { e.focus(); e.select(); } };
+/* Enter في أصناف العرض: الرقم أو الاسم ← الكمية ← السعر ← الصف التالي (أو صف جديد بعد الأخير). يعمل بعد معالج الاقتراحات أعلاه: إن اختير اقتراح فقد تولّى التنقل */
+function qNextIn(tr, from) { const o = ['qty', 'price']; return o.slice(o.indexOf(from) + 1).map(k => tr.querySelector(`[data-qi="${k}"]`)).find(x => x && !x.disabled); }
+document.addEventListener('keydown', e => {
+  const t = e.target, k = t.dataset && t.dataset.qi; if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || !k || k === 'on') return;
+  e.preventDefault(); const tr = t.closest('tr'), v = f => tr.querySelector(`[data-qi="${f}"]`).value.trim();
+  if (k === 'no' && !v('no') && !v('desc')) return qTo(tr.querySelector('[data-qi="desc"]'));
+  const n = qNextIn(tr, k); if (n) return qTo(n);
+  if (tr.nextElementSibling && tr.nextElementSibling.matches('.qmore')) qMore();
+  const nx = tr.nextElementSibling; if (nx && nx.dataset.id) return qTo(nx.querySelector('[data-qi="no"]'));
+  if (Q.q.trim() || !(v('no') || v('desc'))) return t.blur(); /* قائمة مصفّاة أو صف فارغ: لا نضيف صفًا */
+  qAddEnd();
+});
 document.addEventListener('focusout', e => { if (e.target === qdbInp) setTimeout(() => { if (document.activeElement !== qdbInp) qdbHide(); }, 120); });
 window.addEventListener('resize', qdbPlace); document.addEventListener('scroll', qdbPlace, true);
 const QKIND = { nissan: 'نيسان', toyota: 'تويوتا', mixed: 'نيسان وتويوتا' };
-function qDetect() { /* من أسماء الأصناف المحددة: تويوتا أم نيسان أم الاثنان */
-  let t = 0, n = 0; Q.items.filter(i => i.on).forEach(i => { const x = normAr(String(i.desc || '')); if (TOY_W.test(x)) t++; if (NIS_W.test(x)) n++; });
-  if (!t && !n) return ''; if (Math.min(t, n) / Math.max(t, n) < 0.15) return t > n ? 'toyota' : 'nissan'; return 'mixed';
+function qDetect() { /* من أرقام الأصناف المحددة ثم أسمائها: صنف واحد من النوع الآخر يجعل العرض مختلطًا */
+  const k = new Set(Q.items.filter(i => i.on).map(qMake)); return k.has('nissan') ? (k.has('toyota') ? 'mixed' : 'nissan') : k.has('toyota') ? 'toyota' : '';
 }
 const qKind = () => Q.kind || qDetect();
 /* تنبيه إذا خالف المكتشف من الأصناف النوعَ المختار يدوياً */
@@ -84,17 +271,37 @@ function qWarn() {
   return d === 'mixed' ? 'تنبيه: الأصناف تبدو مختلطة بين نيسان وتويوتا، والنوع المختار ' + QKIND[Q.kind] + '.' : 'تنبيه: معظم الأصناف تبدو ' + QKIND[d] + '، والنوع المختار ' + QKIND[Q.kind] + '.';
 }
 /* حفظ العرض في «عروضي»: يُحدَّث نفس العرض إن حُفظ من قبل بالرقم نفسه */
+/* أصناف عرض محفوظ للتعديل: الكمية من qn (بترتيب الصفوف)، والعروض الأقدم منها بلا كميات فتبدأ بـ 1. وأصناف عروضنا بلا سعر تبقى */
+const qCustOf = c => ({ cust: c.name || '', custId: c.id || '', custNo: c.no || '', cash: !!c.cash, cphone: c.phone || '', caddr: c.addr || '', cvat: c.vat || '', asasNo: c.asas || '', bookNo: c.book || '', nq: !!c.nq });
+/* «إزالة الكمية» المحفوظة مع العرض. والعروض الأقدم: العام بلا كميات ما لم تُظهر (gq)، وعرض العميل بعلم عميله */
+const qSavedNq = f => f.nq !== undefined ? !!f.nq : f.cu ? !!f.cu.nq : !f.gq;
+const qItemsOf = f => itemsOf(f, !!f.mine).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: f.qn && +f.qn[it.i] > 0 ? +f.qn[it.i] : 1, price: it.price }));
+const qSel = () => Q.items.filter(i => i.on && String(i.desc || i.no || '').trim()), qSavedRec = () => saved.find(x => x.mine && x.sig === 'quote:' + Q.no);
+/* محتوى العرض كما يُحفظ في «عروضي» */
+function qRec(sel) {
+  const rows = [['رقم الصنف', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', String(i.desc || '').trim() || i.no, +i.price || 0])];
+  return { rows, qn: [0, ...sel.map(i => Math.max(1, +i.qty || 1))], qk: qKind(), na: !!Q.na, split: !!Q.split, flat: !!Q.flat, nq: !!Q.nq, mo: String(Q.month ?? '') };
+}
+/* في العرض العام أصناف أو تغييرات لم تُحفظ بعد: زر «عرض جديد» يصير «حفظ العرض» */
+function qDirty() {
+  if (qCustMode()) return false; const sel = qSel(); if (!sel.length) return false; const f = qSavedRec(); if (!f) return true;
+  const r = qRec(sel), k = o => JSON.stringify([o.rows.slice(1), o.qn || [], o.qk || '', !!o.na, !!o.split, !!o.flat, !!o.nq, o.mo ?? r.mo]); return k(r) !== k(f);
+}
+const QSAVE_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg>';
+function qNewBtn() {
+  const b = document.querySelector('[data-qact=new]'); if (!b || b.dataset.armed) return; const d = qDirty();
+  b.innerHTML = d ? QSAVE_IC + 'حفظ العرض' : 'عرض جديد'; b.classList.toggle('primary', d); b.classList.toggle('dim', !Q.items.some(i => String(i.desc || i.no || '').trim()) && !qSavedRec()); /* العرض المحفوظ الفارغ يبقى زره متاحًا: به يبدأ رقم جديد */
+}
 function qKeep(silent) {
-  const sel = Q.items.filter(i => i.on && String(i.desc).trim()); if (!sel.length) return false;
-  const rows = [['رقم القطعة', 'اسم الصنف', 'السعر'], ...sel.map(i => [i.no || '', i.desc, +i.price || 0])], g = guessMap(rows), sig = 'quote:' + Q.no, name = qTitle() + (Q.na && !qForCust() ? ' - وصل حديثًا' : '') + ' - ' + Q.no;
-  let f = saved.find(x => x.sig === sig && x.mine);
-  const qk = qKind();
-  if (f) { f.rows = rows; f.hdr = g.hdr; f.map = g.map; f.name = name; f.date = Date.now(); f.qk = qk; f.na = !!Q.na; f.split = !!Q.split; f.flat = !!Q.flat; }
-  else saved.push({ id: uid(), name, sig, rows, hdr: g.hdr, map: g.map, date: Date.now(), active: false, mine: true, qk, na: !!Q.na, split: !!Q.split, flat: !!Q.flat });
+  if (qCustMode() && !qSavedRec()) return false; /* عرض العميل لا يُضاف إلى «عروضي»؛ مكانه «عروض العملاء» بعد الاعتماد */
+  const sel = qSel(); if (!sel.length) return false;
+  const r = qRec(sel), g = guessMap(r.rows), cu = qCustMode() ? { name: Q.cust || '', id: Q.custId || '', no: Q.custNo || '', cash: !!Q.cash, phone: Q.cphone || '', addr: Q.caddr || '', vat: Q.cvat || '', asas: Q.asasNo || '', book: Q.bookNo || '', nq: !!Q.nq } : null;
+  const v = { ...r, hdr: g.hdr, map: g.map, cu, name: qTitle() + (cu && Q.cust ? ' - ' + Q.cust : '') + ' - ' + Q.no, date: Date.now() }, f = qSavedRec();
+  if (f) Object.assign(f, v); else saved.push({ id: uid(), sig: 'quote:' + Q.no, active: false, mine: true, ...v });
   sync(); save(); return true;
 }
 /* عنوان المستند (يصبح اسم ملف الـPDF) */
-function qDocTitle() { const d = String(Q.date || '').split('-'), dd = d.length === 3 ? d[2] + '-' + d[1] + '-' + d[0] : new Date().toLocaleDateString('en-GB').replaceAll('/', '-'); return (Q.na && !qForCust() ? 'وصل حديثًا ' + dd : qTitle() + ' ' + (Q.year || new Date().getFullYear())) + (qForCust() ? ' - ' + String(Q.cust).trim() : '') + (qKind() ? ' - ' + QKIND[qKind()] : '') + ' - ' + (Q.no || ''); }
+function qDocTitle() { const d = String(Q.date || '').split('-'), dd = d.length === 3 ? d[2] + '-' + d[1] + '-' + d[0] : new Date().toLocaleDateString('en-GB').replaceAll('/', '-'); return (Q.na && !qForCust() ? 'وصل حديثًا ' + dd : qTitle() + ' ' + (Q.year || new Date().getFullYear())) + (qForCust() ? ' - ' + String(Q.cust).trim() : '') + (qKind() ? ' - ' + QKIND[qKind()] : '') + (qShownNo() ? ' - ' + qShownNo() : ''); }
 /* الجوال: الطباعة من داخل التطبيق المثبّت لا تعمل ولا تُنهي وضع الطباعة، فنفتح العرض في صفحة مستقلة جاهزة للحفظ */
 const qIsMobile = () => matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches;
 /* الطباعة على الجوال من داخل التطبيق نفسه: تُبنى صفحات A4 (الترويسة والتذييل في كل صفحة) داخل الصفحة الحالية ثم تُفتح نافذة الطباعة مباشرة */
@@ -103,7 +310,8 @@ const QPAGE_CSS = '.qpage{width:210mm;box-sizing:border-box;padding:12mm 12mm 14
 const qIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const qPageH = () => qIOS() ? 230 : 296, qPageW = () => qIOS() ? 180 : 210; /* على الآيفون: عرض أقل من المساحة المطبوعة فلا يصغّر الصفحة، وهوامش داخلية صغيرة */
 /* ورقة أنماط الطباعة المؤقتة (قواعد الطباعة الحالية مع حجم الصفحة)، تُضاف إلى الصفحة ويعيدها ليزيلها المستدعي بعد الطباعة */
-function qPrintStyle() { const st = document.createElement('style'); st.textContent = qPrintRules().join('\n') + QPAGE_CSS; document.head.appendChild(st); return st; }
+/* quiet: قواعد الطباعة تسري على الورقة المخفية وحدها، فلا تتغير الشاشة أثناء التجهيز */
+function qPrintStyle(quiet) { const st = document.createElement('style'), r = qPrintRules(); st.textContent = (quiet && window.CSSScopeRule ? '@scope (#qpdf-host){' + r.map(x => x.replace(/^:root(?=\s*\{)/, ':scope')).join('\n') + '}' : r.join('\n')) + QPAGE_CSS; document.head.appendChild(st); return st; }
 /* طباعة بعد مهلة قصيرة (تتيح اكتمال الرسم)، وعند تعذّرها تظهر رسالة ويُنفَّذ الإغلاق */
 const printSoon = (ms, msg, fail) => setTimeout(() => { try { window.print(); } catch (e) { toast(msg); fail(); } }, ms);
 function qPrintRules() { const pr = []; for (const sh of document.styleSheets) { try { for (const r of sh.cssRules) if (r.type === 4 && /print/.test(r.media.mediaText)) for (const x of r.cssRules) if (x.type === 1 && !/^body\.pq \.qpaper$/.test(x.selectorText) && !/povl|qpp/.test(x.selectorText)) pr.push(x.cssText); } catch (e) { } } return pr; }
@@ -116,11 +324,11 @@ function qPaginate(html) {
     const src = document.createElement('div'); src.innerHTML = html; const qpg = src.querySelector('.qpg'); if (!qpg) return [];
     const probe = document.createElement('div'); probe.style.cssText = 'width:100mm;height:1px'; tmp.appendChild(probe); const mm = probe.offsetWidth / 100; tmp.removeChild(probe);
     const isHead = r => r.classList.contains('qg') || r.classList.contains('qb'), H = qPageH(), LIM = (H - 9) * mm, rows = [...qpg.querySelector('.qtb tbody').children], pages = [];
-    const W = qPageW(), mk = (list, last) => { const pg = document.createElement('div'); pg.className = 'qpage'; if (qIOS()) pg.style.cssText = 'width:' + W + 'mm;padding:2mm 3mm 3mm'; const c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = ''; list.forEach(r => tb.appendChild(r.cloneNode(true))); const sg = c.querySelector('.qs'); if (sg && !last) sg.remove(); pg.appendChild(c); return pg; };
+    const W = qPageW(), mk = (list, last, first) => { /* مربع بيانات العرض في الصفحة الأولى فقط */ const pg = document.createElement('div'); pg.className = 'qpage'; if (qIOS()) pg.style.cssText = 'width:' + W + 'mm;padding:2mm 3mm 3mm'; const c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = ''; list.forEach(r => tb.appendChild(r.cloneNode(true))); if (!last) c.querySelectorAll('.qtot').forEach(x => x.remove()); if (!first) c.querySelectorAll('.qmeta').forEach(x => x.remove()); pg.appendChild(c); return pg; };
     const HS = (() => { const mp = mk([], false); tmp.appendChild(mp); const mtb = mp.querySelector('.qtb tbody'), base = mp.offsetHeight, cl = rows.map(r => mtb.appendChild(r.cloneNode(true))), h = cl.map(r => r.offsetHeight); tmp.removeChild(mp); return { base, h }; })();
     let i = 0;
     while (i < rows.length) {
-      const pg = mk([], false), tb = pg.querySelector('.qtb tbody'), list = []; tmp.appendChild(pg);
+      const pg = mk([], false, !i), tb = pg.querySelector('.qtb tbody'), list = []; tmp.appendChild(pg);
       /* التقدير من ارتفاعات الصفوف المقيسة مرة واحدة، ثم تحقق فعلي من الصفحة بعدد قليل من القياسات بدل قياس بعد كل صف */
       let acc = HS.base, j = i; while (j < rows.length && (j === i || acc + HS.h[j] <= LIM)) { acc += HS.h[j]; j++; }
       const els = []; for (let k = i; k < j; k++) { const r = rows[k].cloneNode(true); tb.appendChild(r); els.push(r); list.push(rows[k]); }
@@ -133,12 +341,12 @@ function qPaginate(html) {
     }
     if (!pages.length) pages.push([]);
     for (let g = 0; g < 50; g++) {
-      const li = pages.length - 1, lp = mk(pages[li], true); tmp.appendChild(lp); const ov = lp.offsetHeight > LIM; tmp.removeChild(lp);
+      const li = pages.length - 1, lp = mk(pages[li], true, !li); tmp.appendChild(lp); const ov = lp.offsetHeight > LIM; tmp.removeChild(lp);
       if (!ov || pages[li].length < 2) break;
       const mv = [pages[li].pop()]; while (pages[li].length > 1 && isHead(pages[li][pages[li].length - 1])) mv.unshift(pages[li].pop()); pages.push(mv);
     }
     return pages.map((l, k) => {
-      const last = k === pages.length - 1, pg = mk(l, last);
+      const last = k === pages.length - 1, pg = mk(l, last, !k);
       if (!last) { /* توزيع المتبقي من ارتفاع الصفحة على صفوف الأصناف لتمتلئ الصفحة حتى نهايتها بلا فراغ قبل الشريط السفلي */
         tmp.appendChild(pg); const extra = LIM - pg.offsetHeight, trs = [...pg.querySelectorAll('.qtb tbody tr')].filter(r => !isHead(r));
         if (extra > 0 && trs.length) { const per = Math.min(extra / trs.length, 16), hs = trs.map(r => r.offsetHeight); trs.forEach((r, j) => { r.style.height = (hs[j] + per).toFixed(1) + 'px'; }); }
@@ -146,22 +354,23 @@ function qPaginate(html) {
       } pg.className = 'qpage fin'; if (qIOS()) pg.style.width = W + 'mm'; const n = document.createElement('div'); n.className = 'pn'; n.textContent = 'صفحة ' + (k + 1) + ' من ' + pages.length; pg.appendChild(n); return pg.outerHTML; });
   } finally { tmp.remove(); document.body.classList.remove('pq'); st.remove(); if (pv) pv.hidden = pvh; }
 }
-let qPrintOff = null, QPENDING = null, QTITLE = null; /* عنوان الصفحة قبل الطباعة: يُستعاد بعدها */
+let qPrintOff = null, QTITLE = null; /* عنوان الصفحة قبل الطباعة: يُستعاد بعدها */
 function qPrintClose() {
-  if (QPENDING) { const r = QPENDING; QPENDING = null; appDl(r.blob, r.name).catch(() => { }); }
   window.removeEventListener('afterprint', qPrintClose); if (qPrintOff) { qPrintOff(); qPrintOff = null; }
   const o = document.getElementById('povl'); if (o) o.remove(); const t = document.getElementById('povl-st'); if (t) t.remove();
-  document.body.classList.remove('pq', 'povl'); if (QTITLE !== null) { document.title = QTITLE; QTITLE = null; } if (typeof qFit === 'function') qFit();
+  document.body.classList.remove('pq', 'povl'); if (QTITLE !== null) { document.title = QTITLE; QTITLE = null; } if (typeof qFit === 'function' && !QSW) qFit();
+  if (QSW && QSW.pr && document.getElementById('povl') === null) { QSW.pr = 0; qSwapEnd(); }
 }
-function qPrintHere(quiet, pend) {
-  qPrintClose(); if (!quiet) toast('جارٍ تجهيز صفحات العرض...');
+/* الطباعة من نسخة مخفية عن الشاشة، فلا تظهر الورقة للحظة قبل نافذة الطباعة */
+function qPrintHere() {
+  qPrintClose();
   setTimeout(() => {
     let pages; try { pages = qPaginate(qPaper()); } catch (e) { pages = []; }
-    if (!pages.length) { if (!qOpenPrintTab()) toast('تعذر تجهيز الطباعة'); return; }
+    if (!pages.length) { if (QSW) { QSW.pr = 0; qSwapEnd(); } if (!qOpenPrintTab()) toast('تعذر تجهيز الطباعة'); return; }
     const st = document.createElement('style'); st.id = 'povl-st'; st.textContent = '@page{size:A4 portrait;margin:0}'; document.head.appendChild(st);
     const o = document.createElement('div'); o.id = 'povl';
     o.innerHTML = '<div id="qpp" class="qpaper" style="--qw:' + qPageW() + 'mm">' + pages.join('') + '</div>';
-    document.body.appendChild(o); document.body.classList.add('pq', 'povl'); QPENDING = pend || null;
+    document.body.appendChild(o); document.body.classList.add('pq', 'povl');
     /* اسم الملف عند «حفظ كـ PDF» يؤخذ من عنوان الصفحة: اسم العرض ورقمه */
     if (QTITLE === null) QTITLE = document.title; try { document.title = qDocTitle(); } catch (e) { }
     /* الصفحات مخفية على الشاشة وتظهر في الطباعة فقط. وتُزال عند انتهاء الطباعة، أو عند أول لمسة بعد إغلاق نافذة الطباعة (الآيفون لا يُبلغ الصفحة بانتهائها) */
@@ -181,25 +390,25 @@ function qPrintBoot() {
     var tmp = document.createElement('div'); tmp.className = 'qpaper'; tmp.style.cssText = 'position:absolute;left:-99999px;top:0;width:210mm;padding:0;background:none;box-shadow:none;max-width:none'; document.body.appendChild(tmp);
     var probe = document.createElement('div'); probe.style.cssText = 'width:100mm;height:1px'; tmp.appendChild(probe); var mm = probe.offsetWidth / 100; tmp.removeChild(probe);
     var LIM = (296 - 6) * mm, rows = [].slice.call(qpg.querySelector('.qtb tbody').children), pages = [], i = 0;
-    function mk(list, last) {
+    function mk(list, last, first) {
       var pg = document.createElement('div'); pg.className = 'qpage'; var c = qpg.cloneNode(true), tb = c.querySelector('.qtb tbody'); tb.innerHTML = '';
-      list.forEach(function (r) { tb.appendChild(r.cloneNode(true)); }); var sg = c.querySelector('.qs'); if (sg && !last) sg.parentNode.removeChild(sg); pg.appendChild(c); return pg;
+      list.forEach(function (r) { tb.appendChild(r.cloneNode(true)); }); if (!last) [].forEach.call(c.querySelectorAll('.qtot'), function (x) { x.parentNode.removeChild(x); }); if (!first) [].forEach.call(c.querySelectorAll('.qmeta'), function (x) { x.parentNode.removeChild(x); }); pg.appendChild(c); return pg;
     }
     while (i < rows.length) {
-      var pg = mk([], false), tb = pg.querySelector('.qtb tbody'), list = []; tmp.appendChild(pg);
+      var pg = mk([], false, !i), tb = pg.querySelector('.qtb tbody'), list = []; tmp.appendChild(pg);
       while (i < rows.length) { var r = rows[i].cloneNode(true); tb.appendChild(r); if (pg.offsetHeight > LIM && list.length) { tb.removeChild(r); break; } list.push(rows[i]); i++; }
       while (list.length > 1 && isHead(list[list.length - 1])) { list.pop(); i--; }
       tmp.removeChild(pg); pages.push(list);
     }
     if (!pages.length) pages.push([]);
     for (var g = 0; g < 50; g++) {
-      var li = pages.length - 1, lp = mk(pages[li], true); tmp.appendChild(lp); var ov = lp.offsetHeight > LIM; tmp.removeChild(lp);
+      var li = pages.length - 1, lp = mk(pages[li], true, !li); tmp.appendChild(lp); var ov = lp.offsetHeight > LIM; tmp.removeChild(lp);
       if (!ov || pages[li].length < 2) break;
       var mv = [pages[li].pop()]; while (pages[li].length > 1 && isHead(pages[li][pages[li].length - 1])) mv.unshift(pages[li].pop()); pages.push(mv);
     }
     host.innerHTML = '';
     pages.forEach(function (l, k) {
-      var pg = mk(l, k === pages.length - 1); pg.className = 'qpage fin'; var n = document.createElement('div'); n.className = 'pn'; n.textContent = 'صفحة ' + (k + 1) + ' من ' + pages.length; pg.appendChild(n); host.appendChild(pg);
+      var pg = mk(l, k === pages.length - 1, !k); pg.className = 'qpage fin'; var n = document.createElement('div'); n.className = 'pn'; n.textContent = 'صفحة ' + (k + 1) + ' من ' + pages.length; pg.appendChild(n); host.appendChild(pg);
     });
     document.body.removeChild(tmp); fit();
   }
@@ -228,24 +437,16 @@ function qOpenPrintTab() {
   try { const s = w.document.createElement('script'); s.textContent = '(' + qPrintBoot.toString() + ')()'; w.document.body.appendChild(s); } catch (e) { }
   return true;
 }
-function qPdf() {
+/* PDF العرض: ملف ينزل على الجهاز ويُسجَّل في «التنزيلات». والطباعة منفصلة ولا تُسجَّل، لأن المتصفح لا يخبر أأُلغيت نافذتها أم اكتملت */
+async function qPdf() {
   if (!qTotals().sel.length) { toast('أضف صنفاً واحداً على الأقل إلى العرض'); return; }
-  qKeep(true);
-  /* لا يدخل الملف إلى «التنزيلات» إلا بعد إتمام الطباعة أو الحفظ فعلًا */
-  qPdfFile().catch(() => null).then(r => { qPdfPrint(true, r || null); });
+  if (!QSW) qKeep(true);
+  try { const r = await qPdfFile(); await appDl(r.blob, r.name); } catch (e) { toast('تعذر تجهيز ملف PDF. تأكد من الاتصال بالإنترنت.'); }
 }
-function qPdfPrint(quiet, pend) {
-  if (window.self !== window.top && !/github\.io$/.test(location.hostname)) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابط GitHub ثم اضغط حفظ العرض PDF.'); return; }
+function qPrint() {
+  if (window.self !== window.top && !HOSTED) { toast('الطباعة لا تعمل داخل هذه النافذة.'); return; }
   if (!qTotals().sel.length) { toast('أضف صنفاً واحداً على الأقل إلى العرض'); return; }
-  qKeep(true);
-  /* الطباعة من نسخة مخفية عن الشاشة، فلا تظهر الورقة للحظة قبل نافذة الطباعة */
-  qPrintHere(quiet, pend); return;
-  const pp = document.getElementById('qpaper'), wasH = pp && pp.hidden; if (wasH) pp.hidden = false;
-  qUnfit();
-  const title = document.title; document.title = qDocTitle(); document.body.classList.add('pq');
-  const done = () => { document.body.classList.remove('pq'); if (wasH) pp.hidden = true; qFit(); document.title = title; window.removeEventListener('afterprint', done); };
-  window.addEventListener('afterprint', done);
-  printSoon(150, 'تعذرت الطباعة هنا. افتح الموقع من رابط GitHub.', () => done());
+  if (!QSW) qKeep(true); qPrintHere();
 }
 document.addEventListener('input', e => {
   const t = e.target;
@@ -258,26 +459,35 @@ document.addEventListener('input', e => {
     k === 'on' ? qRefresh() : qRefreshSoon();
   } else if (t.id === 'q-search') { Q.q = t.value; if (Q.q.trim() && Q.fold) { Q.fold = false; const l = $('#q-list'); if (l) l.hidden = false; const fb = document.querySelector('[data-qact=fold]'); if (fb) { fb.classList.remove('shut'); fb.setAttribute('aria-expanded', 'true'); fb.title = 'طي القائمة'; } } $('#q-rows').innerHTML = qRows(); qGrowAll(); }
 });
+/* عرض سبق حفظه من صفحة عرض السعر: يُفتح للتعديل بالرقم نفسه في وضعه (عام أو عميل)، وما كان قيد العمل في ذلك الوضع يُحفظ قبله */
+const qOwnNo = f => /^quote:/.test(f.sig || '') ? f.sig.slice(6) : '';
+function qOpenOwn(f) {
+  const own = qOwnNo(f);
+  qSwitch(f.cu ? 'cust' : 'gen');
+  if (Q.no !== own) qKeep(true);
+  qSnap(); { const u = qUndo[qUndo.length - 1]; u.meta = {}; ['cust', 'custId', 'custNo', 'cash', 'cphone', 'caddr', 'cvat', 'asasNo', 'bookNo', 'nq', 'kind', 'na', 'split', 'flat', 'month'].forEach(k => { u.meta[k] = Q[k]; }); } /* «تراجع» يعيد المسودة ببيانات عميلها وإعداداتها */
+  Q.items = qItemsOf(f);
+  Q.no = own; Q.kind = f.qk || ''; if (f.cu) Object.assign(Q, qCustOf(f.cu)); Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.nq = qSavedNq(f); if (f.mo !== undefined) Q.month = f.mo; Q.q = ''; qSave(); toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه');
+}
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'q-mine' && t.value) { const f = saved.find(x => x.id === t.value); if (f) {
-    const own = /^quote:/.test(f.sig || '') ? f.sig.slice(6) : '';
-    if (own) {
-      /* عرض سبق حفظه من هذه الصفحة: يُفتح للتعديل بالرقم نفسه. وما كان قيد العمل يُحفظ قبل ذلك */
-      if (Q.no !== own) qKeep(true);
-      qSnap(); Q.items = itemsOf(f).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price }));
-      Q.no = own; Q.kind = f.qk || ''; Q.na = !!f.na; Q.split = !!f.split; Q.flat = !!f.flat; Q.q = ''; toast('فُتح العرض ' + own + ' للتعديل بالرقم نفسه'); render();
-    } else { qSnap(); itemsOf(f).forEach(it => Q.items.push({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price })); qSortItems(Q.sortKey || 'name-asc'); if (!Q.no) Q.no = qNewNo(); toast('أُضيفت أصناف ' + f.name + '. للتراجع اضغط «تراجع»'); render(); }
+    if (qOwnNo(f)) { qOpenOwn(f); render(); }
+    else { qSnap(); const { gone } = qPut(qItemsOf(f)); if (!Q.no) Q.no = qNewNo(); toast('أُضيفت أصناف ' + f.name + '. ' + (gone ? qGone(gone) + '. ' : '') + 'للتراجع اضغط «تراجع»'); render(); }
   } }
   else if (t.id === 'file-quote') { qImport([...t.files]); t.value = ''; }
 });
 document.addEventListener('click', e => { const m = document.getElementById('q-smenu'); if (m && !m.hidden && !e.target.closest('.qsw')) { m.hidden = true; const sb = document.querySelector('.qsort'); if (sb) sb.setAttribute('aria-expanded', 'false'); } });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-qact]'); if (!b) return; const a = b.dataset.qact;
-  if (a === 'pick') $('#file-quote').click();
+  /* الآيفون قد يتجاهل أول فتح بعد إغلاق قائمة الملفات دون اختيار: نفتح حقلًا جديدًا في كل مرة (الاستقبال على مستوى الصفحة فلا يتأثر) */
+  if (a === 'pick') { const old = $('#file-quote'), inp = old.cloneNode(); old.replaceWith(inp); inp.click(); }
   else if (a === 'pdf') qPdf();
   else if (a === 'xlsx') qXlsx();
   else if (a === 'dl') dlOpen('q');
+  else if (a === 'print') qPrint();
+  else if (a === 'wa' || a === 'wan') qWaOpen(a === 'wan');
+  else if (a === 'qmode') { const v = b.dataset.v === 'cust' ? 'cust' : 'gen'; if ((Q.mode === 'cust' ? 'cust' : 'gen') === v) return; qSwitch(v); qSave(); render(); }
   else if (a === 'apv') apvOpen(false);
   else if (a === 'apvb') apvOpen(true);
   else if (a === 'dlreset') { DLS = null; qRefresh(); }
@@ -291,8 +501,8 @@ document.addEventListener('click', e => {
     $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); qSave(); toast('رُتّبت الأصناف: ' + b.textContent + '. للتراجع اضغط «تراجع».');
   }
   else if (a === 'fold') { return; Q.fold = !Q.fold; const l = $('#q-list'); if (l) l.hidden = Q.fold; b.classList.toggle('shut', Q.fold); b.setAttribute('aria-expanded', Q.fold ? 'false' : 'true'); b.title = Q.fold ? 'فتح القائمة' : 'طي القائمة'; if (!Q.fold) qGrowAll(); qSave(); }
-  else if (a === 'addend') { if (Q.fold) { Q.fold = false; const l = $('#q-list'); if (l) l.hidden = false; const fb = document.querySelector('[data-qact=fold]'); if (fb) { fb.classList.remove('shut'); fb.setAttribute('aria-expanded', 'true'); } qGrowAll(); } Q.q = ''; const si = $('#q-search'); if (si) si.value = ''; if (!Q.no) Q.no = qNewNo(); Q.items.push({ id: uid(), on: true, no: '', desc: '', brand: '', qty: 1, price: 0 }); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); const ins = document.querySelectorAll('#q-rows tr input[data-qi="no"]'); const f = ins[ins.length - 1]; if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } }
-  else if (a === 'add') { Q.fold = false; Q.items.unshift({ id: uid(), on: true, no: '', desc: '', brand: '', qty: 1, price: 0 }); Q.q = ''; if (!Q.no) Q.no = qNewNo(); render(); const f = $('#q-rows textarea[data-qi="desc"]'); if (f) f.focus(); }
+  else if (a === 'addend') qAddEnd();
+  else if (a === 'write') qwOpen();
   else if (a === 'autop') {
     const todo = Q.items.filter(i => !(+i.price > 0)); if (!todo.length) { toast('لا توجد أصناف بلا سعر.'); return; }
     qSnap(); const pl = stkPlan(todo.map(i => ({ no: i.no, br: i.brand === 'n' || i.brand === 't' ? i.brand : '', qty: i.qty }))); let n = 0;
@@ -302,14 +512,16 @@ document.addEventListener('click', e => {
   }
   else if (a === 'all' || a === 'none') { const q = normAr(Q.q || ''); Q.items.forEach(i => { if (!q || qHas(i.desc + ' ' + i.no, q)) i.on = a === 'all'; }); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); }
   else if (a === 'numfill') qcOpen();
+  else if (a === 'noqty') { const off = qNoQtyFlip(); qSave(); if (Q.gen) render(); else qRefresh(); toast(off ? 'أُزيلت الكمية من العرض' : 'تظهر الكمية في العرض'); }
   else if (a === 'zero') { Q.np = !Q.np; qSave(); qNpApply(); toast(Q.np ? 'أُزيلت الأسعار من العرض' : 'عادت الأسعار إلى العرض'); }
-  else if (a === 'clear') { if (!Q.items.length) { toast('لا توجد أصناف لحذفها'); return; } if (b.dataset.armed) { qSnap(); const ok = qKeep(true), no = Q.no; Q.items = []; Q.q = ''; qCustClear(); if (ok) { Q.no = qNewNo(); Q.date = qToday(); } render(); toast(ok ? 'حُذفت كل الأصناف وحُفظ العرض ' + no + ' في عروضي، ورقم العرض الجديد ' + Q.no : 'حُذفت كل الأصناف'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى لحذف ' + Q.items.length + ' صنف'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'حذف كل الأصناف'; }, 3000); } }
+  else if (a === 'clear') { if (!Q.items.length) { toast('لا توجد أصناف لحذفها'); return; } if (b.dataset.armed) { qSnap(); const old = !!qSavedRec() /* عرض محفوظ قيد التعديل: لا يتغير رقمه إلا بزر «عرض جديد» */, ok = qKeep(true), no = Q.no; Q.items = []; Q.q = ''; if (!old) { qCustClear(); if (ok) { Q.no = qNewNo(); Q.date = qToday(); } } render(); toast(old ? 'حُذفت كل الأصناف، ورقم العرض ' + no + ' باقٍ' : ok ? 'حُذفت كل الأصناف وحُفظ العرض ' + no + ' في عروضي، ورقم العرض الجديد ' + Q.no : 'حُذفت كل الأصناف'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى لحذف ' + Q.items.length + ' صنف'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'حذف كل الأصناف'; }, 3000); } }
   else if (a === 'del') {
     if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'تأكيد؟'; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.textContent = 'حذف'; } }, 3000); return; }
-    const id = b.closest('tr').dataset.id; qSnap(); Q.items = Q.items.filter(x => x.id !== id); b.closest('tr').remove(); qRefresh(); toast('حُذف الصنف. يمكنك التراجع بزر «تراجع»');
+    const id = b.closest('tr').dataset.id; qSnap(); Q.items = Q.items.filter(x => x.id !== id); $('#q-rows').innerHTML = qRows(); qGrowAll(); qRefresh(); toast('حُذف الصنف. يمكنك التراجع بزر «تراجع»');
   }
-  else if (a === 'undo') { const u = qUndo.pop(); if (!u) { toast('لا يوجد ما يُتراجع عنه'); return; } Q.items = u.items; Q.no = u.no; Q.date = u.date; Q.q = ''; render(); toast('تم التراجع عن آخر إضافة أو حذف'); }
-  else if (a === 'new') { if (!Q.items.some(i => String(i.desc).trim())) { toast('أضف أصنافًا إلى العرض الحالي أولًا، ثم ابدأ عرضًا جديدًا'); return; } if (b.dataset.armed) { const old = Q.no, ok = qKeep(true); Q.items = []; Q.date = qToday(); Q.no = qNewNo(); Q.q = ''; qCustClear(); render(); toast(ok ? 'بدأ عرض جديد وحُفظ العرض السابق ' + old + ' في عروضي' : 'بدأ عرض جديد'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى للتأكيد'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'عرض جديد'; }, 3000); } }
+  else if (a === 'undo') { const u = qUndo.pop(); if (!u) { toast('لا يوجد ما يُتراجع عنه'); return; } Q.items = u.items; Q.no = u.no; Q.date = u.date; Q.sortKey = u.sk; Q.sheets = u.sh; if (u.meta) Object.assign(Q, u.meta); Q.q = ''; qwLearn(); render(); toast('تم التراجع عن آخر إضافة أو حذف'); }
+  else if (a === 'new' && !b.dataset.armed && qDirty()) { if (qKeep()) toast('حُفظ العرض ' + Q.no + ' في عروضي', 'ok'); render(); }
+  else if (a === 'new') { if (!Q.items.some(i => String(i.desc).trim()) && !qSavedRec()) { toast('أضف أصنافًا إلى العرض الحالي أولًا، ثم ابدأ عرضًا جديدًا'); return; } if (b.dataset.armed) { const old = Q.no, ok = qKeep(true); Q.items = []; Q.date = qToday(); Q.no = qNewNo(); Q.q = ''; qCustClear(); render(); toast(ok ? 'بدأ عرض جديد وحُفظ العرض السابق ' + old + ' في عروضي' : 'بدأ عرض جديد'); } else { b.dataset.armed = '1'; b.textContent = 'اضغط مرة أخرى للتأكيد'; setTimeout(() => { b.dataset.armed = ''; qNewBtn(); }, 3000); } }
 });
 
 let printing = false;
@@ -317,10 +529,10 @@ let printing = false;
 function cmpPrintHtml(sel) {
   if (!files.length) return '';
   ui.dls = sel || null; let aoa; try { aoa = exportTable(); } finally { ui.dls = null; }
-  const { all } = resultsData(), { cmp, wins, tf, top, avg } = cmpStats(all), L = aoa.lead, many = files.length > 1, nC = files.length + (many ? 2 : 0) + 2;
-  const th = files.map(f => `<th class="cpv" style="--c:${colorOf(f)}">${esc(fileHead(f))}</th>`).join('') + (many ? '<th>الفرق</th><th>الأرخص عند</th>' : '');
-  const row = (g, ix) => `<tr><td class="cpn">${ix}</td><td class="cpd">${esc(g.desc)}${g.no ? `<small>${esc(g.no)}</small>` : ''}</td>${files.map(f => { const c = g.cells[f.id]; if (!c) return '<td class="cpp">—</td>'; const best = many && g.count > 1 && c.price === g.min; return `<td class="cpp${best ? ' cpb' : ''}" style="--c:${colorOf(f)}">${nf.format(c.price)}</td>`; }).join('')}${many ? `<td class="cpf">${g.count > 1 ? nf.format(g.diff) + `<small>${g.pct.toFixed(0)}%</small>` : '—'}</td><td class="cpw">${g.count > 1 ? g.best.map(id => { const f = files.find(x => x.id === id); return f ? `<i style="--c:${colorOf(f)}"></i>${esc(f.name)}` : ''; }).join(' ') : ''}</td>` : ''}</tr>`;
-  const secs = []; for (let i = 2; i < aoa.length; i++) { const k = L === 2 ? aoa[i][0] : '', g = aoa.gs[i], last = secs[secs.length - 1]; if (last && last.k === k) last.l.push(g); else secs.push({ k, l: [g] }); }
+  const { all } = resultsData(), { cmp, wins, tf, top, avg } = cmpStats(all), sl = aoa.sell, many = files.length > 1, sells = no => sl ? sellOf(no).map(l => `<td class="cpp cpsl">${sellTxt(l)}</td>`).join('') : '';
+  const th = (sl ? SELL_COLS.map(x => `<th>بيع ${x}</th>`).join('') : '') + files.map(f => `<th class="cpv" style="--c:${colorOf(f)}">${esc(fileHead(f))}</th>`).join('') + (many ? '<th>الفرق</th><th>الأرخص عند</th>' : '');
+  const row = (g, ix) => `<tr><td class="cpn">${ix}</td><td class="cpd">${esc(g.desc)}${g.no ? `<small>${esc(g.no)}</small>` : ''}</td>${sells(g.no)}${files.map(f => { const c = g.cells[f.id]; if (!c) return '<td class="cpp">—</td>'; const best = many && g.count > 1 && c.price === g.min; return `<td class="cpp${best ? ' cpb' : ''}" style="--c:${colorOf(f)}">${nf.format(c.price)}</td>`; }).join('')}${many ? `<td class="cpf">${g.count > 1 ? nf.format(g.diff) + `<small>${g.pct.toFixed(0)}%</small>` : '—'}</td><td class="cpw">${g.count > 1 ? g.best.map(id => { const f = files.find(x => x.id === id); return f ? `<i style="--c:${colorOf(f)}"></i>${esc(f.name)}` : ''; }).join(' ') : ''}</td>` : ''}</tr>`;
+  const secs = []; for (let i = 2; i < aoa.length; i++) { const k = aoa.sec ? aoa[i][0] : '', g = aoa.gs[i], last = secs[secs.length - 1]; if (last && last.k === k) last.l.push(g); else secs.push({ k, l: [g] }); }
   const body = secs.map(s => `<section class="cps">${s.k ? `<h3>${esc(s.k)}<span>${s.l.length} صنف</span></h3>` : ''}<table class="cpt"><thead><tr><th class="cpn">#</th><th class="cpd">الصنف</th>${th}</tr></thead><tbody>${s.l.map((g, i) => row(g, i + 1)).join('')}</tbody></table></section>`).join('');
   const lg = files.map(f => `<span class="cpl" style="--c:${colorOf(f)}"><i></i>${esc(f.name)}<b>${(wins[f.id] || 0)}</b></span>`).join('');
   const logo = (document.querySelector('.side .brand') || {}).innerHTML || '';
@@ -330,7 +542,7 @@ function cmpPrintHtml(sel) {
   <p class="cpfn">المربع الملون في الخلية يدل على الأرخص، والفرق هو الزيادة بين أغلى سعر وأرخص سعر للصنف نفسه. الأسعار بالريال السعودي.</p>`;
 }
 function savePdf(sel) {
-  if (window.self !== window.top && !/github\.io$/.test(location.hostname)) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابط GitHub ثم اضغط حفظ PDF.'); return; }
+  if (window.self !== window.top && !HOSTED) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابط GitHub ثم اضغط حفظ PDF.'); return; }
   if (printing) return;
   const html = cmpPrintHtml(sel); if (!html) { toast('أضف ملفاً واحداً على الأقل'); return; }
   printing = true; setTimeout(() => { printing = false; }, 8000);
@@ -354,7 +566,7 @@ const xlInk = hex => { const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i
 function downloadXlsx() {
   if (!window.XLSX) { toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت.'); return; }
   const aoa = exportTable(), ws = XLSX.utils.aoa_to_sheet(aoa), n = files.length, L0 = aoa.lead, lastC = L0 + n + 2, FONT = 'Cairo', thin = c => ({ style: 'thin', color: { rgb: c } });
-  const w = L0 === 2 ? [{ wch: 18 }, { wch: 22 }] : [{ wch: 24 }]; for (let i = 0; i < n; i++) w.push({ wch: 15 }); w.push({ wch: 10 }, { wch: 12 }, { wch: 26 });
+  const w = aoa.sec ? [{ wch: 18 }, { wch: 22 }] : [{ wch: 24 }], isSell = c => aoa.sell && c >= L0 - 2 && c < L0; if (aoa.sell) w.push({ wch: 14 }, { wch: 14 }); for (let i = 0; i < n; i++) w.push({ wch: 15 }); w.push({ wch: 10 }, { wch: 12 }, { wch: 26 });
   ws['!cols'] = w; ws['!autofilter'] = { ref: XLSX.utils.encode_range({ r: 1, c: 0 }, { r: aoa.length - 1, c: lastC }) }; ws['!freeze'] = { xSplit: 0, ySplit: 2 };
     ws['!rows'] = [{ hpt: 24 }, { hpt: 20 }];
   const put = (r, c, sty, z) => { const ref = XLSX.utils.encode_cell({ r, c }); let x = ws[ref]; if (!x) x = ws[ref] = { t: 's', v: '' }; x.s = sty; if (z && typeof x.v === 'number') x.z = z; };
@@ -379,7 +591,8 @@ function downloadXlsx() {
         else if (cell) sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '15181C' } };
       }
       if (c === lastC) sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '0B6B2A' } };
-      if (c < L0) sty.alignment = { ...cen, horizontal: c === 0 && L0 === 2 ? 'right' : 'center' };
+      if (c < L0) sty.alignment = { ...cen, horizontal: c === 0 && aoa.sec ? 'right' : 'center' };
+      if (isSell(c)) { sty.font = { name: FONT, sz: 10, bold: true, color: { rgb: '15181C' } }; sty.fill = { fgColor: { rgb: 'FBF1F0' } }; }
       put(r, c, sty, isPrice || c === lastC - 2 ? '#,##0.00' : (c === lastC - 1 ? '0.0' : undefined));
     }
   }
@@ -399,11 +612,11 @@ function dlOpen(kind) {
   const pre = kind === 'q' && DLS ? DLS : null, flat = kind === 'c' && !!ui.flat;
   d.dataset.kind = kind; d.dataset.flat = flat ? '1' : '';
   d.innerHTML = `<div class="h"><b>تنزيل</b><button type="button" class="btn sm" data-dlx="1">إغلاق</button></div><div class="b">
-    ${flat ? '<p class="note" style="margin:0">العرض الحالي بلا تقسيم للفئات، فيُنزَّل الملف قائمة واحدة بلا أقسام. اضغط Excel أو PDF.</p>' : `<p class="note" style="margin:0 0 10px">اختر القسم أو الأقسام التي تريد تنزيلها، ثم اضغط Excel أو PDF.</p>
+    ${flat ? '<p class="note" style="margin:0">العرض الحالي بلا تقسيم للفئات، فيُنزَّل الملف قائمة واحدة بلا أقسام. اضغط Excel أو PDF.</p>' : `<p class="note" style="margin:0 0 10px">اختر الأقسام.</p>
     <div style="margin-bottom:10px"><button type="button" class="btn link sm" data-dlall="1">تحديد الكل</button> <button type="button" class="btn link sm" data-dlall="0">إلغاء التحديد</button></div>
     <div class="dlk">${keys.map(([k, n]) => `<label class="chk"><input type="checkbox" data-dlk="${esc(k)}" ${!pre || pre.has(k) ? 'checked' : ''}> ${esc(dlName(k))} <span class="mut">(${n})</span></label>`).join('')}</div>`}
   </div>
-    <div class="f dla">${kind === 'q' ? '<button type="button" class="btn xls" data-dlgo="qxlsx">Excel</button><button type="button" class="btn pdf" data-dlgo="qpdf">PDF</button>' : '<button type="button" class="btn xls" data-dlgo="xlsx">Excel</button><button type="button" class="btn pdf" data-dlgo="pdf">PDF</button>'}</div>`;
+    <div class="f dla">${kind === 'q' ? '<button type="button" class="btn xls" data-dlgo="qxlsx">Excel</button><button type="button" class="btn pdf" data-dlgo="qpdf">PDF</button><button type="button" class="btn" data-dlgo="qprint">طباعة</button>' : '<button type="button" class="btn xls" data-dlgo="xlsx">Excel</button><button type="button" class="btn pdf" data-dlgo="pdf">PDF</button>'}</div>`;
   d.showModal();
 }
 /* تنزيل عرض محفوظ في «عروضي» دون فتحه: يُحمَّل مؤقتًا في نموذج عرض السعر، ثم يعود العرض الجاري كما كان بعد انتهاء التنزيل أو إغلاق النافذة */
@@ -411,12 +624,12 @@ let QSW = null;
 function qSwapEnd() { if (!QSW) return; const b = QSW; QSW = null; Object.keys(Q).forEach(k => delete Q[k]); Object.assign(Q, b.q); DLS = b.dls; }
 function mineDl(id) {
   const f = saved.find(x => x.id === id); if (!f) return;
-  const items = itemsOf(f).map(it => ({ id: uid(), on: true, no: it.no, desc: it.desc, brand: it.brand || '', qty: 1, price: it.price }));
+  const items = qItemsOf(f);
   if (!items.length) { toast('لا توجد أصناف في هذا العرض'); return; }
   qSwapEnd(); QSW = { q: JSON.parse(JSON.stringify(Q)), dls: DLS, busy: false }; DLS = null;
   const own = /^quote:/.test(f.sig || '') ? f.sig.slice(6) : '', dt = new Date(f.date || Date.now()), p2 = n => String(n).padStart(2, '0');
-  Object.assign(Q, { items, no: own || Q.no, kind: f.qk || '', na: !!f.na, split: !!f.split, flat: !!f.flat, cust: '', phone: '', cvat: '', q: '', date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) });
-  qSortItems(QSW.q.sortKey || 'name-asc');
+  Object.assign(Q, { items, no: own || Q.no, kind: f.qk || '', na: !!f.na, split: !!f.split, flat: !!f.flat, ...qCustOf(f.cu || {}), nq: qSavedNq(f), mode: f.cu ? 'cust' : 'gen', gen: !f.cu, q: '', date: dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) });
+  qSortItems(QSW.q.sortKey || 'in-asc');
   dlOpen('q'); const d = document.getElementById('dl-d');
   if (d && d.open) d.addEventListener('close', () => { if (QSW && !QSW.busy) qSwapEnd(); }, { once: true }); else qSwapEnd();
 }
@@ -433,11 +646,10 @@ document.addEventListener('click', e => {
     if (go === 'xlsx') { ui.dls = whole ? null : sel; try { downloadXlsx(); } finally { ui.dls = null; } }
     else if (go === 'pdf') savePdf(whole ? null : sel);
     else if (go === 'qxlsx') { DLS = whole ? null : sel; if (QSW) QSW.busy = true; else qRefresh(); Promise.resolve(qXlsx()).catch(() => { }).then(qSwapEnd); }
-    else if (go === 'qpdf') {
-      DLS = whole ? null : sel;
-      if (!QSW) qRefresh();
-      if (QSW) { QSW.busy = true; toast('جارٍ تجهيز ملف PDF...'); qPdfFile().then(() => toast('أُضيف ملف PDF إلى «التنزيلات»', 'ok'), () => toast('تعذر تجهيز ملف PDF')).then(qSwapEnd); }
-      else setTimeout(qPdf, 50);
+    else if (go === 'qpdf' || go === 'qprint') {
+      DLS = whole ? null : sel; const pr = go === 'qprint';
+      if (QSW) { QSW.busy = true; if (pr) { qPrint(); QSW.pr = 1; /* يُستعاد العرض الجاري عند انتهاء الطباعة */ } else qPdf().then(qSwapEnd); }
+      else { qRefresh(); setTimeout(pr ? qPrint : qPdf, 50); }
     }
   }
 });
@@ -456,11 +668,14 @@ async function qHdrImg() {
   finally { if (host) host.remove(); if (st) st.remove(); document.body.classList.remove('pq'); }
 }
 async function qXlsx() {
+  const noQ = qNoQty(), np = !!Q.np; /* السعر المُزال من الورقة لا يُكتب في الملف أيضًا */
+  /* أعمدة ما بعد الاسم: الكمية ثم السعر ثم المجموع، بحسب ما أُزيل */
+  const vc = (q, p, t) => [...(noQ ? [] : [q]), ...(np ? [] : [p, ...(noQ ? [] : t)])]; /* بلا كمية: لا عمود مجموع، فالسعر يكفي */
   if (!window.XLSX) { toast('تعذر تحميل مكتبة Excel. تأكد من الاتصال بالإنترنت.'); return; }
   const { sel } = qTotals(); if (!sel.length) { toast('أضف صنفاً واحداً على الأقل إلى العرض'); return; }
   /* تصميم الملف كورقة العرض: عنوان أحمر، شريط بيانات رمادي، رأس جدول أسود، شريط نيسان (أسود) وتويوتا (أحمر)، أقسام وردية، وصفوف متبادلة اللون */
-  const hasBrand = false /* عمود الماركة ملغى من عرض السعر */, nc = 2 + (hasBrand ? 1 : 0) + (Q.gen ? 1 : 3), aoa = [], merges = [], kinds = [];
-  const COLW = [24, 60, ...(hasBrand ? [16] : []), ...(Q.gen ? [13] : [10, 13, 13])], totPx = COLW.reduce((a, c) => a + Math.round(c * 7 + 5), 0);
+  const hasBrand = false /* عمود الماركة ملغى من عرض السعر */, nc = 2 + (hasBrand ? 1 : 0) + vc(1, 1, QV_COLS).length, aoa = [], merges = [], kinds = [];
+  const COLW = [24, 60, ...(hasBrand ? [16] : []), ...vc(10, 13, [14])], totPx = COLW.reduce((a, c) => a + Math.round(c * 7 + 5), 0);
   const HD = await qHdrImg(), hdH = HD ? Math.round((totPx - 20) * HD.h / HD.w) : 0;
   const FONT = 'Cairo', thin = c => ({ style: 'thin', color: { rgb: c } });
   const push = (row, kind, h) => { aoa.push(row); kinds.push([kind, h || 0]); };
@@ -470,17 +685,18 @@ async function qXlsx() {
   one(Q.na && !qForCust() ? '★  وصل حديثًا  ★' : qTitle(), 'title', 24);
   if (!Q.na) one('PRICE QUOTATION', 'sub', 16);
   if (qKind()) one(QKIND[qKind()] + '  -  ' + ({ nissan: 'NISSAN', toyota: 'TOYOTA', mixed: 'NISSAN & TOYOTA' }[qKind()]), 'kd', 20);
-  one('رقم العرض: ' + (Q.no || '-') + '      التاريخ: ' + qDate(Q.date) + (+Q.valid > 0 ? '      صالح حتى: ' + qDate(qEnd()) : ''), 'meta', 22);
+  one((qShownNo() ? qNoLbl() + ': ' + qShownNo() + '      ' : '') + 'التاريخ: ' + qDate(Q.date) + (+Q.valid > 0 ? '      صالح حتى: ' + qDate(qEnd()) : ''), 'meta', 22);
   push(Array(nc).fill(''), 'gap', 6);
-  push(['رقم القطعة', 'اسم الصنف', ...(hasBrand ? ['الماركة'] : []), ...(Q.gen ? ['السعر'] : ['الكمية', 'سعر الوحدة', 'الإجمالي'])], 'hdr', 22);
+  push(['رقم الصنف', 'اسم الصنف', ...(hasBrand ? ['الماركة'] : []), ...vc('الكمية', 'السعر', QV_COLS)], 'hdr', 22);
   const hdrRow = aoa.length - 1;
   qSections(sel).forEach(sc => {
     if (sc.banner) one(sc.banner[0] + '   ' + sc.banner[1], 'b-' + sc.kind, 22);
     sc.cats.forEach(([nm, list]) => {
       if (nm) one(nm, 'cat', 18);
-      list.forEach((i, n) => { const q = +i.qty || 0, pr = +i.price || 0; push([i.no || '', i.desc, ...(hasBrand ? [i.brand || ''] : []), ...(Q.gen ? [pr] : [q, pr, q * pr])], 'it' + (n % 2), 0); });
+      list.forEach((i, n) => { const q = +i.qty || 0, pr = +i.price || 0; push([i.no || '', i.desc, ...(hasBrand ? [i.brand || ''] : []), ...vc(q, pr || '', [(qAmt(i) || [''])[0]])], 'it' + (n % 2), 0); });
     });
   });
+  { const m = qSum(sel); if (m) { push(Array(nc).fill(''), 'gap', 6); m.forEach(([l, v], k) => { push([l, ...Array(nc - 2).fill(''), v], k === 2 ? 'totg' : 'tot', 20); merges.push({ s: { r: aoa.length - 1, c: 0 }, e: { r: aoa.length - 1, c: nc - 2 } }); }); } }
   push(Array(nc).fill(''), 'gap', 8);
   { const C = qcoGet(); if (C.addr) one(C.addr, 'foot', 18); if (C.rows.length) one(C.rows.map(([i, l, v]) => l + ': ' + v).join('   •   '), 'foot', 30); }
   const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!merges'] = merges;
@@ -500,22 +716,25 @@ async function qXlsx() {
     cat: { font: { name: FONT, sz: 10.5, bold: true, color: { rgb: 'A8221A' } }, fill: { fgColor: { rgb: 'F8DEDB' } }, alignment: { horizontal: 'right', vertical: 'center' }, border: { right: { style: 'thick', color: { rgb: 'C52B22' } }, bottom: thin('ECB9B4') } },
     it0: { font: { name: FONT, sz: 10, color: { rgb: '15181C' } }, fill: { fgColor: { rgb: 'FFFFFF' } }, border: { bottom: thin('E6E8EB') }, alignment: { vertical: 'center', wrapText: true } },
     it1: { font: { name: FONT, sz: 10, color: { rgb: '15181C' } }, fill: { fgColor: { rgb: 'E8EBEE' } }, border: { bottom: thin('E6E8EB') }, alignment: { vertical: 'center', wrapText: true } },
+    tot: { font: { name: FONT, sz: 10.5, bold: true, color: { rgb: '15181C' } }, border: { bottom: thin('E6E8EB') }, alignment: { horizontal: 'left', vertical: 'center' } },
+    totg: { font: { name: FONT, sz: 11.5, bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: 'C52B22' } }, alignment: { horizontal: 'left', vertical: 'center' } },
     foot: { font: { name: FONT, sz: 9, color: { rgb: '3A4047' } }, fill: { fgColor: { rgb: 'F2F3F5' } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } }
   };
   kinds.forEach(([k], r) => { const base = ST[k]; if (!base) return;
     for (let c = 0; c < nc; c++) { const ref = XLSX.utils.encode_cell({ r, c }); let cell = ws[ref]; if (!cell) cell = ws[ref] = { t: 's', v: '' };
       const sty = JSON.parse(JSON.stringify(base));
-      if (k === 'it0' || k === 'it1') { if (c >= numFrom || c === 0 && false) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c === 0) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c >= numFrom && typeof cell.v === 'number') { cell.z = !Q.gen && c === numFrom ? '0' : '#,##0.00'; if (!Q.gen && c === nc - 1) sty.font = { ...sty.font, bold: true }; } }
+      if (k === 'it0' || k === 'it1') { if (c >= numFrom || c === 0 && false) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c === 0) sty.alignment = { ...sty.alignment, horizontal: 'center' }; if (c >= numFrom && typeof cell.v === 'number') { cell.z = !noQ && c === numFrom ? '0' : '#,##0.00'; if (!np && c === nc - 1) sty.font = { ...sty.font, bold: true }; } }
+      if (k.startsWith('tot') && c === nc - 1) { cell.z = '#,##0.00'; sty.alignment = { ...sty.alignment, horizontal: 'center' }; }
       cell.s = sty; } });
   ws['!views'] = [{ rightToLeft: true }]; ws['!freeze'] = { xSplit: 0, ySplit: hdrRow + 1 };
   ws['!pageSetup'] = { orientation: 'portrait', paperSize: 9, fitToWidth: 1, fitToHeight: 0 }; ws['!sheetPr'] = { pageSetUpPr: { fitToPage: true } };
   const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; XLSX.utils.book_append_sheet(wb, ws, 'عرض السعر');
   const nm = String(qDocTitle()).replace(/[\\/:*?"<>|]/g, '-') + (DLS && DLS.size === 1 ? ' - ' + dlName([...DLS][0]) : '');
   const cw = ws['!cols'].map(c => Math.round(c.wch * 7 + 5));
-  qXlsxSave(wb, nm + '.xlsx', cw, HD, hdH);
+  qXlsxSave(wb, nm + '.xlsx', cw, HD, hdH, hdrRow + 1);
 }
 /* الشعارات: مكتبة Excel لا تدعم الصور، فتُضاف إلى الملف الناتج (ملف مضغوط) بعد إنشائه */
-async function qXlsxSave(wb, fname, cw, HD, hdH) {
+async function qXlsxSave(wb, fname, cw, HD, hdH, frz) {
   const save = blob => appDl(blob, fname);
   let buf; try { buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }); } catch (e) { toast('تعذر إنشاء الملف.'); return; }
   const plain = () => save(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
@@ -545,6 +764,11 @@ async function qXlsxSave(wb, fname, cw, HD, hdH) {
     let sh = await zip.file('xl/worksheets/sheet1.xml').async('string');
     if (!/xmlns:r=/.test(sh)) sh = sh.replace('<worksheet ', '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ');
     sh = sh.replace('</worksheet>', '<drawing r:id="rId1"/></worksheet>');
+    /* تثبيت الصفوف العليا (الشعارات وبيانات العرض وعناوين الأعمدة: رقم الصنف، الوصف، السعر) عند النزول في القائمة */
+    if (frz > 0 && !/<pane /.test(sh)) {
+      const pane = `<pane ySplit="${frz}" topLeftCell="A${frz + 1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${frz + 1}" sqref="A${frz + 1}"/>`;
+      sh = /<sheetView\b[^>]*\/>/.test(sh) ? sh.replace(/<sheetView\b([^>]*)\/>/, (m, at) => '<sheetView' + at + '>' + pane + '</sheetView>') : sh.replace(/(<sheetView\b[^>]*>)/, '$1' + pane);
+    }
     zip.file('xl/worksheets/sheet1.xml', sh);
     let ct = await zip.file('[Content_Types].xml').async('string');
     if (!/Extension="png"/.test(ct)) ct = ct.replace('<Override', '<Default Extension="png" ContentType="image/png"/><Override');
