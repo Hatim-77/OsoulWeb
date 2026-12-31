@@ -336,7 +336,7 @@ html[data-theme="light"] #intro.sc,html[data-theme="light"].cpi #intro{--scf:#14
 @keyframes inLogo{from{opacity:0;transform:scale(.8) translateY(14px)}to{opacity:1;transform:none}}
 @keyframes inUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes inLine{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.ldr .lo,.ldr .ls{animation:none!important;stroke-dashoffset:0}#intro svg,#intro .i1,#intro .i2,#intro .i3{animation:none}}
+@media (prefers-reduced-motion:reduce){.ldr .lo,.ldr .ls{animation:none!important;stroke-dashoffset:0!important}#intro svg,#intro .i1,#intro .i2,#intro .i3{animation:none}}
 #intro .i1{font-family:"Tajawal","Cairo","Segoe UI",Tahoma,sans-serif;font-weight:800;font-size:clamp(28px,5.4vw,52px);line-height:1.25;color:#f3f1ee;white-space:nowrap}
 #intro .i2{height:2px;width:min(240px,60%);margin:8px auto 10px;background:linear-gradient(90deg,transparent,#d63a33,transparent)}
 #intro .i3{font-family:"Montserrat","Segoe UI",Arial,sans-serif;font-weight:800;font-size:clamp(12px,2.1vw,20px);letter-spacing:.24em;color:#d63a33;white-space:nowrap;direction:ltr}
@@ -1276,8 +1276,9 @@ th.sell{min-width:66px;text-align:center;white-space:normal}td.sell{text-align:c
 /* تسلسل الصنف بجانب مربع تحديده في قائمة العرض */
 .qed td.qsn,.qed th.qsn{white-space:nowrap;text-align:center}.qed td.qsn b{display:inline-block;min-width:2.2ch;margin-inline-end:6px;font-size:12.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;vertical-align:middle}.qed td.qsn input{vertical-align:middle}
 /* زر «عرض جديد»: لون هادي يميزه عن بقية الأزرار */
-.btn[data-qact=new]:not(.primary):not([data-armed]){background:color-mix(in srgb,#3f8f86 20%,transparent);border-color:color-mix(in srgb,#3f8f86 55%,transparent)}
-.btn[data-qact=new]:not(.primary):not([data-armed]):hover{background:color-mix(in srgb,#3f8f86 30%,transparent)}
+.btn[data-qact=new]:not(.primary):not([data-armed]){background:color-mix(in srgb,#3f8f86 38%,transparent);border-color:#3f8f86;font-weight:700}
+.btn[data-qact=new]:not(.primary):not([data-armed]):hover{background:color-mix(in srgb,#3f8f86 50%,transparent)}
+.btn.dim[data-qact=new]{opacity:.7}
 /* جدول العروض: زر الواتساب لا يزيح «حذف» خارج الشاشة */
 .btn.sm.qwaic{padding-inline:8px!important}
 #of-body td{padding-inline:7px}#of-body td:last-child{white-space:nowrap}
@@ -1286,3 +1287,19 @@ th.sell{min-width:66px;text-align:center;white-space:normal}td.sell{text-align:c
 .stkb.low{color:color-mix(in srgb,#d08700 55%,var(--ink));background:color-mix(in srgb,#e6a01e 18%,transparent)}
 .stkb.none{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .stkb.short{color:color-mix(in srgb,#d9480f 60%,var(--ink));background:color-mix(in srgb,#e8590c 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#e8590c 45%,transparent)}
+/* سطر «المزيد» في آخر الدفعة */
+#q-rows tr.qmore{display:table-row}#q-rows tr.qmore td{text-align:center}
+@media(max-width:760px){#q-rows tr.qmore,#q-rows tr.qmore td{display:block;width:auto!important}}
+.qed thead th:first-child{position:sticky;top:0;z-index:4;background:var(--panel2)} /* خانة «#» تثبت مع بقية العناوين */
+
+/* سهما الشريط العلوي حين لا تتسع الأقسام: سهم صغير بلا مربع وتحته ظل */
+.tabarr{display:none}
+html.nx .side .tabarr:not([hidden]){display:flex;direction:ltr;position:absolute;z-index:2;width:46px;height:36px;align-items:center;padding:0;border:0;background:linear-gradient(to var(--to),#050505 45%,transparent);color:var(--ink);cursor:pointer;-webkit-app-region:no-drag;app-region:no-drag}
+html.nx .side .tabarr.l{--to:right;justify-content:flex-start;padding-left:4px}
+html.nx .side .tabarr.r{--to:left;justify-content:flex-end;padding-right:4px}
+html.nx .side .tabarr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+html.nx .side .tabarr:hover{color:var(--accent)}
+html.nx[data-theme="light"] .side .tabarr{background:linear-gradient(to var(--to),#fff 45%,transparent);color:#15171a}
+html.nx[data-theme="light"] .side .tabarr svg{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+html.nx[data-theme="light"] .side .tabarr:hover{color:var(--accent-fill)}
+@media (max-width:820px){html.nx .side .tabarr:not([hidden]){display:none}}
