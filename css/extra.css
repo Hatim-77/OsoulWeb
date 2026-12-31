@@ -8,7 +8,7 @@ html.nx[data-theme="light"] #hub::before{background:radial-gradient(60% 55% at 1
 html.nx #hub>*{position:relative}
 html.nx .hb-top{width:min(1100px,100%);display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px;animation:hbUp .6s both}
 html.nx .hb-top .lg{width:min(250px,52vw);color:var(--ink)}html.nx .hb-top .lg svg{width:100%;height:auto;display:block}
-html.nx .hb-x{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px 12px 12px 3px;padding:8px 16px;font-weight:700;cursor:pointer}@media (hover:hover){html.nx .hb-x:hover{border-color:var(--accent)}}html.nx .hb-top .hb-bt{align-items:center;flex-wrap:nowrap;gap:8px}@media (max-width:560px){html.nx .hb-top .hb-bt{gap:5px}html.nx .hb-ib{width:36px;height:36px}html.nx .hb-ib svg{width:18px;height:18px}html.nx .hb-x{padding:7px 10px;font-size:13px}}html.nx .hb-ib{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px 12px 12px 3px;cursor:pointer;padding:0}@media (hover:hover){html.nx .hb-ib:hover{border-color:var(--accent)}}html.nx .hb-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.nx .hb-x{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 16px;font-weight:700;cursor:pointer}@media (hover:hover){html.nx .hb-x:hover{border-color:var(--accent)}}html.nx .hb-top .hb-bt{align-items:center;flex-wrap:nowrap;gap:8px}@media (max-width:560px){html.nx .hb-top .hb-bt{gap:5px}html.nx .hb-ib{width:36px;height:36px}html.nx .hb-ib svg{width:18px;height:18px}html.nx .hb-x{padding:7px 10px;font-size:13px}}html.nx .hb-ib{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;cursor:pointer;padding:0}@media (hover:hover){html.nx .hb-ib:hover{border-color:var(--accent)}}html.nx .hb-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html.nx .hb-h{width:min(1100px,100%);margin-bottom:20px;animation:hbUp .6s .08s both}html.nx .hb-h h1{margin:0;font:800 clamp(24px,3vw,34px)/1.05 "Cairo",sans-serif}html.nx .hb-h h1 b{color:var(--accent);font-weight:400}html.nx .hb-h p{margin:8px 0 0;color:var(--ink2);font-size:15px}
 html.nx .hb-g{width:min(1100px,100%);display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
 html.nx .hb-t{--d:0ms;position:relative;text-align:start;cursor:pointer;display:flex;flex-direction:column;gap:14px;min-height:168px;padding:20px 20px 18px;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:24px 24px 24px 6px;box-shadow:6px 6px 0 var(--sh);animation:hbUp .55s var(--d) cubic-bezier(.2,.9,.3,1.1) both;transition:transform .18s,box-shadow .18s,border-color .18s}
@@ -53,7 +53,7 @@ html.nx .drop,html.nx #drop{border-radius:18px 18px 18px 5px;box-shadow:3px 3px 
 html.nx .drop.mini{padding:10px 12px!important}
 html.nx .drop h2,html.nx #drop h2{font-size:22px!important}
 html.nx .drop p{font-size:12.5px;margin:4px 0}
-html.nx .kseg{border-radius:12px 12px 12px 3px}
+html.nx .kseg{border-radius:12px}
 html.nx .kseg button{padding:6px 12px;font-size:13px}
 html.nx .file{padding:10px 11px;gap:6px;border-radius:14px 14px 14px 4px;box-shadow:3px 3px 0 var(--sh)}
 html.nx .file .fm{font-size:12.5px;padding-inline-start:0}
@@ -224,3 +224,6 @@ button:not(:disabled):active,a[href]:active,summary:active,[role=button]:active,
 .iv-s{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:6px 16px;margin:12px 0 0}.iv-s dt{color:var(--ink2)}.iv-s dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
 /* على الجوال: رقم الصنف واسمه في سطر كامل، وأرقامه تحته بعناوينها */
 @media(max-width:520px){.iv-t thead{display:none}.iv-t,.iv-t tbody{display:block}.iv-t tr{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);padding:6px 0}.iv-t td{border:0;padding:2px 4px}.iv-t td.it{grid-column:1/-1;width:auto!important;max-width:none!important;justify-self:stretch;border:0!important}.iv-t td[data-l]:before{content:attr(data-l);display:block;font-size:11px;color:var(--ink2)}.iv-t tr.low{background:rgba(214,58,51,.12)}.iv-t tr.low td{background:none}}
+/* لا توجد مزامنة مع النظام المحاسبي */
+.as-stale{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:14px 16px;border:2px solid #d63a33;border-radius:12px;background:rgba(214,58,51,.12)}
+.as-stale b{font-size:19px;color:#d63a33}.as-stale span{font-size:13.5px}
