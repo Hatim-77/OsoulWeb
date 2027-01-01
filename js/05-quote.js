@@ -83,7 +83,7 @@ function qNeed() {
   const m = new Map(); if (!qListQty() || !stkOn() || !STK.loaded) return m;
   Q.items.forEach(i => { const it = i.on && stkOne(i.no); if (it) m.set(it, (m.get(it) || 0) + (+i.qty > 0 ? +i.qty : 1)); }); return m;
 }
-/* شارة المخزون في صف العرض: المتوفر كالمعتاد، وإن زاد المطلوب على المتاح «المتاح 11 من 60». تنبيه لا يمنع */
+/* شارة المخزون في صف العرض: المتوفر كالمعتاد، وإن زاد المطلوب على المتوفر «المتوفر 11 من 60». تنبيه لا يمنع */
 /* سطر «طلب: …» يبقى ما دام المختار غير ما طلبه العميل: يختفي إذا صار رقم الصف صنفًا معروفًا بالجودة المطلوبة (وبلا جودة مكتوبة = ياباني) */
 function qAskOpen(i, idx) {
   if (!i.ask) return false;
@@ -98,7 +98,7 @@ function qStk(i, need) {
   /* رقم بلا جودة: يُقارن بمجموع جوداته */
   /* والمطلوب بجودة معينة لا يُحسب له مخزون جودة أخرى */
   const it = stkOne(i.no), all = it ? [it] : stkOf(i.no), q = it ? '' : mtQual(i.no, i.desc + ' ' + (i.ask || i.brand || '')), L = q ? all.filter(x => [q, ''].includes(mtQual(x.part_no, x.name || ''))) : all, n = it ? need.get(it) : +i.qty > 0 ? +i.qty : 1, a = L.reduce((t, x) => t + (+x.qty || 0), 0);
-  return stkOn() && all.length && n > a ? `<span class="stkb short" ${stkTip(i.no)}>المتاح <bdi dir="ltr">${stkNf(a)}</bdi> من ${stkNf(n)}</span>` : stkBadge(i.no);
+  return stkOn() && all.length && n > a ? `<span class="stkb short" ${stkTip(i.no)}>المتوفر <bdi dir="ltr">${stkNf(a)}</bdi> من ${stkNf(n)}</span>` : stkBadge(i.no);
 }
 function qLines() {
   const t = document.querySelector('#q-list table'); if (!t) return; t.classList.toggle('np', !!Q.np);
@@ -223,7 +223,7 @@ const QSTEP = 100;
 let QN = QSTEP, QNK = '';
 /* الفلترة بالوسوم: عرض فقط، لا تغيّر العرض ولا ما يُنزَّل. الوسم يُقرأ من شارة الصف، وتُثبَّت الأصناف المطابقة لحظة الاختيار
    (QTSET) فلا يختفي صف أثناء تعديله أو إلغاء تحديده، ولا يُعاد حساب الوسوم مع كل كتابة */
-const QTAGS = [['ok', 'متوفر في المخزون'], ['low', 'كمية قليلة'], ['short', 'المتاح أقل من المطلوب'], ['near', 'رقم قريب'], ['none', 'غير موجود أو نافد'], ['ask', 'يختلف عن الطلب']];
+const QTAGS = [['ok', 'متوفر في المخزون'], ['low', 'كمية قليلة'], ['short', 'المتوفر أقل من المطلوب'], ['near', 'رقم قريب'], ['none', 'غير موجود أو نافد'], ['ask', 'يختلف عن الطلب']];
 let QTF = '', QTNO = '', QTSET = new Set();
 /* صنف غير محدد يُصنَّف كأنه محدد، فلا يفقد وسمه */
 function qTagsOf(i, need, idx) { const h = qStk(i.on ? i : { ...i, on: true }, need), t = []; if (h) t.push(h.includes('stkb short') ? 'short' : h.includes('رقم قريب') ? 'near' : h.includes('stkb none') ? 'none' : h.includes('stkb low') ? 'low' : 'ok'); if (qAskOpen(i, idx)) t.push('ask'); return t; }

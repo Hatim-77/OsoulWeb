@@ -75,7 +75,7 @@ function stkOrderLine(no, qty, status) {
   const l = stkOf(no), q = l.reduce((s, i) => s + (+i.qty || 0), 0), open = status !== 'done' && status !== 'canceled';
   if (!l.length) return '<span class="stkb none">المخزون: غير موجود</span>';
   const rest = q - (+qty || 0);
-  return `<span class="stkb ${q <= 0 ? 'none' : rest < 0 ? 'low' : 'ok'}" ${stkTip(no)}>المتاح ${stkNf(q)}${open ? ' · المتبقي بعد الطلب ' + stkNf(rest) : ''}</span>`;
+  return `<span class="stkb ${q <= 0 ? 'none' : rest < 0 ? 'low' : 'ok'}" ${stkTip(no)}>المتوفر ${stkNf(q)}${open ? ' · المتبقي بعد الطلب ' + stkNf(rest) : ''}</span>`;
 }
 function stkBadge(no) {
   if (!stkOn() || !STK.loaded || !STK.items.length || !no) return '';

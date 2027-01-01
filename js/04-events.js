@@ -120,3 +120,17 @@ function exportTable() {
   aoa.lead = lead; aoa.sec = sec; aoa.sell = sell; /* lead: الأعمدة قبل الموردين، sec: فيها عمود القسم، sell: فيها عمودا البيع */
   return aoa;
 }
+
+/* عجلة الفأرة لا تغيّر كمية ولا سعرًا: الصفحة تتمرر والرقم يبقى. المستمع على الخانة المحددة فقط حتى لا يبطئ التمرير */
+function noWheel(e) {
+  const t = e.currentTarget; if (e.ctrlKey || t !== document.activeElement) return;
+  e.preventDefault();
+  let s = t.parentElement;
+  const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+  while (s && !(/auto|scroll/.test(getComputedStyle(s).overflowY) && (dy > 0 ? s.scrollTop + s.clientHeight < s.scrollHeight - 1 : s.scrollTop > 0))) {
+    if (s.matches('dialog,.cp-ov')) return; /* داخل نافذة: لا تتحرك الصفحة التي خلفها */
+    s = s.parentElement;
+  }
+  (s || document.scrollingElement).scrollBy(0, dy);
+}
+document.addEventListener('focusin', e => { if (e.target.matches('input[type=number]')) e.target.addEventListener('wheel', noWheel, { passive: false }); });

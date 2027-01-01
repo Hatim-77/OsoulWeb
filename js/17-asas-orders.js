@@ -306,9 +306,9 @@ async function apvStock(S) {
 }
 function apvAv(x) {
   const S = APV.S, k = apvKey(x.r.itemNo), a = S.av && S.av.get(k); if (a === undefined) return '';
-  return S.rows.reduce((t, y) => t + (apvKey(y.r.itemNo) === k ? y.q : 0), 0) > a ? `<span class="asb eq">المتاح <bdi dir="ltr">${stkNf(a)}</bdi></span>` : '';
+  return S.rows.reduce((t, y) => t + (apvKey(y.r.itemNo) === k ? y.q : 0), 0) > a ? `<span class="asb eq">المتوفر <bdi dir="ltr">${stkNf(a)}</bdi></span>` : '';
 }
-const apvAvNote = S => S.av || !S.rows.length ? '' : S.avErr ? 'تعذّرت قراءة المتاح من أساس' : 'جارٍ قراءة المتاح من أساس…';
+const apvAvNote = S => S.av || !S.rows.length ? '' : S.avErr ? 'تعذّرت قراءة المتوفر من أساس' : 'جارٍ قراءة المتوفر من أساس…';
 function apvAvSync() {
   const d = document.getElementById('apv-d'), S = APV.S; if (!d || !S) return;
   d.querySelectorAll('[data-apvav]').forEach(e => { e.innerHTML = apvAv(S.rows[+e.dataset.apvav]); }); const n = d.querySelector('#apv-avn'); if (n) { n.textContent = apvAvNote(S); n.hidden = !n.textContent; }

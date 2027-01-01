@@ -290,13 +290,15 @@ function vGrid() {
   const q = normAr(V.q || '');
   const dirs = q ? vAllFolders().filter(f => qHas(vLeaf(f), q)) : vKids(V.path);
   const files = sortApply('vault', V.items.filter(i => q ? qHas(i.name, q) : vFold(i) === V.path), sOpts(i => Date.parse(i.created_at) || 0, sName('name', 'الاسم', i => i.name), sNum('size', 'الحجم', i => i.size)), () => vGrid());
-  if (!dirs.length && !files.length) { g.innerHTML = `<p class="note">${q ? 'لا توجد نتائج مطابقة.' : V.path ? 'هذا المجلد فارغ. ارفع ملفات إليه أو أنشئ مجلدًا بداخله من زر ⋮ أعلى الصفحة.' : 'قسم الملفات فارغ. اضغط «رفع ملفات» لإضافة أول ملف.'}</p>`; return; }
-  g.innerHTML = '<div class="vgrid">' + dirs.map(f => {
+  const sel = V.sel, on = k => !!sel && vOn(k), box = k => sel ? `<button type="button" class="vsel" role="checkbox" aria-checked="${on(k) ? 'true' : 'false'}" aria-label="تحديد"></button>` : '';
+  const bar = sel ? `<div class="vbar"><button type="button" class="btn primary" data-vact="seldl"${vSelList().length ? '' : ' disabled'}>تنزيل (${vSelList().length})</button><button type="button" class="btn" data-vact="selall">تحديد الكل</button><button type="button" class="btn" data-vact="selx">إلغاء</button></div>` : '';
+  if (!dirs.length && !files.length) { g.innerHTML = bar + `<p class="note">${q ? 'لا توجد نتائج مطابقة.' : V.path ? 'هذا المجلد فارغ. ارفع ملفات إليه أو أنشئ مجلدًا بداخله من زر ⋮ أعلى الصفحة.' : 'قسم الملفات فارغ. اضغط «رفع ملفات» لإضافة أول ملف.'}</p>`; return; }
+  g.innerHTML = bar + '<div class="vgrid">' + dirs.map(f => {
     const n = vCount(f), sub = vKids(f).length;
-    return `<div class="vc vfc" data-fp="${esc(f)}" data-f="${esc(f)}"><button type="button" class="vt fd" data-vact="openf" aria-label="فتح المجلد">${ICO.fold}</button><div class="vr"><b class="vn2" title="${esc(f)}">${esc(vLeaf(f))}</b><button type="button" class="vdots" data-vact="menu" data-k="d" aria-label="خيارات المجلد">${ICO.dots}</button></div><div class="vm">${n} ملف${sub ? ' · ' + sub + ' مجلد' : ''}${q && vPar(f) ? ' · في ' + esc(vPar(f)) : ''}</div></div>`;
+    return `<div class="vc vfc${on('d:' + f) ? ' on' : ''}" data-fp="${esc(f)}" data-f="${esc(f)}">${box('d:' + f)}<button type="button" class="vt fd" data-vact="openf" aria-label="فتح المجلد">${ICO.fold}</button><div class="vr"><b class="vn2" title="${esc(f)}">${esc(vLeaf(f))}</b><button type="button" class="vdots" data-vact="menu" data-k="d" aria-label="خيارات المجلد">${ICO.dots}</button></div><div class="vm">${n} ملف${sub ? ' · ' + sub + ' مجلد' : ''}${q && vPar(f) ? ' · في ' + esc(vPar(f)) : ''}</div></div>`;
   }).join('') + files.map(i => {
     const u = V.urls[i.id], img = vIsImg(i) && u ? `<img src="${esc(u.u)}" alt="" loading="lazy">` : `<span class="vx">${esc((String(i.name).split('.').pop() || '').slice(0, 4).toUpperCase())}</span>`;
-    return `<div class="vc" data-id="${i.id}" draggable="true"><button type="button" class="vt" data-vact="open" aria-label="فتح الملف">${img}</button><div class="vr"><b class="vn2" title="${esc(i.name)}">${esc(i.name)}</b><button type="button" class="vdots" data-vact="menu" data-k="f" aria-label="خيارات الملف">${ICO.dots}</button></div><div class="vm">${vSize(+i.size || 0)} · ${fmtWhen(Date.parse(i.created_at))}${q ? ' · ' + esc(vFold(i)) : ''}</div></div>`;
+    return `<div class="vc${on('f:' + i.id) ? ' on' : ''}" data-id="${i.id}" draggable="${sel ? 'false' : 'true'}">${box('f:' + i.id)}<button type="button" class="vt" data-vact="open" aria-label="فتح الملف">${img}</button><div class="vr"><b class="vn2" title="${esc(i.name)}">${esc(i.name)}</b><button type="button" class="vdots" data-vact="menu" data-k="f" aria-label="خيارات الملف">${ICO.dots}</button></div><div class="vm">${vSize(+i.size || 0)} · ${fmtWhen(Date.parse(i.created_at))}${q ? ' · ' + esc(vFold(i)) : ''}</div></div>`;
   }).join('') + '</div>';
   const miss = files.filter(i => vIsImg(i) && !V.urls[i.id]); if (miss.length) vSign(miss).then(() => { if (page === 'vault') vGridSoft(); });
 }
@@ -383,22 +385,44 @@ async function vDownload(it) {
 /* «تنزيل الكل»: ملفات المجلد وما تحته في ملف مضغوط واحد بترتيب مجلداتها، ويمر عبر «التنزيلات» */
 let vZipBusy = false;
 const vIn = fp => V.items.filter(i => !fp || vUnder(vFold(i), fp));
-async function vZip(fp) {
-  const list = vIn(fp);
+/* التحديد: V.sel = null خارج وضع التحديد، وإلا مفاتيح «f:رقم الملف» و«d:مسار المجلد» */
+const vSelList = () => V.items.filter(i => V.sel.has('f:' + i.id) || [...V.sel].some(k => k.startsWith('d:') && vUnder(vFold(i), k.slice(2))));
+const vSelSet = on => { V.sel = on ? new Set(on === true ? [] : [on]) : null; vGrid(); };
+/* ما بداخل مجلد محدد محدد أيضًا: covered = مجلد محدد فوق هذا المسار */
+const vCovered = p => [...V.sel].find(k => k.startsWith('d:') && vUnder(p, k.slice(2)));
+const vKeyUp = k => k.startsWith('d:') ? vPar(k.slice(2)) : vFold(V.items.find(i => 'f:' + i.id === k) || {});
+const vOn = k => V.sel.has(k) || (!!vKeyUp(k) && !!vCovered(vKeyUp(k)));
+function vSelOff(k) {
+  /* استثناء عنصر من مجلد محدد: يُفكّ المجلد إلى محتوياته ثم يُزال العنصر وحده */
+  for (let d; vKeyUp(k) && (d = vCovered(vKeyUp(k)));) { const p = d.slice(2); V.sel.delete(d); vKids(p).forEach(f => V.sel.add('d:' + f)); V.items.filter(i => vFold(i) === p).forEach(i => V.sel.add('f:' + i.id)); }
+  V.sel.delete(k);
+}
+const vSelTog = k => { vOn(k) ? vSelOff(k) : V.sel.add(k); vGrid(); };
+/* نقل المجلد المحدد أو حذفه: يتبعه تحديده أو يزول (np فارغ = حُذف) */
+const vSelFolder = (oldp, np) => { if (V.sel) V.sel = new Set([...V.sel].map(k => k.startsWith('d:') && vUnder(k.slice(2), oldp) ? (np ? 'd:' + np + k.slice(2 + oldp.length) : '') : k).filter(Boolean)); };
+const vSelKey = c => c.dataset.id ? 'f:' + c.dataset.id : 'd:' + c.dataset.fp;
+async function vSelDl() {
+  const list = vSelList(); if (!list.length) { toast('لا ملفات في التحديد'); return; }
+  if (list.length === 1 && ![...V.sel].some(k => k.startsWith('d:'))) await vDownload(list[0]);
+  else if (!await vZip(list)) return;
+  vSelSet(false);
+}
+async function vZip(list) {
   if (vZipBusy || !list.length) return;
   if (!window.JSZip) { toast('تعذر تجهيز الملف المضغوط، أعد المحاولة'); return; }
-  if (list.reduce((s, i) => s + (+i.size || 0), 0) > 500 * 1048576) { toast('الحجم كبير، نزّل كل مجلد وحده'); return; }
+  if (list.reduce((s, i) => s + (+i.size || 0), 0) > 500 * 1048576) { toast('الحجم كبير، حدّد ملفات أقل'); return; }
   vZipBusy = true; toast('جارٍ تجهيز ' + list.length + ' ملف');
   try {
     await vSign(list);
-    const zip = new JSZip(), used = new Set(), q = list.slice(), cut = fp && vPar(fp) ? vPar(fp).length + 1 : 0; let bad = 0;
-    const place = it => { const nm = String(it.name).replace(/[\\/]/g, '-'), dot = nm.lastIndexOf('.'), a = dot > 0 ? nm.slice(0, dot) : nm, z = dot > 0 ? nm.slice(dot) : '', dir = vFold(it).slice(cut); let n = 1, p = dir + '/' + nm; while (used.has(p.toLowerCase())) p = dir + '/' + a + ' (' + (++n) + ')' + z; used.add(p.toLowerCase()); return p; };
+    const zip = new JSZip(), used = new Set(), q = list.slice(); let bad = 0;
+    const place = it => { const nm = String(it.name).replace(/[\\/]/g, '-'), dot = nm.lastIndexOf('.'), a = dot > 0 ? nm.slice(0, dot) : nm, z = dot > 0 ? nm.slice(dot) : '', dir = vFold(it); let n = 1, p = dir + '/' + nm; while (used.has(p.toLowerCase())) p = dir + '/' + a + ' (' + (++n) + ')' + z; used.add(p.toLowerCase()); return p; };
     const paths = new Map(list.map(it => [it.id, place(it)]));
     const worker = async () => { for (let it; (it = q.shift());) { try { const r = await fetch(V.urls[it.id].u); if (!r.ok) throw new Error('http ' + r.status); zip.file(paths.get(it.id), await r.blob()); } catch (e) { bad++; } } };
     await Promise.all(Array.from({ length: Math.min(4, list.length) }, worker));
     if (bad === list.length) { toast('تعذر تنزيل الملفات'); return; }
-    await appDl(await zip.generateAsync({ type: 'blob' }), (fp ? vLeaf(fp) : 'الملفات') + '.zip');
+    await appDl(await zip.generateAsync({ type: 'blob' }), 'الملفات.zip');
     if (bad) toast('لم ينزل ' + bad + ' من الملفات');
+    return true;
   } catch (e) { toast('تعذر تجهيز الملف المضغوط'); } finally { vZipBusy = false; }
 }
 async function vOpen(it) { if (!vPrev(it)) { vDownload(it); return; } await vSign([it]); const u = V.urls[it.id]; if (!u) { toast('تعذر فتح الملف'); return; } vView(it, u.u); }
@@ -438,7 +462,7 @@ async function vFolderMove(oldp, newp) {
   try {
     const dist = [...new Set(V.items.map(vFold).filter(f => vUnder(f, oldp)))];
     for (const f of dist) await cloud.http('/rest/v1/vault_files?folder=eq.' + encodeURIComponent(f), { method: 'PATCH', body: JSON.stringify({ folder: newp + f.slice(oldp.length) }) });
-    V.items.forEach(i => { const f = vFold(i); if (vUnder(f, oldp)) i.folder = newp + f.slice(oldp.length); });
+    V.items.forEach(i => { const f = vFold(i); if (vUnder(f, oldp)) i.folder = newp + f.slice(oldp.length); }); vSelFolder(oldp, newp);
     const ex = [...V.extra].map(p => vUnder(p, oldp) ? newp + p.slice(oldp.length) : p); V.extra = new Set(ex); V.extra.add(newp); V.hide.delete(newp);
     if (['صور', 'كتالوجات', 'فواتير'].includes(oldp)) V.hide.add(oldp);
     if (V.path && vUnder(V.path, oldp)) V.path = newp + V.path.slice(oldp.length);
@@ -453,7 +477,7 @@ async function vFolderDel(p) {
     if (n) {
       const dist = [...new Set(V.items.map(vFold).filter(f => vUnder(f, p)))];
       for (const f of dist) await cloud.http('/rest/v1/vault_files?folder=eq.' + encodeURIComponent(f), { method: 'PATCH', body: JSON.stringify({ folder: dest }) });
-      V.items.forEach(i => { if (vUnder(vFold(i), p)) i.folder = dest; });
+      V.items.forEach(i => { if (vUnder(vFold(i), p)) i.folder = dest; }); vSelFolder(p, '');
     }
     V.extra = new Set([...V.extra].filter(x => !vUnder(x, p))); if (['صور', 'كتالوجات', 'فواتير'].includes(p)) V.hide.add(p);
     if (V.path && vUnder(V.path, p)) V.path = vPar(p); vSaveF(); vGrid(); vUsage(); toast('حُذف المجلد');
@@ -469,9 +493,9 @@ function vMenuClose() { const m = document.getElementById('v-menu'); if (m) m.re
 function vMenu(btn) {
   vMenuClose(); const k = btn.dataset.k, card = btn.closest('.vc'), m = document.createElement('div'); m.id = 'v-menu'; m.setAttribute('role', 'menu');
   let rows = [];
-  if (k === 'g') rows = [['newf', 'مجلد جديد +'], ...(vIn(V.path).length ? [['zip', V.path ? 'تنزيل المجلد' : 'تنزيل الكل']] : []), ['refresh', 'تحديث القائمة']];
-  else if (k === 'd') rows = [['openf', 'فتح'], ['newsub', 'مجلد جديد بداخله'], ...(vIn(card.dataset.fp).length ? [['zipf', 'تنزيل المجلد']] : []), ['renf', 'إعادة التسمية'], ['movf', 'نقل إلى...'], ['delf', 'حذف المجلد', 1]];
-  else rows = [['open', vPrev((V.items.find(x => x.id === card.dataset.id)) || {}) ? 'فتح' : 'تنزيل'], ['dl', 'تنزيل'], ['ren', 'إعادة التسمية'], ['mov', 'نقل إلى...'], ['del', 'حذف', 1]].filter((r, i, a) => !(r[0] === 'dl' && a[0][1] === 'تنزيل'));
+  if (k === 'g') rows = [['newf', 'مجلد جديد +'], ...(V.items.length ? [['sel', 'تحديد للتنزيل']] : []), ['refresh', 'تحديث القائمة']];
+  else if (k === 'd') rows = [['openf', 'فتح'], ['newsub', 'مجلد جديد بداخله'], ['pick', 'تحديد'], ['renf', 'إعادة التسمية'], ['movf', 'نقل إلى...'], ['delf', 'حذف المجلد', 1]];
+  else rows = [['open', vPrev((V.items.find(x => x.id === card.dataset.id)) || {}) ? 'فتح' : 'تنزيل'], ['dl', 'تنزيل'], ['pick', 'تحديد'], ['ren', 'إعادة التسمية'], ['mov', 'نقل إلى...'], ['del', 'حذف', 1]].filter((r, i, a) => !(r[0] === 'dl' && a[0][1] === 'تنزيل'));
   m.innerHTML = rows.map(r => `<button type="button" role="menuitem" data-vm="${r[0]}"${r[2] ? ' class="bad"' : ''}>${esc(r[1])}</button>`).join('');
   m._ctx = { card, k }; document.body.appendChild(m);
   const r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
@@ -495,7 +519,7 @@ document.addEventListener('click', async e => {
     else if (a === 'renf') { const n = vName(await vAsk('إعادة تسمية المجلد', vLeaf(fp))); if (!n || n === vLeaf(fp)) return; const np = (vPar(fp) ? vPar(fp) + '/' : '') + n; if (vAllFolders().includes(np)) { toast('يوجد مجلد بهذا الاسم'); return; } vFolderMove(fp, np); }
     else if (a === 'movf') { const to = await vPick('نقل المجلد «' + vLeaf(fp) + '» إلى', fp, true); if (to == null || to === vPar(fp)) return; const np = (to ? to + '/' : '') + vLeaf(fp); if (vAllFolders().includes(np)) { toast('يوجد مجلد بهذا الاسم في الوجهة'); return; } vFolderMove(fp, np); }
     else if (a === 'delf') vFolderDel(fp);
-    else if (a === 'zip') vZip(V.path); else if (a === 'zipf') vZip(fp);
+    else if (a === 'sel') vSelSet(true); else if (a === 'pick') { const k = vSelKey(card); if (!V.sel) vSelSet(k); else { if (!vOn(k)) V.sel.add(k); vGrid(); } }
     else if (a === 'open' && it) vOpen(it); else if (a === 'dl' && it) vDownload(it);
     else if (a === 'ren' && it) { const n = await vAsk('إعادة تسمية الملف', it.name); if (!n || n === it.name) return; try { await cloud.http('/rest/v1/vault_files?id=eq.' + encodeURIComponent(it.id), { method: 'PATCH', body: JSON.stringify({ name: n }) }); it.name = n; vGrid(); toast('تم تغيير الاسم'); } catch (e2) { toast('تعذر تغيير الاسم: ' + vErr(e2)); } }
     else if (a === 'mov' && it) { const to = await vPick('نقل الملف إلى', '', false); if (to) vMove(it.id, to); }
@@ -513,16 +537,22 @@ document.addEventListener('click', async e => {
   /* الضغط في أي مكان من بطاقة الملف أو المجلد يفتحها، ما عدا زر ⋮ */
   const t = e.target.closest('[data-vact]') || (!e.target.closest('#v-menu') && e.target.closest('.vc[data-id], .vc[data-fp]')?.querySelector('.vt'));
   if (!e.target.closest('#v-menu') && !(t && t.dataset.vact === 'menu')) vMenuClose();
+  /* وضع التحديد: الضغط على الملف يحدده، والمجلد يُحدَّد من مربعه ويُفتح من بقيته */
+  const sc = V.sel && !e.target.closest('.vdots') && e.target.closest('#v-grid .vc');
+  if (sc && (sc.dataset.id || e.target.closest('.vsel'))) { e.preventDefault(); vSelTog(vSelKey(sc)); return; }
   if (!t) return; const a = t.dataset.vact, card = t.closest('.vc'), it = card && card.dataset.id && V.items.find(x => x.id === card.dataset.id);
   if (a === 'pick') $('#v-in').click();
   else if (a === 'retry') { V.loaded = false; vLoad(true); }
+  else if (a === 'selx') vSelSet(false);
+  else if (a === 'seldl') vSelDl();
+  else if (a === 'selall') { const ks = [...document.querySelectorAll('#v-grid .vc')].map(vSelKey), all = ks.every(vOn); ks.forEach(k => all ? vSelOff(k) : vOn(k) || V.sel.add(k)); vGrid(); }
   else if (a === 'nav') { V.path = t.dataset.p; vGrid(); }
   else if (a === 'up') { V.path = vPar(V.path); vGrid(); }
   else if (a === 'openf') { V.path = card.dataset.fp; V.q = ''; const qi = $('#v-q'); if (qi) qi.value = ''; vGrid(); }
   else if (a === 'menu') { e.stopPropagation(); const open = document.getElementById('v-menu'); if (open && open._btn === t) { vMenuClose(); return; } vMenu(t); const mm = document.getElementById('v-menu'); if (mm) mm._btn = t; }
   else if (a === 'open' && it) vOpen(it);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') vMenuClose(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.getElementById('v-menu')) { vMenuClose(); return; } if (V.sel && page === 'vault' && e.target.id !== 'v-q' && !document.querySelector('dialog[open]')) vSelSet(false); });
 window.addEventListener('scroll', vMenuClose, { passive: true }); window.addEventListener('resize', vMenuClose);
 document.addEventListener('change', e => { const t = e.target; if (t.id === 'v-in') { const l = [...t.files]; t.value = ''; if (l.length) vUpload(l); } });
 document.addEventListener('input', e => { if (e.target.id === 'v-q') { V.q = e.target.value; vGrid(); } });

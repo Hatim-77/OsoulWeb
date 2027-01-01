@@ -151,11 +151,23 @@ function mineK(f) {
   let t = 0, n = 0; (f.rows || []).slice(0, 4000).forEach(r => { const x = normAr((r || []).join(' ')); if (TOY_W.test(x)) t++; if (NIS_W.test(x)) n++; });
   const k = t && n && Math.min(t, n) / Math.max(t, n) > 0.2 ? 'mixed' : t > n ? 'toyota' : 'nissan'; mkCache.set(key, k); return k;
 }
-/* العروض المحددة للتنزيل: المعروض منها فقط، فلا ينزل ما أخفاه القسم المختار */
-const MSEL = new Set(), mineSel = () => [...document.querySelectorAll('input[data-msel]:checked')].map(c => c.dataset.msel);
+const MSEL = new Set(), mineBoxes = () => [...document.querySelectorAll('input[data-msel]')].filter(c => !c.closest('.h-it').hidden), /* المحدد يبقى محسوبًا ولو أخفاه البحث أو القسم، ليُجمع العرض تلو العرض. الظاهر أولًا بترتيب الشاشة ثم المخفي بالأحدث */
+  mineSel = () => { const dom = [...document.querySelectorAll('input[data-msel]')].map(c => c.dataset.msel), at = f => { const k = dom.indexOf(f.id); return k < 0 ? dom.length : k; }; return saved.filter(f => f.mine && MSEL.has(f.id)).sort((a, b) => at(a) - at(b) || (b.date || 0) - (a.date || 0)).map(f => f.id); };
+/* البحث برقم العرض في «عروضي»: يقبل 99 أو Q-0099 أو الأرقام العربية، ويخفي البطاقات غير المطابقة دون إعادة رسم فلا يفقد الحقل مؤشره */
+let MQ = '';
+const mineHit = f => { const d = normAr(MQ).replace(/\D/g, ''); if (!d) return !MQ.trim(); const n = qMineNo(f); return !!n && String(n).startsWith(String(+d)); };
+document.addEventListener('input', e => {
+  if (e.target.id !== 'mine-q') return; MQ = e.target.value; let shown = 0;
+  /* البحث بالرقم يشمل كل العروض لا القسم المختار وحده */
+  if (mineF !== 'all' && MQ.trim()) { mineF = 'all'; render(); const el = document.getElementById('mine-q'); if (el) { el.focus(); el.setSelectionRange(MQ.length, MQ.length); } return; }
+  document.querySelectorAll('.h-it[data-mid]').forEach(c => { const f = saved.find(x => x.id === c.dataset.mid); c.hidden = !f || !mineHit(f); if (!c.hidden) shown++; });
+  document.getElementById('mine-none').hidden = !!shown; const bar = document.querySelector('.mzbar'); if (bar) bar.hidden = !shown && !mineSel().length; mineSelSync();
+});
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.id !== 'mine-q') return; e.preventDefault(); const L = document.querySelectorAll('.h-it[data-mid]:not([hidden])'); const d = +normAr(MQ).replace(/\D/g, ''), ex = d ? [...L].filter(c => { const f = saved.find(x => x.id === c.dataset.mid); return f && qMineNo(f) === d; }) : [], go = ex.length === 1 ? ex[0] : L.length === 1 ? L[0] : null; if (MQ.trim() && go) go.querySelector('button[data-open]').click(); else e.target.blur(); });
 function mineSelSync() {
-  const n = mineSel().length, all = document.getElementById('msel-all'); if (all) all.checked = !!n && n === document.querySelectorAll('input[data-msel]').length;
+  const n = mineSel().length, all = document.getElementById('msel-all'), shown = mineBoxes(); if (all) all.checked = !!shown.length && shown.every(c => c.checked);
   document.querySelectorAll('[data-mmerge]').forEach(b => { b.disabled = n < 2; b.querySelector('span').textContent = n > 1 ? ' (' + n + ')' : ''; });
+  document.querySelectorAll('[data-mclear]').forEach(b => { b.hidden = !n; });
   document.querySelectorAll('[data-mzip]').forEach(b => { b.disabled = !n; b.querySelector('span').textContent = n ? ' (' + n + ')' : ''; });
 }
 function viewMine() {
@@ -165,8 +177,9 @@ function viewMine() {
   const fil = all.length ? `<div class="vfold" id="mine-fil">` + [['all', 'الكل', all.length], ['nissan', 'نيسان', cnt.nissan], ['toyota', 'تويوتا', cnt.toyota], ['mixed', 'نيسان وتويوتا معًا', cnt.mixed], ['na', 'وصل حديثًا', all.filter(f => f.na).length]].map(([k, l, n]) => `<button type="button" class="vf${mineF === k ? ' on' : ''}" data-mf="${k}">${l}<span class="n">${n}</span></button>`).join('') + sortBtn('mine') + '</div>' : '';
   return `<h2>عروضي</h2><p class="sub">عروض الأسعار العامة التي أنشأتها.</p>
   ${delAllBtn('mine', all.length)}${fil}
-  ${list.length ? `<div class="mzbar"><label><input type="checkbox" id="msel-all"${list.every(f => MSEL.has(f.id)) ? ' checked' : ''}> تحديد الكل</label>${['pdf', 'xlsx'].map(t => { const n = list.filter(f => MSEL.has(f.id)).length; return `<button type="button" class="btn sm" data-mzip="${t}"${n ? '' : ' disabled'}>تنزيل ${t === 'pdf' ? 'PDF' : 'Excel'}<span>${n ? ' (' + n + ')' : ''}</span></button>`; }).join('')}<button type="button" class="btn sm" data-mmerge="1"${list.filter(f => MSEL.has(f.id)).length > 1 ? '' : ' disabled'}>دمج في عرض واحد<span>${list.filter(f => MSEL.has(f.id)).length > 1 ? ' (' + list.filter(f => MSEL.has(f.id)).length + ')' : ''}</span></button></div>` : ''}
-  ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it"><label class="mzck"><input type="checkbox" data-msel="${f.id}"${MSEL.has(f.id) ? ' checked' : ''}> تحديد</label><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.cu && f.cu.name ? `<span class="chip">${esc(f.cu.name)}</span> ` : ''}${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm" data-mdl="${f.id}">تنزيل</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد' : 'حذف'}</button></div></div>`).join('') + '</div>' : `<p class="note">${all.length ? 'لا توجد عروض في قسم «' + QKIND[mineF] + '» بعد.' : 'لا توجد عروض بعد. أضف أول عرض لشركتك.'}</p>`}`;
+  ${list.length ? `<input type="search" id="mine-q" class="mineq" inputmode="numeric" autocomplete="off" placeholder="ابحث برقم العرض" aria-label="ابحث برقم العرض" value="${esc(MQ)}"><p class="mut" id="mine-none"${list.some(mineHit) ? ' hidden' : ''}>لا يوجد عرض بهذا الرقم.</p>` : ''}
+  ${list.length || all.some(f => MSEL.has(f.id)) ? `<div class="mzbar"${list.some(mineHit) || all.some(f => MSEL.has(f.id)) ? '' : ' hidden'}><label><input type="checkbox" id="msel-all"${list.filter(mineHit).every(f => MSEL.has(f.id)) && list.some(mineHit) ? ' checked' : ''}> تحديد الكل</label>${['pdf', 'xlsx'].map(t => { const n = all.filter(f => MSEL.has(f.id)).length; return `<button type="button" class="btn sm" data-mzip="${t}"${n ? '' : ' disabled'}>تنزيل ${t === 'pdf' ? 'PDF' : 'Excel'}<span>${n ? ' (' + n + ')' : ''}</span></button>`; }).join('')}<button type="button" class="btn sm link" data-mclear="1"${all.some(f => MSEL.has(f.id)) ? '' : ' hidden'}>إلغاء التحديد</button><button type="button" class="btn sm" data-mmerge="1"${all.filter(f => MSEL.has(f.id)).length > 1 ? '' : ' disabled'}>دمج في عرض واحد<span>${all.filter(f => MSEL.has(f.id)).length > 1 ? ' (' + all.filter(f => MSEL.has(f.id)).length + ')' : ''}</span></button></div>` : ''}
+  ${list.length ? '<div class="hgrid">' + list.map(f => `<div class="h-it" data-mid="${f.id}"${mineHit(f) ? '' : ' hidden'}><label class="mzck"><input type="checkbox" data-msel="${f.id}"${MSEL.has(f.id) ? ' checked' : ''}> تحديد</label><input class="nm" type="text" value="${esc(f.name)}" data-name="${f.id}" aria-label="اسم العرض"><div class="h-m">${fmtWhen(f.date)} · ${itemsOf(f).length} صنف</div><span class="chip">${QKIND[mineK(f)]}</span> ${f.cu && f.cu.name ? `<span class="chip">${esc(f.cu.name)}</span> ` : ''}${f.na ? '<span class="chip">وصل حديثًا</span> ' : ''}<div class="h-a"><button class="btn sm" data-open="${f.id}">فتح العرض</button><button class="btn sm" data-mdl="${f.id}">تنزيل</button><button class="btn sm link" data-purge="${f.id}">${armed === f.id ? 'تأكيد' : 'حذف'}</button></div></div>`).join('') + '</div>' : `<p class="note">${all.length ? 'لا توجد عروض في قسم «' + QKIND[mineF] + '» بعد.' : 'لا توجد عروض بعد. أضف أول عرض لشركتك.'}</p>`}`;
 }
 /* التحميل: شعار OS باهت ونابض بدل الهياكل الرمادية */
 const OSM = '<svg viewBox="18 38 124 84" aria-hidden="true"><circle class="lo" cx="60" cy="80" r="24" fill="none" stroke="currentColor" stroke-width="11" pathLength="1"/><path class="ls" d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#d63a33" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>';
@@ -401,6 +414,7 @@ function viewResults() {
 }
 const cmpSub = n => !n ? 'لم تُضف ملفات بعد' : n === 1 ? 'ملف واحد' : n === 2 ? 'ملفان' : n <= 10 ? n + ' ملفات' : n + ' ملفًا';
 function render() {
+  if (typeof V !== 'undefined' && page !== 'vault') V.sel = null; /* تحديد الملفات ينتهي بمغادرة الصفحة */
   if (typeof guardPage === 'function' && guardPage()) { /* انتقل إلى قسم مسموح */ }
   if (isCmp(page)) lastCmp = page;
   ctxPage = page; ui = page === 'mine' ? uiM : page === 'toyota' ? uiT : page === 'all' ? uiA : uiN; files = page === 'mine' ? filesM : page === 'toyota' ? filesT : page === 'all' ? filesA : filesN;

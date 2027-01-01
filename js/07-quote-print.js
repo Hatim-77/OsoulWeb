@@ -291,10 +291,11 @@ const qSameRows = (d, f) => { const a = (f.rows || []).slice(1).map(r => String(
 [Q, Q.alt].forEach(d => { if (d && d.rid === undefined) d.rid = (saved.find(x => x.mine && x.sig === 'quote:' + d.no && qSameRows(d, x)) || {}).id || ''; });
 /* الرقم لا يُحجز إلا عند الحفظ. المسودة تعرض التالي المتوقع، فإذا حفظ موظف آخر بالرقم نفسه (يصل لحظيًا) أخذت الذي بعده وهي قيد التجهيز */
 const qNoShow = () => { if (page !== 'quote') return; qChip(); const a = document.activeElement; if (!(a && a.closest && a.closest('input,textarea,select'))) setTimeout(render, 0); else { const f = document.querySelector('[data-qf="no"]'); if (f) f.value = Q.no; } };
-function qRenum() {
+function qRenum(tell) {
   if (QSW || qCustMode() || qSavedRec()) return;
   const n = Math.max(0, ...saved.map(qMineNo)) + 1, no = qFmt(n); if (!Q.no || +Q.no.slice(2) >= n) return; /* يطلع فقط ولا ينزل */
-  Q.no = no; Q.seq = n; qSave(); toast('صار رقم العرض ' + no); qNoShow();
+  Q.no = no; Q.seq = n; qSave(); qNoShow();
+  if (tell) toast('صار رقم العرض ' + no); /* التنبيه عند الحفظ فقط؛ أما المسودة فيتغير رقمها بصمت */
 }
 /* عند أول حفظ يأخذ العرض رقمه من العدّاد المشترك، فإن سبقه حفظ في اللحظة نفسها أُعيد ترقيمه */
 function qRename(id, old, no) {
@@ -357,7 +358,7 @@ function qNewBtn() {
 function qKeep(silent) {
   if (qCustMode() && !qSavedRec()) return false; /* عرض العميل لا يُضاف إلى «عروضي»؛ مكانه «عروض العملاء» بعد الاعتماد */
   const sel = qSel(); if (!sel.length) return false;
-  qRenum(); /* الرقم أخذه عرض آخر: يأخذ هذا العرض الرقم التالي قبل الحفظ */
+  qRenum(true); /* الرقم أخذه عرض آخر: يأخذ هذا العرض الرقم التالي قبل الحفظ */
   const r = qRec(sel), g = guessMap(r.rows), cu = qCustMode() ? { name: Q.cust || '', id: Q.custId || '', no: Q.custNo || '', cash: !!Q.cash, phone: Q.cphone || '', addr: Q.caddr || '', vat: Q.cvat || '', asas: Q.asasNo || '', book: Q.bookNo || '', nq: !!Q.nq } : null;
   const v = { ...r, hdr: g.hdr, map: g.map, cu, name: qTitle() + (cu && Q.cust ? ' - ' + Q.cust : '') + ' - ' + Q.no, date: Date.now() }, f = qSavedRec();
   const cuk = c => JSON.stringify(Object.entries(c || {}).sort()); /* السحابة قد تعيد ترتيب الحقول */
