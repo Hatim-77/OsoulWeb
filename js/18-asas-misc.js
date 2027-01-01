@@ -356,7 +356,7 @@ async function vView(it, url) {
       if (!native && window.pdfjsLib) {
         try {
           
-          const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await b.arrayBuffer()), disableFontFace: true, useSystemFonts: false }).promise; if (my !== vTok) return;
+          const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await b.arrayBuffer()), isEvalSupported: false, disableFontFace: true, useSystemFonts: false }).promise; if (my !== vTok) return;
           box.classList.add('pg'); box.innerHTML = '';
           const W = Math.max(280, box.clientWidth - 16), dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
           for (let n = 1; n <= doc.numPages; n++) {

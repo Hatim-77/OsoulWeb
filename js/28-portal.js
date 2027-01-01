@@ -64,7 +64,7 @@ function cpLogin(msg) {
     const ph = document.getElementById('cp-ph').value.trim(), er = document.getElementById('cp-er'), fg = document.getElementById('cp-fg');
     if (!ph) { er.style.color = ''; er.textContent = 'اكتب رقم جوالك أولًا ثم اضغط «نسيت كلمة المرور».'; return; }
     fg.disabled = true; er.style.color = '';
-    try { await cloud.http('/functions/v1/phone-auth', { method: 'POST', headers: { Authorization: 'Bearer ' + CLOUD.key }, body: JSON.stringify({ action: 'recover', phone: ph, redirect: location.origin + location.pathname }) }, false); er.style.color = 'var(--good,#1f9d55)'; er.textContent = 'إن كان لرقمك بريد مسجّل فقد أُرسل إليه رابط لإعادة تعيين كلمة المرور. افتح الرسالة (وتحقق من البريد غير الهام). وإن لم يكن لك بريد مسجّل فتواصل مع الشركة.'; }
+    try { await cloud.http('/functions/v1/phone-auth', { method: 'POST', body: JSON.stringify({ action: 'recover', phone: ph, redirect: location.origin + location.pathname }) }, false); er.style.color = 'var(--good,#1f9d55)'; er.textContent = 'إن كان لرقمك بريد مسجّل فقد أُرسل إليه رابط لإعادة تعيين كلمة المرور. افتح الرسالة (وتحقق من البريد غير الهام). وإن لم يكن لك بريد مسجّل فتواصل مع الشركة.'; }
     catch (e) { er.textContent = e && (e.status === 429 || /rate|seconds|many/i.test(String(e.message))) ? 'طُلب رابط قبل قليل. انتظر دقيقة ثم أعد المحاولة.' : 'تعذر إرسال الرابط. حاول مرة أخرى.'; }
     setTimeout(() => { fg.disabled = false; }, 30000);
   };

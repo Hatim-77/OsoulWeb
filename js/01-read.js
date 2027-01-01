@@ -330,7 +330,7 @@ function rowsNoPrice(lines) {
 async function pdfToRows(buf) {
   if (typeof pdfjsLib === 'undefined') throw new Error('nopdf');
   
-  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise, lines = []; let head = [], meta = [];
+  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise, lines = []; let head = [], meta = [];
   try { const m = await doc.getMetadata(); meta = [m.info && m.info.Title, m.info && m.info.Author, m.info && m.info.Subject]; } catch (e) { }
   for (let p = 1; p <= Math.min(doc.numPages, 200); p++) {
     const tc = await (await doc.getPage(p)).getTextContent(), ls = linesFromItems(tc.items);

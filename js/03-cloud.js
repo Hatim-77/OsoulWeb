@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- المزامنة بين الأجهزة (Supabase) ---------- */
 /* بعد إنشاء مشروع Supabase ضع هنا عنوانه والمفتاح العام (anon). اتركهما فارغين ليعمل الموقع على هذا الجهاز فقط. */
-const CLOUD = Object.assign({ url: 'https://vfolxamiflablfoekbhd.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmb2x4YW1pZmxhYmxmb2VrYmhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MjY3NjEsImV4cCI6MjExMTAwMjc2MX0.ffmy79luRsRHI32HqvNEtDWKG0WMv4YJoa9f8yPBG5s' }, window.USOOL_CLOUD || {});
+const CLOUD = Object.assign({ url: 'https://vfolxamiflablfoekbhd.supabase.co', key: 'sb_publishable_o5ZkkyVOpgnjieSIjG5Dow_v2oQDzgd' }, window.USOOL_CLOUD || {});
 const HIDE_ACC = ['hatimwork4@gmail.com'];
 const IMP_KEY = 'usool-imp-v1', SESS_KEY = window.__CPK || 'usool-sess-v1', SYNCED_KEY = 'usool-synced-v1';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -92,7 +92,7 @@ const cloud = {
     if (!create && raw && !raw.includes('@')) {
       /* رقم الجوال: يتحقق الخادم من الرقم ويدخل بالبريد المسجّل له. وإن لم تُنشر الدالة بعد نعود للطريقة القديمة */
       try {
-        const j = await this.http('/functions/v1/phone-auth', { method: 'POST', headers: { Authorization: 'Bearer ' + CLOUD.key }, body: JSON.stringify({ action: 'login', phone: raw, password: pw }) }, false);
+        const j = await this.http('/functions/v1/phone-auth', { method: 'POST', body: JSON.stringify({ action: 'login', phone: raw, password: pw }) }, false);
         if (j && j.access_token) { this.setSess(j); this.last = new Map(); this.persist(); return 'ok'; }
       } catch (e) { if (e.status === 400 || e.status === 401 || e.status === 429) throw e; }
     }
@@ -106,7 +106,7 @@ const cloud = {
   async run() {
     if (!this.on || !this.sess || this.sess.kind === 'customer') return; if (this.busy) { this.again = true; return; }
     this.busy = true; this.state = 'wait'; renderAcct();
-    try { if (await this.guard()) return; /* تُعاد تحميل الصفحة، فيبقى القفل */ const ch = await this.pull(); await this.push(); this.state = 'ok'; this.rt = 0; if (typeof qFixPending === 'function') qFixPending(); if (ch) { sync(); store.set(JSON.stringify(saved)); if (typeof qRenum === 'function') qRenum(); const a = document.activeElement; if (!(a && a.closest && a.closest(page === 'quote' ? '.file,input,textarea,select' : '.file')) && !document.querySelector('dialog[open]')) render(); } }
+    try { if (await this.guard()) return; /* تُعاد تحميل الصفحة، فيبقى القفل */ const ch = await this.pull(); await this.push(); this.state = 'ok'; this.rt = 0; if (typeof qFixPending === 'function') qFixPending(); if (ch) { sync(); store.set(JSON.stringify(saved)); if (typeof qRenum === 'function') qRenum(); const a = document.activeElement; if (!(a && a.closest && a.closest(page === 'quote' ? '.file,input,textarea,select' : '.file, #mine-q')) && !document.querySelector('dialog[open]')) render(); } }
     catch (e) { this.state = this.sess ? 'bad' : 'expired'; this.err = String((e && e.message) || e).slice(0, 160) + (e && e.status ? ' (' + e.status + ')' : '');  /* الطلب المعلّق لا يصل الخادم أحيانًا: نعيد المحاولة بعد ثوانٍ (حتى مرتين) بدل انتظار الدورة التالية بعد دقيقة */ if (this.sess && (!e || !e.status || e.status >= 500) && (this.rt = (this.rt || 0) + 1) <= 2) { clearTimeout(this.rtT); this.rtT = setTimeout(() => this.run(), 3000); } }
     this.busy = false; renderAcct(); meLoad(); if (this.again) { this.again = false; this.touch(); }
   },
@@ -252,7 +252,7 @@ $('#lg-fg').addEventListener('click', async () => {
   const fgDone = () => { fg.disabled = false; fg.classList.remove('busy'); fg.textContent = fgT; if (document.activeElement === fg) fg.blur(); };
   try {
     if (!e.includes('@')) {
-      try { await cloud.http('/functions/v1/phone-auth', { method: 'POST', headers: { Authorization: 'Bearer ' + CLOUD.key }, body: JSON.stringify({ action: 'recover', phone: e, redirect: location.origin + location.pathname }) }, false); }
+      try { await cloud.http('/functions/v1/phone-auth', { method: 'POST', body: JSON.stringify({ action: 'recover', phone: e, redirect: location.origin + location.pathname }) }, false); }
       catch (x) { if (x.status === 404 || !x.status) { er.textContent = 'اطلب من مسؤول الحساب تعيين كلمة مرور جديدة لك.'; fgDone(); return; } throw x; }
     } else await cloud.http('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', body: JSON.stringify({ email: e }) }, false);
     $('#lg-h').textContent = e.includes('@') ? 'إن كان هذا البريد مسجّلًا فقد أُرسل إليه رابط لتعيين كلمة مرور جديدة. افتح الرسالة واضغط الرابط (وتحقق من البريد غير الهام).' : 'إن كان لهذا الرقم بريد مسجّل فقد أُرسل إليه رابط لتعيين كلمة مرور جديدة. افتح الرسالة واضغط الرابط (وتحقق من البريد غير الهام). وإن لم يصلك شيء فاطلب من مسؤول الحساب تعيين كلمة مرور جديدة.'; cool = true; }
