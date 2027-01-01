@@ -173,3 +173,29 @@ html:root .accb svg{stroke:#6db3ff}
 @media (max-width:360px){html:root .qmode .qm-p,html:root .qmode.cmpnew button.on .qm-p,html:root .qmode button.on::after{display:none}html:root .qmode button{gap:6px;padding:6px 8px 6px 6px}html:root .qmode .qm-i{width:26px;height:26px}html:root .qmode b{font-size:12px}}
 .mzbar [hidden]{display:none!important}
 .qfold.pv{pointer-events:none;cursor:default}.qfold.pv .qar{display:none}/* عنوان المعاينة لا يُطوى */
+
+/* سهم القوائم المنسدلة مرسوم بمسافة ثابتة عن الحافة في كل المتصفحات */
+html:root select:not([multiple]):not([size]){-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23808690' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:left 12px center!important;background-size:12px 8px!important;padding-left:34px!important}
+html:root [dir=ltr] select:not([multiple]):not([size]),html[dir=ltr]:root select:not([multiple]):not([size]){background-position:right 12px center!important;padding-left:10px!important;padding-right:34px!important}
+/* مربع رفع الأصناف: مكان لظله (فلا يُقص من الجنب) ومسافة عن العناوين التي تحته */
+html.nx #qwrap .drop.mini{margin-right:6px;margin-bottom:24px}
+@media (max-width:760px){html.nx #qwrap .drop.mini{margin-right:3px}}
+/* الملفات: تحديد للتنزيل */
+.vgrid .vc{position:relative}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.vsel{position:absolute;top:16px;inset-inline-start:16px;z-index:2;width:28px;height:28px;min-width:0;min-height:0;padding:0;border-radius:8px;border:2px solid var(--muted,#808690);background:var(--panel);cursor:pointer}
+.vsel[aria-checked=true]{background:#c8453c;border-color:#c8453c}
+.vsel[aria-checked=true]::after{content:"";position:absolute;left:8px;top:3px;width:6px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.vgrid .vc.on{border-color:#c8453c!important}
+/* الملفات على الجوال: خانة البحث في سطر وحدها فلا ينقص كلامها */
+@media (max-width:760px){.tool:has(#v-q){flex-wrap:wrap}.tool>.grow:has(#v-q){flex:1 1 100%}}
+/* شريط الجوال: عنوان القسم الطويل في سطرين بدل قصه */
+@media (max-width:760px){html:root .mbar .mbp{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;font-size:12.5px;text-align:end;min-width:0}html:root .mbar{gap:8px}}
+/* جدول أصناف العرض: زوايا الرأس تتبع الإطار المدور، ولا خط زائد أسفله */
+#q-list.qtw thead tr:first-child>th:first-child{border-start-start-radius:11px}
+#q-list.qtw thead tr:first-child>th:last-child{border-start-end-radius:11px}
+#q-list.qtw table>:last-child>tr:last-child>td{border-bottom:0!important}
+/* شريط التصفية: أزراره بارتفاع واحد */
+html.nx .main .tool>.cu-sob,html.nx .main .tool>button.btn{min-height:42px}
+/* أزرار «عروضي»: لا فراغ لأيقونة غير موجودة فيبقى الكلام في الوسط */
+button[data-mzip]>span:empty,button[data-mmerge]>span:empty{display:none}

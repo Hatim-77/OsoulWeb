@@ -72,9 +72,11 @@ td.p.has{cursor:pointer}
 @media(min-width:761px){.tw.qtw{overflow:visible}#qwrap{overflow-x:clip!important;overflow-y:visible!important}html #q-list .qed thead th{position:sticky;top:calc(var(--topbar,0px) / var(--ui-zoom,1))}}
 @media(min-width:761px) and (max-width:1200px){html .qed tbody td:nth-child(2){min-width:132px}html .qed textarea{min-width:96px}html .qed input.sm{min-width:0;width:74px}html .qed td,html .qed th{padding-inline:3px}}
 @media(min-width:761px) and (max-width:1000px){html .qed input.sm{width:66px}html .qed td .qno{width:170px;flex-wrap:wrap;row-gap:2px}html .qed td .qno input[data-qi=no]{flex:1 0 100%;width:100%}html .qed input,html .qed textarea{font-size:13px}}@media(min-width:761px){html .qed input,html .qed textarea{scroll-margin-top:calc(var(--topbar,0px) + 60px)}}
-.qtw[hidden],.qpaper[hidden]{display:none}.qfrow{display:flex;align-items:stretch;gap:8px;margin:10px 0 6px}.qfrow .qfold{flex:1;width:auto;margin:0}.qsort{width:46px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;opacity:.85}@media (hover:hover){.qsort:hover{opacity:1;border-color:#e03b3b}}.qsw{position:relative;display:flex}.qsw .qsort{height:100%}.qmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:230px;background:#16181d;border:1px solid #2a2d34;border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}.qmenu[hidden]{display:none}.qmenu button{display:block;width:100%;text-align:right;background:none;border:0;color:#e8e8ea;font:inherit;font-size:14px;padding:10px 12px;border-radius:8px;cursor:pointer}.qmenu button:focus-visible{background:#262932;outline:0}@media (hover:hover){.qmenu button:hover{background:#262932;outline:0}}.qmenu button.on{color:#ff6b6b;font-weight:700}
+.qtw[hidden],.qpaper[hidden]{display:none}.qfrow{display:flex;align-items:stretch;gap:8px;margin:10px 0 6px}.qfrow .qfold{flex:1;width:auto;margin:0}.qsort{width:46px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;opacity:.85}@media (hover:hover){.qsort:hover{opacity:1;border-color:#e03b3b}}.qsw{position:relative;display:flex}
+.qsort.qtagf{color:#d98a1f;border-color:#d98a1f;opacity:1}
+.qsort.qtagf.on{background:#d98a1f;color:#16181d}.qsw .qsort{height:100%}.qmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:230px;background:#16181d;border:1px solid #2a2d34;border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}.qmenu[hidden]{display:none}.qmenu button{display:block;width:100%;text-align:right;background:none;border:0;color:#e8e8ea;font:inherit;font-size:14px;padding:10px 12px;border-radius:8px;cursor:pointer}.qmenu button:focus-visible{background:#262932;outline:0}@media (hover:hover){.qmenu button:hover{background:#262932;outline:0}}.qmenu button.on{color:#ff6b6b;font-weight:700}
 .qfold{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:11px 14px;background:var(--panel,#1a1b1c);border:1px solid var(--line,#2c2d2f);border-radius:10px;color:inherit;font:inherit;cursor:pointer;text-align:right}
-.qfold b{font-size:15px;flex:1}.qfold .qcnt{font-size:13px;opacity:.7}.qfold .qar{transition:transform .2s}.qfold.shut .qar{transform:rotate(90deg)}@media (hover:hover){.qfold:hover{border-color:#e03b3b}}
+.qfold b{font-size:15px;flex:1}.qfold .qcnt{font-size:13px;opacity:.7;white-space:nowrap}.qfold .qopen{font-size:13px;font-weight:800;white-space:nowrap;padding:2px 9px;border-radius:999px;background:#e03b3b;color:#fff}.qfold .qopen[hidden]{display:none}.qfold .qar{transition:transform .2s}.qfold.shut .qar{transform:rotate(90deg)}@media (hover:hover){.qfold:hover{border-color:#e03b3b}}
 .qwarn{color:color-mix(in srgb,#c52b22 70%,var(--ink));font-weight:700;background:rgba(197,43,34,.10);border:1px solid rgba(197,43,34,.5);border-radius:8px;padding:4px 10px;font-size:13px;margin-inline-start:10px}
 .qed td,.qed th{padding:4px 6px;white-space:nowrap}/* اسم يبدأ برقم إنجليزي يُقرأ باتجاهه: 38342-M8000 لا M8000-38342 */
 .qed textarea,.qpaper td.qno+td{unicode-bidi:plaintext;text-align:right}.qed textarea{resize:none;overflow:hidden;white-space:pre-wrap;line-height:1.5;min-width:220px;display:block;height:auto}.qpaper{transform-origin:top center}.qed input.sm{width:84px}.qed td .tt,.qed .tt{font-variant-numeric:tabular-nums;font-weight:700}
@@ -235,6 +237,7 @@ dialog .f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8p
 .h-it input.nm{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:700;font-family:inherit;margin-bottom:6px}
 .hgrid{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .h-it{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.h-it[hidden],.hgrid .h-it.cmp[hidden]{display:none}input[type=search].mineq{max-width:340px;margin:0 0 10px;min-height:40px}#mine-none{margin:0 0 12px}#mine-none[hidden],.mzbar[hidden]{display:none}
 .h-it.on{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
 .h-it.cmp,html.nx .h-it.cmp{--tc:#2f7ff0;background:color-mix(in srgb,var(--tc) 17%,var(--panel));border:1.5px solid color-mix(in srgb,var(--tc) 65%,var(--line));border-top:5px solid var(--tc)}
 .h-it.cmp.priv,html.nx .h-it.cmp.priv{--tc:#9a6bff}
@@ -1305,7 +1308,15 @@ html.nx .side .tabarr.l{--to:right;justify-content:flex-start;padding-left:4px}
 html.nx .side .tabarr.r{--to:left;justify-content:flex-end;padding-right:4px}
 html.nx .side .tabarr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
 html.nx .side .tabarr:hover{color:var(--accent)}
+/* بلا مربع حول السهم بعد الضغط؛ من يتنقل بلوحة المفاتيح يرى السهم نفسه ملوّنًا */
+html.nx .side .tabarr:focus,html.nx .side .tabarr:focus-visible,html.nx .side .tabarr:active{outline:0;box-shadow:none;-webkit-tap-highlight-color:transparent}html.nx .side .tabarr:focus-visible{color:var(--accent)!important}
 html.nx[data-theme="light"] .side .tabarr{background:linear-gradient(to var(--to),#fff 45%,transparent);color:#15171a}
 html.nx[data-theme="light"] .side .tabarr svg{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
 html.nx[data-theme="light"] .side .tabarr:hover{color:var(--accent-fill)}
 @media (max-width:820px){html.nx .side .tabarr:not([hidden]){display:none}}
+
+/* هامش داخلي يتسع لظل المربعات فلا يُقص من الجنب (الجوال والكمبيوتر) */
+#qwrap{padding-inline:10px;margin-inline:-10px}
+
+/* رقم العرض المفتوح ينزل تحت العنوان في الشاشات الضيقة ولا يدفع زر الترتيب خارجها */
+.qfrow .qfold{min-width:0;flex-wrap:wrap;row-gap:4px}
